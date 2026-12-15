@@ -296,8 +296,10 @@ class DefaultTournamentRepositoryWritesTest {
         val server = Server()
         val offset = assertIs<AppResult.Success<*>>(repository(server).serverClockOffset()).value as com.etologic.mahjongtournamentsuite.domain.model.ServerClockOffset
 
-        assertTrue(offset.offsetMs in 55_000..60_000, "offset ${offset.offsetMs}")
+        // The server read its clock somewhere inside the round trip: 60 s ahead, give or take half of the round trip.
         assertTrue(offset.roundTripMs >= 0)
+        val margin = offset.roundTripMs / 2 + 1
+        assertTrue(offset.offsetMs in (60_000 - margin)..(60_000 + margin), "offset ${offset.offsetMs}, round trip ${offset.roundTripMs}")
         assertEquals(listOf("GET /public/time"), server.requests)
     }
 

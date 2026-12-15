@@ -18,7 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Player
@@ -58,6 +58,8 @@ class TableListUiTest {
         buildPlayerTournamentView(tournament, slots, registry, tables, TournamentRankings(emptyList(), emptyList(), emptyList(), emptyList()), myEmaId = null)
     }
 
+    // The v2 test (StandardTestDispatcher): with the v1 test the first flag of a row could wait for its resources
+    // forever on the JVM (15-dic-2026).
     private fun ComposeUiTest.show() = setContent {
         MtsTheme(useDarkTheme = false) {
             Box(Modifier.width(360.dp).height(700.dp)) {

@@ -21,6 +21,7 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsInputModality
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -30,6 +31,12 @@ import kotlin.time.TestTimeSource
 @OptIn(ExperimentalTestApi::class)
 class HideOnScrollUiTest {
     private val hideDistance = 100f
+
+    /** The way of input is shared by the whole app: a test before this one may have left it on the keyboard. */
+    @BeforeTest
+    fun usesTouch() {
+        MtsInputModality.keyboard = false
+    }
 
     private fun HideOnScrollState.scroll(consumedY: Float) {
         connection.onPostScroll(Offset(0f, consumedY), Offset.Zero, NestedScrollSource.UserInput)
