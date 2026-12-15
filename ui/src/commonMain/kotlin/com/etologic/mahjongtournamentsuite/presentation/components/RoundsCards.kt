@@ -21,8 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -402,21 +400,6 @@ private val TwoColumnsWidth = SectionMinWidth * 2 + 24.dp
 private val TeamChartHeight = 240.dp
 
 /**
- * The colors of the players of a team in the stacked bars: solid shades of one color with clear steps between them.
- * The shades go away from the background, so none of them melts into the card: darker on a light theme, lighter on a dark one.
- */
-@Composable
-private fun memberColors(): List<Color> {
-    val primary = MaterialTheme.colorScheme.primary
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return if (dark) {
-        listOf(lerp(primary, Color.White, 0.62f), lerp(primary, Color.White, 0.3f), primary, lerp(primary, Color.Black, 0.35f))
-    } else {
-        listOf(lerp(primary, Color.Black, 0.55f), lerp(primary, Color.Black, 0.25f), primary, lerp(primary, Color.White, 0.4f))
-    }
-}
-
-/**
  * The "By round" card of a team. [rounds] has the tables of all its players. [members] gives each player with its own
  * rounds. [places] gives the place of the team at the end of each round, out of [teamCount].
  */
@@ -434,7 +417,7 @@ fun TeamRoundsCard(
     val views = listOfNotNull(RoundView.PLACE.takeIf { !places.isNullOrEmpty() }, RoundView.POINTS, RoundView.SKILLS, RoundView.HANDS)
     var selected by remember(rounds.size) { mutableStateOf(lastPlayed(rounds)) }
     val names = roundNames(rounds.map { it.roundId })
-    val colors = memberColors()
+    val colors = MtsTheme.colors.teamMembers
     RoundsCardFrame(views, modifier, info) { view ->
         when (view) {
             RoundView.PLACE -> {
