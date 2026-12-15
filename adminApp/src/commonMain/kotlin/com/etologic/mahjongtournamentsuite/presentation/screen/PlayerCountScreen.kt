@@ -643,7 +643,9 @@ internal fun ColumnScope.ChooseContent(
         if (!during) {
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    MtsSectionDivider()
+                    // The item above ends close to its letters, the title under the line keeps room over its own: sm more
+                    // above keeps the line in the middle (Ernesto, 14-dic-2026: always symmetric).
+                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.sm))
                     SectionTitle(stringResource(Res.string.pc_come_title))
                     AddTables(
                         added = form.addedTables,
@@ -694,7 +696,8 @@ internal fun ColumnScope.ChooseContent(
         }
         item(key = "leave") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                MtsSectionDivider()
+                // As over the people who come: sm more above keeps the line in the middle.
+                MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.sm))
                 SectionTitle(stringResource(Res.string.pc_leave_people))
                 MarkedStatus(current, form.chosen.size)
                 if (isTeams) Hint(stringResource(Res.string.pc_leave_people_teams))
@@ -967,7 +970,9 @@ internal fun ColumnScope.TeamsContent(
                     .background(if (target) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .testTag("playerCountTeam-$team"),
             ) {
-                MtsDivider()
+                // The members above end with their chips; the name of the team under the line is plain text: md more
+                // below keeps the line in the middle (Ernesto, 14-dic-2026).
+                MtsDivider(Modifier.padding(bottom = MtsTheme.spacing.md))
                 Text(
                     stringResource(Res.string.pc_team_count, nameOf(team), members.size),
                     style = MaterialTheme.typography.titleSmall.emphasized(),

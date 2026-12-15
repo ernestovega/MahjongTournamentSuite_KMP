@@ -258,8 +258,10 @@ private fun HandHistory(
     change: HandListChange?,
     onDetailsChange: (Boolean) -> Unit,
 ) {
-    // A divider and extra space separate the list from the players and the buttons above.
-    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg))
+    // A divider and extra space separate the list from the players and the buttons above. The title under it has no
+    // fill around its letters while the button or the card above ends with its own, so it gets room below as well: the
+    // space looks the same on both sides (Ernesto, 14-dic-2026).
+    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.sm + MtsTheme.spacing.xxs))
     val title: @Composable () -> Unit = {
         Text(
             stringResource(Res.string.stat_hands),

@@ -474,8 +474,13 @@ fun ProfileDialog(
                     // the same screen as the first start, where the user accepts or declines again.
                     val analyticsConsent = LocalAnalyticsConsent.current
                     if (onSignOut != null || onDeleteAccount != null || analyticsConsent != null) {
-                        // The same room above and below the line, more than between the fields.
-                        MtsSectionDivider(Modifier.padding(vertical = 8.dp))
+                        // The same room above and below the line, more than between the fields (Ernesto, 14-dic-2026:
+                        // always symmetric, as the eye sees it). A text button keeps an empty band above its text, so
+                        // the line gets as much more room above when one comes first; the filled Logout alone does not.
+                        val textButtonFirst = onDeleteAccount != null || analyticsConsent != null
+                        MtsSectionDivider(
+                            Modifier.padding(top = MtsTheme.spacing.sm + if (textButtonFirst) TextButtonEmptyBand else 0.dp, bottom = MtsTheme.spacing.sm),
+                        )
                         AccountActions {
                             // The special cases, rarely used, first and as red text without a border. Logout last, red and filled.
                             if (onDeleteAccount != null) {
@@ -491,7 +496,7 @@ fun ProfileDialog(
                             }
                             onSignOut?.let {
                                 // A text button looks shorter than its height, so the filled one needs more room to look evenly spaced.
-                                Spacer(Modifier.height(8.dp))
+                                if (textButtonFirst) Spacer(Modifier.height(MtsTheme.spacing.sm))
                                 DestructiveButton(Res.string.action_logout, !saving, filled = true, onClick = it)
                             }
                         }
@@ -504,6 +509,9 @@ fun ProfileDialog(
         )
     }
 }
+
+/** The empty band a text button keeps between its edge and its text: (48 dp of touch target - 20 dp of text) / 2. */
+private val TextButtonEmptyBand = 14.dp
 
 /** An info icon that shows [text] in a tooltip. The text is also what a screen reader says. */
 @Composable

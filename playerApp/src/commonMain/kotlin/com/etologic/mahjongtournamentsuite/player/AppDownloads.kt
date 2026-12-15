@@ -566,9 +566,18 @@ internal fun AppList(
         if (device != null) {
             FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
             // The others follow under the line, with no heading (Ernesto, 1-dec-2026).
-            // The same space above and below the line (Ernesto, 14-dic-2026): sm of the app above + lg, and lg + sm of the
-            // tiles below.
-            MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.lg))
+            // The same space above and below the line, as the eye sees it (Ernesto, 14-dic-2026: a bit more above).
+            // Measured on the screenshots (SeparatorAudit): on the page the button above ends with its fill and the first
+            // tile under starts with its version, a text with room over its letters, so the line gets xs more above; in
+            // the notice the button keeps an empty band under its fill and the first tile starts with its border, so xs
+            // more below.
+            val compact = LocalCompactApps.current
+            MtsSectionDivider(
+                Modifier.padding(
+                    top = MtsTheme.spacing.lg + if (compact) 0.dp else MtsTheme.spacing.xs,
+                    bottom = MtsTheme.spacing.lg + if (compact) MtsTheme.spacing.xs else 0.dp,
+                ),
+            )
         }
         val openOther = open(TelemetryAppsSpot.OTHER)
         AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther)

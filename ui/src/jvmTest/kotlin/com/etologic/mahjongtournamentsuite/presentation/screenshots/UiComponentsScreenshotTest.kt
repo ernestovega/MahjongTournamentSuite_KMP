@@ -208,10 +208,12 @@ class UiComponentsScreenshotTest {
             }
         }
         MtsSectionDivider()
-        Text("A list: continuous lines between the items")
-        MtsDivider()
-        Text("Second item")
-        MtsDivider()
+        // The list of the sample keeps the same room above and below each line (Ernesto, 14-dic-2026).
+        Column {
+            Text("A list: continuous lines between the items", Modifier.padding(vertical = MtsSpacing.sm))
+            MtsDivider()
+            Text("Second item", Modifier.padding(vertical = MtsSpacing.sm))
+        }
         MtsCard(Modifier.fillMaxWidth()) {
             Text("A card without a mark", Modifier.padding(MtsSpacing.lg))
         }
@@ -393,9 +395,12 @@ class UiComponentsScreenshotTest {
         }
         PlayerStandingCard(position = 2, points = 11.5, score = 214)
         StatCard(title = "Hands", info = "Every hand of the tournament") {
-            StatRow("Won by discard", "62")
-            StatRow("Won by self-draw", "46")
-            StatRow("Draws", "20")
+            // The rows follow each other with no gap, as in a StatSection: each one ends with its divider.
+            Column {
+                StatRow("Won by discard", "62")
+                StatRow("Won by self-draw", "46")
+                StatRow("Draws", "20")
+            }
         }
         StatSection("Section") { StatRow("Best hand", "88") }
         AppEmptyState(Icons.Default.QueryStats, "No statistics yet", "The statistics show when the first hand is saved.")

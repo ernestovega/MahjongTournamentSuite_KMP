@@ -28,10 +28,10 @@ data class UnevenSeparator(val above: String, val below: String, val spaceAboveD
 
 /**
  * The separators ([MtsSeparator]: the list and the section dividers) of every window whose empty space above differs
- * from the empty space below by more than [SEPARATOR_TOLERANCE_DP]. The space is measured on the picture: from the
- * line up to the first row of pixels that is not the background beside the line, and the same down, over the whole
- * width of the line. A side with nothing drawn within [SEPARATOR_REACH_DP] (the edge of a card or a window)
- * is not compared.
+ * from the empty space below by more than [SEPARATOR_TOLERANCE_DP].
+ * The space is measured on the picture: from the line up to the first row of pixels that is not the background beside
+ * the line, and the same down, over the whole width of the line. A separator with nothing drawn, or no text, icon or
+ * button, within [SEPARATOR_REACH_DP] on one side (the end of a list, the edge of a card or a window) is not compared.
  */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
@@ -49,8 +49,13 @@ fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
             val above = image.emptyRows(bounds, up = true, reach = (SEPARATOR_REACH_DP * density).toInt()) ?: return@mapNotNull null
             val below = image.emptyRows(bounds, up = false, reach = (SEPARATOR_REACH_DP * density).toInt()) ?: return@mapNotNull null
             if (abs(above - below) <= SEPARATOR_TOLERANCE_DP * density) return@mapNotNull null
+            // A separator closes a list or a card when no text, icon or button follows it on that side (only the edge
+            // of the card or of the window): it parts nothing there.
             val window = separator.boundsInWindow
-            UnevenSeparator(texts.nearest(window, up = true), texts.nearest(window, up = false), above / density, below / density)
+            val reach = SEPARATOR_REACH_DP * density
+            val textAbove = texts.nearest(window, up = true)?.takeIf { window.top - it.second.bottom <= reach } ?: return@mapNotNull null
+            val textBelow = texts.nearest(window, up = false)?.takeIf { it.second.top - window.bottom <= reach } ?: return@mapNotNull null
+            UnevenSeparator(textAbove.first, textBelow.first, above / density, below / density)
         }
     }.distinctBy { it.key }
 }
@@ -68,9 +73,9 @@ private fun collectTexts(node: SemanticsNode, into: MutableList<Pair<String, Rec
 }
 
 /** The closest text above (or below) the separator that overlaps it across: the name of the finding. */
-private fun List<Pair<String, Rect>>.nearest(separator: Rect, up: Boolean): String = filter { (_, rect) ->
+private fun List<Pair<String, Rect>>.nearest(separator: Rect, up: Boolean): Pair<String, Rect>? = filter { (_, rect) ->
     rect.right > separator.left && rect.left < separator.right && if (up) rect.bottom <= separator.top + 1 else rect.top >= separator.bottom - 1
-}.minByOrNull { (_, rect) -> if (up) separator.top - rect.bottom else rect.top - separator.bottom }?.first ?: "-"
+}.minByOrNull { (_, rect) -> if (up) separator.top - rect.bottom else rect.top - separator.bottom }
 
 /**
  * How many rows of pixels next to [line], going up or down, show only the background found right beside the line;
@@ -102,7 +107,10 @@ private fun differs(a: Int, b: Int): Boolean {
 /** A difference of colour that the eye sees as something drawn: text, an icon, a border, a filled row. */
 private const val COLOR_STEP = 48
 
-/** Space within this of the other side counts as the same: a pixel of rounding and the shape of the letters. */
+/**
+ * Space within this of the other side counts as the same: rounding and the shape of the letters. Ernesto saw 6 dp of
+ * difference over the line of the apps dialog (14-dic-2026), so the eye is that fine.
+ */
 private const val SEPARATOR_TOLERANCE_DP = 3f
 
 /** Farther than this, the separator is at the edge of its card or window: nothing to compare on that side. */

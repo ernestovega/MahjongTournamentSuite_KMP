@@ -51,6 +51,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -232,7 +233,7 @@ internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier,
                 Modifier
                     .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = { openWebsite(url) })
                     .activateOnEnter(true) { openWebsite(url) },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp.withTextScale()))
@@ -261,7 +262,9 @@ private val WebsiteButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 
 /** A section of the page: the diamond divider, its title with how many it holds, and its rows or [empty]. */
 @Composable
 private fun OrganizationSection(title: String, count: Int, empty: String, rows: @Composable ColumnScope.() -> Unit) {
-    MtsSectionDivider(Modifier.padding(top = 8.dp))
+    // The section above ends with a button or a card, the title under the line is plain text: sm on both sides keeps
+    // the line in the middle (Ernesto, 14-dic-2026: always symmetric).
+    MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
     Text("$title ($count)", style = MaterialTheme.typography.titleMedium.emphasized())
     if (count == 0) {
         Text(empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

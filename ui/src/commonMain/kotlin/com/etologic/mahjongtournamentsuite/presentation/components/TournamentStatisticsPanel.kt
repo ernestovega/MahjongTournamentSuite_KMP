@@ -292,7 +292,7 @@ private fun TournamentHandsCard(
                 },
             )
         }
-        MtsSectionDivider(Modifier.padding(vertical = 8.dp))
+        StatGridDivider(gridAbove = false)
         StatGrid(Modifier.fillMaxWidth()) {
             BigNumber(stringResource(Res.string.stat_average_hands_per_table), statistics.averageHandsPerTable.decimal())
             BigNumber(stringResource(Res.string.stat_average_winning_hand), statistics.averageHandScore.decimal())

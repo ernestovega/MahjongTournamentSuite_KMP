@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_close
@@ -154,7 +155,9 @@ private fun CreditsDialog(credits: List<Credit>, onDismiss: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         credits.forEachIndexed { index, credit ->
-                            if (index > 0) MtsDivider()
+                            // The link above ends in the empty band of its button: sm more below keeps the line in the
+                            // middle (Ernesto, 14-dic-2026: always symmetric).
+                            if (index > 0) MtsDivider(Modifier.padding(bottom = MtsTheme.spacing.sm))
                             CreditSection(credit)
                         }
                     }

@@ -641,7 +641,9 @@ internal fun AccountPermissionsDialog(
                             val choices = catalog.customFor(level).filter { role ->
                                 access.isSuperAdmin || role.id == user.customRoleIds[level] || access.permissions.containsAll(role.permissions)
                             }
-                            MtsDivider(Modifier.padding(vertical = 4.dp))
+                            // The field under the line puts its label inside its border, lower than its top; the line gets
+                            // as much more room below (Ernesto, 14-dic-2026: always symmetric).
+                            MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs, bottom = MtsTheme.spacing.lg + MtsTheme.spacing.xs))
                             SelectField(
                                 label = stringResource(Res.string.account_permissions_role, level.label()),
                                 options = listOf(SelectOption<String?>(null, stringResource(Res.string.role_standard_option, level.label()))) +

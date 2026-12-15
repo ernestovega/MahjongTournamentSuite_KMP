@@ -1086,7 +1086,9 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                         }
                                         // The titles of the columns stay above the list while it scrolls. A phone has no room for them.
                                         if (!compact && orderedPlayers.isNotEmpty()) {
-                                            DataTableDivider()
+                                            // The checkbox above keeps an empty band around its box: sm more over the line
+                                            // keeps it in the middle (Ernesto, 14-dic-2026: always symmetric).
+                                            DataTableDivider(Modifier.padding(top = MtsTheme.spacing.sm))
                                             Row(
                                                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1105,7 +1107,16 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                 Spacer(Modifier.width(actionColumnWidth))
                                             }
                                         }
-                                        DataTableDivider()
+                                        // The titles above end close to their letters while the first row (a team, a table)
+                                        // keeps more room over its own: sm more above. On a phone the switch above ends in the
+                                        // empty band of its touch area: xs more below (Ernesto, 14-dic-2026: always symmetric).
+                                        val titlesShown = !compact && orderedPlayers.isNotEmpty()
+                                        DataTableDivider(
+                                            Modifier.padding(
+                                                top = if (titlesShown) MtsTheme.spacing.sm else 0.dp,
+                                                bottom = if (titlesShown) 0.dp else MtsTheme.spacing.xs,
+                                            ),
+                                        )
                                         // No bottom margin on the screen: the list reaches the bottom of the window.
                                         LazyColumnWithScrollbar(
                                             state = assignmentsListState,

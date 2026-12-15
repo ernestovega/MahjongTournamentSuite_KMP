@@ -148,7 +148,8 @@ fun StatSection(title: String, modifier: Modifier = Modifier, content: @Composab
             title,
             style = MaterialTheme.typography.titleMedium,
             color = MtsTheme.colors.link,
-            modifier = Modifier.padding(bottom = 4.dp),
+            // As much room under the title as the rows keep over their text: the line sits in the middle.
+            modifier = Modifier.padding(bottom = MtsTheme.spacing.sm),
         )
         MtsSectionDivider(color = MaterialTheme.colorScheme.primary)
         content()
@@ -160,7 +161,9 @@ fun StatSection(title: String, modifier: Modifier = Modifier, content: @Composab
 fun StatRow(label: String, value: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     Column(modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
         Row(
-            Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
+            // The letters keep more room over them than under them: xs more under keeps each line in the middle of two
+            // rows (Ernesto, 14-dic-2026: always symmetric).
+            Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.sm + MtsTheme.spacing.xs),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
