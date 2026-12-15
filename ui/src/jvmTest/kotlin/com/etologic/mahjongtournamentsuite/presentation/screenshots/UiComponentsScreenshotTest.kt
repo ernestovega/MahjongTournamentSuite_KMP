@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screenshots
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -112,6 +113,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SupportForm
 import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsView
 import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.bleedHorizontally
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableColumnWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
@@ -313,20 +315,24 @@ class UiComponentsScreenshotTest {
             // The short columns take the width of their widest word, as the screens do; the name takes the rest.
             val idWidth = dataTableColumnWidth("ID", "1", "2", "3")
             val pointsWidth = dataTableColumnWidth("Points", "12", "9", "7")
-            // Column titles bold and centred, as every table draws them (the widths are measured in that style).
-            DataTableHeaderRow {
-                Text("ID", Modifier.width(idWidth), style = dataTableHeaderStyle())
-                Text("Name", Modifier.weight(1f), style = dataTableHeaderStyle())
-                Text("Points", Modifier.width(pointsWidth), style = dataTableHeaderStyle())
-            }
-            DataTableDivider()
-            listOf(Triple(1, "Lucía Martín", "12"), Triple(2, "Hugo García", "9"), Triple(3, "Claire Dubois", "7")).forEachIndexed { index, (id, name, points) ->
-                DataTableRow(onClick = {}, highlighted = index == 0) {
-                    Text("$id", Modifier.width(idWidth), textAlign = TextAlign.Center)
-                    Text(name, Modifier.weight(1f), textAlign = TextAlign.Center)
-                    Text(points, Modifier.width(pointsWidth), textAlign = TextAlign.Center)
+            // The rows touch their dividers and reach the edges of the card, so a selected row is lit whole (Ernesto,
+            // 14-dic-2026), as the tables of the screens, which have no card around them.
+            Column(Modifier.bleedHorizontally(MtsTheme.layout.cardPadding)) {
+                // Column titles bold and centred, as every table draws them (the widths are measured in that style).
+                DataTableHeaderRow(contentPadding = PaddingValues(horizontal = MtsTheme.layout.cardPadding + 12.dp, vertical = 8.dp)) {
+                    Text("ID", Modifier.width(idWidth), style = dataTableHeaderStyle())
+                    Text("Name", Modifier.weight(1f), style = dataTableHeaderStyle())
+                    Text("Points", Modifier.width(pointsWidth), style = dataTableHeaderStyle())
                 }
                 DataTableDivider()
+                listOf(Triple(1, "Lucía Martín", "12"), Triple(2, "Hugo García", "9"), Triple(3, "Claire Dubois", "7")).forEachIndexed { index, (id, name, points) ->
+                    DataTableRow(onClick = {}, highlighted = index == 0, contentPadding = PaddingValues(horizontal = MtsTheme.layout.cardPadding + 12.dp, vertical = 10.dp)) {
+                        Text("$id", Modifier.width(idWidth), textAlign = TextAlign.Center)
+                        Text(name, Modifier.weight(1f), textAlign = TextAlign.Center)
+                        Text(points, Modifier.width(pointsWidth), textAlign = TextAlign.Center)
+                    }
+                    DataTableDivider()
+                }
             }
         }
     }

@@ -1,0 +1,70 @@
+package com.etologic.mahjongtournamentsuite.presentation.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.screenshots.UnevenSeparator
+import com.etologic.mahjongtournamentsuite.screenshots.findUnevenSeparators
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * The separator check of every screenshot (Ernesto, 14-dic-2026: the space around a separator is always symmetric): a
+ * divider with more room on one side is found, one in the middle passes.
+ */
+@OptIn(ExperimentalTestApi::class)
+class SeparatorAuditUiTest {
+    private fun findings(content: @Composable () -> Unit): List<UnevenSeparator> {
+        var found = emptyList<UnevenSeparator>()
+        runDesktopComposeUiTest(400, 400) {
+            setContent { MtsTheme { Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { content() } } }
+            waitForIdle()
+            found = findUnevenSeparators()
+        }
+        return found
+    }
+
+    @Composable
+    private fun Between(above: Dp, below: Dp, section: Boolean) {
+        Text("Above")
+        Spacer(Modifier.height(above))
+        if (section) MtsSectionDivider() else MtsDivider()
+        Spacer(Modifier.height(below))
+        Text("Below")
+    }
+
+    @Test
+    fun aSeparatorWithMoreRoomBelowIsFound() {
+        val found = findings { Between(above = 4.dp, below = 24.dp, section = true) }
+        assertEquals(listOf("\"Above\" | \"Below\" (separator not centred)"), found.map { it.key })
+        assertTrue(found.single().spaceBelowDp > found.single().spaceAboveDp + 10f, "${found.single()}")
+    }
+
+    @Test
+    fun aListDividerWithMoreRoomAboveIsFound() {
+        assertEquals(1, findings { Between(above = 24.dp, below = 4.dp, section = false) }.size)
+    }
+
+    @Test
+    fun aSeparatorInTheMiddlePasses() {
+        assertEquals(emptyList(), findings { Between(above = 12.dp, below = 12.dp, section = true) })
+        assertEquals(emptyList(), findings { Between(above = 8.dp, below = 8.dp, section = false) })
+    }
+
+    @Test
+    fun aSeparatorWithNothingOnOneSideIsNotCompared() {
+        assertEquals(emptyList(), findings { Text("Above"); MtsDivider() })
+    }
+}
