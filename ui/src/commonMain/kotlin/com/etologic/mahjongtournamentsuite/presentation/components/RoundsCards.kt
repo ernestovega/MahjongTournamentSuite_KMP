@@ -169,16 +169,16 @@ private fun SkillCharts(
     endAt: Int = names.lastIndex,
 ) {
     val color = MaterialTheme.colorScheme.primary
-    // Each title sits right over its chart, and the charts keep a wider gap between them, so a title reads with its own
-    // chart and not with the one above (Ernesto, 15-dic-2026).
-    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
+    // Each chart with its title goes in its own box, so the charts do not run into each other and a title reads with
+    // its own chart (Ernesto, 15-dic-2026).
+    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         lines.forEachIndexed { index, (title, cumulative, single) ->
             val total = names.indices.map(cumulative)
             val alone = names.indices.map(single)
             val top = (total + alone).filterNotNull().maxOrNull() ?: 1.0
             val shown = total.getOrNull(selected)
-            Column {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Tile) {
+                Row(Modifier.fillMaxWidth().padding(start = MtsTheme.spacing.md, end = MtsTheme.spacing.md, top = MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         // With big letters the title takes two lines rather than being cut.
                         Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -204,6 +204,8 @@ private fun SkillCharts(
                     format = formats[index],
                     height = 110.dp,
                     allValues = true,
+                    // The chart reaches the sides of the box, so its scroll and fading edges go to the edges.
+                    modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
                     tooltip = tooltips?.invoke(index),
                     endAt = endAt,
                 )
