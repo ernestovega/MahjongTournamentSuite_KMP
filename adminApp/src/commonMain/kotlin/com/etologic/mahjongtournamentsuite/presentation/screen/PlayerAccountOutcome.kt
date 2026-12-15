@@ -1,6 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,9 +22,11 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerAccountFailure
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerAccountOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerEmailFailure
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerEmailResult
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -38,7 +40,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.failure_no_ema_id
 import mahjongtournamentsuite.adminapp.generated.resources.failure_no_email
 import mahjongtournamentsuite.adminapp.generated.resources.failure_player_not_found
 import mahjongtournamentsuite.adminapp.generated.resources.failure_unexpected
-import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.outcome_invited
 import mahjongtournamentsuite.adminapp.generated.resources.outcome_reminded
 import mahjongtournamentsuite.adminapp.generated.resources.password_resets_partial_title
@@ -50,7 +51,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.sending_title
 import mahjongtournamentsuite.adminapp.generated.resources.something_went_wrong
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 
 /** The result of one account action, shown in its own dialog. */
 data class AccountOutcome(val message: UiText, val isError: Boolean)
@@ -126,10 +126,11 @@ internal fun SendSummaryDialog(
             textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.password_resets_partial_title)) },
+            // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.password_resets_partial_title), onClose = onDismiss) },
             // One section for each outcome that happened: its title, its count and its players. A failed one shows its reason.
             text = {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (invited.isNotEmpty()) {
                         PlayerLinesSection(
                             Icons.Filled.PersonAdd,
@@ -159,11 +160,7 @@ internal fun SendSummaryDialog(
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(onClick = onDismiss) { ButtonText(stringResource(Res.string.ok)) }
-                }
-            },
+            confirmButton = NoDialogButtons,
         )
     }
 }
@@ -174,7 +171,8 @@ fun AccountOutcomeDialog(outcome: AccountOutcome, onDismiss: () -> Unit) {
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(if (outcome.isError) Res.string.something_went_wrong else Res.string.dialog_done_title)) },
+            // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(stringResource(if (outcome.isError) Res.string.something_went_wrong else Res.string.dialog_done_title), onClose = onDismiss) },
             text = {
                 Text(
                     outcome.message.asString(),
@@ -183,11 +181,7 @@ fun AccountOutcomeDialog(outcome: AccountOutcome, onDismiss: () -> Unit) {
                     textAlign = TextAlign.Center,
                 )
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(onClick = onDismiss) { ButtonText(stringResource(Res.string.ok)) }
-                }
-            },
+            confirmButton = NoDialogButtons,
         )
     }
 }

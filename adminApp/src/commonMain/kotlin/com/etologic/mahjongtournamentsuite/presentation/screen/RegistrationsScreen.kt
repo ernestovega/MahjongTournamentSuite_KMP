@@ -58,6 +58,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawBackupRunningNote
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
@@ -75,6 +76,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
@@ -96,7 +98,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.reg_add
 import mahjongtournamentsuite.adminapp.generated.resources.reg_add_title
 import mahjongtournamentsuite.adminapp.generated.resources.reg_confirm_remove_message
@@ -317,8 +318,10 @@ fun RegistrationsScreen(
                 TrackedDialog("RegistrationsInfo") {
                     AlertDialog(
                         onDismissRequest = { info = null },
+                        // Only the cross in its corner closes it, with no OK button (Ernesto, 2026-12-15).
+                        title = { ClosableDialogTitle(onClose = { info = null }) },
                         text = { MtsDialogText(message.asString()) },
-                        confirmButton = { MtsDialogButtons { FocusedButton(onClick = { info = null }) { ButtonText(stringResource(Res.string.ok)) } } },
+                        confirmButton = NoDialogButtons,
                     )
                 }
             }

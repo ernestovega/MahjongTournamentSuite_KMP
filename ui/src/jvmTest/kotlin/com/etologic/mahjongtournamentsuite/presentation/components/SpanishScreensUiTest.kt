@@ -114,7 +114,7 @@ class SpanishScreensUiTest {
         show("es") { AppErrorDialog(message = AppError.Network.toUiText(), onDismiss = {}) }
         awaitText("La petición de red ha fallado.")
         onNodeWithText("Error").assertExists()
-        onNodeWithText("Aceptar").assertExists()
+        onNodeWithContentDescription("Cerrar").assertExists()
     }
 
     @Test

@@ -20,7 +20,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_ok
 import mahjongtournamentsuite.ui.generated.resources.dialog_done_title
 import mahjongtournamentsuite.ui.generated.resources.dialog_error_title
 import org.jetbrains.compose.resources.stringResource
@@ -69,7 +68,8 @@ private fun AppMessageDialog(
             textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(title) },
+            // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(title, onClose = onDismiss, focusRequester = dismissFocusRequester) },
             text = {
                 LazyColumn(
                     state = listState,
@@ -79,7 +79,7 @@ private fun AppMessageDialog(
                         // It reaches the sides of the dialog, so its shadows take the whole width; the margins go inside.
                         .dialogFullBleed()
                         .scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay),
-                    contentPadding = dialogListPadding(),
+                    contentPadding = dialogListPadding(bottom = MtsDialogPadding),
                 ) {
                     item {
                         SelectionContainer {
@@ -92,20 +92,7 @@ private fun AppMessageDialog(
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = onDismiss,
-                        focusRequester = dismissFocusRequester,
-                        buttonModifier = Modifier.focusLoop(
-                            previous = dismissFocusRequester,
-                            next = dismissFocusRequester,
-                        ),
-                    ) {
-                        ButtonText(stringResource(Res.string.action_ok))
-                    }
-                }
-            },
+            confirmButton = NoDialogButtons,
         )
     }
 }

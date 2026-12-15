@@ -31,12 +31,14 @@ import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -55,7 +57,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.ema_players_delete_co
 import mahjongtournamentsuite.adminapp.generated.resources.ema_players_delete_partial_title
 import mahjongtournamentsuite.adminapp.generated.resources.ema_players_delete_will_deactivate
 import mahjongtournamentsuite.adminapp.generated.resources.ema_players_delete_will_delete
-import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_deactivated
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_deleted
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_not_deleted
@@ -63,7 +64,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.selected_count
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /** The bar above the player base list. Admins select EMA players here and delete them. Their accounts stay. */
@@ -202,10 +202,11 @@ internal fun EmaPlayerDeletesResultDialog(results: List<EmaPlayerDeleteResult>, 
             textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.ema_players_delete_partial_title)) },
+            // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.ema_players_delete_partial_title), onClose = onDismiss) },
             text = {
                 // One section for each outcome that happened: its title, its count and its players. One that failed shows why.
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (deleted.isNotEmpty()) {
                         PlayerLinesSection(
                             Icons.Filled.Delete,
@@ -235,11 +236,7 @@ internal fun EmaPlayerDeletesResultDialog(results: List<EmaPlayerDeleteResult>, 
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(onClick = onDismiss) { ButtonText(stringResource(Res.string.ok)) }
-                }
-            },
+            confirmButton = NoDialogButtons,
         )
     }
 }

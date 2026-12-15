@@ -7,10 +7,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.runtime.Composable
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.sign_out_message
 import org.jetbrains.compose.resources.stringResource
@@ -130,7 +132,7 @@ class AppLanguageTest {
         val store = FakeLanguageStore(saved = "es", noticeSeen = false)
         setContent { ProvideAppLanguage(store) { AiTranslationNotice(onContact = {}) } }
         awaitText("Traducción con IA")
-        onNodeWithText("Aceptar").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         assertEquals(true, store.noticeSeen)
         onAllNodesWithText("Traducción con IA").assertCountEquals(0)

@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.padding
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,15 @@ import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteFailure
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteResult
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -36,7 +40,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.delete_failure_unknow
 import mahjongtournamentsuite.adminapp.generated.resources.delete_selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.dialog_done_title
 import mahjongtournamentsuite.adminapp.generated.resources.ema_players_delete_partial_title
-import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.reset_failure_not_found
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_deleted
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_not_deleted
@@ -45,7 +48,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.users_delete_confirm_
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 
 /** Asks before the app deletes many accounts for good. Cancel has the focus, like the single delete. */
 @Composable
@@ -99,10 +101,11 @@ internal fun UserDeletesResultDialog(results: List<UserDeleteResult>, users: Lis
             textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.ema_players_delete_partial_title)) },
+            // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.ema_players_delete_partial_title), onClose = onDismiss) },
             text = {
                 // One section for each outcome that happened: its title, its count and its accounts. One that stays shows why.
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (deleted.isNotEmpty()) {
                         PlayerLinesSection(
                             Icons.Filled.Delete,
@@ -122,11 +125,7 @@ internal fun UserDeletesResultDialog(results: List<UserDeleteResult>, users: Lis
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(onClick = onDismiss) { ButtonText(stringResource(Res.string.ok)) }
-                }
-            },
+            confirmButton = NoDialogButtons,
         )
     }
 }

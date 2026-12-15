@@ -99,6 +99,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
@@ -115,7 +116,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalMtsCardC
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
@@ -157,7 +157,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.clear
 import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.create
-import mahjongtournamentsuite.adminapp.generated.resources.done
 import mahjongtournamentsuite.adminapp.generated.resources.edit
 import mahjongtournamentsuite.adminapp.generated.resources.edit_player
 import mahjongtournamentsuite.adminapp.generated.resources.ema_number
@@ -205,7 +204,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
@@ -921,7 +919,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
             AlertDialog(
                 modifier = Modifier.appFocusGroup(),
                 onDismissRequest = { showFiltersDialog = false },
-                title = { MtsDialogTitle(stringResource(Res.string.filters)) },
+                // The cross of the title closes it, with no Done button (Ernesto, 2026-12-15).
+                title = { ClosableDialogTitle(stringResource(Res.string.filters), onClose = { showFiltersDialog = false }) },
                 text = {
                     val filtersScrollState = rememberScrollState()
                     Column(
@@ -935,7 +934,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                             shownCountryOptions.forEach { countryRow(it) }
                         }
                         MtsDialogScrollButtons {
-                            Button(onClick = { showFiltersDialog = false }) { ButtonText(stringResource(Res.string.done)) }
                             TextButton(
                                 onClick = {
                                     selectedCountryCodes = emptySet()

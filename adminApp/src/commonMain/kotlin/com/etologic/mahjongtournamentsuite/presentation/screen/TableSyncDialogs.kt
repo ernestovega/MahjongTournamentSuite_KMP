@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.PaddingValues
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryDialogChoice
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
@@ -26,14 +27,16 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -53,7 +56,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.enter_these_values_ag
 import mahjongtournamentsuite.adminapp.generated.resources.activity_hand
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_save
 import mahjongtournamentsuite.adminapp.generated.resources.lost_change_line
-import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table_confirm_title
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table_keeps_items
@@ -98,12 +100,20 @@ internal fun TableUpdatesDialog(
             textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(if (notices.size == 1) Res.string.table_updated else Res.string.tables_updated)) },
+            // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
+            title = {
+                ClosableDialogTitle(
+                    stringResource(if (notices.size == 1) Res.string.table_updated else Res.string.tables_updated),
+                    onClose = onDismiss,
+                    focusRequester = okFocusRequester,
+                )
+            },
             text = {
                 ScrollableColumnWithScrollbar(
                     inDialog = true,
                     state = scrollState,
                     modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                    contentPadding = PaddingValues(bottom = MtsDialogPadding),
                 ) {
                     // One block for each table: where, in a small title; what happened; and the values to type again in a card.
                     notices.forEachIndexed { index, notice ->
@@ -130,11 +140,7 @@ internal fun TableUpdatesDialog(
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(onClick = onDismiss, focusRequester = okFocusRequester) { ButtonText(stringResource(Res.string.ok)) }
-                }
-            },
+            confirmButton = NoDialogButtons,
         )
     }
 }

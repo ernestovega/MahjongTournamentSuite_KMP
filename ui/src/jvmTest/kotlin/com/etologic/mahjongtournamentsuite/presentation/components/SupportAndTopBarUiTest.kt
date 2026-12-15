@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -66,7 +67,7 @@ class SupportAndTopBarUiTest {
         showSupport(email = "", answer = AppResult.Success(Unit))
         send()
         onNodeWithText("Enter your email, so we can answer you.").assertIsDisplayed()
-        onNodeWithText("OK", ignoreCase = true).performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         field("Email").performTextInput("ana@example.test")
         mainClock.advanceTimeBy(700)
         send()
@@ -80,7 +81,7 @@ class SupportAndTopBarUiTest {
         field("Message").performTextInput("Hello")
         send()
         onNodeWithText("Message sent. We will answer you by email as soon as we can.").assertIsDisplayed()
-        onNodeWithText("OK", ignoreCase = true).performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         assertEquals("player", sent.single().app)
         assertEquals(listOf("back"), events)
     }
@@ -91,7 +92,7 @@ class SupportAndTopBarUiTest {
         field("Message").performTextInput("Hello")
         send()
         assertEquals(1, sent.size)
-        onNodeWithText("OK", ignoreCase = true).assertIsDisplayed()
+        onNodeWithTag(DIALOG_CLOSE_TAG).assertIsDisplayed()
     }
 
     @Test

@@ -1,5 +1,8 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +41,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.delete_selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.dialog_done_title
-import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.password_resets_confirm_text
 import mahjongtournamentsuite.adminapp.generated.resources.password_resets_confirm_title
 import mahjongtournamentsuite.adminapp.generated.resources.password_resets_partial_title
@@ -162,10 +164,11 @@ internal fun PasswordResetsResultDialog(results: List<PasswordResetResult>, user
             textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.password_resets_partial_title)) },
+            // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.password_resets_partial_title), onClose = onDismiss) },
             text = {
                 // One section for each outcome that happened: its title, its count and its accounts. One that failed shows why.
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (sent.isNotEmpty()) {
                         PlayerLinesSection(
                             Icons.Filled.Email,
@@ -185,11 +188,7 @@ internal fun PasswordResetsResultDialog(results: List<PasswordResetResult>, user
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(onClick = onDismiss) { ButtonText(stringResource(Res.string.ok)) }
-                }
-            },
+            confirmButton = NoDialogButtons,
         )
     }
 }

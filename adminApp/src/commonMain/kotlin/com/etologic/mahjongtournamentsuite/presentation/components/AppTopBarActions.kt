@@ -32,7 +32,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.export_players
 import mahjongtournamentsuite.adminapp.generated.resources.import_locked_text
 import mahjongtournamentsuite.adminapp.generated.resources.import_locked_title
 import mahjongtournamentsuite.adminapp.generated.resources.import_players
-import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.organizations_button
 import mahjongtournamentsuite.adminapp.generated.resources.pc_top_bar
 import mahjongtournamentsuite.adminapp.generated.resources.players
@@ -44,7 +43,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.top_bar_ema_players
 import mahjongtournamentsuite.adminapp.generated.resources.top_bar_id_cards
 import mahjongtournamentsuite.adminapp.generated.resources.top_bar_id_list
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 
 @Composable
 fun AppTopBarActions(
@@ -83,13 +81,10 @@ fun AppTopBarActions(
             AlertDialog(
                 modifier = Modifier.appFocusGroup(),
                 onDismissRequest = { lockedInfoOpen = false },
-                title = { MtsDialogTitle(stringResource(Res.string.import_locked_title)) },
+                // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
+                title = { ClosableDialogTitle(stringResource(Res.string.import_locked_title), onClose = { lockedInfoOpen = false }) },
                 text = { MtsDialogText(stringResource(Res.string.import_locked_text)) },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(onClick = { lockedInfoOpen = false }) { ButtonText(stringResource(Res.string.ok)) }
-                    }
-                },
+                confirmButton = NoDialogButtons,
             )
         }
     }
