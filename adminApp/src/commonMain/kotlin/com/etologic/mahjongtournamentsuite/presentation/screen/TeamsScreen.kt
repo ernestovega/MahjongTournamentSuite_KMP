@@ -426,10 +426,10 @@ fun TeamsScreen(
                                 Spacer(Modifier.width(96.dp))
                             }
                         }
-                        // A team row is as tall as its players, with its name in the middle: sm more over the line keeps
-                        // it in the middle of the titles and the first name (Ernesto, 14-dic-2026).
+                        // The first row starts with its id and name close to its top: xxs more over the line keeps it in the
+                        // middle of the titles and the first row (Ernesto, 14-dic-2026: always symmetric).
                         // A phone has no titles: the search box above ends at its border, so no more room over the line.
-                        DataTableDivider(Modifier.padding(top = if (compact) 0.dp else MtsTheme.spacing.sm))
+                        DataTableDivider(Modifier.padding(top = if (compact) 0.dp else MtsTheme.spacing.xxs))
                         LazyColumnWithScrollbar(
                             state = listState,
                             // The list reaches the edges of the window, so its shadows take the whole width; the margins go inside.
