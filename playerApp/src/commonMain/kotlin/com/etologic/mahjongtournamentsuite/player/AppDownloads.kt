@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppPlatform
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppsAction
@@ -344,14 +349,19 @@ private fun AppPlatform.options(version: String?, macIntelUrl: String?): List<Ap
 
 /** The big button of an app at the top: filled, or a disabled "Coming soon". */
 @Composable
-private fun FeaturedButton(option: AppOption, onOpen: (String) -> Unit, modifier: Modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp)) {
+private fun FeaturedButton(
+    option: AppOption,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+) {
     val url = option.url
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         AppVersion(option)
         if (url == null) {
             ComingSoon()
         } else {
-            DebouncedButton(onClick = { onOpen(url) }, modifier = modifier) { ButtonText(option.buttonText) }
+            DebouncedButton(onClick = { onOpen(url) }, modifier = modifier, contentPadding = contentPadding) { ButtonText(option.buttonText) }
         }
     }
 }
@@ -434,17 +444,86 @@ private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntel
                 }
             }
         }
-        options.forEach { option ->
-            if (options.size > 1) {
-                Text(option.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (options.size > 1 && LocalAppsInTwoColumns.current) {
+            // The Macs side by side, each line over its own button (Ernesto, 15-dic-2026: the whole notice fits without a
+            // scroll on a computer). The buttons at the same height, also when only one of them has a version over it.
+            // A button whose text does not fit in half the row (a long language) puts them one under the other.
+            HalvesOrStack(Modifier.fillMaxWidth(), spacing = MtsTheme.spacing.md) {
+                options.forEach { option ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        OptionDetail(option, Modifier.padding(bottom = MtsTheme.spacing.sm))
+                        // Less padding at the sides than a lone button, so "Download" fits side by side on a phone.
+                        FeaturedButton(
+                            option,
+                            onOpen,
+                            Modifier.fillMaxWidth(),
+                            PaddingValues(horizontal = MtsTheme.spacing.sm, vertical = ButtonDefaults.ContentPadding.calculateTopPadding()),
+                        )
+                    }
+                }
             }
-            FeaturedButton(option, onOpen, Modifier.widthIn(min = 220.dp))
+        } else {
+            options.forEach { option ->
+                if (options.size > 1) OptionDetail(option)
+                FeaturedButton(option, onOpen, Modifier.widthIn(min = 220.dp))
+            }
         }
     }
 }
 
+/**
+ * Its children side by side, each the same share of the width and their bottoms in line, while each fits whole in its
+ * share; one under the other, as wide as the row, when one does not.
+ */
+@Composable
+private fun HalvesOrStack(modifier: Modifier, spacing: Dp, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val width = constraints.maxWidth
+        val share = (width - gap * (measurables.size - 1)) / measurables.size.coerceAtLeast(1)
+        val side = constraints.hasBoundedWidth && measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= share }
+        if (side) {
+            val placeables = measurables.map { it.measure(Constraints.fixedWidth(share)) }
+            val height = placeables.maxOf { it.height }
+            layout(width, height) {
+                placeables.forEachIndexed { index, placeable -> placeable.place(index * (share + gap), height - placeable.height) }
+            }
+        } else {
+            val placeables = measurables.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
+            layout(width, placeables.sumOf { it.height } + gap * (placeables.size - 1)) {
+                var y = 0
+                placeables.forEach { placeable ->
+                    placeable.place(0, y)
+                    y += placeable.height + gap
+                }
+            }
+        }
+    }
+}
+
+/** The line that says which download of an app it is, such as Apple Silicon or Intel, over its button. */
+@Composable
+private fun OptionDetail(option: AppOption, modifier: Modifier = Modifier) {
+    Text(
+        option.detail,
+        modifier = modifier,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
 /** True inside the notice of the apps: [FeaturedApp] takes less height there. */
 private val LocalCompactApps = staticCompositionLocalOf { false }
+
+/**
+ * True when the notice of the apps puts them two per row ([AppTileGrid]) and the Macs side by side: its width has room
+ * for two at the size of the text ([TWO_COLUMNS_MIN_WIDTH] each). A phone at 100 % and a computer up to 200 % have it.
+ */
+private val LocalAppsInTwoColumns = staticCompositionLocalOf { false }
+
+/** The width of one column of [LocalAppsInTwoColumns] at 100 %, which grows with the text. */
+private val TWO_COLUMNS_MIN_WIDTH = 120.dp
 
 /**
  * One download of the other apps as a long button across the row (Ernesto, 30-nov-2026): the icon at a side of the
@@ -512,9 +591,16 @@ private fun AppTile(
     }
 }
 
-/** The other apps, one button per row. The two Macs share theirs (Ernesto, 1-dec-2026). */
+/**
+ * The other apps, one button per row. The two Macs share theirs (Ernesto, 1-dec-2026). In the notice of the apps they go
+ * two per row ([AppTileGrid]), so it fits without a scroll (Ernesto, 15-dic-2026).
+ */
 @Composable
 private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
+    if (LocalCompactApps.current && LocalAppsInTwoColumns.current) {
+        AppTileGrid(platforms, versions, macIntelUrl, onOpen)
+        return
+    }
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
@@ -534,6 +620,51 @@ private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, St
             }
         }
     }
+}
+
+/**
+ * The other apps of the notice two per row, as the two Macs: half a row each, in their order. The Macs keep their row
+ * together; an app left alone at the end takes the whole row. Without room for two they go one per row ([AppTiles]).
+ */
+@Composable
+private fun AppTileGrid(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
+    val rows = appTileRows(platforms.map { platform -> platform.options(versions[platform], macIntelUrl).map { platform to it } })
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+    ) {
+        rows.forEach { row ->
+            if (row.size == 1) {
+                AppTile(row[0].first, row[0].second, onOpen)
+            } else {
+                // The buttons at the same height, also when only one of them has a version over it.
+                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md), verticalAlignment = Alignment.Bottom) {
+                    row.forEach { (platform, option) -> AppTile(platform, option, onOpen, Modifier.weight(1f), narrow = true) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The rows of [AppTileGrid]: the downloads of an app with more than one (the Macs) share a row; the others pair up in
+ * their order, and the last one alone takes a row.
+ */
+internal fun <T> appTileRows(apps: List<List<T>>): List<List<T>> {
+    val rows = mutableListOf<List<T>>()
+    var waiting: T? = null
+    apps.forEach { downloads ->
+        when {
+            downloads.size > 1 -> downloads.chunked(2).forEach { rows += it }
+            waiting == null -> waiting = downloads.firstOrNull()
+            else -> {
+                rows += listOf(waiting, downloads.first())
+                waiting = null
+            }
+        }
+    }
+    waiting?.let { rows += listOf(it) }
+    return rows
 }
 
 /**
@@ -561,7 +692,8 @@ internal fun AppList(
     }
     val apps = LocalWebApps.current
     LaunchedEffect(apps) { apps?.loadVersionsOnce() }
-    val versions = apps?.versions.orEmpty()
+    // In the notice the versions go once under its title ([AppVersionsUnderTitle]), not over every button (Ernesto, 15-dic-2026).
+    val versions = if (LocalCompactApps.current) emptyMap() else apps?.versions.orEmpty()
     Column {
         if (device != null) {
             FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
@@ -569,19 +701,34 @@ internal fun AppList(
             // The same space above and below the line, as the eye sees it (Ernesto, 14-dic-2026: a bit more above).
             // Measured on the screenshots (SeparatorAudit): on the page the button above ends with its fill and the first
             // tile under starts with its version, a text with room over its letters, so the line gets xs more above; in
-            // the notice the button keeps an empty band under its fill and the first tile starts with its border, so xs
-            // more below.
+            // the notice the button keeps an empty band under its fill, so the line gets xs more below when the first
+            // tile under starts with its border, and lg on each side when it starts with its version.
             val compact = LocalCompactApps.current
+            val versionUnder = firstTilesHaveVersion(device, versions, macIntelUrl, twoPerRow = compact && LocalAppsInTwoColumns.current)
             MtsSectionDivider(
                 Modifier.padding(
                     top = MtsTheme.spacing.lg + if (compact) 0.dp else MtsTheme.spacing.xs,
-                    bottom = MtsTheme.spacing.lg + if (compact) MtsTheme.spacing.xs else 0.dp,
+                    bottom = MtsTheme.spacing.lg + if (compact && !versionUnder) MtsTheme.spacing.xs else 0.dp,
                 ),
             )
         }
         val openOther = open(TelemetryAppsSpot.OTHER)
         AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther)
     }
+}
+
+/**
+ * True when a tile of the first row under the line has its version over it: the row starts with that text, not with the
+ * border of a tile. [twoPerRow] follows [AppTileGrid]; one per row, the first download of the first app.
+ */
+internal fun firstTilesHaveVersion(device: AppPlatform?, versions: Map<AppPlatform, String>, macIntelUrl: String?, twoPerRow: Boolean): Boolean {
+    val others = appsInOrder(device).filter { it != device }.map { platform ->
+        val version = versions[platform] != null
+        val urls = if (platform == AppPlatform.MACOS) listOf(AppDownloads.url(platform), macIntelUrl) else listOf(AppDownloads.url(platform))
+        urls.map { version && it != null }
+    }
+    val firstRow = if (twoPerRow) appTileRows(others).firstOrNull() else others.firstOrNull()?.take(1)
+    return firstRow.orEmpty().any { it }
 }
 
 /**
@@ -640,6 +787,36 @@ fun AppsNotice() {
 }
 
 /**
+ * The published versions under the title of the notice of the apps, once and not over every button (Ernesto,
+ * 15-dic-2026): one line when every app has the same, else one line per version with the apps that have it, such as
+ * "Android 1.0.725" and "Mac, Windows, Linux 1.0.692". A tap copies the version. Nothing while they are not known.
+ */
+@Composable
+private fun AppVersionsUnderTitle(versions: Map<AppPlatform, String>) {
+    val groups = versionGroups(versions)
+    if (groups.isEmpty()) return
+    Column(Modifier.padding(top = MtsTheme.spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
+        groups.forEach { (version, platforms) ->
+            val text = if (groups.size == 1) {
+                stringResource(Res.string.apps_version, version)
+            } else {
+                platforms.map { it.title() }.joinToString(", ") + " " + version
+            }
+            CopyableText(
+                text = text,
+                value = version,
+                kind = CopiedValue.APP_VERSION,
+                style = MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.Center),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** The versions of [AppVersionsUnderTitle], each with its apps in the order of [AppPlatform]. */
+internal fun versionGroups(versions: Map<AppPlatform, String>): List<Pair<String, List<AppPlatform>>> = AppPlatform.entries.filter { versions[it] != null }.groupBy { versions.getValue(it) }.map { (version, platforms) -> version to platforms }
+
+/**
  * The dialog of [AppsNotice] and of [AppsDialog]. [onClose] gets true for "Don't show again". [requested] is true when
  * "Get the app" opened it: then it has only Close, without "Don't show again" or where to find the apps later.
  */
@@ -656,7 +833,12 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
     TrackedDialog(if (requested) "Apps" else "AppsNotice") {
         AlertDialog(
             onDismissRequest = { close(false) },
-            title = { MtsDialogTitle(stringResource(Res.string.apps_notice_title)) },
+            title = {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    MtsDialogTitle(stringResource(Res.string.apps_notice_title), Modifier.fillMaxWidth())
+                    AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
+                }
+            },
             text = {
                 ScrollableColumnWithScrollbar(
                     inDialog = true,
@@ -664,7 +846,10 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
                     modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp),
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
                 ) {
-                    CompositionLocalProvider(LocalCompactApps provides true) { AppList(device) }
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val twoColumns = maxWidth >= TWO_COLUMNS_MIN_WIDTH * 2 * LocalDensity.current.fontScale
+                        CompositionLocalProvider(LocalCompactApps provides true, LocalAppsInTwoColumns provides twoColumns) { AppList(device) }
+                    }
                     // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
                     // With only Close, the padding of the dialog goes under it, inside the scroll (Ernesto, 14-dic-2026: it
                     // touched the bottom edge); with "Don't show again", under the text that follows.

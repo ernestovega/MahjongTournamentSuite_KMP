@@ -29,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -134,7 +133,7 @@ fun StatCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // The color is opaque, so the edge of the tile does not show through the card.
-    val color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f).compositeOver(MaterialTheme.colorScheme.surface)
+    val color = MtsCardDefaults.statCardColor()
     Surface(
         // Inside another card a thin border shows its face (MtsCardDefaults.tileBorder).
         border = border ?: MtsCardDefaults.tileBorder(),
@@ -220,7 +219,7 @@ fun BigNumber(
     /** A small cell, for a few numbers under a name, such as the members of a team (Ernesto, 10-dic-2026). */
     small: Boolean = false,
 ) {
-    MtsCard(modifier, style = MtsCardStyle.Plain, containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)) {
+    MtsCard(modifier, style = MtsCardStyle.Plain, containerColor = MtsCardDefaults.subCardColor(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f))) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = if (small) MtsTheme.spacing.sm else 12.dp, vertical = if (small) MtsTheme.spacing.sm else 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

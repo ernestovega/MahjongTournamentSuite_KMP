@@ -27,10 +27,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -126,8 +128,35 @@ object MtsCardDefaults {
         MtsCardStyle.Inset -> MaterialTheme.colorScheme.surfaceContainerLow
         MtsCardStyle.Outlined -> MaterialTheme.colorScheme.surfaceContainerLowest
         MtsCardStyle.Plain -> MaterialTheme.colorScheme.surface
-        MtsCardStyle.Tile -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        MtsCardStyle.Tile -> subCardColor(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
     }
+
+    /**
+     * The face of a statistics card. In dark mode it is the color of a [MtsCardStyle.Raised] card, darker than the page,
+     * so the edge of its tile shows: with the grey of before, a hair darker than the page, the card hardly showed
+     * (Ernesto, 2026-12-15). Light mode keeps its grey.
+     */
+    @Composable
+    @ReadOnlyComposable
+    fun statCardColor(): Color = if (isDark()) {
+        containerColor(MtsCardStyle.Raised)
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f).compositeOver(MaterialTheme.colorScheme.surface)
+    }
+
+    /**
+     * A box inside a card (a figure with its label, a [MtsCardStyle.Tile]): [light] in light mode, and in dark mode a
+     * see-through black, darker than the card around it like the card is darker than the page (Ernesto, 2026-12-15).
+     */
+    @Composable
+    @ReadOnlyComposable
+    fun subCardColor(light: Color): Color = if (isDark()) Color.Black.copy(alpha = SubCardDarkAlpha) else light
+
+    private const val SubCardDarkAlpha = 0.25f
+
+    @Composable
+    @ReadOnlyComposable
+    private fun isDark(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
     /**
      * The border of a tile ([MtsCardStyle.Raised] or a statistics card): none on the page, and the thin border of

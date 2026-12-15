@@ -32,6 +32,7 @@ import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 private inline fun <reified T : Any> answering(crossinline answer: (name: String) -> Any?): T = Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { proxy, method, args ->
     when (method.name) {
@@ -139,6 +140,17 @@ class TeamStatisticsTabUiTest {
 
         onNode(hasText("Player 2") and hasText("Win rate", substring = true)).performScrollTo().performClick()
         assertEquals(listOf(2), opened)
+    })
+
+    @Test
+    fun byRoundGoesUnderPlacesAndThereAreNoBestRivals() = show({
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Members")).fetchSemanticsNodes().isNotEmpty() }
+        // By round goes under Places, like in the stats of a player; a team has no Best rivals (Ernesto, 15-dic-2026).
+        val places = onNodeWithText("Places").fetchSemanticsNode().positionInRoot
+        val byRound = onNodeWithText("By round").fetchSemanticsNode().positionInRoot
+        // On a wide window the cards share columns: there By round comes next, at the top of the shortest column.
+        assertTrue(byRound.y > places.y || byRound.x > places.x, "By round comes after Places: $places vs $byRound")
+        onNodeWithText("Best Rivals").assertDoesNotExist()
     })
 
     @Test

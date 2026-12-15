@@ -1,15 +1,28 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import java.io.File
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -56,5 +69,34 @@ class PlayerRoundsStripTextScaleUiTest {
         assertTrue(playerRoundsStripWidth(7, fontScale = 2f) > playerRoundsStripWidth(7))
         // A text smaller than normal keeps the cells at their size.
         assertTrue(playerRoundsStripWidth(7, fontScale = 0.85f) == playerRoundsStripWidth(7))
+    }
+
+    /**
+     * A long tournament in a narrow row: the round in play is the last cell in view, the rounds played show on its
+     * left and the rounds to play wait on the right (Ernesto, 15-dic-2026).
+     */
+    @Test
+    fun theRoundInPlayIsTheLastCellInView() = runDesktopComposeUiTest(width = 320, height = 120) {
+        setContent {
+            MtsTheme(useDarkTheme = true) {
+                Surface(Modifier.fillMaxSize()) {
+                    Box(Modifier.padding(16.dp).width(288.dp)) {
+                        PlayerRoundsStrip(
+                            rounds = (1..14).toList(),
+                            roundTables = (1..14).map { PlayerRoundTable(roundId = it, tableId = 10 + it, state = if (it < 8) RoundTableState.DONE else RoundTableState.PENDING) },
+                            currentRound = 8,
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        System.getenv("MTS_SCREENSHOT_DIR")?.let { dir ->
+            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(dir, "players-strip-round-in-play-at-end.png"))
+        }
+        val cells = onNodeWithTag(PlayerRoundTablesTag).onChildren()
+        cells[7].assertIsDisplayed()
+        cells[0].assertIsNotDisplayed()
+        cells[9].assertIsNotDisplayed()
     }
 }
