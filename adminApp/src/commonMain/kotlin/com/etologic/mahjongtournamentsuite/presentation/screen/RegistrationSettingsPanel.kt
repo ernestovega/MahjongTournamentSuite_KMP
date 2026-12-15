@@ -317,12 +317,15 @@ private fun SettingRow(label: String, actions: @Composable () -> Unit, value: @C
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
     }
     if (LocalCompactLayout.current) {
-        Column(Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.xs)) {
+        // The title shares its line with the button, so it starts in the middle of the button's touch area, well
+        // under the line above: the room under the value matches it (Ernesto, 14-dic-2026: separators always
+        // symmetric).
+        Column(Modifier.fillMaxWidth().padding(bottom = MtsTheme.spacing.xs)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                 title(Modifier.weight(1f))
                 actions()
             }
-            Column(Modifier.fillMaxWidth().padding(bottom = MtsTheme.spacing.xs)) { value() }
+            Column(Modifier.fillMaxWidth().padding(bottom = MtsTheme.spacing.sm)) { value() }
         }
     } else {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {

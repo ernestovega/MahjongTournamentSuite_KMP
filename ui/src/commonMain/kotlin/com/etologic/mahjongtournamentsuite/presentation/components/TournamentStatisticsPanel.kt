@@ -292,7 +292,9 @@ private fun TournamentHandsCard(
                 },
             )
         }
-        MtsSectionDivider(Modifier.padding(vertical = 8.dp))
+        // The legend above ends in its own empty band: xs over the line and sm under it keep it in the middle of
+        // the legend and the boxes of the numbers (Ernesto, 14-dic-2026: always symmetric).
+        MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.xs, bottom = MtsTheme.spacing.sm))
         StatGrid(Modifier.fillMaxWidth()) {
             BigNumber(stringResource(Res.string.stat_average_hands_per_table), statistics.averageHandsPerTable.decimal())
             BigNumber(stringResource(Res.string.stat_average_winning_hand), statistics.averageHandScore.decimal())

@@ -21,7 +21,6 @@ components/statistics-comparison-tournaments/narrow-light-de: "Portugal" | "Letz
 components/statistics-comparison-tournaments/narrow-light-fr: "Portugal" | "Dernier tournoi" (separator not centred)
 components/statistics-comparison-tournaments/narrow-light-it: "Portogallo" | "Ultimo torneo" (separator not centred)
 components/statistics-comparison-tournaments/narrow-light-nl: "Portugal" | "Laatste toernooi" (separator not centred)
-components/statistics-comparison-tournaments/narrow-light-ru: "Португалия" | "Последний турнир" (separator not centred)
 components/statistics-comparison-tournaments/narrow-light-sv: "Portugal" | "Senaste turnering" (separator not centred)
 components/statistics-comparison-tournaments/phone-dark: "Portugal" | "Last tournament" (separator not centred)
 components/statistics-comparison-tournaments/phone-light-font200: "Tournaments" (word broken)

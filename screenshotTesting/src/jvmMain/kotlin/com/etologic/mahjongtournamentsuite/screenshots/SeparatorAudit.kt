@@ -106,9 +106,9 @@ private fun differs(a: Int, b: Int): Boolean {
 
 /**
  * A difference of colour that the eye sees as something drawn: text, an icon, a border, a filled row, also the faint
- * box of a number in a statistics card when it is not too faint.
+ * box of a number in a statistics card.
  */
-private const val COLOR_STEP = 18
+private const val COLOR_STEP = 12
 
 /**
  * Space within this of the other side counts as the same: rounding and the shape of the letters. Ernesto saw 6 dp of
