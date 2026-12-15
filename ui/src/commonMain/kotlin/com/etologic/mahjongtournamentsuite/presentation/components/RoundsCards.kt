@@ -162,33 +162,37 @@ private fun SkillCharts(
     endAt: Int = names.lastIndex,
 ) {
     val color = MaterialTheme.colorScheme.primary
-    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+    // Each title sits right over its chart, and the charts keep a wider gap between them, so a title reads with its own
+    // chart and not with the one above (Ernesto, 15-dic-2026).
+    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
         lines.forEachIndexed { index, (title, cumulative, single) ->
             val total = names.indices.map(cumulative)
             val alone = names.indices.map(single)
             val top = (total + alone).filterNotNull().maxOrNull() ?: 1.0
             val shown = total.getOrNull(selected)
-            Row(Modifier.fillMaxWidth()) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    // The note goes once, in the info icon of the first chart (Ernesto, 14-dic-2026: no explanatory text on screen).
-                    if (note && index == 0) InfoTip(stringResource(Res.string.rounds_cumulative_note), Modifier.padding(start = 4.dp))
+            Column {
+                Row(Modifier.fillMaxWidth()) {
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // The note goes once, in the info icon of the first chart (Ernesto, 14-dic-2026: no explanatory text on screen).
+                        if (note && index == 0) InfoTip(stringResource(Res.string.rounds_cumulative_note), Modifier.padding(start = 4.dp))
+                    }
+                    Text(shown?.let(formats[index]) ?: "—", style = MaterialTheme.typography.labelLarge.inTextFont().emphasized())
                 }
-                Text(shown?.let(formats[index]) ?: "—", style = MaterialTheme.typography.labelLarge.inTextFont().emphasized())
+                RoundLineChart(
+                    names = names,
+                    series = listOf(LineSeries(total, color), LineSeries(alone, color.copy(alpha = 0.4f), dotsOnly = true)),
+                    minValue = minValues[index],
+                    maxValue = max(top * 1.15, minValues[index] + 0.01),
+                    selected = selected,
+                    onSelect = onSelect,
+                    format = formats[index],
+                    height = 110.dp,
+                    allValues = true,
+                    tooltip = tooltips?.invoke(index),
+                    endAt = endAt,
+                )
             }
-            RoundLineChart(
-                names = names,
-                series = listOf(LineSeries(total, color), LineSeries(alone, color.copy(alpha = 0.4f), dotsOnly = true)),
-                minValue = minValues[index],
-                maxValue = max(top * 1.15, minValues[index] + 0.01),
-                selected = selected,
-                onSelect = onSelect,
-                format = formats[index],
-                height = 110.dp,
-                allValues = true,
-                tooltip = tooltips?.invoke(index),
-                endAt = endAt,
-            )
         }
     }
 }
