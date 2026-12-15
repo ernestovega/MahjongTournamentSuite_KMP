@@ -462,7 +462,7 @@ private fun TableChipsRow(
                     }
                     TableChip(
                         label = "${table.tableId}",
-                        status = editor?.completionStatus ?: tableCompletionStatus(table),
+                        status = (editor?.completionStatus ?: tableCompletionStatus(table)).shownFor(closed = editor?.isCompleted ?: table.isCompleted),
                         hasUnsavedChanges = editor?.hasUnsavedChanges == true,
                         selected = table.tableId == selectedTableId,
                         // A table that is not loaded yet stays disabled until its data arrives.

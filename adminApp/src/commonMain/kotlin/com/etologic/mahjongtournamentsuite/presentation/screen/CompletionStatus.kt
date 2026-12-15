@@ -13,10 +13,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.presentation.components.HintTooltip
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.completed
+import mahjongtournamentsuite.adminapp.generated.resources.icon_status_closed_incomplete
 import mahjongtournamentsuite.adminapp.generated.resources.icon_status_completed
 import mahjongtournamentsuite.adminapp.generated.resources.icon_status_empty
 import mahjongtournamentsuite.adminapp.generated.resources.icon_status_in_progress
 import mahjongtournamentsuite.adminapp.generated.resources.icon_status_manual
+import mahjongtournamentsuite.adminapp.generated.resources.status_closed_incomplete
 import mahjongtournamentsuite.adminapp.generated.resources.status_empty
 import mahjongtournamentsuite.adminapp.generated.resources.status_incomplete
 import mahjongtournamentsuite.adminapp.generated.resources.status_partial
@@ -33,7 +35,16 @@ internal enum class CompletionStatus(
     InProgress(Res.string.status_incomplete, Res.string.status_incomplete, Res.drawable.icon_status_in_progress),
     Manual(Res.string.status_partial, Res.string.status_partial, Res.drawable.icon_status_manual),
     Completed(Res.string.completed, Res.string.completed, Res.drawable.icon_status_completed),
+
+    /**
+     * Closed but without complete results: a padlock (Ernesto, 15-dic-2026). Only shown, never a status of the data:
+     * the green check stays for complete results, and a closed table without them no longer looks like an empty one.
+     */
+    ClosedIncomplete(Res.string.status_closed_incomplete, Res.string.status_closed_incomplete, Res.drawable.icon_status_closed_incomplete),
 }
+
+/** The status to show for a table: an empty or incomplete table that is closed shows the padlock. */
+internal fun CompletionStatus.shownFor(closed: Boolean): CompletionStatus = if (closed && (this == CompletionStatus.Empty || this == CompletionStatus.InProgress)) CompletionStatus.ClosedIncomplete else this
 
 /** Status icon with a hover and click tooltip. An empty status shows no icon. */
 @Composable
@@ -74,6 +85,8 @@ internal fun roundCompletionStatus(tables: List<TournamentTable>): CompletionSta
     return when {
         statuses.all { it in finished } ->
             if (CompletionStatus.Manual in statuses) CompletionStatus.Manual else CompletionStatus.Completed
+        // Every table closed, some without results: the padlock, not the hourglass of a round in play.
+        tables.all { it.isCompleted } -> CompletionStatus.ClosedIncomplete
         statuses.any { it != CompletionStatus.Empty } -> CompletionStatus.InProgress
         else -> CompletionStatus.Empty
     }
