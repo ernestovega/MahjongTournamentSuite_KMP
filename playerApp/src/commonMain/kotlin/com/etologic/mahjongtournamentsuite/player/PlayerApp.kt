@@ -37,8 +37,10 @@ import com.etologic.mahjongtournamentsuite.presentation.di.AppKoin
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
 import com.etologic.mahjongtournamentsuite.presentation.language.ProvideAppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.navigation.BrowserHistory
+import com.etologic.mahjongtournamentsuite.presentation.navigation.LocalNewTabOpener
 import com.etologic.mahjongtournamentsuite.presentation.navigation.SuiteAppHandoffEffect
 import com.etologic.mahjongtournamentsuite.presentation.navigation.holdsList
+import com.etologic.mahjongtournamentsuite.presentation.navigation.rememberNewTabOpener
 import com.etologic.mahjongtournamentsuite.presentation.navigation.showTournamentOverList
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
@@ -214,9 +216,16 @@ private fun PlayerNavigation(
         navController.currentBackStack.collect { routePersistence.save(it) }
     }
 
+    // On the web the wheel or Ctrl+click on a control that opens a screen opens it in a new tab of the browser.
+    val textWith = remember(routePersistence) { routePersistence?.let { it::textWith } }
+    val newTabOpener = rememberNewTabOpener(SuiteApp.PLAYER, navController, textWith)
+
     Box(Modifier.fillMaxSize()) {
         // While the button "Go to my table" shows over every screen, the lists end above it, so it covers no row.
-        CompositionLocalProvider(LocalFabClearance provides if (MyTableButtonState.shown) FabClearance else 0.dp) {
+        CompositionLocalProvider(
+            LocalFabClearance provides if (MyTableButtonState.shown) FabClearance else 0.dp,
+            LocalNewTabOpener provides newTabOpener,
+        ) {
             PlayerNavHost(navController, openTournamentId, restoredRoutes, openSignIn, openSupport, openRegistration, openApps)
         }
         // On the web the back and forward of the browser move through the screens like the back of the app.

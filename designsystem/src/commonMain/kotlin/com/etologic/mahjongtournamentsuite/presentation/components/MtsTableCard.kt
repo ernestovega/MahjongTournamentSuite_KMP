@@ -20,6 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 
 /** The values of [MtsTableCard], in one place. */
@@ -35,7 +37,8 @@ object MtsTableCardDefaults {
  * A mahjong table seen from above: a felt ([com.etologic.mahjongtournamentsuite.presentation.theme.MtsColors.tableFelt])
  * with a wooden rim and two legs under it (Ernesto, 2026-12-12). The players on it go as small tiles
  * ([tileEdge] with `small`, back `tableTileBack`). The whole table opens it with [onClick]. White text reads on the felt
- * in both themes.
+ * in both themes. An [com.etologic.mahjongtournamentsuite.presentation.navigation.OpenScreen] click also opens its
+ * screen in a new tab of the browser.
  */
 @Composable
 fun MtsTableCard(
@@ -47,7 +50,7 @@ fun MtsTableCard(
     val outer = MaterialTheme.shapes.large
     val inner = MaterialTheme.shapes.medium
     Column(modifier) {
-        Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = outer, color = colors.tableWood, contentColor = Color.White) {
+        Surface(onClick = onClick, modifier = Modifier.fillMaxWidth().opensInNewTab(onClick.screenRoute), shape = outer, color = colors.tableWood, contentColor = Color.White) {
             Column(
                 Modifier
                     .padding(MtsTableCardDefaults.RimWidth)

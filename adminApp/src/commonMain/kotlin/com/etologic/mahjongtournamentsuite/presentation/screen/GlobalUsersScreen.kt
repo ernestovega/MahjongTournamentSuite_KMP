@@ -63,6 +63,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -452,7 +453,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null,
             }
         },
         actions = if (access?.has(Permission.PERMISSIONS_MANAGE) == true) {
-            { AppTopBarActions(onRoles = { navController.navigate(RolesRoute) }) }
+            { AppTopBarActions(onRoles = navController.opening(RolesRoute)) }
         } else {
             null
         },

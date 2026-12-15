@@ -133,6 +133,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusI
 import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusOnOpen
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.toTournamentColorOrNull
+import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenScreen
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.leaveAdminForPlayerApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
@@ -284,6 +287,9 @@ fun TournamentsScreen(
         }
         isRefreshing = false
     }
+
+    // The screen that a tournament opens in a new tab of the browser (wheel or Ctrl+click), as a page refresh keeps it.
+    fun newTabRoute(tournament: Tournament): Any = if (tournament.drawPending) RegistrationsRoute(tournamentId = tournament.id) else TournamentRoute(tournamentId = tournament.id)
 
     fun openTournament(tournament: Tournament) {
         // Before its draw a tournament with registrations has no players: it opens on its registrations.
@@ -448,7 +454,7 @@ fun TournamentsScreen(
         leadingActions = {
             AppTopBarLeadingActions(
                 onAppUsers = if (adminStatus?.canManageUsers == true) {
-                    {
+                    OpenScreen(UsersRoute()) {
                         lastFocusedControl = "users"
                         navController.navigate(UsersRoute())
                     }
@@ -457,9 +463,9 @@ fun TournamentsScreen(
                 },
                 devMenu = if (adminStatus?.canUseDevMenu == true) {
                     DevMenuActions(
-                        onActivity = { navController.navigate(ActivityRoute()) },
-                        onAppErrors = { navController.navigate(ErrorsRoute) },
-                        onDesignSystem = { navController.navigate(DesignSystemRoute) },
+                        onActivity = navController.opening(ActivityRoute()),
+                        onAppErrors = navController.opening(ErrorsRoute),
+                        onDesignSystem = navController.opening(DesignSystemRoute),
                     )
                 } else {
                     null
@@ -471,16 +477,16 @@ fun TournamentsScreen(
         actions = {
             // A Timer without a tournament, for any use apart from a tournament. It changes no data.
             AppTopBarTimerAction(
-                onTimer = { if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute()) else openTimer(navController, tournamentId = null) },
+                onTimer = if (timerControlsInSeparateScreen) navController.opening(TimerControlRoute()) else ({ openTimer(navController, tournamentId = null) }),
                 label = if (timerControlsInSeparateScreen) stringResource(Res.string.timer_control_button) else null,
             )
             AppTopBarActions(
-                onOrganizations = { navController.navigate(OrganizationsRoute) },
-                onPlayerBase = {
+                onOrganizations = navController.opening(OrganizationsRoute),
+                onPlayerBase = OpenScreen(PlayerBaseRoute) {
                     lastFocusedControl = "player-base"
                     navController.navigate(PlayerBaseRoute)
                 },
-                onStatistics = { navController.navigate(StatisticsRoute(StatisticsScope.TOURNAMENT.name)) },
+                onStatistics = navController.opening(StatisticsRoute(StatisticsScope.TOURNAMENT.name)),
                 playerBaseFocusRequester = playerBaseFocusRequester,
             )
             // The works of other people the app uses, like the gong of the Timer (Ernesto, 2026-12-01).
@@ -550,6 +556,7 @@ fun TournamentsScreen(
                                 ListItemMotion {
                                     CompactTournamentCard(
                                         modifier = Modifier
+                                            .opensInNewTab(newTabRoute(tournament))
                                             .then(tournamentFocusRequesters.getOrNull(index)?.let { Modifier.focusRequester(it) } ?: Modifier)
                                             .onFocusChanged {
                                                 if (it.isFocused) lastFocusedTournamentId = tournament.id
@@ -634,6 +641,7 @@ fun TournamentsScreen(
                                                         Column(Modifier.padding(horizontal = sideMargin)) {
                                                             TournamentTableRow(
                                                                 modifier = Modifier
+                                                                    .opensInNewTab(newTabRoute(tournament))
                                                                     // The lazy item can compose before the requester list catches up with the tournaments list.
                                                                     .then(
                                                                         tournamentFocusRequesters.getOrNull(index)

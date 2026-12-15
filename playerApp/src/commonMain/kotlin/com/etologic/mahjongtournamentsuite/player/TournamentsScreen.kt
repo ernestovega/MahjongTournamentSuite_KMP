@@ -86,6 +86,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.cardHeadline
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -354,10 +357,9 @@ fun TournamentsScreen(navController: NavHostController) {
                                                     tournament,
                                                     standings[tournament.id],
                                                     mark = marks[tournament.id],
-                                                    onRegister = { navController.navigate(TournamentRoute(tournament.id, registrations = true)) },
-                                                ) {
-                                                    navController.navigate(TournamentRoute(tournament.id))
-                                                }
+                                                    onRegister = navController.opening(TournamentRoute(tournament.id, registrations = true)),
+                                                    onClick = navController.opening(TournamentRoute(tournament.id)),
+                                                )
                                             }
                                         }
                                     }
@@ -622,13 +624,13 @@ internal fun TournamentCard(
                         // Already registered: no button. The ribbon of the card says it (Ernesto, 21-nov).
                         if (showRegister && !bigLetters) {
                             // Narrow, so a long text goes to two lines instead of eating the line of the places (Ernesto, 29-nov).
-                            Button(onClick = onRegister, modifier = Modifier.widthIn(max = RegisterButtonMaxWidth).testTag("tournament-register")) {
+                            Button(onClick = onRegister, modifier = Modifier.widthIn(max = RegisterButtonMaxWidth).testTag("tournament-register").opensInNewTab(onRegister.screenRoute)) {
                                 ButtonText(stringResource(Res.string.preg_register), textAlign = TextAlign.Center)
                             }
                         }
                     }
                     if (showRegister && bigLetters) {
-                        Button(onClick = onRegister, modifier = Modifier.align(Alignment.End).testTag("tournament-register")) {
+                        Button(onClick = onRegister, modifier = Modifier.align(Alignment.End).testTag("tournament-register").opensInNewTab(onRegister.screenRoute)) {
                             ButtonText(stringResource(Res.string.preg_register), textAlign = TextAlign.Center)
                         }
                     }

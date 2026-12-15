@@ -66,6 +66,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
+import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
+import com.etologic.mahjongtournamentsuite.presentation.navigation.openingEach
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
@@ -286,9 +288,14 @@ internal fun TournamentPlayerScreen(navController: NavHostController, route: Tou
                             // One table at a time, chosen by its round (Ernesto, 15-dic-2026: not all of them in the scroll).
                             trailing = tables.takeIf { it.isNotEmpty() }?.let {
                                 { modifier ->
-                                    TablesByRoundCard(view, tables, key = "player-$slotId", highlight = { slotId }, modifier = modifier) { table ->
-                                        navController.navigate(TableRoute(route.tournamentId, table.roundId, table.tableId))
-                                    }
+                                    TablesByRoundCard(
+                                        view,
+                                        tables,
+                                        key = "player-$slotId",
+                                        highlight = { slotId },
+                                        modifier = modifier,
+                                        onOpen = navController.openingEach { table: PlayerTable -> TableRoute(route.tournamentId, table.roundId, table.tableId) },
+                                    )
                                 }
                             },
                             bottom = {
@@ -343,7 +350,7 @@ private fun TablesByRoundCard(
             modifier = Modifier.bleedHorizontally(MtsTheme.spacing.lg),
         )
         tables.filter { it.roundId == round }.sortedBy { it.tableId }.forEach { table ->
-            TableSummaryCard(view, table, highlightSlot = highlight(table), showRound = true) { onOpen(table) }
+            TableSummaryCard(view, table, highlightSlot = highlight(table), showRound = true, onClick = onOpen.forItem(table))
         }
     }
 }
@@ -388,7 +395,7 @@ internal fun TournamentTeamScreen(navController: NavHostController, route: Tourn
                     ranking = view.rankings.teams.firstOrNull { it.teamId == teamId },
                     places = remember(view, teamId) { view.rankingsByRound().placesOfTeam(teamId) },
                     teamCount = view.rankings.teams.size,
-                    onOpenPlayer = { navController.navigate(TournamentPlayerRoute(route.tournamentId, it)) },
+                    onOpenPlayer = navController.openingEach { slot: Int -> TournamentPlayerRoute(route.tournamentId, slot) },
                     onLoadingChange = { statisticsLoading = it },
                     bottom = {
                         if (tables.isNotEmpty()) {
@@ -399,9 +406,8 @@ internal fun TournamentTeamScreen(navController: NavHostController, route: Tourn
                                 key = "team-$teamId",
                                 highlight = { table -> table.playerSlots().firstOrNull { it in members } },
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { table ->
-                                navController.navigate(TableRoute(route.tournamentId, table.roundId, table.tableId))
-                            }
+                                onOpen = navController.openingEach { table: PlayerTable -> TableRoute(route.tournamentId, table.roundId, table.tableId) },
+                            )
                         }
                     },
                 )

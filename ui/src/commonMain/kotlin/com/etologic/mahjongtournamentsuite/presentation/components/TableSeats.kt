@@ -69,6 +69,8 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
 import com.etologic.mahjongtournamentsuite.domain.model.SeatDiffs
 import com.etologic.mahjongtournamentsuite.domain.model.calculateTableDiffs
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRouteFor
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -539,7 +541,7 @@ private fun SeatCardFrame(
 ) {
     val filled = filledWhenMine && seat.isMine
     val frameModifier = modifier.then(
-        if (seat.slotId != null) Modifier.clickable { onPlayerClick(seat.slotId) } else Modifier,
+        if (seat.slotId != null) Modifier.opensInNewTab(onPlayerClick.screenRouteFor(seat.slotId)).clickable { onPlayerClick(seat.slotId) } else Modifier,
     )
     if (filled) {
         MtsCard(frameModifier, containerColor = MaterialTheme.colorScheme.primaryContainer) { content() }
@@ -617,7 +619,7 @@ private fun PodiumPlace(
     Column(
         modifier
             .clip(MaterialTheme.shapes.medium)
-            .then(if (seat.slotId != null) Modifier.clickable { onPlayerClick(seat.slotId) } else Modifier),
+            .then(if (seat.slotId != null) Modifier.opensInNewTab(onPlayerClick.screenRouteFor(seat.slotId)).clickable { onPlayerClick(seat.slotId) } else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -703,7 +705,7 @@ private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit)
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .then(if (seat.isMine) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier)
-            .then(if (seat.slotId != null) Modifier.clickable { onPlayerClick(seat.slotId) } else Modifier)
+            .then(if (seat.slotId != null) Modifier.opensInNewTab(onPlayerClick.screenRouteFor(seat.slotId)).clickable { onPlayerClick(seat.slotId) } else Modifier)
             .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xs),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
     ) {

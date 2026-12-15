@@ -11,11 +11,14 @@ private external fun encodeURIComponent(value: String): String
  * app reads when it starts ([handoffFromUrl]) to open that tournament over the screens it had.
  */
 private fun SuiteApp.path(tournamentId: String?): String {
-    val base = when (this) {
-        SuiteApp.PLAYER -> "/"
-        SuiteApp.ADMIN -> "/admin/"
-    }
+    val base = appBasePath(this)
     return if (tournamentId == null) base else base + "?$OPEN_PARAMETER=" + encodeURIComponent(tournamentId)
+}
+
+/** The address where [app] lives on the site. */
+internal fun appBasePath(app: SuiteApp): String = when (app) {
+    SuiteApp.PLAYER -> "/"
+    SuiteApp.ADMIN -> "/admin/"
 }
 
 private const val OPEN_PARAMETER = "open"

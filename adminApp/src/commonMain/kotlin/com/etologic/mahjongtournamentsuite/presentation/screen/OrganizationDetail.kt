@@ -42,6 +42,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDiv
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
+import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -134,7 +135,7 @@ internal fun OrganizationDetailPage(
                 }
                 staff?.let { people ->
                     OrganizationSection(stringResource(Res.string.organization_section_admins), people.admins.size, stringResource(Res.string.organization_no_admins)) {
-                        people.admins.forEach { user -> PersonRow(user, lines = emptyList(), enabled = enabled, onClick = onOpenUser?.let { open -> { open(user) } }) }
+                        people.admins.forEach { user -> PersonRow(user, lines = emptyList(), enabled = enabled, onClick = onOpenUser?.forItem(user)) }
                     }
                     OrganizationSection(stringResource(Res.string.organization_section_editors), people.editors.size, stringResource(Res.string.organization_no_editors)) {
                         people.editors.forEach { editor ->
@@ -142,7 +143,7 @@ internal fun OrganizationDetailPage(
                                 user = editor.user,
                                 lines = editor.tournaments.map { it.tournamentName.ifBlank { it.tournamentId } },
                                 enabled = enabled,
-                                onClick = onOpenUser?.let { open -> { open(editor.user) } },
+                                onClick = onOpenUser?.forItem(editor.user),
                             )
                         }
                     }
@@ -154,7 +155,7 @@ internal fun OrganizationDetailPage(
                                 tournament = tournament,
                                 enabled = enabled && onOpenTournament != null,
                                 showEdit = false,
-                                onClick = { onOpenTournament?.invoke(tournament) },
+                                onClick = onOpenTournament?.forItem(tournament) ?: {},
                                 onEdit = {},
                             )
                         }

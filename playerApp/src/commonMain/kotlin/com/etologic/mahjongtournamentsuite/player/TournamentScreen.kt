@@ -93,6 +93,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.tileEdge
+import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
+import com.etologic.mahjongtournamentsuite.presentation.navigation.openingEach
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -122,12 +125,9 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     var tab by rememberPersistentInt("tournamentTab", -1)
 
     // A player or a team opens on its own screen, over the tournament. Back comes to the same tab, with the same scroll.
-    fun openPlayer(slot: Int) {
-        navController.navigate(TournamentPlayerRoute(tournamentId, slot))
-    }
-    fun openTeam(teamId: Int) {
-        navController.navigate(TournamentTeamRoute(tournamentId, teamId))
-    }
+    // On the web the wheel or Ctrl+click opens them in a new tab of the browser.
+    val openPlayer = navController.openingEach { slot: Int -> TournamentPlayerRoute(tournamentId, slot) }
+    val openTeam = navController.openingEach { teamId: Int -> TournamentTeamRoute(tournamentId, teamId) }
     // One row of four tabs at most (navigation review, 9-dic-2026): Me (a player of the tournament), Ranking, Tables and
     // Info. Before the draw, Info and the registrations.
     val inRegistration = view?.tournament?.inRegistration == true
@@ -221,17 +221,17 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                     .widthIn(max = TournamentColumnWidth).fillMaxWidth(),
                             ) {
                                 MessageDialog(message)
-                                val open: (PlayerTable) -> Unit = { navController.navigate(TableRoute(tournamentId, it.roundId, it.tableId)) }
+                                val open = navController.openingEach { table: PlayerTable -> TableRoute(tournamentId, table.roundId, table.tableId) }
                                 when (shownTab) {
                                     MainTab.ME -> MeTab(
                                         view = view,
                                         onOpenTable = open,
-                                        onOpenTeam = ::openTeam,
-                                        onOpenPlayer = ::openPlayer,
+                                        onOpenTeam = openTeam,
+                                        onOpenPlayer = openPlayer,
                                     )
                                     // All the tables, the round in play at the top. The own seat is green in its table.
                                     MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
-                                    MainTab.RANKING -> RankingTab(view, onPlayerClick = ::openPlayer, onTeamClick = ::openTeam)
+                                    MainTab.RANKING -> RankingTab(view, onPlayerClick = openPlayer, onTeamClick = openTeam)
                                     MainTab.PLAYERS -> RegistrationsTab(
                                         view.tournament,
                                         onSignIn = { navController.navigate(SignInRoute()) },
@@ -240,7 +240,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                     )
                                     else -> TournamentInfoTab(
                                         view,
-                                        onOpenStatistics = { navController.navigate(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)) },
+                                        onOpenStatistics = navController.opening(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)),
                                         onOpenRegistration = { request ->
                                             registrationRequest = request
                                             tab = MainTab.PLAYERS
@@ -375,7 +375,7 @@ internal fun TableList(
                     }
                     items(roundTables, key = { "${it.roundId}_${it.tableId}" }) { table ->
                         ListItemMotion {
-                            TableSummaryCard(view, table, highlightSlot = view.mySlotId, onClick = { onOpen(table) })
+                            TableSummaryCard(view, table, highlightSlot = view.mySlotId, onClick = onOpen.forItem(table))
                         }
                     }
                 }

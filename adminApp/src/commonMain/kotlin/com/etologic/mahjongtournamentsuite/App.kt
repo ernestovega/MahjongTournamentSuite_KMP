@@ -63,8 +63,10 @@ import com.etologic.mahjongtournamentsuite.presentation.di.adminAppModules
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
 import com.etologic.mahjongtournamentsuite.presentation.language.ProvideAppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.navigation.BrowserHistory
+import com.etologic.mahjongtournamentsuite.presentation.navigation.LocalNewTabOpener
 import com.etologic.mahjongtournamentsuite.presentation.navigation.SuiteAppHandoffEffect
 import com.etologic.mahjongtournamentsuite.presentation.navigation.holdsList
+import com.etologic.mahjongtournamentsuite.presentation.navigation.rememberNewTabOpener
 import com.etologic.mahjongtournamentsuite.presentation.navigation.showTournamentOverList
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
@@ -230,10 +232,15 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
         navController.currentBackStack.collect { routePersistence.save(it) }
     }
 
+    // On the web the wheel or Ctrl+click on a control that opens a screen opens it in a new tab of the browser.
+    val textWith = remember(routePersistence) { routePersistence?.let { it::textWith } }
+    val newTabOpener = rememberNewTabOpener(SuiteApp.ADMIN, navController, textWith)
+
     CompositionLocalProvider(
         LocalThemeController provides themeController,
         LocalScrollPositionStore provides scrollPositions,
         LocalBackgroundExports provides backgroundExports,
+        LocalNewTabOpener provides newTabOpener,
     ) {
         TrackPreferenceChanges()
         MtsTheme(useDarkTheme = themeController.isDarkTheme, adminApp = true) {

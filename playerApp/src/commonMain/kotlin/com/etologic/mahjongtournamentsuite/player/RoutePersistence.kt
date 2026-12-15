@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollScope
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedScreen
+import com.etologic.mahjongtournamentsuite.presentation.platform.SAVED_ROUTES
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
@@ -33,12 +34,15 @@ private class RouteKind<T : Any>(
     val name: String,
     val serializer: KSerializer<T>,
     val read: (NavBackStackEntry) -> T?,
+    /** What a page refresh keeps of a route of this kind. */
+    val saved: (T) -> T,
 )
 
 private inline fun <reified T : Any> kind(): RouteKind<T> = RouteKind(
     name = T::class.simpleName.orEmpty(),
     serializer = serializer<T>(),
     read = { entry -> if (entry.destination.hasRoute<T>()) entry.toRoute<T>() else null },
+    saved = { it },
 )
 
 private val savedKinds: List<RouteKind<*>> = listOf(
@@ -74,10 +78,27 @@ internal class RoutePersistence(private val storage: SessionStateStorage) {
         val entries = backStack.filter { it.destination !is NavGraph }
         // The first moment of the app shows only the splash screen. It must not erase the saved routes.
         if (entries.isEmpty() || entries.last().destination.hasRoute<SplashRoute>()) return
-        val lines = entries.mapNotNull { entry ->
-            savedKinds.firstNotNullOfOrNull { kind -> encode(kind, entry) }
-        }
-        storage.write(STORAGE_NAME, lines.joinToString("\n"))
+        storage.write(STORAGE_NAME, lines(entries).joinToString("\n"))
+    }
+
+    /**
+     * The saved text of [backStack] with [route] opened on top: what a new tab of the browser opens, like a page
+     * refresh. Null when a refresh does not keep a screen of the kind of [route].
+     */
+    fun textWith(backStack: List<NavBackStackEntry>, route: Any): String? {
+        val kind = savedKinds.firstOrNull { it.name == route::class.simpleName } ?: return null
+        val top = encodeRoute(kind, route)
+        return (lines(backStack.filter { it.destination !is NavGraph }) + top).joinToString("\n")
+    }
+
+    private fun lines(entries: List<NavBackStackEntry>): List<String> = entries.mapNotNull { entry ->
+        savedKinds.firstNotNullOfOrNull { kind -> encode(kind, entry) }
+    }
+
+    private fun <T : Any> encodeRoute(kind: RouteKind<T>, route: Any): String {
+        @Suppress("UNCHECKED_CAST")
+        val value = route as T
+        return kind.name + " " + json.encodeToString(kind.serializer, kind.saved(value))
     }
 
     private fun <T : Any> encode(kind: RouteKind<T>, entry: NavBackStackEntry): String? {
@@ -86,7 +107,7 @@ internal class RoutePersistence(private val storage: SessionStateStorage) {
     }
 
     private companion object {
-        const val STORAGE_NAME = "routes"
+        const val STORAGE_NAME = SAVED_ROUTES
     }
 }
 

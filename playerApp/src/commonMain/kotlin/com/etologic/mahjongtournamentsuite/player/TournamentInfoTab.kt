@@ -71,6 +71,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.StatGrid
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -189,7 +191,7 @@ fun TournamentInfoTab(
         }
         // The statistics of the tournament, once the draw made its tables.
         if (!tournament.inRegistration && view.tables.isNotEmpty()) {
-            OutlinedButton(onClick = onOpenStatistics, modifier = Modifier.fillMaxWidth().testTag(INFO_STATISTICS_BUTTON_TAG)) {
+            OutlinedButton(onClick = onOpenStatistics, modifier = Modifier.fillMaxWidth().testTag(INFO_STATISTICS_BUTTON_TAG).opensInNewTab(onOpenStatistics.screenRoute)) {
                 Icon(StatisticsIcon, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                 ButtonText(stringResource(Res.string.info_tournament_stats), Modifier.padding(start = 8.dp))
             }

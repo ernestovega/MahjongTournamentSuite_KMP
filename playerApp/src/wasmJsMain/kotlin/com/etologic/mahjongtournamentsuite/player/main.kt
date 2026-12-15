@@ -1,9 +1,9 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.etologic.mahjongtournamentsuite.domain.AppVersion
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screensFromUrl
 import com.etologic.mahjongtournamentsuite.presentation.platform.BrowserSessionStorage
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.handoffFromUrl
@@ -117,6 +117,9 @@ fun main() {
     loadTimeZones()
     // A switch from the admin app in a tournament opens the same tournament here.
     handoffFromUrl(SuiteApp.PLAYER)
+    // A screen opened in a new tab (wheel or Ctrl+click) comes with the screens to open.
+    val sessionStorage = BrowserSessionStorage("playerApp")
+    screensFromUrl(sessionStorage)
     val openSignIn = signInFromUrl()
     val openSupport = supportFromUrl()
     val openApps = appsFromUrl()
@@ -125,7 +128,7 @@ fun main() {
     ComposeViewport(configure = { isA11YEnabled = accessibilityTreeRequested() }) {
         PlayerApp(
             openTournamentId = tournamentFromUrl(),
-            sessionStorage = remember { BrowserSessionStorage("playerApp") },
+            sessionStorage = sessionStorage,
             appVersion = AppVersion.web,
             openSignIn = openSignIn,
             openSupport = openSupport,

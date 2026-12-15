@@ -67,6 +67,27 @@ class RoutePersistenceUiTest {
     }
 
     @Test
+    fun aNewTabOfTheBrowserOpensTheSameScreensWithTheNewOneOnTop() = runComposeUiTest {
+        lateinit var controller: NavHostController
+        setContent {
+            controller = rememberNavController()
+            NavHost(controller, startDestination = TournamentsRoute) {
+                composable<TournamentsRoute> { Text("list") }
+                composable<TournamentRoute> { Text("tournament") }
+            }
+        }
+        waitForIdle()
+        val persistence = RoutePersistence(MemoryStorage())
+        val text = runOnUiThread { persistence.textWith(controller.currentBackStack.value, TournamentRoute("t1", openPlayers = true)) }
+
+        // The new tab opens the tournament as a page refresh does, without opening its players over it.
+        val tab = MemoryStorage().apply { values["routes"] = text!! }
+        assertEquals(listOf(TournamentsRoute, TournamentRoute("t1")), RoutePersistence(tab).load())
+        // A screen that a refresh does not keep does not open in a new tab.
+        assertEquals(null, runOnUiThread { persistence.textWith(controller.currentBackStack.value, SignInRoute) })
+    }
+
+    @Test
     fun unknownOrBrokenLinesAreSkipped() {
         val storage = MemoryStorage()
         storage.values["routes"] = "TournamentsRoute {}\nGoneRoute {}\nTournamentRoute {oops\nTournamentRoute {\"tournamentId\":\"t2\"}"

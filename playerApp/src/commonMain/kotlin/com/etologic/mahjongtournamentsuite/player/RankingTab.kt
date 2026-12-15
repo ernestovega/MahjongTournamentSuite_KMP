@@ -75,10 +75,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SC
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.tileEdge
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
@@ -98,6 +97,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.positionColor
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberSelectMenuState
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
+import com.etologic.mahjongtournamentsuite.presentation.components.tileEdge
+import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRouteFor
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -523,8 +527,8 @@ private fun RankingGroupedLine(
     val playerId = row.playerId
     val teamId = row.teamId
     val onClick: (() -> Unit)? = when {
-        teamId != null -> ({ onTeamClick(teamId) })
-        playerId != null -> ({ onPlayerClick(playerId) })
+        teamId != null -> onTeamClick.forItem(teamId)
+        playerId != null -> onPlayerClick.forItem(playerId)
         else -> null
     }
     val card = MtsCardDefaults.containerColor(MtsCardStyle.Raised)
@@ -554,7 +558,7 @@ private fun RankingGroupedLine(
             .then(if (last) Modifier.tileEdge(card) else Modifier)
             .clip(shape)
             .background(fill)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.opensInNewTab(onClick.screenRoute).clickable(onClick = onClick) else Modifier),
     ) {
         if (!first) MtsDivider()
         RankingLine(row, narrow = narrow)
@@ -769,7 +773,7 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
     Column(
         modifier
             .clip(MaterialTheme.shapes.medium)
-            .then(if (playerId != null) Modifier.clickable { onPlayerClick(playerId) } else Modifier)
+            .then(if (playerId != null) Modifier.opensInNewTab(onPlayerClick.screenRouteFor(playerId)).clickable { onPlayerClick(playerId) } else Modifier)
             .testTag("$RANKING_PODIUM_TAG-$place"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

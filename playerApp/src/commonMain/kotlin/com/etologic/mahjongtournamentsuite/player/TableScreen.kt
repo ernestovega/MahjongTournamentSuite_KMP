@@ -13,10 +13,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -84,6 +84,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsView
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduceMotion
+import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenItemScreen
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -97,8 +98,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_message
 import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_title
 import mahjongtournamentsuite.playerapp.generated.resources.entry_points_abbr
-import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
 import mahjongtournamentsuite.playerapp.generated.resources.hand_discard
+import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
 import mahjongtournamentsuite.playerapp.generated.resources.hand_paid_by
 import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
 import mahjongtournamentsuite.playerapp.generated.resources.hand_self_pick
@@ -218,7 +219,10 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
                         animateScoreChanges = change != null,
                         asList = !complete && view.matchPhaseOf(roundId, now) == MatchPhase.NOT_STARTED,
                         // On a table that takes hands, a tap on a player starts a hand won by that player.
-                        onPlayerClick = { slot ->
+                        // Otherwise it opens the player, also in a new tab of the browser with the wheel or Ctrl+click.
+                        onPlayerClick = OpenItemScreen(
+                            routeOf = { slot: Int -> if (view.canAddHands(table, now)) null else TournamentPlayerRoute(tournamentId, slot) },
+                        ) { slot ->
                             if (view.canAddHands(table, now)) {
                                 preselectWinner = slot
                             } else {

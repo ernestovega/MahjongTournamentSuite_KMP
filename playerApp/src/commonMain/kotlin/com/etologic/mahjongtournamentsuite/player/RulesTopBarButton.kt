@@ -25,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMe
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.TopBarMenuScope
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_title
@@ -57,12 +58,12 @@ fun RulesTopBarButton(
         AppTopBarButton(
             text = stringResource(Res.string.combinations_title),
             icon = Icons.AutoMirrored.Filled.MenuBook,
-            onClick = { navController.navigate(CombinationsRoute) },
+            onClick = navController.opening(CombinationsRoute),
         )
         AppTopBarButton(
             text = stringResource(Res.string.menu_penalties_overview),
             icon = Icons.Default.Gavel,
-            onClick = { navController.navigate(PenaltiesRoute) },
+            onClick = navController.opening(PenaltiesRoute),
         )
     }
     val rules = stringResource(Res.string.menu_rules)

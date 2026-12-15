@@ -60,6 +60,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
@@ -239,7 +241,7 @@ internal fun PlayerDetailContent(
                         ButtonText(stringResource(if (state == SlotAccountState.READY) Res.string.send_reminder else Res.string.send_invitation))
                     }
                 }
-                actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
+                actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled, modifier = Modifier.opensInNewTab(it.screenRoute)) { ButtonText(stringResource(Res.string.edit_account)) } }
             }
             val onSubstitute = actions.onSubstitute
             if (slot.isAssignedSlot() && onSubstitute != null) {

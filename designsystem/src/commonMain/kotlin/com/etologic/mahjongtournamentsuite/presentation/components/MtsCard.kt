@@ -38,6 +38,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenScreen
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -210,7 +213,7 @@ fun Modifier.tileEdge(
  *   own border).
  * - [containerColor]: only for a card that shows a state with a color of the theme (the medals of the ranking, the own
  *   registration, a hand that has just changed). Leave it out otherwise.
- * - [onClick]: the whole card opens something. While [enabled] is false it keeps its look and takes no clicks.
+ * - [onClick]: the whole card opens something; an [OpenScreen] also opens its screen in a new tab of the browser. While [enabled] is false it keeps its look and takes no clicks.
  */
 @Composable
 fun MtsCard(
@@ -253,7 +256,8 @@ fun MtsCard(
     if (onClick != null) {
         Card(
             onClick = onClick,
-            modifier = cardModifier,
+            // A card that opens a screen also opens it in a new tab of the browser (wheel or Ctrl+click).
+            modifier = if (enabled) cardModifier.opensInNewTab(onClick.screenRoute) else cardModifier,
             enabled = enabled,
             shape = shape,
             colors = colors,

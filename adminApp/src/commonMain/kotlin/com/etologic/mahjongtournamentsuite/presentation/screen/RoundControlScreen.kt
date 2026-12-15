@@ -94,6 +94,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.boldHelpTitles
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -527,7 +529,8 @@ internal fun RoundControlContent(
                         }
                         val clockLink: (@Composable (Modifier) -> Unit)? = onOpenClock?.takeIf { !showClock }?.let { open ->
                             { modifier ->
-                                ClockLinkCard(state, now, remaining, finished, startBlockedBy, openClockLabel, modifier) {
+                                // Timer control also opens in a new tab of the browser (wheel or Ctrl+click).
+                                ClockLinkCard(state, now, remaining, finished, startBlockedBy, openClockLabel, modifier.opensInNewTab(open.screenRoute)) {
                                     telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.CLOCK_OPENED))
                                     open()
                                 }

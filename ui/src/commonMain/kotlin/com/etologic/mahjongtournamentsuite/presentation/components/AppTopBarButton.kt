@@ -1,36 +1,38 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 
 /** False on a narrow screen. [AppScaffold] sets it for its top bar, and the top bar buttons then show only their icons. */
 val LocalTopBarLabels = staticCompositionLocalOf { true }
@@ -62,6 +64,8 @@ fun AppTopBarButton(
     val dim = if (looksDisabled) Modifier.alpha(DisabledTopBarButtonAlpha) else Modifier
     val menu = LocalTopBarMenu.current
     val labelVisible = showLabel && LocalTopBarLabels.current
+    // A button that opens a screen also opens it in a new tab of the browser (wheel or Ctrl+click).
+    val newTab = if (buttonEnabled) Modifier.opensInNewTab(onClick.screenRoute) else Modifier
     if (menu != null) {
         DropdownMenuItem(
             text = { Text(text) },
@@ -79,7 +83,7 @@ fun AppTopBarButton(
                 }
             },
             enabled = buttonEnabled,
-            modifier = dim,
+            modifier = dim.then(newTab),
             onClick = {
                 menu.dismiss()
                 onClick()
@@ -97,7 +101,7 @@ fun AppTopBarButton(
             } else {
                 IconButtonDefaults.iconButtonColors()
             },
-            modifier = (if (focusRequester == null) Modifier else Modifier.focusRequester(focusRequester)).then(dim),
+            modifier = (if (focusRequester == null) Modifier else Modifier.focusRequester(focusRequester)).then(dim).then(newTab),
         ) {
             if (iconContent == null) {
                 Icon(imageVector = icon, contentDescription = text, tint = textColor)
@@ -118,7 +122,7 @@ fun AppTopBarButton(
         },
         // A filled button keeps a gap above and below inside the top bar.
         contentPadding = if (filled) FilledContentPadding else ButtonDefaults.TextButtonContentPadding,
-        modifier = if (filled) Modifier.padding(vertical = MtsTheme.spacing.xs) else Modifier,
+        modifier = (if (filled) Modifier.padding(vertical = MtsTheme.spacing.xs) else Modifier).then(newTab),
         // A filled button is a rounded rectangle, not a pill (Ernesto, 2026-11-27).
         shape = if (filled) MaterialTheme.shapes.small else ButtonDefaults.textShape,
     ) {
