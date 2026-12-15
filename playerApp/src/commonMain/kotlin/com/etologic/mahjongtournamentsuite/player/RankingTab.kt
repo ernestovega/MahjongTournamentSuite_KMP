@@ -343,6 +343,8 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
                                 selected = round,
                                 onSelect = { afterRound = it },
                                 allLabel = stringResource(Res.string.ranking_now),
+                                // Now goes last, after the past rounds, and stays chosen by default (Ernesto, 2026-12-14).
+                                allLast = true,
                             )
                         }
                         if (kinds.size > 1) {

@@ -40,6 +40,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.REGISTRATION_CURRENCIES
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
+import com.etologic.mahjongtournamentsuite.domain.model.currencySymbol
 import com.etologic.mahjongtournamentsuite.domain.model.moneyInput
 import com.etologic.mahjongtournamentsuite.domain.model.parseMoneyCents
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
@@ -286,7 +287,8 @@ private fun FeeRow(
                     )
                     SelectField(
                         label = stringResource(Res.string.regx_currency),
-                        options = (REGISTRATION_CURRENCIES + listOf(currency)).distinct().map { it to it },
+                        // The symbol first, and the code to tell ¥ of Japan from ¥ of China (Ernesto, 14-dic-2026: symbols, not codes).
+                        options = (REGISTRATION_CURRENCIES + listOf(currency)).distinct().map { code -> code to currencySymbol(code).let { if (it == code) code else "$it $code" } },
                         selected = currency,
                         onSelect = { currency = it },
                         modifier = Modifier.width(140.dp).testTag("registrations-currency-field"),

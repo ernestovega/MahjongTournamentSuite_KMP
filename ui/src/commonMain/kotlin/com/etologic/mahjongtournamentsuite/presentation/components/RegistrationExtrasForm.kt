@@ -88,7 +88,10 @@ fun RegistrationExtrasForm(
     showChangeUntil: Boolean = true,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-        RegistrationExtras.visible(fields, answers).forEach { field ->
+        RegistrationExtras.visible(fields, answers).forEachIndexed { index, field ->
+            // Each question apart from the one before, with a plain line: no diamond, which is for sections
+            // (Ernesto, 14-dic-2026).
+            if (index > 0) MtsDivider()
             val locked = field.id in lockedIds
             val canChange = enabled && !locked
             val answer = answers[field.id] ?: RegistrationExtraAnswer()

@@ -58,6 +58,10 @@ class RankingByRoundUiTest {
     fun aPastRoundShowsTheRankingAsItWasThen() {
         show()
         rule.onNodeWithTag(roundTabTag(null)).assertIsSelected()
+        // Now is the last tab, after the past rounds (Ernesto, 2026-12-14).
+        val now = rule.onNodeWithTag(roundTabTag(null)).fetchSemanticsNode().boundsInRoot
+        val round1 = rule.onNodeWithTag(roundTabTag(1)).fetchSemanticsNode().boundsInRoot
+        assertTrue(now.left >= round1.right, "Now goes after round 1")
         assertTrue(top("Player 8") < top("Player 1"), "Now player 8 leads")
         rule.onNodeWithTag(roundTabTag(1)).performClick()
         rule.onNodeWithTag(roundTabTag(1)).assertIsSelected()

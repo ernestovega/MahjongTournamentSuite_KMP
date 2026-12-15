@@ -50,6 +50,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
@@ -174,6 +175,8 @@ internal fun ManageRegistrationDialog(
                     if (fields.isNotEmpty()) {
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), lockedIds = locked, enabled = !busy)
                     }
+                    // Food restrictions is one more question: a plain line apart from the last one (Ernesto, 14-dic-2026).
+                    if (fields.isNotEmpty()) MtsDivider()
                     FoodFields(food, { food = it }, consent, { consent = it }, toProfile = signedIn)
                     if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     if (!afterDraw && list?.isTeams == true) {
