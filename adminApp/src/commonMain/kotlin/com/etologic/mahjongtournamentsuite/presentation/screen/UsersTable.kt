@@ -61,6 +61,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsLargeTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.alias
@@ -175,9 +176,14 @@ internal fun UsersTable(
                     // On a phone the letters make the height of the row, and the small line at its end has little room
                     // under its letters: more room below than above keeps the lines between the rows in the middle.
                     contentPadding = if (compact) {
-                        if (LocalDensity.current.fontScale >= HUGE_LETTERS) {
-                            // Huge letters keep more room under their last line: still more below.
-                            PaddingValues(start = 12.dp, end = 12.dp, top = MtsTheme.spacing.xs + MtsTheme.spacing.xxs, bottom = MtsTheme.spacing.md + MtsTheme.spacing.xxs)
+                        val fontScale = LocalDensity.current.fontScale
+                        if (fontScale >= HUGE_LETTERS) {
+                            // Huge letters keep still more room over the name: still more below. The rows end in different
+                            // lines (a role, a country), so the middle of what they need.
+                            PaddingValues(start = 12.dp, end = 12.dp, top = 6.5.dp, bottom = 13.5.dp)
+                        } else if (fontScale >= MtsLargeTextScale) {
+                            // Big letters keep more room over the name of the next row: still more below.
+                            PaddingValues(start = 12.dp, end = 12.dp, top = 7.dp, bottom = 13.dp)
                         } else {
                             PaddingValues(start = 12.dp, end = 12.dp, top = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.md)
                         }

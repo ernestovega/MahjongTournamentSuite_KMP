@@ -643,9 +643,11 @@ internal fun ColumnScope.ChooseContent(
         if (!during) {
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    // The item above ends close to its letters, the title under the line keeps room over its own: xs more
-                    // above keeps the line in the middle (Ernesto, 14-dic-2026: always symmetric).
-                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.xs))
+                    // The info icon of the line of now ends in an empty band under its text, the title under the line keeps
+                    // room over its own: xs more above keeps the line in the middle (Ernesto, 14-dic-2026: always
+                    // symmetric). The line of after, under it, ends close to its letters and needs no more.
+                    val endsWithAfter = target % PlayerCountRules.STEP == 0
+                    MtsSectionDivider(Modifier.padding(top = if (endsWithAfter) 0.dp else MtsTheme.spacing.xs))
                     SectionTitle(stringResource(Res.string.pc_come_title))
                     AddTables(
                         added = form.addedTables,
