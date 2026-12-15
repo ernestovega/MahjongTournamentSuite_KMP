@@ -217,6 +217,13 @@ data class MtsColors(
     val levels: List<MtsLevelColors>,
     /** The ways a hand ends, in the charts of the stats. */
     val outcomes: MtsOutcomeColors = HandOutcomeColors,
+    /**
+     * The players of a team in the charts of its stats, such as the stacked bars of By round: four hues of the palette
+     * (the brand green, the blue of [info], the gold of the medals and the purple of the expert level), so each player
+     * reads apart from the others at a glance (Ernesto, 2026-12-15: four shades of green were too alike). No red: it
+     * would read as a loss. In the dark theme the blue and the purple are lighter, so they stand out on the dark card.
+     */
+    val teamMembers: List<Color> = TeamMemberColorsLight,
 ) {
 
     /** The color of a position at a table: the medals, and the error red for the fourth. */
@@ -263,6 +270,9 @@ private val LevelColorsByLevel = listOf(
     MtsLevelColors(ExpertPurple, ExpertPurpleDark, Color.White),
     MtsLevelColors(Color(0xFF15181E), Color.Black, Color.White),
 )
+
+private val TeamMemberColorsLight = listOf(MahjongGreen, Color(0xFF1565C0), Color(0xFFE59400), ExpertPurple)
+private val TeamMemberColorsDark = listOf(MahjongGreen, Color(0xFF4D9BFF), MedalGold, Color(0xFFA884E8))
 
 private val HandOutcomeColors = MtsOutcomeColors(
     won = MahjongGreenDarker,
@@ -326,6 +336,7 @@ internal val DarkMtsColors = LightMtsColors.copy(
     tableTileBack = MahjongGreenDark,
     ribbonRegistered = Color(0xFF1558B0),
     ribbonPlayed = MahjongGreenDarker,
+    teamMembers = TeamMemberColorsDark,
 )
 
 /** Text roles on top of the Material type scale. */

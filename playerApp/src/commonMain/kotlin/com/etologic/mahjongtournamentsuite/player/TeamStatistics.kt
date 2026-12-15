@@ -117,18 +117,23 @@ internal fun TeamStatisticsTab(
         // The place of the team first, then its players, then the statistics of all their tables together.
         standing?.invoke(Modifier.fillMaxWidth())
         MembersCard(loaded, members, onOpenPlayer)
-        combined?.let {
+        if (combined == null) {
+            AppEmptyState(StatisticsIcon, stringResource(Res.string.stats_empty_title), stringResource(Res.string.team_statistics_empty))
+        } else {
             val roundIds = loaded.tournament.roundIds()
             val memberRounds = members.mapNotNull { slot ->
                 loaded.statistics.players.firstOrNull { it.playerId == slot }?.let { (loaded.names[slot] ?: "-") to it.byRound(roundIds) }
             }
-            // The note on how the team adds up goes in the info icon of the card (Ernesto, 14-dic-2026).
-            TeamRoundsCard(it.byRound(roundIds), memberRounds, places, teamCount, Modifier.fillMaxWidth(), info = stringResource(Res.string.team_statistics_note))
-        }
-        if (combined == null) {
-            AppEmptyState(StatisticsIcon, stringResource(Res.string.stats_empty_title), stringResource(Res.string.team_statistics_empty))
-        } else {
-            PlayerStatisticsPanel(combined, tournaments = listOf(loaded.tournament), rivalNames = loaded.rivalNames)
+            // By round goes under Places, like in the stats of a player (Ernesto, 15-dic-2026); the note on how the team
+            // adds up goes in the info icon of the card (14-dic-2026). No Best rivals: they say nothing for a team.
+            PlayerStatisticsPanel(
+                combined,
+                tournaments = listOf(loaded.tournament),
+                showRivals = false,
+                afterPlaces = { modifier ->
+                    TeamRoundsCard(combined.byRound(roundIds), memberRounds, places, teamCount, modifier, info = stringResource(Res.string.team_statistics_note))
+                },
+            )
         }
         bottom?.invoke()
     }
