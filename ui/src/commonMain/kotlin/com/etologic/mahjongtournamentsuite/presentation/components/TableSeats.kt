@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -160,6 +159,9 @@ fun SeatLevelMedal(seat: SeatDisplay, size: Dp = 26.dp) {
  */
 fun chairOf(initialIndex: Int, handNumber: Int): Int = initialIndex xor ((handNumber - 1).coerceIn(0, 15) / 4)
 
+/** The prevalent (round) wind of a hand: East in hands 1 to 4, South in 5 to 8, West in 9 to 12 and North in 13 to 16. */
+fun prevalentWind(handNumber: Int): SeatWind = SeatWind.entries[(handNumber - 1).coerceIn(0, 15) / 4]
+
 /** The wind of a chair during a hand. The winds turn after every hand. */
 fun windOfChair(chair: Int, handNumber: Int): SeatWind = SeatWind.entries[(chair - (handNumber - 1).coerceIn(0, 15) % 4 + 4) % 4]
 
@@ -295,6 +297,8 @@ fun TableSeatsView(
     centerLabel: String,
     showPoints: Boolean,
     modifier: Modifier = Modifier,
+    /** The prevalent wind of the hand in play, under the [centerLabel] in the circle in the middle (Ernesto, 2026-12-15). */
+    centerWind: SeatWind? = null,
     windsKnown: Boolean = true,
     /** The Diffs switch needs a table in play. Without it, the switch is hidden and the differences are off. */
     diffsAvailable: Boolean = true,
@@ -347,7 +351,7 @@ fun TableSeatsView(
         } else if (asList) {
             SeatsList(placed, onPlayerClick)
         } else {
-            SeatsCross(placed, diffs, centerLabel, showDiffs && diffsAvailable, animateScoreChanges, onPlayerClick)
+            SeatsCross(placed, diffs, centerLabel, centerWind, showDiffs && diffsAvailable, animateScoreChanges, onPlayerClick)
         }
     }
 }
@@ -379,6 +383,7 @@ private fun SeatsCross(
     placed: List<PlacedSeat>,
     diffs: List<SeatDiffs>,
     centerLabel: String,
+    centerWind: SeatWind?,
     showDiffs: Boolean,
     animateChanges: Boolean,
     onPlayerClick: (Int) -> Unit,
@@ -395,52 +400,89 @@ private fun SeatsCross(
         SeatCard(item, diffs[index], showDiffs, modifier, onPlayerClick)
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            card(2, Modifier.fillMaxWidth(0.5f))
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            card(3, Modifier.weight(1f))
-            // A blank label hides the circle and keeps its place, so the seats do not move.
-            if (centerLabel.isBlank()) {
-                Box(Modifier.padding(horizontal = MtsTheme.spacing.sm).size(64.dp))
-            } else {
-                Surface(
-                    modifier = Modifier.padding(horizontal = MtsTheme.spacing.sm).size(64.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                ) {
-                    // A new hand slides the new number in from below, slowly, like the totals.
-                    AnimatedContent(
-                        targetState = centerLabel,
-                        contentAlignment = Alignment.Center,
-                        transitionSpec = {
-                            if (animateChanges) {
-                                (slideInVertically(tween(CENTER_LABEL_MILLIS)) { it } + fadeIn(tween(CENTER_LABEL_MILLIS)))
-                                    .togetherWith(slideOutVertically(tween(CENTER_LABEL_MILLIS)) { -it } + fadeOut(tween(CENTER_LABEL_MILLIS)))
-                            } else {
-                                EnterTransition.None togetherWith ExitTransition.None
-                            }
-                        },
-                    ) { label ->
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                label,
-                                // The number of the hand in the text font, like every number of the table (Ernesto, 2026-11-25).
-                                style = MaterialTheme.typography.labelMedium.inTextFont(),
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
-                        }
+    @Composable
+    fun centerCircle(modifier: Modifier) {
+        // The circle grows with its text, so a big font never shrinks or cuts it (Ernesto, 2026-12-15).
+        Surface(
+            modifier = modifier,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+        ) {
+            // A new hand slides the new number in from below, slowly, like the totals.
+            AnimatedContent(
+                targetState = centerLabel to centerWind,
+                modifier = Modifier.circleAroundContent(CenterCircleMinSize),
+                contentAlignment = Alignment.Center,
+                transitionSpec = {
+                    if (animateChanges) {
+                        (slideInVertically(tween(CENTER_LABEL_MILLIS)) { it } + fadeIn(tween(CENTER_LABEL_MILLIS)))
+                            .togetherWith(slideOutVertically(tween(CENTER_LABEL_MILLIS)) { -it } + fadeOut(tween(CENTER_LABEL_MILLIS)))
+                    } else {
+                        EnterTransition.None togetherWith ExitTransition.None
                     }
+                },
+            ) { (label, wind) ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        label,
+                        // The number of the hand in the text font, like every number of the table (Ernesto, 2026-11-25).
+                        style = MaterialTheme.typography.titleSmall.inTextFont(),
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                    // The prevalent wind under the number, the glyph alone, growing with the font (Ernesto, 2026-12-15).
+                    wind?.let { WindIcon(it, size = 20.dp, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
                 }
             }
-            card(1, Modifier.weight(1f))
-        }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            card(0, Modifier.fillMaxWidth(0.5f))
         }
     }
+
+    // With a big font the circle and the two side seats do not fit in one row: the circle goes on its own row, between the
+    // top seat and the side seats, so the names keep their width (Ernesto, 2026-12-15).
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val circleInRow = maxWidth >= CenterRowMinWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                card(2, Modifier.fillMaxWidth(0.5f))
+            }
+            if (!circleInRow && centerLabel.isNotBlank()) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { centerCircle(Modifier) }
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (circleInRow) 0.dp else MtsTheme.spacing.sm),
+            ) {
+                card(3, Modifier.weight(1f))
+                if (circleInRow) {
+                    // A blank label hides the circle and keeps its place, so the seats do not move.
+                    if (centerLabel.isBlank()) {
+                        Box(Modifier.padding(horizontal = MtsTheme.spacing.sm).size(CenterCircleMinSize))
+                    } else {
+                        centerCircle(Modifier.padding(horizontal = MtsTheme.spacing.sm))
+                    }
+                }
+                card(1, Modifier.weight(1f))
+            }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                card(0, Modifier.fillMaxWidth(0.5f))
+            }
+        }
+    }
+}
+
+/** The width that two side seats and the circle between them need at 100 % font; it grows with the font. */
+private val CenterRowMinWidth = 320.dp
+
+/** The smallest circle in the middle of the seats, as it was before it grew with its text. */
+private val CenterCircleMinSize = 64.dp
+
+/** A square, at least [minSize], whose inscribed circle holds the whole content, which stays in its middle. */
+private fun Modifier.circleAroundContent(minSize: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+    val diagonal = kotlin.math.hypot(placeable.width.toFloat(), placeable.height.toFloat())
+    val side = maxOf(minSize.roundToPx(), kotlin.math.ceil(diagonal).toInt() + 4.dp.roundToPx())
+    layout(side, side) { placeable.place((side - placeable.width) / 2, (side - placeable.height) / 2) }
 }
 
 @Composable
