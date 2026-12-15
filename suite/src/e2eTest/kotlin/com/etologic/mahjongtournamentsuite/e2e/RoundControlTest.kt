@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -26,6 +27,13 @@ class RoundControlTest : AdminE2eTest() {
         c.openTournament(tournament)
         c.waitForTournamentScreen()
         c.openRoundControl()
+    }
+
+    /** Round control with the tables of its round, which open in a dialog from the TABLES card (14-dic-2026). */
+    private fun openRoundTables(tournament: String = LIVE) {
+        openRoundControl(tournament)
+        click("round_control_open_tables")
+        c.waitUntil(timeoutMillis = SERVER_WAIT_MS) { c.onAllNodes(hasTestTag("round_control_tables_dialog")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Opens the clock of the rounds, Timer control, from the clock card of Round control. */
@@ -56,7 +64,7 @@ class RoundControlTest : AdminE2eTest() {
 
     @Test
     fun theDialogOpensOnTheRoundInPlayWithItsTables() = e2e {
-        openRoundControl()
+        openRoundTables()
         // Round 4 of the live tournament runs, so the dialog opens on it and its chip is on screen.
         c.waitForText("Table 1")
         c.onNodeWithTag("round_tab_4").assertIsSelected()
@@ -81,7 +89,7 @@ class RoundControlTest : AdminE2eTest() {
 
     @Test
     fun aTableTakesItsOwnModeOnTheServer() = e2e {
-        openRoundControl()
+        openRoundTables()
         click("table_1_closed")
         c.waitUntil(timeoutMillis = SERVER_WAIT_MS) {
             val list = controls(LIVE_ID)
@@ -97,7 +105,7 @@ class RoundControlTest : AdminE2eTest() {
     /** Table 5 of round 4 has 11 of its 16 hands done, so it is in play and can be completed and opened again. */
     @Test
     fun completedAndInPlayChangeTheTableLikeTheSwitchOfTheEditor() = e2e {
-        openRoundControl()
+        openRoundTables()
         check(!isCompleted(4, 5)) { "Table 5 of round 4 should start in play" }
         // The chips act on the mark that the dialog shows, so each press waits until the dialog has the new mark.
         waitSelected("table_5_in_play")
@@ -112,7 +120,7 @@ class RoundControlTest : AdminE2eTest() {
     /** Table 1 of round 4 has every hand done. It stays completed, and the dialog says why. */
     @Test
     fun aTableWithEveryHandDoneStaysCompletedAndTheDialogSaysWhy() = e2e {
-        openRoundControl()
+        openRoundTables()
         check(isCompleted(4, 1)) { "Table 1 of round 4 should start completed" }
         waitSelected("table_1_completed")
         click("table_1_in_play")
@@ -177,7 +185,7 @@ class RoundControlTest : AdminE2eTest() {
     /** "Select open tables" marks every open table of the round, and "Close selected" closes them at once (29-nov). */
     @Test
     fun theOpenTablesAreSelectedAndClosedTogether() = e2e {
-        openRoundControl()
+        openRoundTables()
         check(!isCompleted(4, 9) && !isCompleted(4, 10)) { "Tables 9 and 10 of round 4 should start open" }
         c.onAllNodes(hasText("Select open tables", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
         c.waitUntil(timeoutMillis = SERVER_WAIT_MS) {
