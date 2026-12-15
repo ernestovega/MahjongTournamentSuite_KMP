@@ -7,8 +7,6 @@ components/tournament-standings-tooltip/phone-light-font200: "Mar 7, 2026 - Mar 
 components/tournament-standings-tooltip/phone-light-font200: "Paris Classic 2026" (text squeezed)
 components/tournament-standings/phone-light-font200: "Mar 7, 2026 - Mar 8, 2026" (text squeezed)
 components/tournament-standings/phone-light-font200: "Paris Classic 2026" (text squeezed)
-dialogs/apps-notice/desktop-dark: "Go to Google Play" | "iPhone and iPad" (separator not centred)
-dialogs/apps-notice/phone-dark: "Go to Google Play" | "iPhone and iPad" (separator not centred)
 dialogs/apps-notice/phone-light-font200: "Go to Google Play" | "iPhone and iPad" (separator not centred)
 dialogs/combination-big-four-winds/narrow-light-de: "Nicht kombinierbar mit “Rundenwind”, “Platzwind” und “Nur Pong”." | "Beispiele" (separator not centred)
 dialogs/entry-table-changed/phone-light-font200: "MARÍA DEL CARMEN MARTÍN" | "South" (separator not centred)
