@@ -97,6 +97,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullT
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -1261,7 +1262,7 @@ private fun RoundControlSection(title: String, info: String?, modifier: Modifier
     SectionCard(
         modifier = modifier,
         title = title,
-        titleStyle = MaterialTheme.typography.titleLarge,
+        titleStyle = MaterialTheme.typography.titleLarge.holdingTitle(),
         centerTitle = true,
         verticalSpacing = 12.dp,
         titleAction = info?.let { { InfoTip(boldHelpTitles(it)) } },

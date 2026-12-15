@@ -48,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalHandStat
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -307,7 +308,7 @@ private fun HandsTotalsRow(totals: SeatTextValues, wide: Boolean, seatNames: Lis
         Text(
             text = stringResource(Res.string.total_scores),
             modifier = Modifier.weight(HandSummaryWeight),
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
         )
         Spacer(Modifier.width(SigmaColumnWidth))
         listOf(totals.east, totals.south, totals.west, totals.north).forEach { value ->

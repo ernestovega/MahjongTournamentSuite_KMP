@@ -37,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
@@ -146,7 +147,7 @@ internal fun TimerControlContent(
                 SectionCard(
                     modifier = Modifier.fillMaxWidth().testTag("timer_control_not_open"),
                     title = stringResource(Res.string.timer_control_not_open_title),
-                    titleStyle = MaterialTheme.typography.titleLarge,
+                    titleStyle = MaterialTheme.typography.titleLarge.holdingTitle(),
                     centerTitle = true,
                 ) {
                     Text(stringResource(Res.string.timer_control_not_open_message), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -187,7 +188,7 @@ private fun TimerAlertsCard(kinds: List<TimerAlertKind>, modifier: Modifier) {
     SectionCard(
         modifier = modifier.testTag("timer_alerts_card"),
         title = stringResource(Res.string.timer_alerts_title),
-        titleStyle = MaterialTheme.typography.titleLarge,
+        titleStyle = MaterialTheme.typography.titleLarge.holdingTitle(),
         centerTitle = true,
         verticalSpacing = 12.dp,
         // What the alerts do, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
@@ -230,7 +231,7 @@ private fun TimerDisplayCard(
     SectionCard(
         modifier = modifier,
         title = stringResource(Res.string.ranking_control_display),
-        titleStyle = MaterialTheme.typography.titleLarge,
+        titleStyle = MaterialTheme.typography.titleLarge.holdingTitle(),
         centerTitle = true,
         verticalSpacing = 12.dp,
     ) {

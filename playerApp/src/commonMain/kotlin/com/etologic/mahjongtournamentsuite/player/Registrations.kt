@@ -84,6 +84,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -595,7 +596,7 @@ private fun TeamMissingCard(onSetUp: () -> Unit) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Icon(Icons.Default.Warning, contentDescription = null, tint = MtsTheme.colors.onWarningContainer, modifier = Modifier.size(32.dp.withTextScale()))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                Text(stringResource(Res.string.preg_team_missing_title), style = MaterialTheme.typography.titleLarge.emphasized())
+                Text(stringResource(Res.string.preg_team_missing_title), style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle())
                 Text(stringResource(Res.string.preg_team_missing_detail), style = MaterialTheme.typography.bodyLarge)
                 Button(
                     onClick = onSetUp,

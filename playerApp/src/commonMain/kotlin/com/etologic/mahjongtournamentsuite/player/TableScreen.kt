@@ -85,6 +85,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsVie
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduceMotion
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -265,7 +266,7 @@ private fun HandHistory(
     val title: @Composable () -> Unit = {
         Text(
             stringResource(Res.string.stat_hands),
-            style = MaterialTheme.typography.headlineSmall.emphasized(),
+            style = MaterialTheme.typography.headlineSmall.emphasized().holdingTitle(),
             textAlign = TextAlign.Center,
         )
     }

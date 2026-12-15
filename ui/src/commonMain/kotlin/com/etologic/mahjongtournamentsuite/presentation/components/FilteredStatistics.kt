@@ -28,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.TournamentStatisticsDa
 import com.etologic.mahjongtournamentsuite.domain.usecase.headToHead
 import com.etologic.mahjongtournamentsuite.domain.usecase.only
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import kotlin.coroutines.cancellation.CancellationException
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.compare_scope_all
@@ -146,10 +147,10 @@ private fun PersonContent(
         }
         if (together) {
             TogetherComparison(data, rival, rivalData, rivalProfile, filters, onFiltersChange, loadStandings, cardModifier)
-            Text(stringResource(Res.string.h2h_alone_title, data.profile?.name ?: "EMA ${data.emaId}"), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(Res.string.h2h_alone_title, data.profile?.name ?: "EMA ${data.emaId}"), style = MaterialTheme.typography.titleLarge.holdingTitle())
         } else {
             GeneralComparison(kept, rival, rivalData, rivalProfile, filters, loadStandings, cardModifier)
-            Text(data.profile?.name ?: "EMA ${data.emaId}", style = MaterialTheme.typography.titleLarge)
+            Text(data.profile?.name ?: "EMA ${data.emaId}", style = MaterialTheme.typography.titleLarge.holdingTitle())
         }
         PlayerStatisticsPanel(
             kept.overall,
@@ -165,7 +166,7 @@ private fun PersonContent(
         rivalNames = kept.rivalNames,
         onCompareRival = { ema -> onFiltersChange(filters.copy(rivalEmaId = ema, together = false)) },
     )
-    Text(stringResource(Res.string.stats_player_tournaments), style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(Res.string.stats_player_tournaments), style = MaterialTheme.typography.titleLarge.holdingTitle())
     PlayerTournamentsSection(
         kept.tournaments,
         loadStandings = { ids -> loadStandings(data.emaId, ids) },

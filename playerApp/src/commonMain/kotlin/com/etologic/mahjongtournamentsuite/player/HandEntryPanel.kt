@@ -104,6 +104,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.components.windOfChair
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -621,7 +622,7 @@ fun HandEntryPanel(
                 properties = DialogProperties(usePlatformDefaultWidth = false),
                 title = {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                        Text(stringResource(Res.string.entry_check_hand), Modifier.weight(1f, fill = false), textAlign = TextAlign.Center)
+                        Text(stringResource(Res.string.entry_check_hand), Modifier.weight(1f, fill = false), style = LocalTextStyle.current.holdingTitle(), textAlign = TextAlign.Center)
                         HandNumberLabel(review.handId)
                     }
                 },
@@ -828,7 +829,7 @@ const val SCORE_NUMPAD_TAG = "score-numpad"
 private fun HandNumberLabel(handId: Int) {
     // In the text font, like every number of the table and its dialogs (Ernesto, 2026-11-25).
     // The number never breaks: "#1 / 2" read as two numbers. The title beside it wraps instead.
-    Text("#$handId", color = MaterialTheme.colorScheme.onSurfaceVariant, style = LocalTextStyle.current.inTextFont(), softWrap = false, maxLines = 1)
+    Text("#$handId", color = MaterialTheme.colorScheme.onSurfaceVariant, style = LocalTextStyle.current.inTextFont().holdingTitle(), softWrap = false, maxLines = 1)
 }
 
 /** The tag of each player to choose in the dialogs of a hand, for the tests. */
@@ -1152,7 +1153,7 @@ private fun ReviewHand(
             Text(
                 stringResource(Res.string.hand_draw),
                 Modifier.fillMaxWidth().padding(16.dp),
-                style = MaterialTheme.typography.headlineSmall.emphasized(),
+                style = MaterialTheme.typography.headlineSmall.emphasized().holdingTitle(),
                 textAlign = TextAlign.Center,
             )
         }

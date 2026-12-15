@@ -66,6 +66,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -401,7 +402,7 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
         Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(platform.title(), style = MaterialTheme.typography.headlineSmall.holdingTitle(), textAlign = TextAlign.Center)
         platform.options(version, macIntelUrl).forEachIndexed { index, option ->
             option.detail?.let {
                 Text(
@@ -432,7 +433,7 @@ private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntel
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
             // Only the name: the Mac has a line over each of its buttons.
-            Text(platform.title(), style = MaterialTheme.typography.titleLarge)
+            Text(platform.title(), style = MaterialTheme.typography.titleLarge.holdingTitle())
         }
         if (options.size > 1 && LocalAppsInTwoColumns.current) {
             // The Macs side by side, each line over its own button (Ernesto, 15-dic-2026: the whole notice fits without a

@@ -52,6 +52,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TableResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -294,7 +295,7 @@ private fun SummaryValue(label: String, value: String) {
 private fun TitledBlock(title: String, modifier: Modifier, content: @Composable () -> Unit) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // A little smaller than the titles of the cards of "Me", and in the text font: it is a title inside a card (Ernesto, 2026-11-25).
-        CardTitle(title, style = MaterialTheme.typography.headlineSmall.inTextFont())
+        CardTitle(title, style = MaterialTheme.typography.headlineSmall.inTextFont().holdingTitle())
         content()
     }
 }

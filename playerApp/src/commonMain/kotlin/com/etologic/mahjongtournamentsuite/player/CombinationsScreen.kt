@@ -477,7 +477,7 @@ private fun PointsHeader(points: Int, modifier: Modifier = Modifier) {
         Text(
             pluralStringResource(Res.plurals.combinations_points, points, points),
             Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
             color = colors.onSurface,
         )
     }
@@ -596,7 +596,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                         Text(
                             pluralStringResource(Res.plurals.combinations_points, combination.points, combination.points),
                             Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.titleLarge.emphasized(),
+                            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
                             color = MtsTheme.colors.link,
                             textAlign = TextAlign.Center,
                         )

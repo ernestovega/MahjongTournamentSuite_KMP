@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.ReportScreenLoading
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalMtsAdminApp
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -399,7 +400,8 @@ private fun topBarHeight(hasSubtitle: Boolean): Dp {
     val density = LocalDensity.current
     if (density.fontScale <= 1f) return TopAppBarDefaults.TopAppBarExpandedHeight
     val measurer = rememberTextMeasurer()
-    val titleStyle = MaterialTheme.typography.titleLarge
+    // Like every title, the title of the bar grows with the letters only a little (Ernesto, 15-dic-2026).
+    val titleStyle = MaterialTheme.typography.titleLarge.holdingTitle()
     val subtitleStyle = MaterialTheme.typography.bodySmall
     val labelStyle = adminLabelStyle()
     val admin = LocalMtsAdminApp.current
@@ -480,14 +482,14 @@ private fun TopBarTitleRow(
         if (titleLeading != null) titleLeading()
         Box(modifier = Modifier.weight(1f, fill = false)) {
             if (subtitle == null && subtitleContent == null) {
-                EllipsizedTitleText(title, marksCapTop = true)
+                EllipsizedTitleText(title, style = LocalTextStyle.current.holdingTitle(), marksCapTop = true)
             } else {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
                     // With a picture on the left, the texts line up on its side.
                     horizontalAlignment = if (titleLeading != null) Alignment.Start else Alignment.CenterHorizontally,
                 ) {
-                    EllipsizedTitleText(title, marksCapTop = true)
+                    EllipsizedTitleText(title, style = LocalTextStyle.current.holdingTitle(), marksCapTop = true)
                     // Under the ADMIN label the subtitle goes a little up, so the space above the label and below the
                     // subtitle look the same (Ernesto, 2026-11-30).
                     Box(Modifier.offset(y = if (LocalMtsAdminApp.current) -AdminSubtitleLift else 0.dp)) {

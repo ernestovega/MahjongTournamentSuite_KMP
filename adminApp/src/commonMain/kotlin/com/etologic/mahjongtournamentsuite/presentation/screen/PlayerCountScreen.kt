@@ -110,6 +110,7 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountWai
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
@@ -1147,7 +1148,7 @@ internal fun ColumnScope.ReviewContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized())
+            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle())
             Text(
                 stringResource(Res.string.pc_from_to, summary.from, summary.to),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1240,7 +1241,7 @@ private fun ColumnScope.DuringReviewContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized())
+            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle())
             Text(
                 stringResource(Res.string.pc_from_to, summary.from, summary.to),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1433,7 +1434,7 @@ internal fun ColumnScope.DoneContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_done_title), style = MaterialTheme.typography.titleLarge.emphasized())
+            Text(stringResource(Res.string.pc_done_title), style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle())
             Text(
                 stringResource(Res.string.pc_from_to, previous, now),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1470,7 +1471,7 @@ internal fun ColumnScope.LockedContent(blocker: PlayerCountBlocker, onClose: () 
     ) {
         Text(
             stringResource(Res.string.pc_locked_title),
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
             textAlign = TextAlign.Center,
         )
         Text(
