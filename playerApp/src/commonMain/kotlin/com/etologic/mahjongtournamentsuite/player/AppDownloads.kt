@@ -72,12 +72,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
 import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
-import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
-import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
-import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
@@ -87,7 +83,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_version
-import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_android
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_apple
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_iphone
@@ -292,24 +287,22 @@ private val AppPlatform.icon: DrawableResource
         AppPlatform.LINUX -> Res.drawable.ic_platform_linux
     }
 
-/** The names of the systems are brands: the same in every language, except iPhone and iPad. */
-@Composable
+/** The names of the systems are brands: the same in every language. */
 private fun AppPlatform.title(): String = when (this) {
     AppPlatform.ANDROID -> "Android"
-    AppPlatform.IOS -> stringResource(Res.string.apps_ios)
+    // «iOS», not «iPhone and iPad», so it fits in one line (Ernesto, 15-dic-2026).
+    AppPlatform.IOS -> "iOS"
     AppPlatform.MACOS -> "Mac"
     AppPlatform.WINDOWS -> "Windows"
     AppPlatform.LINUX -> "Linux"
 }
 
-private val AppPlatform.detail: StringResource
-    get() = when (this) {
-        AppPlatform.ANDROID -> Res.string.apps_android_detail
-        AppPlatform.IOS -> Res.string.apps_ios_detail
-        AppPlatform.MACOS -> Res.string.apps_mac_detail
-        AppPlatform.WINDOWS -> Res.string.apps_windows_detail
-        AppPlatform.LINUX -> Res.string.apps_linux_detail
-    }
+/**
+ * The line under the name of an app: only the Mac has one, Apple Silicon (and Intel for its second download), to tell
+ * them apart. The others show only their name (Ernesto, 15-dic-2026: simpler).
+ */
+private val AppPlatform.detail: StringResource?
+    get() = if (this == AppPlatform.MACOS) Res.string.apps_mac_detail else null
 
 /**
  * The store of an app, or null for an installer that the web downloads. The Mac goes here too once it is on the
@@ -330,7 +323,7 @@ private fun AppPlatform.buttonText(): String = store?.let { stringResource(Res.s
  * One download of an app: the line that says which one it is, where its button goes (null: "Coming soon") and, once
  * it is out, its published version, which goes over the button (Ernesto, 30-nov-2026).
  */
-private class AppOption(val detail: String, url: String?, val buttonText: String, version: String?) {
+private class AppOption(val detail: String?, url: String?, val buttonText: String, version: String?) {
     val url: String? = url
     val version: String? = version?.takeIf { url != null }
 }
@@ -342,7 +335,7 @@ private class AppOption(val detail: String, url: String?, val buttonText: String
 @Composable
 private fun AppPlatform.options(version: String?, macIntelUrl: String?): List<AppOption> {
     val url = AppDownloads.url(this)
-    val main = AppOption(stringResource(detail), url, buttonText(), version)
+    val main = AppOption(detail?.let { stringResource(it) }, url, buttonText(), version)
     if (this != AppPlatform.MACOS) return listOf(main)
     return listOf(main, AppOption(stringResource(Res.string.apps_mac_intel_detail), macIntelUrl, buttonText(), version))
 }
@@ -410,13 +403,15 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         platform.options(version, macIntelUrl).forEachIndexed { index, option ->
-            Text(
-                option.detail,
-                modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.md else 0.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            option.detail?.let {
+                Text(
+                    it,
+                    modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.md else 0.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Box(Modifier.padding(top = MtsTheme.spacing.sm)) { FeaturedButton(option, onOpen) }
         }
     }
@@ -436,13 +431,8 @@ private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntel
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
-            Column {
-                Text(platform.title(), style = MaterialTheme.typography.titleLarge)
-                // One download: its line beside the icon. More (the Mac): each line over its own button.
-                if (options.size == 1) {
-                    Text(options[0].detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            // Only the name: the Mac has a line over each of its buttons.
+            Text(platform.title(), style = MaterialTheme.typography.titleLarge)
         }
         if (options.size > 1 && LocalAppsInTwoColumns.current) {
             // The Macs side by side, each line over its own button (Ernesto, 15-dic-2026: the whole notice fits without a
@@ -505,7 +495,7 @@ private fun HalvesOrStack(modifier: Modifier, spacing: Dp, content: @Composable 
 @Composable
 private fun OptionDetail(option: AppOption, modifier: Modifier = Modifier) {
     Text(
-        option.detail,
+        option.detail.orEmpty(),
         modifier = modifier,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -580,11 +570,13 @@ private fun AppTile(
                 )
                 Column {
                     Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        option.detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else onSurface.copy(alpha = 0.24f),
-                    )
+                    option.detail?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else onSurface.copy(alpha = 0.24f),
+                        )
+                    }
                 }
             }
         }
