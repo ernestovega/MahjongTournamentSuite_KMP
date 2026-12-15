@@ -331,6 +331,8 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="tab_results">Résultats</string>
     <string name="tab_my_results">Mes résultats</string>
     <string name="summary_share">Partager</string>
+    <string name="summary_share_mine">Partager mes résultats</string>
+    <string name="summary_share_results">Partager les résultats</string>
     <string name="summary_share_error">Impossible de partager l'image.</string>
     <string name="ranking_now">Maintenant</string>
     <string name="ranking_share_title">Partager le classement</string>
@@ -386,8 +388,7 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="me_table_now">Ta table maintenant</string>
     <string name="me_table_next">Ta prochaine table</string>
     <string name="me_team">Ton équipe</string>
-    <string name="me_see_ranking">Voir le classement</string>
-    <string name="me_tables_and_stats">Tes tables et statistiques</string>
+    <string name="me_tables_and_stats">Voir toutes tes statistiques</string>
     <string name="me_not_drawn">Tu verras ta table ici quand les tables du tour seront tirées.</string>
     <string name="ranking_kind_label">Classement</string>
     <string name="ranking_search">Chercher un joueur</string>

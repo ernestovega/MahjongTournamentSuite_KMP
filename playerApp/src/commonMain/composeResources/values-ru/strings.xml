@@ -339,6 +339,8 @@
     <string name="tab_results">Результаты</string>
     <string name="tab_my_results">Мои результаты</string>
     <string name="summary_share">Поделиться</string>
+    <string name="summary_share_mine">Поделиться моими результатами</string>
+    <string name="summary_share_results">Поделиться результатами</string>
     <string name="summary_share_error">Не удалось поделиться изображением.</string>
     <string name="ranking_now">Сейчас</string>
     <string name="ranking_share_title">Поделиться рейтингом</string>
@@ -394,8 +396,7 @@
     <string name="me_table_now">Ваш стол сейчас</string>
     <string name="me_table_next">Ваш следующий стол</string>
     <string name="me_team">Ваша команда</string>
-    <string name="me_see_ranking">Открыть рейтинг</string>
-    <string name="me_tables_and_stats">Ваши столы и статистика</string>
+    <string name="me_tables_and_stats">Вся ваша статистика</string>
     <string name="me_not_drawn">Здесь появится ваш стол, когда столы раунда будут распределены.</string>
     <string name="ranking_kind_label">Рейтинг</string>
     <string name="ranking_search">Найти игрока</string>

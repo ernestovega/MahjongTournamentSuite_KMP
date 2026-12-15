@@ -162,9 +162,9 @@ fun PlayerSlotStatisticsTab(
     onLoadingChange: (Boolean) -> Unit = {},
     /** Above the cards, for example the choice of another tournament of the player. */
     top: (@Composable () -> Unit)? = null,
-    /** Right after the place, for example all the rounds of the player in one table. */
-    middle: (@Composable () -> Unit)? = null,
-    /** After the statistics, for example the tables of the player. */
+    /** The last card of the statistics, for example the tables of the player. On a wide screen it goes in the columns. */
+    trailing: (@Composable (Modifier) -> Unit)? = null,
+    /** After the statistics, for example a button to other statistics. */
     bottom: (@Composable () -> Unit)? = null,
 ) {
     val presenter = koinInject<PlayerStatisticsPresenter>()
@@ -188,15 +188,15 @@ fun PlayerSlotStatisticsTab(
         val standing: (@Composable (Modifier) -> Unit)? = ranking?.takeIf { loaded.hasResults }?.let { { modifier -> PlayerStandingCard(it.position, it.points, it.score, modifier, places = places, of = playerCount) } }
         if (stats == null) {
             standing?.invoke(Modifier.fillMaxWidth())
-            middle?.invoke()
             AppEmptyState(StatisticsIcon, stringResource(Res.string.stats_empty_title), stringResource(Res.string.stats_player_empty_message))
+            trailing?.invoke(Modifier.fillMaxWidth())
         } else {
-            // The place goes over the whole width, then the other cards, with the rounds after the places.
-            // The top bar shows who the player is.
-            standing?.invoke(Modifier.fillMaxWidth())
-            middle?.invoke()
+            // The place first, then the other cards, with the rounds after the places. On a wide screen they go in
+            // columns, not all in one (Ernesto, 15-dic-2026). The top bar shows who the player is.
             PlayerStatisticsPanel(
                 stats,
+                leading = standing,
+                trailing = trailing,
                 afterPlaces = { modifier -> PlayerRoundsCard(stats.byRound(loaded.tournament.roundIds()), places, playerCount, modifier) },
                 tournaments = listOf(loaded.tournament),
                 rivalNames = loaded.rivalNames,

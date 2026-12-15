@@ -331,6 +331,8 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="tab_results">Risultati</string>
     <string name="tab_my_results">I miei risultati</string>
     <string name="summary_share">Condividi</string>
+    <string name="summary_share_mine">Condividi i miei risultati</string>
+    <string name="summary_share_results">Condividi i risultati</string>
     <string name="summary_share_error">Impossibile condividere l'immagine.</string>
     <string name="ranking_now">Ora</string>
     <string name="ranking_share_title">Condividi la classifica</string>
@@ -386,8 +388,7 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="me_table_now">Il tuo tavolo ora</string>
     <string name="me_table_next">Il tuo prossimo tavolo</string>
     <string name="me_team">La tua squadra</string>
-    <string name="me_see_ranking">Vedi classifica</string>
-    <string name="me_tables_and_stats">I tuoi tavoli e statistiche</string>
+    <string name="me_tables_and_stats">Vedi tutte le tue statistiche</string>
     <string name="me_not_drawn">Qui vedrai il tuo tavolo quando i tavoli del turno saranno sorteggiati.</string>
     <string name="ranking_kind_label">Classifica</string>
     <string name="ranking_search">Cerca giocatore</string>

@@ -16,9 +16,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TAG
+import com.etologic.mahjongtournamentsuite.player.RESULTS_SHARE_DIALOG_TAG
+import com.etologic.mahjongtournamentsuite.player.SHARE_RESULTS_FAB_TAG
 import com.etologic.mahjongtournamentsuite.player.TableRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerScreen
+import com.etologic.mahjongtournamentsuite.presentation.components.roundTabTag
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
 import kotlin.test.Test
 
@@ -47,8 +50,11 @@ class TournamentPlayerScreenUiTest {
     fun aTapOnATableOpensIt() = runComposeUiTest {
         show { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
         waitForText("EMA 04010001", substring = true)
+        // The card of the tables, at the end of the page of the player, shows one round at a time.
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(roundTabTag(1)).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(roundTabTag(1)).performScrollTo().performClick()
+        waitForIdle()
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasClickAction() and hasText("Round 1 - Table 1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        // The tables are at the end of the page of the player.
         onAllNodes(hasClickAction() and hasText("Round 1 - Table 1", substring = true)).onFirst().performScrollTo().performClick()
         waitForText("Table 1-1")
     }
@@ -62,5 +68,16 @@ class TournamentPlayerScreenUiTest {
         onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TAG).performScrollTo().performClick()
         waitForIdle()
         waitForText(uiText("stat_tournaments"))
+    }
+
+    /** The floating button "Share my results" opens the preview of the rounds of the player, with its Share button. */
+    @Test
+    fun theFloatingButtonOpensTheResultsToShare() = runComposeUiTest {
+        show { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
+        waitForText("EMA 04010001", substring = true)
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(SHARE_RESULTS_FAB_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(SHARE_RESULTS_FAB_TAG).performClick()
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(RESULTS_SHARE_DIALOG_TAG).fetchSemanticsNodes().isNotEmpty() }
+        waitForText(uiText("summary_place_chart"), substring = true)
     }
 }
