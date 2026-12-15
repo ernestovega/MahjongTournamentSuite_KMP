@@ -106,16 +106,16 @@ class WebAppsUiTest {
             }
         }
         waitForIdle()
-        // The version goes over the button (Ernesto, 30-nov-2026), not in the line of the detail.
-        onNodeWithText("Windows 10 and 11").assertExists()
+        // The version goes over the button (Ernesto, 30-nov-2026). Only the Macs have a line under their name (Ernesto, 15-dic-2026).
+        onNodeWithText("Windows").assertExists()
         onNodeWithText("version 1.0.540").assertExists()
         onNodeWithText("version 1.0.535").assertExists()
         // The device has its big button; each other app is a card that is the button itself.
         onAllNodesWithText("Download").assertCountEquals(1)
-        onNodeWithText("Google Play").assertIsEnabled()
-        onNodeWithText("Debian and Ubuntu").assertIsEnabled()
+        onNodeWithText("Android").assertIsEnabled()
+        onNodeWithText("Linux").assertIsEnabled()
         // The iPhone app is not out yet: no version, its card disabled and "Coming soon" under it.
-        onNodeWithText("App Store").assertIsNotEnabled()
+        onNodeWithText("iOS").assertIsNotEnabled()
         // The iPhone: only its button disabled, no "Coming soon". The Intel Mac is on since every release has its DMG.
         onAllNodesWithText("Coming soon").assertCountEquals(0)
         onNodeWithText("Intel").assertIsEnabled()
@@ -155,7 +155,7 @@ class WebAppsUiTest {
         onNodeWithText("Intel").assertExists()
         // The Intel Mac is a disabled big "Coming soon"; the iPhone only has its button disabled.
         onAllNodesWithText("Coming soon").assertCountEquals(1)
-        onNodeWithText("App Store").assertIsNotEnabled()
+        onNodeWithText("iOS").assertIsNotEnabled()
     }
 
     @Test
@@ -176,7 +176,7 @@ class WebAppsUiTest {
             }
         }
         onAllNodesWithText("Download")[0].performClick()
-        onNodeWithText("Google Play").performClick()
+        onNodeWithText("Android").performClick()
         onNodeWithText("Intel").performClick()
         waitForIdle()
         assertEquals(

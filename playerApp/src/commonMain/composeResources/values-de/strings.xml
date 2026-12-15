@@ -340,13 +340,8 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">App herunterladen</string>
-    <string name="apps_ios">iPhone und iPad</string>
-    <string name="apps_android_detail">Google Play</string>
-    <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Windows 10 und 11</string>
-    <string name="apps_linux_detail">Debian und Ubuntu</string>
     <string name="apps_version">Version %1$s</string>
     <string name="apps_download">Herunterladen</string>
     <string name="apps_go_to_store">Zu %1$s</string>
