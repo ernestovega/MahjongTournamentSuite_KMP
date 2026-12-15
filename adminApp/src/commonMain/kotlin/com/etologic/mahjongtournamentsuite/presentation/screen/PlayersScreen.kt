@@ -1113,7 +1113,13 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                         val titlesShown = !compact && orderedPlayers.isNotEmpty()
                                         DataTableDivider(
                                             Modifier.padding(
-                                                top = if (titlesShown) MtsTheme.spacing.sm else 0.dp,
+                                                // On a phone with players selected, the filled buttons of the selection
+                                                // end at their edge, right over the line: lg more above.
+                                                top = when {
+                                                    titlesShown -> MtsTheme.spacing.sm
+                                                    compact && selectedIds.isNotEmpty() -> MtsTheme.spacing.lg
+                                                    else -> 0.dp
+                                                },
                                                 // A group starts with its header band, which sits right under the line: the
                                                 // button above ends in its touch area, so lg + xs keeps the line in the middle.
                                                 bottom = when {

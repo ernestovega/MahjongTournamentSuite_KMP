@@ -399,7 +399,8 @@ fun RolesScreen(navController: NavHostController) {
                     roles == null -> Unit
                     roles.custom.isEmpty() -> Text(stringResource(Res.string.roles_custom_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else -> roles.custom.forEachIndexed { index, role ->
-                        if (index > 0) MtsDivider()
+                        // The name under the line has room over its capitals inside its line: xxs more above.
+                        if (index > 0) MtsDivider(Modifier.padding(top = MtsTheme.spacing.xxs))
                         RoleRow(
                             name = role.name,
                             details = role.base.label() + " · " +
