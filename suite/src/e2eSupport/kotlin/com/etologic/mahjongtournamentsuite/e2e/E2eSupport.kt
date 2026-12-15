@@ -232,6 +232,31 @@ fun ComposeUiTest.waitForText(text: String, substring: Boolean = false, timeoutM
     waitUntilAtLeastOneExists(hasLabel(text, substring), timeoutMs)
 }
 
+/**
+ * Waits until [text] is the explanation of one of the info icons on the screen (Ernesto, 14-dic-2026: explanatory texts
+ * live in tooltips, never in plain view). It opens the tooltip of each icon, the last ones first (a dialog comes after
+ * the screen behind it), until one shows [text].
+ */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.waitForInfoTip(text: String, substring: Boolean = false, timeoutMs: Long = WAIT_MS) {
+    val icon = hasContentDescription("More information")
+    val tip = hasText(text, substring = substring)
+    waitUntil(timeoutMillis = timeoutMs) {
+        if (onAllNodes(tip).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
+        val count = onAllNodes(icon).fetchSemanticsNodes().size
+        for (index in count - 1 downTo 0) {
+            val icons = onAllNodes(icon)
+            if (index >= icons.fetchSemanticsNodes().size) continue
+            runCatching { icons[index].performScrollTo() }
+            // The clickable box of the icon merges its description: the click opens the tooltip and keeps it open.
+            runCatching { icons[index].performSemanticsAction(SemanticsActions.OnClick) }
+            waitForIdle()
+            if (runCatching { waitUntil(timeoutMillis = 1_500) { onAllNodes(tip).fetchSemanticsNodes().isNotEmpty() } }.isSuccess) return@waitUntil true
+        }
+        false
+    }
+}
+
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.waitForNoText(text: String, substring: Boolean = false, timeoutMs: Long = WAIT_MS) {
     waitUntilDoesNotExist(hasLabel(text, substring), timeoutMs)

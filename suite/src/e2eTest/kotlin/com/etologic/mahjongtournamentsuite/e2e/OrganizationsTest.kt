@@ -6,7 +6,8 @@ import kotlin.test.Test
 
 /**
  * The Organizations screen of a Super Admin (the Clubs button of the tournament list): the list of the seed, its search,
- * and the form of an organization, which saves with the floating button and asks before it loses changes.
+ * the page of an organization, and its form (EDIT on the page), which saves with the floating button and asks before it
+ * loses changes.
  */
 class OrganizationsTest : AdminE2eTest() {
     private fun openOrganizations() {
@@ -16,13 +17,31 @@ class OrganizationsTest : AdminE2eTest() {
         c.waitForText("Test Mahjong Club")
     }
 
+    /** An organization opens its page from the list; EDIT on the page opens its form. */
+    private fun openEditorOf(name: String) {
+        c.clickButton(name)
+        c.waitForText("Edit")
+        c.clickButton("Edit")
+        c.waitForText("Edit organization")
+    }
+
+    /** Leaves the page of an organization for the list. */
+    private fun closePageOf(name: String) {
+        c.waitForNoText("Edit organization")
+        // The page is a window over the list: its Back is the one of the top window.
+        c.clickBackOf(name)
+        c.waitForNoText("Edit")
+        c.waitForText("New organization")
+    }
+
     @Test
     fun theListShowsTheOrganizationsOfTheSeed() = e2e {
         openOrganizations()
         // The test backend has two clubs, both in Spain: the country filter counts them.
         c.waitForText("Test Club With A Broken Logo")
         c.waitForText("ES (2)")
-        c.waitForText("Club · Spain")
+        // The items show the flag and only the type.
+        c.waitForText("Club")
     }
 
     @Test
@@ -61,9 +80,8 @@ class OrganizationsTest : AdminE2eTest() {
         c.clickButton("Create")
         c.waitForNoText("Write the name of the organization.")
         c.scrollListTo(name)
-        // Its form opens from the list, with the Delete button at the end.
-        c.clickButton(name)
-        c.waitForText("Edit organization")
+        // Its form opens from its page, with the Delete button at the end (it has no tournaments).
+        openEditorOf(name)
         c.scrollListTo("Delete")
         c.clickButton("Delete")
         c.waitForText("Delete the organization?")
@@ -76,8 +94,7 @@ class OrganizationsTest : AdminE2eTest() {
     @Test
     fun backWithChangesAsksAndDiscardKeepsTheOrganization() = e2e {
         openOrganizations()
-        c.clickButton("Test Club With A Broken Logo")
-        c.waitForText("Edit organization")
+        openEditorOf("Test Club With A Broken Logo")
         c.field("Name").performTextReplacementText("Club renamed by a test")
         c.clickBackOf("Edit organization")
         c.waitForText("Unsaved changes")
@@ -94,7 +111,7 @@ class OrganizationsTest : AdminE2eTest() {
         }
         c.waitForText("Unsaved changes")
         c.clickButton("Discard")
-        c.waitForText("New organization")
+        closePageOf("Test Club With A Broken Logo")
         c.waitForText("Test Club With A Broken Logo")
         c.assertNoText("Club renamed by a test")
     }
@@ -102,11 +119,10 @@ class OrganizationsTest : AdminE2eTest() {
     @Test
     fun anUntouchedFormClosesWithoutAsking() = e2e {
         openOrganizations()
-        c.clickButton("Test Mahjong Club")
-        c.waitForText("Edit organization")
+        openEditorOf("Test Mahjong Club")
         c.assertNoText("Save")
         c.clickBackOf("Edit organization")
-        c.waitForText("New organization")
+        closePageOf("Test Mahjong Club")
         c.assertNoText("Unsaved changes")
     }
 

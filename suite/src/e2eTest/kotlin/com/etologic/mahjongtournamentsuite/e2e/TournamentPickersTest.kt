@@ -23,7 +23,7 @@ class TournamentPickersTest : AdminE2eTest() {
     private fun openForm() {
         start(E2eAccounts.ADMIN, ready = "New tournament")
         c.clickButton("New tournament")
-        c.waitForText("Creates rounds, tables, and players automatically.")
+        c.waitForText("Short name")
     }
 
     /** The name of a day in the calendar: "Saturday, 5 December 2026". */

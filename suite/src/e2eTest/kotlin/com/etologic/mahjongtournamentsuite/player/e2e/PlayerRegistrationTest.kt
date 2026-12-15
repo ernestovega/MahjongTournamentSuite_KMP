@@ -171,7 +171,6 @@ class PlayerRegistrationTest : PlayerE2eTest() {
         c.clickButton("I have no EMA number")
         c.waitForText("Register without EMA number")
         c.waitForText(E2eAccounts.STRANGER)
-        c.waitForText("The email of your account. Only the organization sees it.")
         c.waitForText("Ask your federation for your EMA number")
         c.onNodeWithTag("no-ema-name").performTextInputText("Ana Stranger")
         c.onNodeWithTag("no-ema-country").performScrollTo()

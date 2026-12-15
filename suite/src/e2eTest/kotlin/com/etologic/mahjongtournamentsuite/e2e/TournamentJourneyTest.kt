@@ -48,7 +48,7 @@ class TournamentJourneyTest : AdminE2eTest() {
 
     private fun createTheTournamentWithTheForm() {
         c.clickButton("New tournament")
-        c.waitForText("Creates rounds, tables, and players automatically.")
+        c.waitForText("Short name")
         c.field("Name").performTextInputText(NAME)
         c.field("Short name").performTextInputText("JOURNEY")
         c.field("Players").performTextReplacementText("16")

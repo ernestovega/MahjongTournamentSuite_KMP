@@ -80,6 +80,7 @@ class CacheCoverageTest {
         "createOrganization" to Write(),
         "updateOrganization" to Write(),
         "deleteOrganization" to Write(),
+        "setOrganizationDisabled" to Write(),
         "errorGroups" to Live("The error log: always the newest."),
         "errorGroup" to Live("The error log: always the newest."),
         "activity" to Live("The activity log: always the newest, page by page."),

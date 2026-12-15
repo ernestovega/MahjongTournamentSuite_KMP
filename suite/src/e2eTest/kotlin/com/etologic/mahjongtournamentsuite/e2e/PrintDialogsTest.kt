@@ -20,12 +20,12 @@ class PrintDialogsTest : AdminE2eTest() {
     @Test
     fun theScoreSheetsOfferABlankSheetOrOneForEveryTable() = e2e {
         openMenuItem("Score sheets")
-        c.waitForText("Score sheets to print on A4 and fill in at the tables. They are always in English.")
+        c.waitForInfoTip("Score sheets to print on A4 and fill in at the tables. They are always in English.", substring = true)
         c.waitForText("Blank")
-        c.waitForText("One sheet to copy as many times as needed.")
+        c.waitForInfoTip("One sheet to copy as many times as needed.")
         c.waitForText("With round and table")
         // 10 tables a round and 6 rounds.
-        c.waitForText("One sheet for each table of each round, with its round and table written in (60 sheets).")
+        c.waitForInfoTip("One sheet for each table of each round, with its round and table written in (60 sheets).")
         c.waitForText("EMA logo")
         c.waitForText("Create PDF")
     }
@@ -33,7 +33,7 @@ class PrintDialogsTest : AdminE2eTest() {
     @Test
     fun theScoreSheetsSayWhetherTheyHaveAColumnForChickenHands() = e2e {
         openMenuItem("Score sheets", "Test - One table left, broken logo, chicken hands off")
-        c.waitForText("It has no column for chicken hands, because the tournament does not count them.", substring = true)
+        c.waitForInfoTip("It has no column for chicken hands, because the tournament does not count them.", substring = true)
     }
 
     @Test
@@ -42,14 +42,14 @@ class PrintDialogsTest : AdminE2eTest() {
         c.waitForText("Blank")
         c.clickButton("With round and table")
         c.clickButton("Cancel")
-        c.waitForNoText("One sheet to copy as many times as needed.")
+        c.waitForNoText("With round and table")
         c.waitForTournamentScreen()
     }
 
     @Test
     fun theTablesIdsMakeOneCardForEveryTable() = e2e {
         openMenuItem("Tables IDs")
-        c.waitForText("One card for each table (10 tables): the number of the table in big and the code of the tournament.")
+        c.waitForInfoTip("One card for each table (10 tables): the number of the table in big and the code of the tournament.")
         c.waitForText("Cards per sheet")
         c.waitForText("Size of each card:", substring = true)
         c.waitForText("Create PDF")

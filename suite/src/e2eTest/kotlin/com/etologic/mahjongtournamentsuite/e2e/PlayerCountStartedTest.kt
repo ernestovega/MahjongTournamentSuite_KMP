@@ -36,7 +36,7 @@ class PlayerCountStartedTest : AdminE2eTest() {
         c.waitForText("Tournament players")
         val direct = c.onAllNodes(hasText("Number of players") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         if (direct) c.clickButton("Number of players") else c.clickMoreMenuButton("Number of players")
-        c.waitForText("The tournament is in play: people leave in groups of 4.", substring = true)
+        c.waitForInfoTip("The tournament is in play: people leave in groups of 4.", substring = true)
         c.waitForText("The tables of rounds 5 to 6 are drawn again without them.", substring = true)
     }
 

@@ -98,7 +98,7 @@ class PlayerAssignmentTest : AdminE2eTest() {
         c.waitForText("LUCIA PEREZ")
         listOf("The player came late.", "The player is ill.", "The player is disqualified.", "First round of the substitute", "Reason")
             .forEach { c.waitForText(it) }
-        c.waitForText("The substitute is not recorded and gets no result in the ranking.", substring = true)
+        c.waitForInfoTip("The substitute is not recorded and gets no result in the ranking.", substring = true)
     }
 
     @Test
