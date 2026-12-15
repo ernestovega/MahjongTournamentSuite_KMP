@@ -991,6 +991,8 @@ private fun TablesList(
                                         afterButtons -> MtsTheme.spacing.xs
                                         else -> 0.dp
                                     },
+                                    // With big letters the buttons above keep a wider band than the box below: sm under the line.
+                                    bottom = if (index > 0 && !wide && bigLetters()) MtsTheme.spacing.sm else 0.dp,
                                 ),
                             )
                         }
