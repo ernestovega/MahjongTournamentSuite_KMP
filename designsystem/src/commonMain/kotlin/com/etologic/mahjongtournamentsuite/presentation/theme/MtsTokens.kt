@@ -195,6 +195,11 @@ data class MtsColors(
     /** The green back of the mahjong tile under a raised card. */
     val tileBack: Color,
     /**
+     * The face of a statistics card. In the dark theme darker than the page, so the edge of its tile shows (Ernesto,
+     * 2026-12-15, a little lighter than a raised card). [Color.Unspecified] keeps the grey of the light theme.
+     */
+    val statCard: Color = Color.Unspecified,
+    /**
      * The felt of a mahjong table: the table items of the Player are a table seen from above (Ernesto, 2026-12-12). A
      * darker green than the app in the light theme; in the dark one a lighter green, so the dark tiles stand out on it.
      */
@@ -321,6 +326,7 @@ internal val DarkMtsColors = LightMtsColors.copy(
     brandTitle = Color.White,
     tileBody = Color(0xFF141416),
     tileBack = MahjongGreenDark,
+    statCard = Color(0xFF323134),
     tableFelt = Color(0xFF0E3F2A),
     tableWood = Color(0xFF4A3220),
     tableTileBack = MahjongGreenDark,
