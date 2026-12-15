@@ -129,20 +129,18 @@ internal fun SeatsAssignment(
                             }
                         }
                     }
-                    // The four seats are always there below the line, with the same air above and below it (Ernesto,
-                    // 2026-12-15): each pick fills its seat, so nothing moves and the seat being asked shows its place.
-                    if (!complete) MtsSectionDivider(modifier = Modifier.padding(vertical = MtsTheme.spacing.md))
-                    // Each seat is a quiet card, not a button: the wind, the name, and the number and the flag on its
-                    // edge as in the cards to choose (Ernesto, 2026-12-15).
-                    SeatWind.entries.forEachIndexed { index, wind ->
+                    // The seats already set grow below the names, one by one, with the same air above and below the
+                    // line. Empty seats are not shown: they made the dialog too tall (Ernesto, 2026-12-15).
+                    if (picks.isNotEmpty() && !complete) MtsSectionDivider(modifier = Modifier.padding(vertical = MtsTheme.spacing.md))
+                    // Each seat set is a quiet card, not a button: the wind in green, the name, and the number and the
+                    // flag on its edge as in the cards to choose (Ernesto, 2026-12-15).
+                    picks.forEachIndexed { index, slot ->
                         key("seat-$index") {
-                            val slot = picks.getOrNull(index)
                             SeatedPlayerCard(
-                                wind = wind,
+                                wind = SeatWind.entries[index],
                                 slot = slot,
-                                name = slot?.let { view.nameOf(it) },
-                                country = slot?.let { view.players[it]?.country },
-                                current = index == picks.size,
+                                name = view.nameOf(slot),
+                                country = view.players[slot]?.country,
                             )
                         }
                     }

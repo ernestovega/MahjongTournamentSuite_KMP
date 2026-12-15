@@ -23,7 +23,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
-import com.etologic.mahjongtournamentsuite.presentation.components.edgeTagHeight
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -67,66 +66,44 @@ internal fun PlayerChoiceButton(
 const val SEAT_CARD_TAG = "seat-card"
 
 /**
- * A seat of the seats dialog, below the players to choose. The four seats are always there, from East to North, and each
- * pick fills its seat (Ernesto, 2026-12-15: "show the empty slots and fill them instead of adding them").
- * - A seat with a player is the same card as [PlayerChoiceButton], with the number and the flag on its top edge, but it
- *   is no button (its tag is muted too, Ernesto 2026-12-15): no border, a soft grey face, the wind in green before the name and a smaller name, so it is clear at a
- *   glance which players are still to choose (Ernesto, 2026-12-15).
- * - An empty seat shows only its wind, grey; the seat being asked now ([current]) has a green border, so the player sees
- *   where the next pick goes.
+ * A seat already set in the seats dialog, below the players to choose: the same card as [PlayerChoiceButton], with the
+ * number and the flag on its top edge, but it is no button: no border, a soft grey face, a muted tag, the wind in green
+ * before the name and a smaller name, so it is clear at a glance which players are still to choose (Ernesto, 2026-12-15).
  */
 @Composable
 internal fun SeatedPlayerCard(
     wind: SeatWind,
-    slot: Int?,
-    name: String?,
+    slot: Int,
+    name: String,
     country: String?,
     modifier: Modifier = Modifier,
-    current: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
-    val tagged = modifier.fillMaxWidth().testTag("$SEAT_CARD_TAG-${wind.ordinal}")
-    if (slot == null) {
-        // An empty seat has no tag on its edge: its card takes the whole height of a filled seat, with the wind in its
-        // middle, so filling it moves nothing and the gaps between the seats stay the same.
-        val half = edgeTagHeight() / 2
-        SeatCard(wind, null, current, tagged, top = half, bottom = half)
-    } else {
-        EdgeTagged(modifier = tagged, startTags = { NumberAndFlagEdgeTag(slot, country, muted = true) }) { topInset ->
-            SeatCard(wind, name, current, Modifier, top = topInset, bottom = 0.dp)
-        }
-    }
-}
-
-/** The card of a [SeatedPlayerCard]: the wind and the name on a soft grey face, [top] and [bottom] of air added. */
-@Composable
-private fun SeatCard(wind: SeatWind, name: String?, current: Boolean, modifier: Modifier, top: Dp, bottom: Dp) {
-    val colors = MaterialTheme.colorScheme
-    MtsCard(
-        modifier = modifier.fillMaxWidth(),
-        style = MtsCardStyle.Tile,
-        border = if (current) BorderStroke(2.dp, colors.primary) else null,
-    ) {
-        Row(
-            Modifier.padding(
-                start = MtsTheme.spacing.lg,
-                end = MtsTheme.spacing.lg,
-                top = MtsTheme.spacing.sm + top,
-                bottom = MtsTheme.spacing.sm + bottom,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-        ) {
-            // The wind scales with the font (WindIcon), so it keeps its place next to a big name.
-            WindIcon(wind, size = 24.dp, tint = if (name != null || current) colors.primary else colors.outline)
-            // An empty seat keeps the height of one line of a name.
-            NameText(
-                name ?: "",
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge.inTextFont(),
-                color = colors.onSurfaceVariant,
-                emphasized = false,
-            )
+    EdgeTagged(
+        modifier = modifier.fillMaxWidth().testTag("$SEAT_CARD_TAG-${wind.ordinal}"),
+        startTags = { NumberAndFlagEdgeTag(slot, country, muted = true) },
+    ) { topInset ->
+        MtsCard(modifier = Modifier.fillMaxWidth(), style = MtsCardStyle.Tile) {
+            Row(
+                Modifier.padding(
+                    start = MtsTheme.spacing.lg,
+                    end = MtsTheme.spacing.lg,
+                    top = MtsTheme.spacing.sm + topInset,
+                    bottom = MtsTheme.spacing.sm,
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            ) {
+                // The wind scales with the font (WindIcon), so it keeps its place next to a big name.
+                WindIcon(wind, size = 24.dp, tint = colors.primary)
+                NameText(
+                    name,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge.inTextFont(),
+                    color = colors.onSurfaceVariant,
+                    emphasized = false,
+                )
+            }
         }
     }
 }

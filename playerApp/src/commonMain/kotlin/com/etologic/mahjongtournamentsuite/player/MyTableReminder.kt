@@ -161,6 +161,13 @@ internal class HandledReminders(private val storage: SessionStateStorage?) {
 
     operator fun contains(key: String): Boolean = key in keys
 
+    /** The app came back to the front: every reminder shows again, unless the player is at the own table. */
+    fun clear() {
+        if (keys.isEmpty()) return
+        keys.clear()
+        storage?.write(STORAGE_NAME, "")
+    }
+
     fun add(key: String) {
         if (keys.add(key)) storage?.write(STORAGE_NAME, keys.joinToString("\n"))
     }
@@ -192,7 +199,15 @@ internal fun BoxScope.MyTableReminder(navController: NavHostController, sessionS
     // Bumped when the player closes the dialog or follows it, so the dialog hides.
     var handledCount by remember { mutableIntStateOf(0) }
     var resumes by remember { mutableIntStateOf(0) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        resumes++
+        // Back to the front, the reminder shows again on every screen but the own table (Ernesto, 2026-12-15). The first
+        // resume is the opening: a refresh of the web page or a turn of the phone keeps what the player closed.
+        if (resumes > 1) {
+            handled.clear()
+            handledCount++
+        }
+    }
 
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -201,13 +216,16 @@ internal fun BoxScope.MyTableReminder(navController: NavHostController, sessionS
         destination.hasRoute<SignInRoute>() ||
         destination.hasRoute<SupportRoute>()
     val onATable = destination?.hasRoute<TableRoute>() == true
+    val tableRoute = if (onATable) entry?.toRoute<TableRoute>() else null
+    // Only the own table hides the reminder. On the table of another player it shows as on any other screen.
+    val onOwnTable = tableRoute != null && tableRoute == current?.route
     // A sign-in or a sign-out opens the screens again from a new bottom entry, so the check runs again for the account.
     val rootId = navController.currentBackStack.value.firstOrNull { it.destination !is NavGraph }?.id
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     // Leaving a table checks again, so a table that the players just completed loses its button.
-    LaunchedEffect(resumes, rootId, outsideTheApp, onATable) {
-        if (outsideTheApp || onATable) return@LaunchedEffect
+    LaunchedEffect(resumes, rootId, outsideTheApp, onATable, onOwnTable) {
+        if (outsideTheApp || onOwnTable) return@LaunchedEffect
         while (true) {
             current = presenter.find()
             // Before the gong the app checks again, so the reminder turns into "started" without leaving the app.
@@ -221,14 +239,15 @@ internal fun BoxScope.MyTableReminder(navController: NavHostController, sessionS
 
     val shown = current ?: return
     // The player is at the table already: the dialog did its job.
-    val onTheTable = onATable && entry?.toRoute<TableRoute>() == shown.route
-    LaunchedEffect(onTheTable, shown.key) {
+    val onTheTable = tableRoute == shown.route
+    // handledCount runs it again after a resume, so going back from the own table does not show the dialog.
+    LaunchedEffect(onTheTable, shown.key, handledCount) {
         if (onTheTable && shown.key !in handled) {
             handled.add(shown.key)
             handledCount++
         }
     }
-    if (onATable || outsideTheApp) return
+    if (onTheTable || outsideTheApp) return
 
     var now by remember { mutableStateOf(shown.tournament.currentVenueDateTime()) }
     LaunchedEffect(shown) {

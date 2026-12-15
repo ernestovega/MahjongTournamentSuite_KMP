@@ -108,7 +108,7 @@ Now:
   - `Outlined`: a box with a thin border on the color around it: a list inside a dialog.
   - `Plain`: the rows of a reference list on the page color (combinations, penalties).
   - `Tile`: a small see-through grey box inside a card, for one figure or one record.
-  - `border` only takes `MtsCardDefaults.ownBorder()` (the own player, team or seat) or `accentBorder(color)` (a state).
+  - `border` only takes `MtsCardDefaults.ownBorder()` (the own player, team or seat: 3 dp of green, `OwnBorderWidth`; a plain box marks the user with `Modifier.border(MtsCardDefaults.ownBorder(), shape)`) or `accentBorder(color)` (a state).
     `containerColor` only takes a color of the theme that shows a state (medals, the own registration). `onClick` makes
     the whole card the button; a busy card keeps its look.
 - **Notices**: `MtsNotice(text, tone, icon, action)`: every banner or warning box. `InfoNotice` (ui) is the neutral one

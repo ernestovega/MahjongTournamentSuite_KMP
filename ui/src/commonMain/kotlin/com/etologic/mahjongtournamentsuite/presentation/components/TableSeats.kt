@@ -667,7 +667,7 @@ private fun PodiumPlace(
                 .fillMaxWidth()
                 .then(
                     // The viewer has the green border of the seats.
-                    if (seat.isMine) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier,
+                    if (seat.isMine) Modifier.border(MtsCardDefaults.ownBorder(), MaterialTheme.shapes.medium) else Modifier,
                 )
                 .padding(horizontal = MtsTheme.spacing.xs, vertical = MtsTheme.spacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -744,7 +744,7 @@ private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit)
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .then(if (seat.isMine) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier)
+            .then(if (seat.isMine) Modifier.border(MtsCardDefaults.ownBorder(), MaterialTheme.shapes.medium) else Modifier)
             .then(if (seat.slotId != null) Modifier.clickable { onPlayerClick(seat.slotId) } else Modifier)
             .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xs),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),

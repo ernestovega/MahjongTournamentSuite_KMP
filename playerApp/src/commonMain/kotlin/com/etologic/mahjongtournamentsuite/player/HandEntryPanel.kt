@@ -959,7 +959,7 @@ private fun PenaltyPointsStep(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         draft.seat?.let { seats.getOrNull(it) }?.let { slot ->
             ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MaterialTheme.colorScheme.error, word = stringResource(Res.string.entry_penalized_short)) {
-                SmallFlagAndNumber(view.players[slot]?.country, slot)
+                SmallFlagAndNumber(view.players[slot]?.country, slot, large = true)
                 ReviewSideName(view.nameOf(slot))
             }
         }
@@ -1186,10 +1186,17 @@ private fun HandScoreLine(score: Int, chicken: Boolean) {
 
 /** The flag and the number of a player, small and not bold: they help but are not the message (Ernesto, 2026-11-25). */
 @Composable
-private fun SmallFlagAndNumber(country: String?, slot: Int) {
+private fun SmallFlagAndNumber(country: String?, slot: Int, large: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-        PlayerFlag(country, width = 16.dp)
-        Text(playerNumber(slot), style = MaterialTheme.typography.labelMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false, maxLines = 1)
+        // [large]: as big as on the tags of the players to choose, in the boxes as wide as the dialog (Ernesto, 2026-12-15).
+        PlayerFlag(country, width = if (large) 22.dp else 16.dp)
+        Text(
+            playerNumber(slot),
+            style = (if (large) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium).inTextFont(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            softWrap = false,
+            maxLines = 1,
+        )
     }
 }
 
@@ -1360,7 +1367,7 @@ private fun ReviewPenalty(penalties: List<PenaltyEntry>, view: PlayerTournamentV
     // One box as wide as the dialog: the whole name, and the points under it, whole. A shared penalty says so under the
     // points; the table below shows what each of the others gets (UX review for older players, 5-dic-2026).
     ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MaterialTheme.colorScheme.error, word = stringResource(Res.string.entry_penalized_short)) {
-        SmallFlagAndNumber(view.players[slot]?.country, slot)
+        SmallFlagAndNumber(view.players[slot]?.country, slot, large = true)
         ReviewSideName(view.nameOf(slot))
         FitNumber(
             "-${penalty.amount} ${stringResource(Res.string.entry_points_abbr)}",
