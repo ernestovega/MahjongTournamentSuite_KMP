@@ -1,6 +1,14 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.testTag
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -39,22 +47,39 @@ internal fun PreviousRoundDialogs(state: RoundTimerState, controller: RoundTimer
                 onDismissRequest = { controller.dismissClosePrevious() },
                 title = { MtsDialogTitle(stringResource(Res.string.round_close_previous_title, state.roundId)) },
                 text = {
-                    MtsDialogText(
-                        stringResource(
-                            if (open.started) Res.string.round_close_previous_message else Res.string.round_close_previous_never_started,
-                            open.roundId,
-                            open.tables,
-                        ),
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                        MtsDialogText(
+                            stringResource(
+                                if (open.started) Res.string.round_close_previous_message else Res.string.round_close_previous_never_started,
+                                open.roundId,
+                                open.tables,
+                            ),
+                        )
+                        // A failed request stays in the dialog, so "Close them and start" can be pressed again.
+                        open.failure?.let { failure ->
+                            MtsNotice(
+                                text = failure.toUiText().asString(),
+                                tone = MtsNoticeTone.Error,
+                                modifier = Modifier.testTag(CLOSE_PREVIOUS_ERROR_TAG),
+                            )
+                        }
+                    }
                 },
                 confirmButton = {
                     // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
                     MtsDialogButtons {
-                        // It closes tables of the players: a destructive action, in red.
-                        Button(onClick = { scope.launch { controller.startClosingPrevious() } }, colors = MtsButtons.destructiveColors()) {
-                            ButtonText(stringResource(Res.string.round_close_previous_confirm))
+                        // It closes tables of the players: a destructive action, in red. It takes seconds: the button
+                        // shows a spinner and the dialog waits for the round to start (Ernesto, 15-dic-2026). It keeps
+                        // its red while busy, so the spinner reads as work; the controller ignores a second press.
+                        Button(
+                            onClick = { scope.launch { controller.startClosingPrevious() } },
+                            colors = MtsButtons.destructiveColors(),
+                        ) {
+                            BusyButtonText(stringResource(Res.string.round_close_previous_confirm), busy = open.closing)
                         }
-                        FocusedTextButton(onClick = { controller.dismissClosePrevious() }) { ButtonText(stringResource(Res.string.cancel)) }
+                        FocusedTextButton(onClick = { controller.dismissClosePrevious() }, enabled = !open.closing) {
+                            ButtonText(stringResource(Res.string.cancel))
+                        }
                     }
                 },
             )
@@ -62,3 +87,6 @@ internal fun PreviousRoundDialogs(state: RoundTimerState, controller: RoundTimer
     }
     state.refusal?.let { error -> AppErrorDialog(error.toUiText(), onDismiss = { controller.dismissRefusal() }) }
 }
+
+/** The error of a failed "Close them and start", inside its dialog. */
+internal const val CLOSE_PREVIOUS_ERROR_TAG = "close_previous_error"
