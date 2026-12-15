@@ -18,8 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -69,12 +70,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScor
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTag
-import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.tileEdge
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
@@ -435,12 +437,17 @@ private fun RankingRows(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay).rankingSwipe(onSwipe),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                // The lines touch each other: together they are one card (Ernesto, 15-dic-2026). The other items keep
+                // their space with their own padding.
                 contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
             ) {
                 item(key = "controls") {
                     // One row that scrolls with the list: "Jump to me", then the search.
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         val jumpToMe = stringResource(Res.string.jump_to_me)
                         if (myItem >= 0) {
                             // No outline and no fill, so nothing rounds or cuts its text: it grows with the letters
@@ -485,13 +492,13 @@ private fun RankingRows(
                 if (podiumRows.isNotEmpty()) {
                     item(key = "podium") {
                         ListItemMotion {
-                            RankingPodium(podiumRows, onPlayerClick)
+                            Box(Modifier.padding(bottom = 8.dp)) { RankingPodium(podiumRows, onPlayerClick) }
                         }
                     }
                 }
-                items(lines, key = { it.key }) { row ->
+                itemsIndexed(lines, key = { _, row -> row.key }) { index, row ->
                     ListItemMotion {
-                        RankingCard(row, onPlayerClick, onTeamClick, narrow)
+                        RankingGroupedLine(row, first = index == 0, last = index == lines.lastIndex, onPlayerClick, onTeamClick, narrow)
                     }
                 }
             }
@@ -499,9 +506,20 @@ private fun RankingRows(
     }
 }
 
-/** One ranking line. A team line folds out to show its players. */
+/**
+ * One line of the ranking. The lines after the podium are one card, a row each with a line between them, so a screen
+ * shows twice as many players (Ernesto, 15-dic-2026). The first line has the round corners on top, the last one at the
+ * bottom with the edge of the tile under it. The own line and the medals fill their whole row with their color.
+ */
 @Composable
-private fun RankingCard(row: RankingRow, onPlayerClick: (Int) -> Unit, onTeamClick: (Int) -> Unit, narrow: Boolean = false) {
+private fun RankingGroupedLine(
+    row: RankingRow,
+    first: Boolean,
+    last: Boolean,
+    onPlayerClick: (Int) -> Unit,
+    onTeamClick: (Int) -> Unit,
+    narrow: Boolean = false,
+) {
     val playerId = row.playerId
     val teamId = row.teamId
     val onClick: (() -> Unit)? = when {
@@ -509,33 +527,37 @@ private fun RankingCard(row: RankingRow, onPlayerClick: (Int) -> Unit, onTeamCli
         playerId != null -> ({ onPlayerClick(playerId) })
         else -> null
     }
-    // The place and the flag go as tags on the top edge of the card, so the name has the room (Ernesto, 2026-12-06). The
-    // flag is a tag of its own next to the place, on the left (Ernesto, 15-dic-2026).
-    val country = row.country?.takeIf { row.playerId != null }
-    EdgeTagged(
-        modifier = Modifier.entrance().fillMaxWidth(),
-        startTags = {
-            RankingPlaceTag(row)
-            country?.let { NumberAndFlagEdgeTag(number = null, country = it) }
-        },
-    ) { topInset ->
-        MtsCard(
-            // The ripple and the hover follow the round corners of the card.
-            if (onClick != null) Modifier.fillMaxWidth().clip(MtsCardDefaults.shape).clickable(onClick = onClick) else Modifier.fillMaxWidth(),
-            // The own line is filled with the green of a selected item, with white text, as the own seat of a table
-            // (Ernesto, 10-dic-2026). Gold, silver and bronze for the first three places, softened so the text stays readable.
-            containerColor = if (row.mine) {
-                MtsTheme.colors.selection
-            } else if (row.position in 1..3) {
-                // The first place uses a bright, light yellow so it is easy to tell from bronze.
-                val medal = if (row.position == 1) MtsTheme.colors.firstPlaceHighlight else positionColor(row.position)
-                medal.copy(alpha = if (row.position == 1) 0.55f else 0.35f).compositeOver(MtsCardDefaults.containerColor(MtsCardStyle.Raised))
-            } else {
-                MtsCardDefaults.containerColor(MtsCardStyle.Raised)
-            },
-        ) {
-            RankingLine(row, narrow = narrow, topInset = topInset)
-        }
+    val card = MtsCardDefaults.containerColor(MtsCardStyle.Raised)
+    // The own line is filled with the green of a selected item, with white text, as the own seat of a table
+    // (Ernesto, 10-dic-2026). Gold, silver and bronze for the first three places, softened so the text stays readable.
+    val fill = if (row.mine) {
+        MtsTheme.colors.selection
+    } else if (row.position in 1..3) {
+        // The first place uses a bright, light yellow so it is easy to tell from bronze.
+        val medal = if (row.position == 1) MtsTheme.colors.firstPlaceHighlight else positionColor(row.position)
+        medal.copy(alpha = if (row.position == 1) 0.55f else 0.35f).compositeOver(card)
+    } else {
+        card
+    }
+    val corners = MaterialTheme.shapes.medium
+    val none = CornerSize(0.dp)
+    val shape = corners.copy(
+        topStart = if (first) corners.topStart else none,
+        topEnd = if (first) corners.topEnd else none,
+        bottomStart = if (last) corners.bottomStart else none,
+        bottomEnd = if (last) corners.bottomEnd else none,
+    )
+    Column(
+        Modifier
+            .entrance()
+            .fillMaxWidth()
+            .then(if (last) Modifier.tileEdge(card) else Modifier)
+            .clip(shape)
+            .background(fill)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+    ) {
+        if (!first) MtsDivider()
+        RankingLine(row, narrow = narrow)
     }
 }
 
@@ -560,7 +582,16 @@ private fun RankingPlaceTag(row: RankingRow) {
  * half as much as they do, so the name keeps its width (Ernesto, 10-dic-2026).
  */
 @Composable
-private fun rankingPhotoSize(): Dp = 48.dp * (1f + (LocalDensity.current.fontScale.coerceAtLeast(1f) - 1f) / 2f)
+private fun rankingPhotoSize(): Dp = 40.dp * (1f + (LocalDensity.current.fontScale.coerceAtLeast(1f) - 1f) / 2f)
+
+/** The least width of the place of a ranking line: "#88" and the trophy of the first three fit. */
+private val RANKING_PLACE_WIDTH = 48.dp
+
+/** How far the flag on the photo of a ranking line goes out of the photo. */
+private val RANKING_FLAG_OVERHANG = 4.dp
+
+/** The width of the flag on the photo of a ranking line. */
+private val RANKING_FLAG_WIDTH = 18.dp
 
 /** The space between the parts of a ranking line. */
 private fun rankingGap(narrow: Boolean): Dp = if (narrow) 8.dp else 12.dp
@@ -569,31 +600,58 @@ private fun rankingGap(narrow: Boolean): Dp = if (narrow) 8.dp else 12.dp
 private fun rankingEdge(narrow: Boolean): Dp = if (narrow) 12.dp else 16.dp
 
 /**
- * The content of a ranking line: the photo, the name and, at the end, the main number (the points) big and without a
- * frame, with the score under it at half its size (Ernesto, 2026-12-09). The numbers take one narrow column, so the
- * name keeps the width also with large letters. A team line ends with an arrow: it opens the page of the team.
+ * The content of a ranking line: the place, the photo with the flag on it, the name and, at the end, the main number
+ * (the points) big and without a frame, with the score next to it (Ernesto, 2026-12-09). The numbers take one narrow
+ * column, so the name keeps the width also with large letters. A team line ends with an arrow: it opens the page of the
+ * team. With big letters the place and the flag go on a line of their own above the name, so the name keeps the width
+ * (Ernesto, 15-dic-2026).
  */
 @Composable
-private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp = 0.dp) {
+private fun RankingLine(row: RankingRow, narrow: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val ink = if (row.mine) colors.onPrimary else colors.onSurface
     val softInk = if (row.mine) colors.onPrimary else colors.onSurfaceVariant
     val edge = rankingEdge(narrow)
+    val fontScale = LocalDensity.current.fontScale
+    val tagsAbove = fontScale >= LARGE_TEXT_SCALE
+    val country = row.country?.takeIf { row.playerId != null }
     // With the largest letters the line under the name (the table points and the score of the chickens and the other
     // rankings) goes under the photo, the name and the number, at the whole width of the card (Ernesto, 2026-12-11).
-    val subtitleBelow = row.subtitle != null && LocalDensity.current.fontScale >= RANKING_STACKED_TEXT_SCALE
+    val subtitleBelow = row.subtitle != null && fontScale >= RANKING_STACKED_TEXT_SCALE
     Column(
-        Modifier.fillMaxWidth().padding(start = edge, top = 12.dp + topInset, end = edge, bottom = 12.dp),
+        Modifier.fillMaxWidth().padding(horizontal = edge, vertical = MtsTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
     ) {
+        if (tagsAbove) {
+            // The place and the flag, each on its own tag, side by side (Ernesto, 15-dic-2026).
+            Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+                RankingPlaceTag(row)
+                country?.let { NumberAndFlagEdgeTag(number = null, country = it) }
+            }
+        }
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(rankingGap(narrow)),
         ) {
-            // The place of a card is on its edge ([RankingPlaceTag]), and so is the flag. A team has no photo and no flag.
+            if (!tagsAbove) {
+                // The same width on every line, so the photos and the names stand in one column.
+                Box(Modifier.widthIn(min = RANKING_PLACE_WIDTH.withTextScale())) { RankingPlaceTag(row) }
+            }
+            // A team has no photo and no flag.
             if (row.playerId != null) {
-                PlayerPhoto(row.photoUrl, row.title, size = rankingPhotoSize())
+                val photo = rankingPhotoSize()
+                if (tagsAbove || country == null) {
+                    PlayerPhoto(row.photoUrl, row.title, size = photo)
+                } else {
+                    // The flag on the lower right of the photo, as on the podium, so the name keeps its width.
+                    Box(Modifier.size(photo + RANKING_FLAG_OVERHANG)) {
+                        PlayerPhoto(row.photoUrl, row.title, size = photo)
+                        Box(Modifier.align(Alignment.BottomEnd)) {
+                            CountryFlag(country, width = RANKING_FLAG_WIDTH, modifier = Modifier.clip(MaterialTheme.shapes.extraSmall))
+                        }
+                    }
+                }
             }
             Column(Modifier.weight(1f)) {
                 // The names of the players are always bold, in up to two lines with no word cut, so they can be told apart
