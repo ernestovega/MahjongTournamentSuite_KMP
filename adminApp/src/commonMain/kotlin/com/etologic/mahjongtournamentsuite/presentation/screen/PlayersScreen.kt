@@ -1269,24 +1269,30 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                 )
                                                                 // The warning goes to the next line when it does not fit: beside the
                                                                 // number it cut the EMA number in two (UX review 12-dic-2026).
+                                                                // Each part whole on its line: the flag with the number of the player, «EMA»
+                                                                // with its number, the team. With big letters a part goes whole to the next
+                                                                // line, never a flag alone or «EMA» apart from its number (Ernesto, 15-dic-2026).
+                                                                val parts = listOfNotNull(
+                                                                    if (compact) "#${slot.id}" else null,
+                                                                    assigned?.emaId?.let { "EMA $it" },
+                                                                    if (isTeamsTournament && grouping != PlayersGrouping.TEAM) teamNamesById[slot.team]?.ifBlank { null } ?: teamLabel(slot.team) else null,
+                                                                )
+                                                                // No « · » between the parts: one that went to the next line started with it.
                                                                 FlowRow(
-                                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                                                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                                                     itemVerticalAlignment = Alignment.CenterVertically,
                                                                 ) {
-                                                                    if (assigned != null) CountryFlag(code = facts.country, width = 16.dp)
-                                                                    Text(
-                                                                        text = listOfNotNull(
-                                                                            if (compact) "#${slot.id}" else null,
-                                                                            assigned?.emaId?.let { "EMA $it" },
-                                                                            if (isTeamsTournament && grouping != PlayersGrouping.TEAM) teamNamesById[slot.team]?.ifBlank { null } ?: teamLabel(slot.team) else null,
-                                                                        ).joinToString(" · "),
-                                                                        style = MaterialTheme.typography.bodySmall,
-                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                        // Two lines, so the EMA number is never cut with a big text (Ernesto, 2026-12-06).
-                                                                        maxLines = 2,
-                                                                        overflow = TextOverflow.Ellipsis,
-                                                                    )
+                                                                    val partStyle = MaterialTheme.typography.bodySmall
+                                                                    val partColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                        if (assigned != null) CountryFlag(code = facts.country, width = 16.dp)
+                                                                        parts.firstOrNull()?.let { Text(it, style = partStyle, color = partColor, maxLines = 1, softWrap = false) }
+                                                                    }
+                                                                    parts.drop(1).forEach { part ->
+                                                                        // The team may need two lines with a big text; the numbers never break.
+                                                                        Text(part, style = partStyle, color = partColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                                    }
                                                                     if (state == SlotAccountState.NO_EMAIL) {
                                                                         Text(
                                                                             stringResource(Res.string.no_email_warning),

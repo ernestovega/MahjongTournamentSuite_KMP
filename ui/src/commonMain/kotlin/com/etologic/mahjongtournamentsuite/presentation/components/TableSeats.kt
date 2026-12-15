@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,6 +60,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -690,6 +693,7 @@ fun PodiumStep(place: Int, color: Color, modifier: Modifier = Modifier, content:
  * One place as a row: the trophy (or the sad face of the last place), the player, the score and the points. The fourth
  * place under the podium, and every place on a phone with a big text.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit) {
     val seat = item.seat
@@ -703,48 +707,46 @@ private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit)
             .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xs),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
     ) {
-        val result: @Composable () -> Unit = {
-            SeatScore(seat.score, item.score)
-            if (seat.points.isNotBlank()) {
-                val pointsStyle = MaterialTheme.typography.labelLarge.inTextFont().emphasized()
-                if (last) {
-                    Text(tablePointsText(seat.points), style = pointsStyle, color = MaterialTheme.colorScheme.error)
-                } else {
-                    // The points on a pill of the color of the medal, as the step of the podium.
-                    Text(
-                        tablePointsText(seat.points),
-                        Modifier
-                            .background(positionColor(place), MaterialTheme.shapes.small)
-                            .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xxs),
-                        style = pointsStyle,
-                        color = MedalInk,
-                    )
-                }
-            }
-        }
-        // With big letters the score and the points go under the name: beside it the name broke in the middle of its
-        // words (UX review 12-dic-2026).
-        val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+        val pointsStyle = MaterialTheme.typography.labelLarge.inTextFont().emphasized()
+        // Only with big letters (the rows of the podium): a small trophy, the score as big as the table points beside
+        // it under the flag, and the name under them across the whole row (Ernesto, 15-dic-2026: at 200 % the trophy
+        // and the score were huge and the name was squeezed).
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-            if (last) LastPlaceIcon(size = 28.dp.withTextScale()) else PositionTrophy(place, size = 28.dp.withTextScale())
+            // The icons grow with the letters by themselves: the size is the one at normal letters.
+            if (last) LastPlaceIcon(size = PlaceRowIconSize) else PositionTrophy(place, size = PlaceRowIconSize)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
                 PlayerFlagAndNumber(seat.country, seat.slotId)
-                NameText(seat.name, style = MaterialTheme.typography.bodyMedium)
-                SeatExtras(seat)
-                if (bigLetters) {
-                    Row(
-                        Modifier.align(Alignment.End),
-                        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) { result() }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SeatScore(seat.score, item.score, style = pointsStyle)
+                    if (seat.points.isNotBlank()) {
+                        if (last) {
+                            Text(tablePointsText(seat.points), style = pointsStyle, color = MaterialTheme.colorScheme.error)
+                        } else {
+                            // The points on a pill of the color of the medal, as the step of the podium.
+                            Text(
+                                tablePointsText(seat.points),
+                                Modifier
+                                    .background(positionColor(place), MaterialTheme.shapes.small)
+                                    .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xxs),
+                                style = pointsStyle,
+                                color = MedalInk,
+                            )
+                        }
+                    }
                 }
             }
-            if (!bigLetters) {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) { result() }
-            }
         }
+        NameText(seat.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth())
+        SeatExtras(seat)
     }
 }
+
+/** The trophy of a row of the podium at normal letters; it grows with them. */
+private val PlaceRowIconSize = 24.dp
 
 /** The table points of a player, short: "1 pt", "2 pts", "0.5 pts" (Ernesto, 2026-11-25: one point is singular). */
 @Composable
@@ -769,14 +771,14 @@ private fun SeatExtras(seat: SeatDisplay) {
  * its end and fades. The difference takes no space, so the score does not move.
  */
 @Composable
-private fun SeatScore(text: String, score: AnimatedScore, big: Boolean = false) {
+private fun SeatScore(text: String, score: AnimatedScore, big: Boolean = false, style: TextStyle? = null) {
     val accent = if (score.delta >= 0) MtsTheme.colors.gain else MaterialTheme.colorScheme.error
     val weight = score.accentWeight
     Box {
         // A score always shows whole: it gets smaller on a narrow place instead of being cut (Ernesto, 5-dic-2026).
         FitNumber(
             if (score.value.isRunning) "${score.value.value.roundToInt()}" else text.ifBlank { "0" },
-            style = ((if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium).inTextFont()).emphasized(),
+            style = style ?: ((if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium).inTextFont()).emphasized(),
             color = lerp(MaterialTheme.colorScheme.onSurface, accent, weight),
         )
         if (score.rise.value < 1f) RisingDelta(score, accent, Modifier.align(Alignment.CenterEnd))
