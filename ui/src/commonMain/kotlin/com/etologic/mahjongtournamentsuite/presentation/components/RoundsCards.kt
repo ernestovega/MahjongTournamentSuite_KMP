@@ -173,7 +173,7 @@ private fun SkillCharts(
     val color = MaterialTheme.colorScheme.primary
     // A line without a diamond between the charts, so they do not run into each other and each title reads with its own
     // chart (Ernesto, 15-dic-2026: no sub-cards).
-    MtsDividedColumn(spacing = MtsTheme.spacing.xl) {
+    MtsDividedColumn(spacing = MtsTheme.spacing.xxxl) {
         lines.forEachIndexed { index, (title, cumulative, single) ->
             val total = names.indices.map(cumulative)
             val alone = names.indices.map(single)
@@ -408,8 +408,10 @@ private fun PlayerHandsView(
         )
         return
     }
+    // A bit more room over and under the title of the round, between the rings and the legend (Ernesto, 15-dic-2026).
     Text(
         stringResource(Res.string.rounds_hands_of_round, round.roundId, s.handsPlayed),
+        Modifier.padding(vertical = MtsTheme.spacing.sm),
         style = MaterialTheme.typography.labelLarge.emphasized(),
     )
     val memberParts = members.map { (name, memberRounds) -> name to memberRounds.getOrNull(selected)?.round?.let { parts(it) } }
