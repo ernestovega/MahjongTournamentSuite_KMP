@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -159,6 +160,8 @@ private fun SkillCharts(
     note: Boolean = true,
     /** The tooltip of the selected round of each chart, by the index of its line. Null leaves only the values. */
     tooltips: ((Int) -> String?)? = null,
+    /** The round that opens as the last one in view: the last one played. */
+    endAt: Int = names.lastIndex,
 ) {
     val color = MaterialTheme.colorScheme.primary
     Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
@@ -186,6 +189,7 @@ private fun SkillCharts(
                 height = 110.dp,
                 allValues = true,
                 tooltip = tooltips?.invoke(index),
+                endAt = endAt,
             )
         }
     }
@@ -201,6 +205,7 @@ private fun PlayerSkillCharts(names: List<String>, rounds: List<PlayerRound>, se
     formats = playerSkills.map { it.format },
     selected = selected,
     onSelect = onSelect,
+    endAt = lastPlayed(rounds),
 )
 
 /**
@@ -225,6 +230,7 @@ private fun TeamSkillCharts(
         formats = playerSkills.map { it.format },
         selected = selected,
         onSelect = onSelect,
+        endAt = lastPlayed(rounds),
         tooltips = { line ->
             val skill = playerSkills[line]
             if (rounds[selected].isEmpty) {
@@ -271,6 +277,7 @@ private fun PlaceView(
         format = { "#${it.roundToInt()}" },
         tooltip = tip,
         height = height,
+        endAt = points.indexOfLast { it != null }.coerceAtLeast(0),
     )
 }
 
@@ -307,6 +314,7 @@ fun PlayerRoundsCard(
                     selected = selected,
                     onSelect = { selected = it },
                     tooltip = tip,
+                    endAt = lastPlayed(rounds),
                 )
             }
             RoundView.SKILLS -> PlayerSkillCharts(names, rounds, selected) { selected = it }
@@ -339,13 +347,18 @@ private fun PlayerHandsView(
         Triple(Res.string.outcome_hands_drawn, s.drawnHands, c.neutralDrawn),
     )
     val scroll = rememberScrollState()
-    // Like the charts, the row starts at the end, where the last rounds are.
-    LaunchedEffect(rounds.size, scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
+    // Like the charts, the last round played is the last one in view: the rounds with data show, the empty ones wait
+    // on the right (Ernesto, 15-dic-2026).
+    val current = lastPlayed(rounds)
+    var currentEnd by remember { mutableStateOf<Int?>(null) }
+    ScrollEndAt(scroll, current to rounds.size) { currentEnd }
     Row(Modifier.fillMaxWidth().horizontalScrollWithIndicators(scroll), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
         rounds.forEachIndexed { index, round ->
             val highlight = if (index == selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
             Column(
-                Modifier.clip(MaterialTheme.shapes.medium).background(highlight).clickable { onSelect(index) }.padding(MtsTheme.spacing.xs),
+                Modifier
+                    .then(if (index == current) Modifier.onPlaced { currentEnd = (it.positionInParent().x + it.size.width).roundToInt() } else Modifier)
+                    .clip(MaterialTheme.shapes.medium).background(highlight).clickable { onSelect(index) }.padding(MtsTheme.spacing.xs),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
             ) {
@@ -481,6 +494,7 @@ fun TeamRoundsCard(
                     onSelect = { selected = it },
                     tooltip = tip,
                     height = TeamChartHeight,
+                    endAt = lastPlayed(rounds),
                 )
                 members.forEachIndexed { m, (name, memberRounds) ->
                     LegendRow(colors[m % colors.size], name, memberRounds.getOrNull(selected)?.round?.takeIf { it.results.isNotEmpty() }?.totalScore?.toString() ?: "—")
