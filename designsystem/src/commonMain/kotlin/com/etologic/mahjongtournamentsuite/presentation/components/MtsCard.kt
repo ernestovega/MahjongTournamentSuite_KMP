@@ -179,7 +179,8 @@ private const val TileColoredBodyShade = 0.18f
  * mode, almost black in dark mode, see [com.etologic.mahjongtournamentsuite.presentation.theme.MtsColors.tileBody])
  * and the green back. It takes [MtsCardDefaults.TileEdgeHeight] under the card, so the next item does not cover it.
  * A card with a color of its own ([colored], such as the medals and the own line of the ranking) has a body of that
- * color, a bit darker, so the tile keeps its volume (Ernesto, 2026-12-11).
+ * color, a bit darker, so the tile keeps its volume (Ernesto, 2026-12-11). The own tile, in the green of a selected
+ * item, has the body of the face of a normal tile instead (Ernesto, 2026-12-16).
  * A [small] tile, such as a player on a table, has a thinner edge; [back] changes the green of the back where the
  * default one would not show, such as on the felt of a table.
  */
@@ -190,7 +191,13 @@ fun Modifier.tileEdge(
     back: Color = MtsTheme.colors.tileBack,
     small: Boolean = false,
 ): Modifier {
-    val body = if (colored) lerp(cardColor, Color.Black, TileColoredBodyShade) else MtsTheme.colors.tileBody.takeOrElse { cardColor }
+    val body = when {
+        // The own tile, filled with the green of a selected item, swaps its colors: its body has the face of a normal
+        // tile, so its edge stands out (Ernesto, 2026-12-16).
+        colored && cardColor == MtsTheme.colors.selection -> MtsCardDefaults.containerColor(MtsCardStyle.Raised)
+        colored -> lerp(cardColor, Color.Black, TileColoredBodyShade)
+        else -> MtsTheme.colors.tileBody.takeOrElse { cardColor }
+    }
     val shape = MtsCardDefaults.shape
     val edge = if (small) MtsCardDefaults.SmallTileEdgeHeight else MtsCardDefaults.TileEdgeHeight
     val backDepth = if (small) MtsCardDefaults.SmallTileBackDepth else MtsCardDefaults.TileBackDepth
