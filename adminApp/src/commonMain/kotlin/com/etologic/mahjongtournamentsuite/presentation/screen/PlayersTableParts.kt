@@ -22,11 +22,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -35,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
+import com.etologic.mahjongtournamentsuite.presentation.components.ScrollEndAt
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.chipCaption
@@ -51,6 +58,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.table
 import mahjongtournamentsuite.adminapp.generated.resources.table_notice_where
 import mahjongtournamentsuite.adminapp.generated.resources.tables
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 internal val TournamentPlayerPhotoSize = 40.dp
 
@@ -111,16 +119,27 @@ internal fun PlayerRoundsStrip(
 ) {
     val byRound = roundTables.associateBy { it.roundId }
     val scrollState = rememberScrollState()
+    // The round in play is the last cell in view: the rounds played show on its left, the ones to play wait on the
+    // right (Ernesto, 15-dic-2026).
+    var currentEnd by remember { mutableStateOf<Int?>(null) }
+    if (currentRound in rounds) ScrollEndAt(scrollState, currentRound to rounds.size) { currentEnd }
     Row(
         modifier = modifier.testTag(PlayerRoundTablesTag).horizontalScrollWithIndicators(scrollState),
         horizontalArrangement = Arrangement.spacedBy(RoundCellGap),
     ) {
-        rounds.forEach { round -> PlayerRoundCell(round, byRound[round], now = round == currentRound) }
+        rounds.forEach { round ->
+            PlayerRoundCell(
+                round,
+                byRound[round],
+                now = round == currentRound,
+                modifier = if (round == currentRound) Modifier.onPlaced { currentEnd = (it.positionInParent().x + it.size.width).roundToInt() } else Modifier,
+            )
+        }
     }
 }
 
 @Composable
-private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Boolean) {
+private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val pending = roundTable == null || (!now && roundTable.state == RoundTableState.PENDING)
     val description = roundTable?.let { stringResource(Res.string.table_notice_where, round, it.tableId) } ?: stringResource(Res.string.round_n, round)
@@ -130,7 +149,7 @@ private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Bool
         now = now,
         pending = pending,
         // As big as the text needs: the cells grow with the font, never the font shrinks (Ernesto, 2026-12-12).
-        modifier = Modifier
+        modifier = modifier
             .widthIn(min = RoundCellWidth.withTextScale())
             .heightIn(min = RoundCellHeight.withTextScale())
             .clearAndSetSemantics { contentDescription = description },

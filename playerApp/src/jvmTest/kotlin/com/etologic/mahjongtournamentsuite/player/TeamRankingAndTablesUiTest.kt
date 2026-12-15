@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -84,10 +86,13 @@ class TeamRankingAndTablesUiTest {
         onNode(hasClickAction() and hasText("Winds", substring = true)).performClick()
         waitForIdle()
         assertEquals(listOf(2), opened)
-        // The arrows go round: back from the teams is the players again.
+        // The arrows go round: back from the teams is the players again. Each player shows the name of the team under
+        // the own name (Ernesto, 15-dic-2026); a team without a name shows nothing there.
         onNodeWithTag(RANKING_PREVIOUS_TAG).performClick()
         waitForIdle()
-        onNodeWithText("Winds").assertDoesNotExist()
+        onNodeWithText("Team 3").assertDoesNotExist()
+        onAllNodesWithText("Winds", substring = true).assertCountEquals(2)
+        onAllNodesWithText("Dragons", substring = true).assertCountEquals(2)
     }
 
     @Test
