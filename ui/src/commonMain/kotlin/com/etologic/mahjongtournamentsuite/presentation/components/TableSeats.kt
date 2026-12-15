@@ -566,7 +566,9 @@ private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) 
             ) {
                 if (asRows) {
                     ranked.forEachIndexed { index, seatIndex ->
-                        if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        // The big score above ends with the room under its digits: xs more under the line keeps it in
+                        // the middle of the score and the next player (Ernesto, 14-dic-2026: always symmetric).
+                        if (index > 0) MtsDivider(Modifier.padding(bottom = MtsTheme.spacing.xs), color = MaterialTheme.colorScheme.outlineVariant)
                         PlaceRow(placed[seatIndex], index + 1, onPlayerClick)
                     }
                 } else {

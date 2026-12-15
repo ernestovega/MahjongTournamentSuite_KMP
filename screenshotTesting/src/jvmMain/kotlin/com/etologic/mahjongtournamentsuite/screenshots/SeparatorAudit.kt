@@ -46,9 +46,16 @@ fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
         separators.mapNotNull { separator ->
             val bounds = separator.boundsInWindow.translate(-origin.x, -origin.y)
             if (bounds.width < 1f || bounds.height < 1f || separator.boundsInWindow.height < separator.size.height - 1) return@mapNotNull null
+            // Not a separator that the eye sees: under a panel or a dialog that covers it, or in the fading edge at
+            // the end of a scroll.
+            if (bounds.bottom > image.height - SEPARATOR_FADE_DP * density || !image.drawsLine(bounds)) return@mapNotNull null
             val above = image.emptyRows(bounds, up = true, reach = (SEPARATOR_REACH_DP * density).toInt()) ?: return@mapNotNull null
             val below = image.emptyRows(bounds, up = false, reach = (SEPARATOR_REACH_DP * density).toInt()) ?: return@mapNotNull null
             if (abs(above - below) <= SEPARATOR_TOLERANCE_DP * density) return@mapNotNull null
+            // A filled area across the whole line on one side (a highlighted row, a sticky header band) is an edge that
+            // the line touches on purpose, not the space around it.
+            if (image.besideColor(bounds, up = true) != image.besideColor(bounds, up = false)) return@mapNotNull null
+            if (image.filledAcross(bounds, up = true, above) || image.filledAcross(bounds, up = false, below)) return@mapNotNull null
             // A separator closes a list or a card when no text, icon or button follows it on that side (only the edge
             // of the card or of the window): it parts nothing there.
             val window = separator.boundsInWindow
@@ -97,6 +104,35 @@ private fun BufferedImage.emptyRows(line: Rect, up: Boolean, reach: Int): Int? {
     return null
 }
 
+/** The colour that most of the row of pixels right beside [line] has, above it or below it. */
+private fun BufferedImage.besideColor(line: Rect, up: Boolean): Int? {
+    val from = line.left.toInt().coerceIn(0, width - 1)
+    val to = (kotlin.math.ceil(line.right).toInt() - 1).coerceIn(from, width - 1)
+    val y = if (up) line.top.toInt() - 1 else kotlin.math.ceil(line.bottom).toInt()
+    if (y !in 0 until height) return null
+    return (from..to).groupingBy { getRGB(it, y) }.eachCount().maxBy { it.value }.key
+}
+
+/** Whether the row of pixels [step] rows away from [line] differs from the background nearly across its whole width. */
+private fun BufferedImage.filledAcross(line: Rect, up: Boolean, step: Int): Boolean {
+    val background = besideColor(line, up) ?: return false
+    val from = line.left.toInt().coerceIn(0, width - 1)
+    val to = (kotlin.math.ceil(line.right).toInt() - 1).coerceIn(from, width - 1)
+    val y = (if (up) line.top.toInt() - 1 - step else kotlin.math.ceil(line.bottom).toInt() + step).coerceIn(0, height - 1)
+    val filled = (from..to).count { differs(getRGB(it, y), background) }
+    return filled >= (to - from + 1) * FILLED_SHARE
+}
+
+/** Whether the middle of [line] shows on the picture: a pixel of its middle third differs from the colour above it. */
+private fun BufferedImage.drawsLine(line: Rect): Boolean {
+    val background = besideColor(line, up = true) ?: return true
+    val y = ((line.top + line.bottom) / 2).toInt().coerceIn(0, height - 1)
+    val third = line.width / 3
+    val from = (line.left + third).toInt().coerceIn(0, width - 1)
+    val to = (line.right - third).toInt().coerceIn(from, width - 1)
+    return (from..to).any { differs(getRGB(it, y), background) }
+}
+
 private fun differs(a: Int, b: Int): Boolean {
     val red = abs((a shr 16 and 0xFF) - (b shr 16 and 0xFF))
     val green = abs((a shr 8 and 0xFF) - (b shr 8 and 0xFF))
@@ -115,6 +151,12 @@ private const val COLOR_STEP = 12
  * difference over the line of the apps dialog (14-dic-2026), so the eye is that fine.
  */
 private const val SEPARATOR_TOLERANCE_DP = 3f
+
+/** A row of pixels drawn over this share of the line is a filled area (the boxes of statistics leave gaps). */
+private const val FILLED_SHARE = 0.95
+
+/** A separator this close to the bottom of the window is in the fading edge of a scroll, half hidden. */
+private const val SEPARATOR_FADE_DP = 32f
 
 /** Farther than this, the separator is at the edge of its card or window: nothing to compare on that side. */
 private const val SEPARATOR_REACH_DP = 64f

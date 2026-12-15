@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -174,7 +175,12 @@ internal fun UsersTable(
                     // On a phone the letters make the height of the row, and the small line at its end has little room
                     // under its letters: more room below than above keeps the lines between the rows in the middle.
                     contentPadding = if (compact) {
-                        PaddingValues(start = 12.dp, end = 12.dp, top = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.md)
+                        if (LocalDensity.current.fontScale >= HUGE_LETTERS) {
+                            // Huge letters keep more room under their last line: still more below.
+                            PaddingValues(start = 12.dp, end = 12.dp, top = MtsTheme.spacing.xs + MtsTheme.spacing.xxs, bottom = MtsTheme.spacing.md + MtsTheme.spacing.xxs)
+                        } else {
+                            PaddingValues(start = 12.dp, end = 12.dp, top = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.md)
+                        }
                     } else {
                         PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                     },
@@ -372,3 +378,6 @@ internal fun UserFilterControls(
         photoGroup(Modifier.fillMaxWidth())
     }
 }
+
+/** From this size of the letters (twice the normal) the rows of the users get more room under their last line. */
+private const val HUGE_LETTERS = 1.75f

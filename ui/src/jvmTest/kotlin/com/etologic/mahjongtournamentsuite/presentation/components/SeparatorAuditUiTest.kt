@@ -1,9 +1,11 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,6 +71,33 @@ class SeparatorAuditUiTest {
             findings {
                 Text("Above")
                 MtsDivider()
+            }
+        assertEquals(emptyList(), found)
+    }
+
+    @Test
+    fun aSeparatorUnderAPanelIsNotCompared() {
+        val found =
+            findings {
+                Box(Modifier.fillMaxSize()) {
+                    Column { Between(above = 4.dp, below = 24.dp, section = false) }
+                    Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.surfaceVariant))
+                }
+            }
+        assertEquals(emptyList(), found)
+    }
+
+    @Test
+    fun aHighlightedRowBesideTheLineIsNotCompared() {
+        val found =
+            findings {
+                Text("Above")
+                Spacer(Modifier.height(4.dp))
+                MtsDivider()
+                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer)) {
+                    Spacer(Modifier.height(24.dp))
+                    Text("Below")
+                }
             }
         assertEquals(emptyList(), found)
     }

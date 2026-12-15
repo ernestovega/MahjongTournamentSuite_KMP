@@ -130,6 +130,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.screenListPad
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -1189,7 +1190,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                     Row(
                                                                         // The next row starts with the empty band of its checkbox and photo: lg under the tables keeps
                                                                         // the line between the rows in the middle (Ernesto, 14-dic-2026: always symmetric).
-                                                                        Modifier.fillMaxWidth().padding(end = 8.dp, bottom = MtsTheme.spacing.lg),
+                                                                        Modifier.fillMaxWidth().padding(end = 8.dp, bottom = if (bigLetters()) MtsTheme.spacing.lg + MtsTheme.spacing.xs else MtsTheme.spacing.lg),
                                                                         verticalAlignment = Alignment.CenterVertically,
                                                                     ) {
                                                                         Text(
