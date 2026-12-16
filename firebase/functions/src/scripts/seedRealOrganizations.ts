@@ -18,9 +18,11 @@ import { runScript, type ScriptSummary } from "./scriptRun";
  * 14-dic-2026): its tournaments keep their other organizers, or get the federation when none is left, and its club
  * admins lose it. The game days create their clubs again when they need them.
  *
- *   npm run seed:real-organizations -- --target=<staging|prod> [--replace-logos=<id>,<id>] [--apply]
+ *   npm run seed:real-organizations -- --target=<staging|prod> [--replace-logos=<id>,<id>] [--logos-only] [--apply]
  *
  * --replace-logos puts the logo of the assets again in those associations, after the asset changed.
+ * --logos-only changes only the logos of --replace-logos (Ernesto, 16-dic-2026): no association is created or filled,
+ * and no organization is moved or deleted.
  * An organization that already exists keeps what an admin changed: only an empty web site or a missing logo is filled.
  * A logo that is not in assets/organizations yet is downloaded from its source, made small and saved there, to commit it.
  */
@@ -28,6 +30,7 @@ const args = process.argv.slice(2);
 const applyChanges = args.includes("--apply");
 const replacedLogos = new Set((args.find((arg) => arg.startsWith("--replace-logos="))?.slice("--replace-logos=".length) ?? "")
   .split(",").map((id) => id.trim()).filter((id) => id !== ""));
+const logosOnly = args.includes("--logos-only");
 const LOGO_SIZE = 256;
 const FALLBACK_COLOR = "#B71C1C";
 
@@ -55,15 +58,21 @@ async function logoOf(organization: RealOrganization): Promise<Buffer | null> {
 
 runScript("seedRealOrganizations", async (): Promise<ScriptSummary> => {
   if (scriptTarget.target === "emulator") throw new Error("seedRealOrganizations runs on --target=staging or --target=prod.");
+  if (logosOnly && replacedLogos.size === 0) throw new Error("--logos-only needs --replace-logos=<id>,<id>.");
   console.log(`== Associations of ${firebaseProjectId}${applyChanges ? "" : " (preview: add --apply to write)"}`);
   let created = 0;
   let filled = 0;
   for (const organization of REAL_ORGANIZATIONS) {
+    if (logosOnly && !replacedLogos.has(organization.id)) continue;
     const ref = db.doc(`organizations/${organization.id}`);
     const stored = await ref.get();
     const website = parseWebsite(organization.website);
     const png = await logoOf(organization);
     const color = organization.primaryColor ?? (png ? await mainColorOf(png) : null) ?? FALLBACK_COLOR;
+    if (!stored.exists && logosOnly) {
+      console.log(`  ${organization.id}: not stored, left as it is (--logos-only)`);
+      continue;
+    }
     if (!stored.exists) {
       console.log(`  ${organization.id} | ${organization.name} | ${organization.type} | ${color} | ${website} | ${png ? "logo" : "NO logo"}: create`);
       created += 1;
@@ -85,7 +94,7 @@ runScript("seedRealOrganizations", async (): Promise<ScriptSummary> => {
       continue;
     }
     const update: Record<string, unknown> = {};
-    if (String(stored.get("website") ?? "") === "") update.website = website;
+    if (!logosOnly && String(stored.get("website") ?? "") === "") update.website = website;
     const hasLogo = String(stored.get("logoPath") ?? "") !== "" && !replacedLogos.has(organization.id);
     console.log(`  ${organization.id} | ${String(stored.get("name"))}: exists${
       Object.keys(update).length > 0 ? ", fill the web site" : ""}${!hasLogo && png ? ", add the logo" : ""}`);
@@ -99,6 +108,15 @@ runScript("seedRealOrganizations", async (): Promise<ScriptSummary> => {
       if (oldPath !== "" && oldPath !== logo.path) await storage.file(oldPath).delete({ ignoreNotFound: true }).catch(() => undefined);
     }
     await ref.update({ ...update, updatedAt: FieldValue.serverTimestamp() });
+  }
+
+  if (logosOnly) {
+    if (applyChanges && filled > 0) {
+      forgetOrganizations();
+      await bumpGlobalDataVersion("tournaments");
+    }
+    console.log(`\n${applyChanges ? "Done" : "Preview"}: ${filled} logos replaced (--logos-only).`);
+    return { project: firebaseProjectId, created, filled, moved: 0, deleted: 0 };
   }
 
   console.log("\n== Test organizations replaced by an association");
