@@ -25,3 +25,5 @@ actual fun leaveAdminForPlayerApp(signIn: Boolean): Boolean {
 }
 
 actual val appSwitchLeavesPage: Boolean = false
+
+actual val appTabOpener: ((app: SuiteApp, tournamentId: String?) -> Unit)? = null

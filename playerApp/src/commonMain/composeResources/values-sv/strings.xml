@@ -239,6 +239,8 @@
     <string name="tables_no_match">Inget bord matchar filtren</string>
     <string name="filter_search_label">Sök</string>
     <string name="my_table_title">Bord %1$d · Omgång %2$d</string>
+    <string name="my_table_heading">Ditt bord börjar snart</string>
+    <string name="my_table_next_round_at">Nästa omgång börjar kl. %1$s</string>
     <string name="my_table_starts_in">Börjar om %1$s</string>
     <string name="my_table_awaiting_gong">Väntar på startgongen</string>
     <string name="my_table_started">Började för %1$s sedan</string>

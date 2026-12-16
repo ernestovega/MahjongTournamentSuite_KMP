@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -118,7 +120,11 @@ class MyTableReminderUiTest {
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag(MY_TABLE_REMINDER_TAG).assertExists() }.isSuccess }
         onNodeWithText("Table 2 · Round 2").assertExists()
         onNodeWithText("Started 20 minutes ago").assertExists()
-        onNodeWithText("MO").assertExists()
+        // The full name of the tournament, not the short one.
+        onNodeWithText("Madrid Open").assertExists()
+        onNodeWithText("MO").assertDoesNotExist()
+        // The round has no planned time: no start time.
+        onNodeWithTag(MY_TABLE_REMINDER_START_TAG, useUnmergedTree = true).assertDoesNotExist()
         onNodeWithText("Go to my table").performClick()
 
         waitForIdle()
@@ -261,5 +267,45 @@ class MyTableReminderUiTest {
             }
         }
         onNodeWithText("3 minutes", substring = true).assertExists()
+    }
+
+    private fun ComposeUiTest.showDialog(fontScale: Float = 1f) = setContent {
+        CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
+            MtsTheme(useDarkTheme = false) {
+                MyTableReminderDialog(
+                    "Madrid Open",
+                    "MO",
+                    roundId = 2,
+                    tableId = 3,
+                    moment = RoundMoment.AwaitingGong,
+                    onOpen = {},
+                    onDismiss = {},
+                    startTime = "16:00",
+                )
+            }
+        }
+    }
+
+    @Test
+    fun theDialogShowsTheStartTimeOfTheRoundAboveTheCountdown() = runComposeUiTest {
+        showDialog()
+
+        onNodeWithText("Your table is about to start").assertExists()
+        val tournament = onNodeWithText("Madrid Open", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val table = onNodeWithText("Table 3 · Round 2", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val time = onNodeWithTag(MY_TABLE_REMINDER_START_TAG, useUnmergedTree = true).fetchSemanticsNode()
+        val countdown = onNodeWithText("Waiting for the starting gong", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        kotlin.test.assertTrue(tournament.bottom <= table.top, "The tournament goes first")
+        kotlin.test.assertTrue(time.boundsInRoot.bottom <= countdown.top, "The start time goes above the countdown")
+        onNodeWithText("Next round starts at", substring = true, useUnmergedTree = true).assertExists()
+        onNodeWithText("16:00", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun withVeryBigLettersTheDialogShowsTheShortNameOfTheTournament() = runComposeUiTest {
+        showDialog(fontScale = 2f)
+
+        onNodeWithText("MO", useUnmergedTree = true).assertExists()
+        onNodeWithText("Madrid Open", useUnmergedTree = true).assertDoesNotExist()
     }
 }

@@ -41,6 +41,12 @@ expect fun leaveAdminForPlayerApp(signIn: Boolean): Boolean
 expect val appSwitchLeavesPage: Boolean
 
 /**
+ * Opens [app] in a new tab of the browser, on the tournament [tournamentId] when there is one, for the wheel or
+ * Ctrl+click on the button of the other app. Null where the apps have no tabs: everywhere but the web.
+ */
+expect val appTabOpener: ((app: SuiteApp, tournamentId: String?) -> Unit)?
+
+/**
  * The tournament that the other application opens after a switch, so a button in a tournament lands on the same
  * tournament in the other app (Ernesto, 2026-12-14). The app that leaves sets it with [request]; the app that comes
  * takes it with [take] once its list of tournaments is open, and opens the tournament over it. On the web the switch

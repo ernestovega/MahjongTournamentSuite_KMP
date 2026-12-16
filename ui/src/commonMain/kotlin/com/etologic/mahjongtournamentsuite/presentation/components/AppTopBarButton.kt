@@ -28,8 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
-import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTabFor
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
@@ -65,7 +64,7 @@ fun AppTopBarButton(
     val menu = LocalTopBarMenu.current
     val labelVisible = showLabel && LocalTopBarLabels.current
     // A button that opens a screen also opens it in a new tab of the browser (wheel or Ctrl+click).
-    val newTab = if (buttonEnabled) Modifier.opensInNewTab(onClick.screenRoute) else Modifier
+    val newTab = if (buttonEnabled) Modifier.opensInNewTabFor(onClick) else Modifier
     if (menu != null) {
         DropdownMenuItem(
             text = { Text(text) },
