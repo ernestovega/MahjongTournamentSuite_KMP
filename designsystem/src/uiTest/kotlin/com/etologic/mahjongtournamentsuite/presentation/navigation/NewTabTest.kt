@@ -98,7 +98,8 @@ class NewTabTest {
             press(MouseButton.Tertiary)
             release(MouseButton.Tertiary)
         }
-        onNodeWithTag("inner").performClick()
+        // A mouse click after the mouse: a touch while the cursor is in fails on iOS ("Cursor is entered").
+        onNodeWithTag("inner").performMouseInput { click(center) }
         waitForIdle()
         assertTrue(opened.isEmpty())
         assertEquals(listOf("inner"), clicks)
@@ -118,7 +119,7 @@ class NewTabTest {
         }
         waitForIdle()
         assertEquals(listOf<Any>("card-route"), opened)
-        onNodeWithText("Card").performClick()
+        onNodeWithText("Card").performMouseInput { click(center) }
         waitForIdle()
         assertEquals(listOf("card"), clicks)
     }

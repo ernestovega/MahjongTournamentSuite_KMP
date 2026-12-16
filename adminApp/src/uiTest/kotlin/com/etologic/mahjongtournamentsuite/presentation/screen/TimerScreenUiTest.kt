@@ -139,7 +139,8 @@ class TimerScreenUiTest {
         mainClock.advanceTimeBy(500)
         waitForIdle()
         onNodeWithText("Start round 2?").assertExists()
-        onNodeWithTag(BUSY_BUTTON_PROGRESS_TAG).assertExists()
+        // The iOS simulator can take a frame more to show the spinner.
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(BUSY_BUTTON_PROGRESS_TAG).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithTag(CLOSE_PREVIOUS_ERROR_TAG).assertDoesNotExist()
         onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().assertIsNotEnabled()
 
