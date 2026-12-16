@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsSpacing
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -50,12 +51,15 @@ fun AppTopBarMoreMenu(content: @Composable () -> Unit) {
  */
 @Composable
 fun AppTopBarMenuNote(text: String, copyValue: String? = null, copyKind: CopiedValue = CopiedValue.DATA_REVISION) {
+    // The item above keeps less empty room under its letters as they grow, and this small text more over its own:
+    // with big letters the room over the note shrinks, so the line stays in the middle (Ernesto, 14-dic-2026).
+    val top = (MtsSpacing.sm - 3.dp) * (2f - LocalDensity.current.fontScale).coerceIn(0f, 1f)
     MtsDivider()
     CopyableText(
         text = text,
         value = copyValue.orEmpty(),
         kind = copyKind,
-        modifier = Modifier.padding(horizontal = MtsSpacing.lg - 3.dp, vertical = MtsSpacing.sm - 3.dp),
+        modifier = Modifier.padding(start = MtsSpacing.lg - 3.dp, end = MtsSpacing.lg - 3.dp, top = top, bottom = MtsSpacing.sm - 3.dp),
         textModifier = Modifier.padding(3.dp),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
