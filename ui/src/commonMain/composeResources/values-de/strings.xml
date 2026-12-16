@@ -224,10 +224,6 @@
     <string name="stat_penalties_info">Das ist die Anzahl der Strafen.\nDie Zahl in Klammern ist die Summe der verlorenen Punkte.</string>
     <string name="round_n">Runde %1$d</string>
     <string name="table_n">Tisch %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Platz am letzten Tisch</item>
-        <item quantity="other">Platz an den letzten %1$d Tischen</item>
-    </plurals>
     <string name="leader_best_hand_value">Höchster Ø Handwert</string>
     <string name="leader_best_win_rate">Beste Gewinnquote</string>
     <string name="leader_lowest_deal_in">Niedrigste Einwurfquote</string>
@@ -578,7 +574,6 @@
     <string name="dev_privacy_policy">Datenschutzerklärung</string>
     <string name="dev_staging">Staging (Testseite)</string>
     <string name="open_player_statistics">Statistik des Spielers öffnen</string>
-    <string name="years_all">Alle</string>
     <string name="stats_all_tournaments">Alle Turniere</string>
     <string name="stats_filters">Filter</string>
     <string name="stats_filters_title">Statistiken filtern</string>
@@ -591,17 +586,11 @@
     <string name="stats_chip_rival">gegen %1$s</string>
     <string name="stats_filter_player_country">Land der Spieler</string>
     <string name="stats_filter_any_country">Alle Länder</string>
-    <string name="stats_filter_from_year">Von</string>
-    <string name="stats_filter_to_year">Bis</string>
-    <string name="stats_filter_any_year">Alle Jahre</string>
     <string name="stats_filter_apply">Anwenden</string>
     <string name="stats_filter_clear">Löschen</string>
     <string name="stats_filter_everything">Alle Turniere und Spieler</string>
     <string name="stats_chip_tournaments_in">Turniere in %1$s</string>
     <string name="stats_chip_players_from">Spieler aus %1$s</string>
-    <string name="stats_chip_years">%1$d–%2$d</string>
-    <string name="stats_chip_from_year">Ab %1$d</string>
-    <string name="stats_chip_to_year">Bis %1$d</string>
     <string name="stats_chip_remove">Filter %1$s entfernen</string>
     <string name="stats_group_empty_title">Keine Statistiken mit diesen Filtern</string>
     <string name="stats_group_empty_message">Kein beendeter Tisch passt zu ihnen.\nÄndere oder entferne einen Filter.</string>
@@ -854,4 +843,32 @@ Die erste, die klappt, gewinnt</string>
     <string name="text_size_extra_large">Sehr groß</string>
     <string name="dropdown_more_options">%1$d von %2$d angezeigt. Suche, um den Rest zu finden.</string>
     <string name="ema_search_more_matches">Weitere Spieler passen. Gib mehr vom Namen oder der EMA-Nummer ein.</string>
+
+    <!-- The common date filter: a year, a month or between two dates (16-dic-2026). -->
+    <string name="date_period_title">Datum</string>
+    <string name="date_period_all">Alle Daten</string>
+    <string name="date_period_by_year">Ein Jahr</string>
+    <string name="date_period_by_month">Ein Monat</string>
+    <string name="date_period_by_dates">Zwischen zwei Daten</string>
+    <string name="date_period_year">Jahr</string>
+    <string name="date_period_month">Monat</string>
+    <string name="date_period_from">Von</string>
+    <string name="date_period_to">Bis</string>
+    <string name="date_period_month_value">%1$s %2$d</string>
+    <string name="date_period_from_value">Ab %1$s</string>
+    <string name="date_period_to_value">Bis %1$s</string>
+    <string name="date_period_range_value">%1$s – %2$s</string>
+    <string name="date_period_dialog_title">Nach Datum filtern</string>
+    <string name="month_1">Januar</string>
+    <string name="month_2">Februar</string>
+    <string name="month_3">März</string>
+    <string name="month_4">April</string>
+    <string name="month_5">Mai</string>
+    <string name="month_6">Juni</string>
+    <string name="month_7">Juli</string>
+    <string name="month_8">August</string>
+    <string name="month_9">September</string>
+    <string name="month_10">Oktober</string>
+    <string name="month_11">November</string>
+    <string name="month_12">Dezember</string>
 </resources>

@@ -38,6 +38,8 @@ fun DateField(
     modifier: Modifier = Modifier,
     /** What the date is for, in the info icon of the title. */
     info: String? = null,
+    /** Shows the button that empties the field. Without it, the date has the room of that button. */
+    showClear: Boolean = true,
 ) {
     var open by remember { mutableStateOf(false) }
     MtsOutlinedTextField(
@@ -49,7 +51,7 @@ fun DateField(
         info = info,
         trailingIcon = {
             Row {
-                if (value.isNotEmpty()) {
+                if (showClear && value.isNotEmpty()) {
                     IconButton(onClick = { onChange("") }) { Icon(Icons.Default.Clear, contentDescription = stringResource(Res.string.date_field_clear, label)) }
                 }
                 IconButton(onClick = { open = true }) { Icon(Icons.Default.CalendarMonth, contentDescription = stringResource(Res.string.date_field_pick, label)) }

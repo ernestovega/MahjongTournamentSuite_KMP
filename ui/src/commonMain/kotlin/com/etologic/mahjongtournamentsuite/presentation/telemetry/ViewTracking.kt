@@ -8,6 +8,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
@@ -15,6 +16,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryViewKind
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPullToRefreshSlot
 import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefreshSlot
+import com.etologic.mahjongtournamentsuite.presentation.components.telemetryWord
 import kotlinx.coroutines.delay
 import kotlin.time.TimeSource
 
@@ -178,6 +180,29 @@ fun rememberEmaPickTracking(): (kind: String) -> Unit {
                 TelemetryEvent.EMA_PLAYER_PICKED,
                 buildMap {
                     put(TelemetryParam.KIND, kind)
+                    if (screen != null) put(TelemetryParam.SCREEN, screen)
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Counts `filters_applied` for the filters dialog [dialog]: how its dates were chosen
+ * ([com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryDatePeriod]) and the open screen. The filters dialogs
+ * of the tournaments, of the statistics and of the dates call it on Apply.
+ */
+@Composable
+fun rememberFiltersTracking(dialog: String): (period: DatePeriod?) -> Unit {
+    val telemetry = LocalTelemetry.current
+    val screen = LocalScreenName.current
+    return remember(telemetry, screen, dialog) {
+        { period ->
+            telemetry.event(
+                TelemetryEvent.FILTERS_APPLIED,
+                buildMap {
+                    put(TelemetryParam.DIALOG, dialog)
+                    put(TelemetryParam.KIND, period.telemetryWord)
                     if (screen != null) put(TelemetryParam.SCREEN, screen)
                 },
             )

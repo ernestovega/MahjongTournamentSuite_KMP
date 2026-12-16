@@ -55,7 +55,7 @@ fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
             // A filled area across the whole line on one side (a highlighted row, a sticky header band) is an edge that
             // the line touches on purpose, not the space around it.
             if (image.besideColor(bounds, up = true) != image.besideColor(bounds, up = false)) return@mapNotNull null
-            if (image.filledAcross(bounds, up = true, above) || image.filledAcross(bounds, up = false, below)) return@mapNotNull null
+            if (image.filledAcross(bounds, up = true, above, density) || image.filledAcross(bounds, up = false, below, density)) return@mapNotNull null
             // A separator closes a list or a card when no text, icon or button follows it on that side (only the edge
             // of the card or of the window): it parts nothing there.
             val window = separator.boundsInWindow
@@ -67,7 +67,9 @@ fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
             // sides, a small difference on the picture comes from the letters, not from the layout.
             val boxAbove = window.top - textAbove.second.bottom
             val boxBelow = textBelow.second.top - window.bottom
-            val glyphsOnly = abs(boxAbove - boxBelow) <= SEPARATOR_TOLERANCE_DP * density && abs(above - below) <= SEPARATOR_GLYPH_SLACK_DP * density
+            val letters = !textAbove.first.startsWith(FIELD_MARK) && !textBelow.first.startsWith(FIELD_MARK)
+            val sameBoxes = abs(boxAbove - boxBelow) <= SEPARATOR_TOLERANCE_DP * density
+            val glyphsOnly = letters && sameBoxes && abs(above - below) <= SEPARATOR_GLYPH_SLACK_DP * density
             if (glyphsOnly) return@mapNotNull null
             UnevenSeparator(textAbove.first, textBelow.first, above / density, below / density)
         }
@@ -80,11 +82,17 @@ private fun collectSeparators(node: SemanticsNode, into: MutableList<SemanticsNo
 }
 
 private fun collectTexts(node: SemanticsNode, into: MutableList<Pair<String, Rect>>) {
-    val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ", transform = AnnotatedString::text)?.takeIf { it.isNotBlank() }
+    // A text field counts by its text (or by its name when empty): it ends at its drawn border, like a button.
+    val editable = node.config.getOrNull(SemanticsProperties.EditableText)?.text
+    val text = editable?.let { if (it.isNotBlank()) "$FIELD_MARK $it" else FIELD_MARK }
+        ?: node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ", transform = AnnotatedString::text)?.takeIf { it.isNotBlank() }
         ?: node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")?.takeIf { it.isNotBlank() }
     if (text != null && node.boundsInWindow.height > 0f) into += text to node.boundsInWindow
-    node.children.forEach { collectTexts(it, into) }
+    if (editable == null) node.children.forEach { collectTexts(it, into) }
 }
+
+/** Marks a text field in the name of a finding: a field has no letters whose shape moves the space on the picture. */
+private const val FIELD_MARK = "[field]"
 
 /** The closest text above (or below) the separator that overlaps it across: the name of the finding. */
 private fun List<Pair<String, Rect>>.nearest(separator: Rect, up: Boolean): Pair<String, Rect>? = filter { (_, rect) ->
@@ -121,14 +129,19 @@ private fun BufferedImage.besideColor(line: Rect, up: Boolean): Int? {
 }
 
 /** Whether the row of pixels [step] rows away from [line] differs from the background nearly across its whole width. */
-private fun BufferedImage.filledAcross(line: Rect, up: Boolean, step: Int): Boolean {
+private fun BufferedImage.filledAcross(line: Rect, up: Boolean, step: Int, density: Float = 1f): Boolean {
     val background = besideColor(line, up) ?: return false
     val from = line.left.toInt().coerceIn(0, width - 1)
     val to = (kotlin.math.ceil(line.right).toInt() - 1).coerceIn(from, width - 1)
-    val y = (if (up) line.top.toInt() - 1 - step else kotlin.math.ceil(line.bottom).toInt() + step).coerceIn(0, height - 1)
-    val filled = (from..to).count { differs(getRGB(it, y), background) }
-    return filled >= (to - from + 1) * FILLED_SHARE
+    // A band, not the thin border of a text field as wide as the line: a few rows further are filled too.
+    return listOf(step, step + (BAND_DP * density).toInt().coerceAtLeast(1)).all { rows ->
+        val y = (if (up) line.top.toInt() - 1 - rows else kotlin.math.ceil(line.bottom).toInt() + rows).coerceIn(0, height - 1)
+        (from..to).count { differs(getRGB(it, y), background) } >= (to - from + 1) * FILLED_SHARE
+    }
 }
+
+/** How deep a filled area beside a line is at least, to tell a band from a border. */
+private const val BAND_DP = 3f
 
 /** Whether the middle of [line] shows on the picture: a pixel of its middle third differs from the colour above it. */
 private fun BufferedImage.drawsLine(line: Rect): Boolean {

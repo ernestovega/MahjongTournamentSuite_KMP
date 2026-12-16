@@ -3,7 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,44 +30,40 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.StatisticsGroupFilter
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.domain.model.normalized
 import com.etologic.mahjongtournamentsuite.domain.usecase.PersonStatisticsData
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberFiltersTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.no_country
 import mahjongtournamentsuite.ui.generated.resources.stats_all_tournaments
-import mahjongtournamentsuite.ui.generated.resources.stats_chip_from_year
 import mahjongtournamentsuite.ui.generated.resources.stats_chip_players_from
 import mahjongtournamentsuite.ui.generated.resources.stats_chip_remove
 import mahjongtournamentsuite.ui.generated.resources.stats_chip_rival
 import mahjongtournamentsuite.ui.generated.resources.stats_chip_table
-import mahjongtournamentsuite.ui.generated.resources.stats_chip_to_year
 import mahjongtournamentsuite.ui.generated.resources.stats_chip_tournaments_in
-import mahjongtournamentsuite.ui.generated.resources.stats_chip_years
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_any_country
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_any_player
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_any_rival
-import mahjongtournamentsuite.ui.generated.resources.stats_filter_any_year
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_apply
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_clear
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_everything
-import mahjongtournamentsuite.ui.generated.resources.stats_filter_from_year
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_player
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_player_country
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_rival
-import mahjongtournamentsuite.ui.generated.resources.stats_filter_to_year
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_tournament
 import mahjongtournamentsuite.ui.generated.resources.stats_filter_tournament_country
 import mahjongtournamentsuite.ui.generated.resources.stats_filters
@@ -87,7 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsInputChip 
  * - [tournamentCountry]: the two-letter code of the country where the tournaments were played.
  * - [playerCountry]: the EMA code of the country of the players. Empty keeps the players without a country.
  *   It does not apply with a person.
- * - [fromYear] and [toYear]: the years of the tournaments, by their first day.
+ * - [period]: the dates of the tournaments, by their first day: a year, a month or between two dates ([DatePeriod]).
  * - [roundId] and [tableId]: one table of [tournamentId]. A table of the tournament opens with them.
  */
 data class StatisticsFilters(
@@ -98,8 +93,7 @@ data class StatisticsFilters(
     val tournamentId: String? = null,
     val tournamentCountry: String? = null,
     val playerCountry: String? = null,
-    val fromYear: Int? = null,
-    val toYear: Int? = null,
+    val period: DatePeriod? = null,
     val roundId: Int? = null,
     val tableId: Int? = null,
 ) {
@@ -114,20 +108,15 @@ data class StatisticsFilters(
         }
 
     /** True when [tournament] passes the filters of the tournaments. */
-    fun keeps(tournament: Tournament): Boolean {
-        val year = tournament.eventStartDate?.take(4)?.toIntOrNull()
-        return (tournamentId == null || tournament.id == tournamentId) &&
-            (tournamentCountry == null || tournament.hostCountry.equals(tournamentCountry, ignoreCase = true)) &&
-            (fromYear == null || (year != null && year >= fromYear)) &&
-            (toYear == null || (year != null && year <= toYear))
-    }
+    fun keeps(tournament: Tournament): Boolean = (tournamentId == null || tournament.id == tournamentId) &&
+        (tournamentCountry == null || tournament.hostCountry.equals(tournamentCountry, ignoreCase = true)) &&
+        (period == null || period.keeps(tournament.eventStartDate))
 
     fun groupFilter(): StatisticsGroupFilter = StatisticsGroupFilter(
         tournamentIds = tournamentId?.let { setOf(it) },
         tournamentCountry = tournamentCountry,
         playerCountry = playerCountry,
-        fromYear = fromYear,
-        toYear = toYear,
+        period = period.normalized(),
     )
 
     /** One person, with the filters of the tournaments kept. */
@@ -150,8 +139,7 @@ data class StatisticsFilters(
         tournamentId?.let { "tournament=$it" },
         tournamentCountry?.let { "tournamentCountry=$it" },
         playerCountry?.let { "playerCountry=$it" },
-        fromYear?.let { "from=$it" },
-        toYear?.let { "to=$it" },
+        period.normalized()?.let { "date=${it.encode()}" },
         roundId?.let { "round=$it" },
         tableId?.let { "table=$it" },
     ).joinToString("&")
@@ -168,8 +156,8 @@ data class StatisticsFilters(
                 tournamentId = values["tournament"]?.takeIf { it.isNotBlank() },
                 tournamentCountry = values["tournamentCountry"]?.takeIf { it.isNotBlank() },
                 playerCountry = values["playerCountry"],
-                fromYear = values["from"]?.toIntOrNull(),
-                toYear = values["to"]?.toIntOrNull(),
+                // Before the months and the dates (16-dic-2026) the filters kept a first and a last year.
+                period = DatePeriod.decode(values["date"]) ?: DatePeriod.years(values["from"]?.toIntOrNull(), values["to"]?.toIntOrNull()),
                 roundId = values["round"]?.toIntOrNull(),
                 tableId = values["table"]?.toIntOrNull(),
             )
@@ -302,14 +290,8 @@ private fun filterChips(filters: StatisticsFilters, players: List<Player>, tourn
                 add(Chip(stringResource(Res.string.stats_chip_players_from, name), { CountryFlag(code, width = 20.dp) }) { it.copy(playerCountry = null) })
             }
         }
-        val from = filters.fromYear
-        val to = filters.toYear
-        when {
-            from != null && to != null -> add(
-                Chip(if (from == to) from.toString() else stringResource(Res.string.stats_chip_years, from, to), calendar) { it.copy(fromYear = null, toYear = null) },
-            )
-            from != null -> add(Chip(stringResource(Res.string.stats_chip_from_year, from), calendar) { it.copy(fromYear = null) })
-            to != null -> add(Chip(stringResource(Res.string.stats_chip_to_year, to), calendar) { it.copy(toYear = null) })
+        filters.period.normalized()?.let { period ->
+            add(Chip(datePeriodLabel(period), calendar) { it.copy(period = null) })
         }
     }
 }
@@ -394,7 +376,6 @@ internal fun StatisticsFiltersDialog(
     var draft by remember { mutableStateOf(filters) }
     val anyPlayer = stringResource(Res.string.stats_filter_any_player)
     val anyCountry = stringResource(Res.string.stats_filter_any_country)
-    val anyYear = stringResource(Res.string.stats_filter_any_year)
     val allTournaments = stringResource(Res.string.stats_all_tournaments)
     val noCountry = stringResource(Res.string.no_country)
     val anyRival = stringResource(Res.string.stats_filter_any_rival)
@@ -438,103 +419,84 @@ internal fun StatisticsFiltersDialog(
     val playerCountryOptions = listOf(SelectOption(ANY, anyCountry), SelectOption(NO_COUNTRY_KEY, noCountry, leadingIcon = { CountryFlag("", width = 20.dp) })) +
         playerCountries.map { code -> SelectOption(code, countryDisplayName(code), searchText = code, leadingIcon = { CountryFlag(code, width = 20.dp) }) }
             .sortedBy { it.label.lowercase() }
-    val years = tournaments.mapNotNull { it.eventStartDate?.take(4)?.toIntOrNull() }.distinct().sortedDescending()
-    val yearOptions = listOf(SelectOption<Int?>(null, anyYear)) + years.map { SelectOption<Int?>(it, it.toString()) }
+    val tournamentDates = remember(tournaments) { tournaments.map { it.eventStartDate } }
+    val track = rememberFiltersTracking("StatisticsFilters")
 
     TrackedDialog("StatisticsFilters") {
         AlertDialog(
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(stringResource(Res.string.stats_filters_title)) },
             text = {
-                Column(
-                    Modifier.fillMaxWidth().dialogVerticalScroll(),
-                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-                ) {
-                    SelectField(
-                        stringResource(Res.string.stats_filter_player),
-                        playerOptions,
-                        draft.emaId ?: ANY,
-                        { ema -> draft = if (ema == ANY) draft.copy(emaId = null, rivalEmaId = null, together = false) else draft.withPerson(ema) },
-                        Modifier.fillMaxWidth(),
-                        // The menu composes all its items. The search finds the players that it does not show.
-                        maxShown = SELECT_MAX_SHOWN,
-                    )
-                    if (showRival) {
+                // The titles of the fields above them, as in every filters dialog.
+                FieldTitlesAbove {
+                    Column(
+                        Modifier.fillMaxWidth().dialogVerticalScroll(),
+                        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                    ) {
                         SelectField(
-                            stringResource(Res.string.stats_filter_rival),
-                            rivalOptions,
-                            draft.rivalEmaId ?: ANY,
-                            { ema -> draft = draft.copy(rivalEmaId = ema.takeIf { it != ANY }, together = false) },
+                            stringResource(Res.string.stats_filter_player),
+                            playerOptions,
+                            draft.emaId ?: ANY,
+                            { ema -> draft = if (ema == ANY) draft.copy(emaId = null, rivalEmaId = null, together = false) else draft.withPerson(ema) },
                             Modifier.fillMaxWidth(),
+                            // The menu composes all its items. The search finds the players that it does not show.
                             maxShown = SELECT_MAX_SHOWN,
                         )
-                    }
-                    SelectField(
-                        stringResource(Res.string.stats_filter_tournament),
-                        tournamentOptions,
-                        draft.tournamentId ?: ANY,
-                        { id -> draft = draft.copy(tournamentId = id.takeIf { it != ANY }, slotId = null, roundId = null, tableId = null) },
-                        Modifier.fillMaxWidth(),
-                    )
-                    SelectField(
-                        stringResource(Res.string.stats_filter_tournament_country),
-                        tournamentCountryOptions,
-                        draft.tournamentCountry ?: ANY,
-                        { code -> draft = draft.copy(tournamentCountry = code.takeIf { it != ANY }) },
-                        Modifier.fillMaxWidth(),
-                    )
-                    SelectField(
-                        stringResource(Res.string.stats_filter_player_country),
-                        playerCountryOptions,
-                        when (val code = draft.playerCountry) {
-                            null -> ANY
-                            "" -> NO_COUNTRY_KEY
-                            else -> code
-                        },
-                        { code ->
-                            draft = draft.copy(
-                                playerCountry = when (code) {
-                                    ANY -> null
-                                    NO_COUNTRY_KEY -> ""
-                                    else -> code
-                                },
+                        if (showRival) {
+                            SelectField(
+                                stringResource(Res.string.stats_filter_rival),
+                                rivalOptions,
+                                draft.rivalEmaId ?: ANY,
+                                { ema -> draft = draft.copy(rivalEmaId = ema.takeIf { it != ANY }, together = false) },
+                                Modifier.fillMaxWidth(),
+                                maxShown = SELECT_MAX_SHOWN,
                             )
-                        },
-                        Modifier.fillMaxWidth(),
-                        // With a person the country of the players does not apply.
-                        enabled = draft.emaId == null,
-                    )
-                    // Side by side, or one under the other with big letters, so a year never gets cut (12-dic-2026).
-                    val fromField: @Composable (Modifier) -> Unit = { fieldModifier ->
-                        SelectField(
-                            stringResource(Res.string.stats_filter_from_year),
-                            yearOptions,
-                            draft.fromYear,
-                            { year -> draft = draft.copy(fromYear = year, toYear = draft.toYear?.takeIf { year == null || it >= year }) },
-                            fieldModifier,
-                        )
-                    }
-                    val toField: @Composable (Modifier) -> Unit = { fieldModifier ->
-                        SelectField(
-                            stringResource(Res.string.stats_filter_to_year),
-                            yearOptions,
-                            draft.toYear,
-                            { year -> draft = draft.copy(toYear = year, fromYear = draft.fromYear?.takeIf { year == null || it <= year }) },
-                            fieldModifier,
-                        )
-                    }
-                    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
-                        fromField(Modifier.fillMaxWidth())
-                        toField(Modifier.fillMaxWidth())
-                    } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                            fromField(Modifier.weight(1f))
-                            toField(Modifier.weight(1f))
                         }
-                    }
-                    MtsDialogScrollButtons {
-                        DebouncedButton(onClick = { onApply(draft) }) { ButtonText(stringResource(Res.string.stats_filter_apply)) }
-                        DebouncedTextButton(onClick = { draft = StatisticsFilters() }) { ButtonText(stringResource(Res.string.stats_filter_clear)) }
+                        SelectField(
+                            stringResource(Res.string.stats_filter_tournament),
+                            tournamentOptions,
+                            draft.tournamentId ?: ANY,
+                            { id -> draft = draft.copy(tournamentId = id.takeIf { it != ANY }, slotId = null, roundId = null, tableId = null) },
+                            Modifier.fillMaxWidth(),
+                        )
+                        SelectField(
+                            stringResource(Res.string.stats_filter_tournament_country),
+                            tournamentCountryOptions,
+                            draft.tournamentCountry ?: ANY,
+                            { code -> draft = draft.copy(tournamentCountry = code.takeIf { it != ANY }) },
+                            Modifier.fillMaxWidth(),
+                        )
+                        SelectField(
+                            stringResource(Res.string.stats_filter_player_country),
+                            playerCountryOptions,
+                            when (val code = draft.playerCountry) {
+                                null -> ANY
+                                "" -> NO_COUNTRY_KEY
+                                else -> code
+                            },
+                            { code ->
+                                draft = draft.copy(
+                                    playerCountry = when (code) {
+                                        ANY -> null
+                                        NO_COUNTRY_KEY -> ""
+                                        else -> code
+                                    },
+                                )
+                            },
+                            Modifier.fillMaxWidth(),
+                            // With a person the country of the players does not apply.
+                            enabled = draft.emaId == null,
+                        )
+                        // A year, a month or two exact dates, the same filter as in the list of the tournaments (16-dic-2026).
+                        DatePeriodFields(draft.period, { draft = draft.copy(period = it) }, tournamentDates)
+                        MtsDialogScrollButtons {
+                            DebouncedButton(onClick = {
+                                val chosen = draft.copy(period = draft.period.normalized())
+                                track(chosen.period)
+                                onApply(chosen)
+                            }) { ButtonText(stringResource(Res.string.stats_filter_apply)) }
+                            DebouncedTextButton(onClick = { draft = StatisticsFilters() }) { ButtonText(stringResource(Res.string.stats_filter_clear)) }
+                        }
                     }
                 }
             },

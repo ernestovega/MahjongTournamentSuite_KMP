@@ -225,10 +225,6 @@
     <string name="stat_penalties_info">Questo è il numero di penalità.\nIl numero tra parentesi è il totale dei punti persi.</string>
     <string name="round_n">Turno %1$d</string>
     <string name="table_n">Tavolo %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Posto nell'ultimo tavolo</item>
-        <item quantity="other">Posto negli ultimi %1$d tavoli</item>
-    </plurals>
     <string name="leader_best_hand_value">Miglior valore medio della mano</string>
     <string name="leader_best_win_rate">Migliore percentuale di vittorie</string>
     <string name="leader_lowest_deal_in">Minore percentuale di sconfitte su scarto</string>
@@ -579,7 +575,6 @@
     <string name="dev_privacy_policy">Informativa sulla privacy</string>
     <string name="dev_staging">Staging (sito di prova)</string>
     <string name="open_player_statistics">Apri le statistiche del giocatore</string>
-    <string name="years_all">Tutti</string>
     <string name="stats_all_tournaments">Tutti i tornei</string>
     <string name="stats_filters">Filtri</string>
     <string name="stats_filters_title">Filtra le statistiche</string>
@@ -592,17 +587,11 @@
     <string name="stats_chip_rival">contro %1$s</string>
     <string name="stats_filter_player_country">Paese dei giocatori</string>
     <string name="stats_filter_any_country">Tutti i paesi</string>
-    <string name="stats_filter_from_year">Dal</string>
-    <string name="stats_filter_to_year">Al</string>
-    <string name="stats_filter_any_year">Tutti gli anni</string>
     <string name="stats_filter_apply">Applica</string>
     <string name="stats_filter_clear">Cancella</string>
     <string name="stats_filter_everything">Tutti i tornei e giocatori</string>
     <string name="stats_chip_tournaments_in">Tornei in %1$s</string>
     <string name="stats_chip_players_from">Giocatori di %1$s</string>
-    <string name="stats_chip_years">%1$d–%2$d</string>
-    <string name="stats_chip_from_year">Dal %1$d</string>
-    <string name="stats_chip_to_year">Fino al %1$d</string>
     <string name="stats_chip_remove">Rimuovi il filtro %1$s</string>
     <string name="stats_group_empty_title">Nessuna statistica con questi filtri</string>
     <string name="stats_group_empty_message">Nessun tavolo concluso li soddisfa.\nCambia o rimuovi un filtro.</string>
@@ -855,4 +844,32 @@ Vince la prima che riesce</string>
     <string name="text_size_extra_large">Molto grande</string>
     <string name="dropdown_more_options">Mostrati %1$d di %2$d. Cerca per trovare gli altri.</string>
     <string name="ema_search_more_matches">Altri giocatori corrispondono. Scrivi di più del nome o del numero EMA.</string>
+
+    <!-- The common date filter: a year, a month or between two dates (16-dic-2026). -->
+    <string name="date_period_title">Data</string>
+    <string name="date_period_all">Tutte le date</string>
+    <string name="date_period_by_year">Un anno</string>
+    <string name="date_period_by_month">Un mese</string>
+    <string name="date_period_by_dates">Tra due date</string>
+    <string name="date_period_year">Anno</string>
+    <string name="date_period_month">Mese</string>
+    <string name="date_period_from">Dal</string>
+    <string name="date_period_to">Al</string>
+    <string name="date_period_month_value">%1$s %2$d</string>
+    <string name="date_period_from_value">Dal %1$s</string>
+    <string name="date_period_to_value">Fino al %1$s</string>
+    <string name="date_period_range_value">%1$s – %2$s</string>
+    <string name="date_period_dialog_title">Filtra per data</string>
+    <string name="month_1">Gennaio</string>
+    <string name="month_2">Febbraio</string>
+    <string name="month_3">Marzo</string>
+    <string name="month_4">Aprile</string>
+    <string name="month_5">Maggio</string>
+    <string name="month_6">Giugno</string>
+    <string name="month_7">Luglio</string>
+    <string name="month_8">Agosto</string>
+    <string name="month_9">Settembre</string>
+    <string name="month_10">Ottobre</string>
+    <string name="month_11">Novembre</string>
+    <string name="month_12">Dicembre</string>
 </resources>

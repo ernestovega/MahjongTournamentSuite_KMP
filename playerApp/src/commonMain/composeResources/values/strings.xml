@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Sign in to write down the hands of your table</string>
     <string name="filter_country">Country</string>
     <string name="filter_all_countries">All</string>
-    <string name="filter_year">Year</string>
-    <string name="filter_all_years">All</string>
     <string name="filter_clear">Clear filters</string>
     <string name="filter_button">Filters</string>
     <string name="filter_button_count">Filters %1$d</string>
@@ -238,7 +236,8 @@
     <string name="table_status_playing">Playing</string>
     <string name="tables_no_match">No table matches the filters</string>
     <string name="filter_search_label">Search</string>
-    <string name="my_table_title">Table %1$d · Round %2$d</string>
+    <string name="my_table_heading">Your table is about to start</string>
+    <string name="my_table_starts_at">Starts at %1$s</string>
     <string name="my_table_starts_in">Starts in %1$s</string>
     <string name="my_table_awaiting_gong">Waiting for the starting gong</string>
     <string name="my_table_started">Started %1$s ago</string>

@@ -5,6 +5,7 @@ import co.touchlab.kermit.StaticConfig
 import com.etologic.mahjongtournamentsuite.data.backend.jsonResponse
 import com.etologic.mahjongtournamentsuite.data.backend.mockBackendApi
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.StatisticsGroup
 import com.etologic.mahjongtournamentsuite.domain.model.StatisticsGroupFilter
 import io.ktor.client.engine.mock.respond
@@ -56,7 +57,7 @@ class DefaultStatisticsRepositoryTest {
             publicReads = true,
             body = """{"tournamentIds":["t-1"],"tables":{"tablesCompleted":3,"handsPlayed":40,"highestHand":64},
                 "persons":[{"emaId":"04000001","tournaments":1,"tables":3,"place1":2,"place4":1,"handsWon":7,"bestTableScore":55,"handWinRun":4}]}""",
-        ).loadGroup(StatisticsGroupFilter(tournamentCountry = "ES", playerCountry = "", fromYear = 2025, toYear = 2026))
+        ).loadGroup(StatisticsGroupFilter(tournamentCountry = "ES", playerCountry = "", period = DatePeriod.Dates("2025-01-01", "2026-12-31")))
 
         val group = assertIs<AppResult.Success<StatisticsGroup>>(result).value
         assertEquals(listOf("t-1"), group.tournamentIds)
@@ -176,11 +177,19 @@ class DefaultStatisticsRepositoryTest {
                 tournamentIds = setOf("b", "a"),
                 tournamentCountry = "ES",
                 playerCountry = "",
-                fromYear = 2025,
-                toYear = 2026,
+                period = DatePeriod.Dates("2025-01-01", "2026-12-31"),
             ).toQuery(),
         )
         assertEquals(emptyMap(), com.etologic.mahjongtournamentsuite.domain.model.StatisticsGroupFilter().toQuery())
+        // A month goes as its first and last day; a period from a day has no end.
+        assertEquals(
+            mapOf("from" to "2024-02-01", "to" to "2024-02-29"),
+            com.etologic.mahjongtournamentsuite.domain.model.StatisticsGroupFilter(period = DatePeriod.Month(2024, 2)).toQuery(),
+        )
+        assertEquals(
+            mapOf("from" to "2026-03-14"),
+            com.etologic.mahjongtournamentsuite.domain.model.StatisticsGroupFilter(period = DatePeriod.Dates("2026-03-14", null)).toQuery(),
+        )
         assertEquals(mapOf("playerCountry" to "FR"), com.etologic.mahjongtournamentsuite.domain.model.StatisticsGroupFilter(playerCountry = "FR").toQuery())
     }
 }

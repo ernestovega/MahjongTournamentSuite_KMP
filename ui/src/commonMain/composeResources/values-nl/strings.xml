@@ -224,10 +224,6 @@
     <string name="stat_penalties_info">Dit is het aantal straffen.\nHet getal tussen haakjes is het totaal aan verloren punten.</string>
     <string name="round_n">Ronde %1$d</string>
     <string name="table_n">Tafel %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Plaats aan de laatste tafel</item>
-        <item quantity="other">Plaats aan de laatste %1$d tafels</item>
-    </plurals>
     <string name="leader_best_hand_value">Hoogste gem. handwaarde</string>
     <string name="leader_best_win_rate">Beste winstpercentage</string>
     <string name="leader_lowest_deal_in">Laagste inworppercentage</string>
@@ -578,7 +574,6 @@
     <string name="dev_privacy_policy">Privacybeleid</string>
     <string name="dev_staging">Staging (testsite)</string>
     <string name="open_player_statistics">Statistieken van de speler openen</string>
-    <string name="years_all">Alle</string>
     <string name="stats_all_tournaments">Alle toernooien</string>
     <string name="stats_filters">Filters</string>
     <string name="stats_filters_title">Statistieken filteren</string>
@@ -591,17 +586,11 @@
     <string name="stats_chip_rival">tegen %1$s</string>
     <string name="stats_filter_player_country">Land van de spelers</string>
     <string name="stats_filter_any_country">Alle landen</string>
-    <string name="stats_filter_from_year">Vanaf</string>
-    <string name="stats_filter_to_year">Tot</string>
-    <string name="stats_filter_any_year">Alle jaren</string>
     <string name="stats_filter_apply">Toepassen</string>
     <string name="stats_filter_clear">Wissen</string>
     <string name="stats_filter_everything">Alle toernooien en spelers</string>
     <string name="stats_chip_tournaments_in">Toernooien in %1$s</string>
     <string name="stats_chip_players_from">Spelers uit %1$s</string>
-    <string name="stats_chip_years">%1$d–%2$d</string>
-    <string name="stats_chip_from_year">Vanaf %1$d</string>
-    <string name="stats_chip_to_year">Tot %1$d</string>
     <string name="stats_chip_remove">Filter %1$s verwijderen</string>
     <string name="stats_group_empty_title">Geen statistieken met deze filters</string>
     <string name="stats_group_empty_message">Geen afgeronde tafel past erbij.\nWijzig of verwijder een filter.</string>
@@ -854,4 +843,32 @@ De eerste die lukt, wint</string>
     <string name="text_size_extra_large">Extra groot</string>
     <string name="dropdown_more_options">%1$d van %2$d getoond. Zoek om de rest te vinden.</string>
     <string name="ema_search_more_matches">Meer spelers komen overeen. Typ meer van de naam of het EMA-nummer.</string>
+
+    <!-- The common date filter: a year, a month or between two dates (16-dic-2026). -->
+    <string name="date_period_title">Datum</string>
+    <string name="date_period_all">Alle datums</string>
+    <string name="date_period_by_year">Een jaar</string>
+    <string name="date_period_by_month">Een maand</string>
+    <string name="date_period_by_dates">Tussen twee datums</string>
+    <string name="date_period_year">Jaar</string>
+    <string name="date_period_month">Maand</string>
+    <string name="date_period_from">Vanaf</string>
+    <string name="date_period_to">Tot en met</string>
+    <string name="date_period_month_value">%1$s %2$d</string>
+    <string name="date_period_from_value">Vanaf %1$s</string>
+    <string name="date_period_to_value">Tot en met %1$s</string>
+    <string name="date_period_range_value">%1$s – %2$s</string>
+    <string name="date_period_dialog_title">Filteren op datum</string>
+    <string name="month_1">Januari</string>
+    <string name="month_2">Februari</string>
+    <string name="month_3">Maart</string>
+    <string name="month_4">April</string>
+    <string name="month_5">Mei</string>
+    <string name="month_6">Juni</string>
+    <string name="month_7">Juli</string>
+    <string name="month_8">Augustus</string>
+    <string name="month_9">September</string>
+    <string name="month_10">Oktober</string>
+    <string name="month_11">November</string>
+    <string name="month_12">December</string>
 </resources>

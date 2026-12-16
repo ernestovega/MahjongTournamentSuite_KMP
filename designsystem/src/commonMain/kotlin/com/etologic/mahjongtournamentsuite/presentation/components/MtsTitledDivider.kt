@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -31,7 +32,8 @@ fun MtsTitledDivider(
     color: Color = MtsDividerDefaults.lineColor(),
     title: @Composable RowScope.() -> Unit,
 ) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // A separator for the checks of the screenshots too: the same space above and below its title (SeparatorAudit).
+    Row(modifier.fillMaxWidth().semantics { this[MtsSeparator] = Unit }, verticalAlignment = Alignment.CenterVertically) {
         TitleLine(color, fadeAtStart = true)
         Box(Modifier.padding(horizontal = MtsTheme.spacing.md)) { Row(content = title) }
         TitleLine(color, fadeAtStart = false)

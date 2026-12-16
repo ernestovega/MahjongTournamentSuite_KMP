@@ -35,8 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
@@ -92,7 +94,7 @@ const val MAX_ALIAS_LENGTH = 60
  * [onSavePhoto] and [onRemovePhoto] save the own photo. After a save, [onSaved] gets the new profile and the dialog stays open.
  * [onSaveFood] saves the private food restrictions, with Save, together with the alias.
  * The title is centered. The app version from [LocalAppVersion] sits faint in the top left corner.
- * The account actions (logout, delete the account, the anonymous analytics) are red buttons under the form.
+ * The account actions (the anonymous analytics, logout, delete the account under it) are red buttons under the form.
  * "Anonymous analytics" shows again the screen of the first start, when the app asks for them ([LocalAnalyticsConsent]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -321,12 +323,10 @@ fun ProfileDialog(
                     MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.lg))
                     // The photo sits beside the EMA number and the alias, centered on them. On a phone it is small. On a bigger
                     // window there is room, so it is as tall as both fields.
+                    // With big letters the fields need the whole width (the EMA number never breaks in two lines, its
+                    // label neither), so the photo goes above them, and the line above keeps the same room on both sides.
                     val compact = MtsTheme.windowWidth == MtsWindowWidth.Compact
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    val photo: @Composable () -> Unit = {
                         PhotoEditor(
                             photoUrl = photoProfile.photoUrl,
                             hasOwnPhoto = photoProfile.hasOwnPhoto,
@@ -340,7 +340,10 @@ fun ProfileDialog(
                             uploadNotice = stringResource(Res.string.photo_public_notice_text) +
                                 if (onSetPublicPhoto != null && profile.emaId != null) "\n\n" + stringResource(Res.string.photo_public_notice_hide) else "",
                         )
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    }
+                    val stacked = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+                    PhotoBesideFields(stacked, if (compact) 12.dp else 16.dp, photo) { fieldsModifier ->
+                        Column(fieldsModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             // Read only: an admin sets the EMA number. Without one, the player app says so faintly.
                             // A super admin gets a pencil that changes it.
                             val emaId = profile.emaId?.trim()?.takeIf { it.isNotEmpty() }
@@ -463,15 +466,13 @@ fun ProfileDialog(
                         // The same room above and below the line, more than between the fields (Ernesto, 14-dic-2026:
                         // always symmetric, as the eye sees it). A text button keeps an empty band above its text, so
                         // the line gets as much more room above when one comes first; the filled Logout alone does not.
-                        val textButtonFirst = onDeleteAccount != null || analyticsConsent != null
+                        val textButtonFirst = analyticsConsent != null || onSignOut == null
                         MtsSectionDivider(
                             Modifier.padding(top = MtsTheme.spacing.sm + if (textButtonFirst) TextButtonEmptyBand else 0.dp, bottom = MtsTheme.spacing.sm),
                         )
                         AccountActions {
-                            // The special cases, rarely used, first and as red text without a border. Logout last, red and filled.
-                            if (onDeleteAccount != null) {
-                                DestructiveButton(Res.string.profile_delete_account, !saving, filled = false) { confirmingDelete = true }
-                            }
+                            // The anonymous analytics first, as red text without a border; then Logout, red and filled; and
+                            // Delete my account right under Logout, as red text (Ernesto, 16-dic-2026).
                             if (analyticsConsent != null) {
                                 DestructiveButton(
                                     Res.string.consent_title,
@@ -482,8 +483,12 @@ fun ProfileDialog(
                             }
                             onSignOut?.let {
                                 // A text button looks shorter than its height, so the filled one needs more room to look evenly spaced.
-                                if (textButtonFirst) Spacer(Modifier.height(MtsTheme.spacing.sm))
+                                if (analyticsConsent != null) Spacer(Modifier.height(MtsTheme.spacing.sm))
                                 DestructiveButton(Res.string.action_logout, !saving, filled = true, onClick = it)
+                            }
+                            if (onDeleteAccount != null) {
+                                if (onSignOut != null) Spacer(Modifier.height(MtsTheme.spacing.sm))
+                                DestructiveButton(Res.string.profile_delete_account, !saving, filled = false) { confirmingDelete = true }
                             }
                         }
                     }
@@ -496,8 +501,11 @@ fun ProfileDialog(
     }
 }
 
-/** The empty band a text button keeps between its edge and its text: (48 dp of touch target - 20 dp of text) / 2. */
-private val TextButtonEmptyBand = 14.dp
+/** The empty band a text button keeps between its edge and its text: (48 dp of touch target - 20 dp of text) / 2, minus 1 dp so a first line with accented capitals (Í) still looks centred. */
+private val TextButtonEmptyBand = 13.dp
+
+/** The room above and below the text inside a text button of the account. */
+private val TextButtonPadding = 8.dp
 
 /** An info icon that shows [text] in a tooltip. The text is also what a screen reader says. */
 @Composable
@@ -541,7 +549,9 @@ private fun DestructiveButton(
             onClick = onClick,
             modifier = Modifier.fillMaxWidth(),
             buttonModifier = modifier.fillMaxWidth().heightIn(min = 32.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp),
+            // Some room above and below the text too: a text in two lines (big letters) still keeps a band around it,
+            // so the separator above the first one stays centred.
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = TextButtonPadding),
             colors = MtsButtons.destructiveTextColors(),
         ) { ButtonText(stringResource(text), textAlign = TextAlign.Center) }
     }
@@ -590,3 +600,19 @@ const val PROFILE_ANALYTICS_TAG = "profile-analytics"
 /** The field of the food restrictions in the profile, and its consent. */
 const val PROFILE_FOOD_TAG = "profile-food"
 const val PROFILE_FOOD_CONSENT_TAG = "profile-food-consent"
+
+/** The photo beside the fields of the profile, centred on them, or above them when [stacked]. */
+@Composable
+private fun PhotoBesideFields(stacked: Boolean, spacing: Dp, photo: @Composable () -> Unit, fields: @Composable (Modifier) -> Unit) {
+    if (stacked) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
+            photo()
+            fields(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = Alignment.CenterVertically) {
+            photo()
+            fields(Modifier.weight(1f))
+        }
+    }
+}

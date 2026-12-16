@@ -145,6 +145,7 @@ class PlayerScreensScreenshotTest {
     ) {
         MyTableReminderDialog(
             "Madrid Open 2026",
+            "MO 2026",
             roundId = 3,
             tableId = 7,
             moment = RoundMoment.StartedAgo(12 * 60_000L),
@@ -770,9 +771,9 @@ class PlayerScreensScreenshotTest {
         "statistics-person-places",
         ready = {
             waitForText(uiText("stats_skills"), substring = true)
-            onAllNodesWithText(uiText("places_history_title", 10).substringBefore("10").trim(), substring = true, ignoreCase = true).onFirst().performScrollTo()
-            // The chart is under its title. A swipe brings it into view.
-            onAllNodes(isRoot()).onFirst().performTouchInput { swipeUp(startY = centerY + 160f, endY = centerY - 160f) }
+            onAllNodesWithText(uiText("places_avg_place"), substring = true, ignoreCase = true).onFirst().performScrollTo()
+            // The chart is under the place ring. A swipe brings it into view.
+            onAllNodes(isRoot()).onFirst().performTouchInput { swipeUp(startY = centerY + 300f, endY = centerY - 300f) }
             waitForIdle()
         },
     ) { nav ->

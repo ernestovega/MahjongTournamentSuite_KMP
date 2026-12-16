@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
 import kotlin.test.Test
@@ -16,25 +17,32 @@ class TournamentFilterTest {
             query = "open madrid",
             status = TournamentStatus.UPCOMING,
             country = "IT",
-            year = 2026,
+            period = DatePeriod.Month(2026, 5),
         )
         assertEquals(filter, TournamentFilter.decode(filter.encode()))
         assertEquals(TournamentFilter(), TournamentFilter.decode(TournamentFilter().encode()))
         assertEquals(TournamentFilter(), TournamentFilter.decode("garbage"))
         assertEquals(TournamentFilter(), TournamentFilter.decode(null))
         // A filter saved before the My tournaments tab had a fifth part, its chip: it is left out.
-        assertEquals(TournamentFilter(query = "open", year = 2026), TournamentFilter.decode("open|||2026|true"))
+        // A bare year, as the filter kept it before the months and the dates (16-dic-2026), reads as that year.
+        assertEquals(TournamentFilter(query = "open", period = DatePeriod.Year(2026)), TournamentFilter.decode("open|||2026|true"))
+        assertEquals(TournamentFilter(period = DatePeriod.Dates("2026-01-10", null)), TournamentFilter.decode(TournamentFilter(period = DatePeriod.Dates("2026-01-10", null)).encode()))
     }
 
     @Test
     fun filtersCombine() {
         val open = tournament("a", name = "Madrid Open", country = "es", start = "2026-05-01")
         val teams = tournament("b", name = "Copa Equipos", teams = true, country = "IT", start = "2025-03-01")
-        val filter = TournamentFilter(query = "madrid", status = TournamentStatus.FINISHED, country = "ES", year = 2026)
+        val filter = TournamentFilter(query = "madrid", status = TournamentStatus.FINISHED, country = "ES", period = DatePeriod.Year(2026))
         assertTrue(filter.accepts(open, TournamentStatus.FINISHED))
         assertFalse(filter.accepts(teams, TournamentStatus.FINISHED))
         assertFalse(TournamentFilter(status = TournamentStatus.IN_PROGRESS).accepts(open, TournamentStatus.FINISHED))
         assertFalse(filter.accepts(open, TournamentStatus.UPCOMING))
+        // A month and exact dates, by the first day of the tournament.
+        assertTrue(TournamentFilter(period = DatePeriod.Month(2026, 5)).accepts(open, null))
+        assertFalse(TournamentFilter(period = DatePeriod.Month(2026, 4)).accepts(open, null))
+        assertTrue(TournamentFilter(period = DatePeriod.Dates("2025-03-01", "2026-04-30")).accepts(teams, null))
+        assertFalse(TournamentFilter(period = DatePeriod.Dates("2025-03-01", "2026-04-30")).accepts(open, null))
     }
 
     /** The one search box of the list (2026-12-09): every word must be in the name, the short name, the city or the venue. */

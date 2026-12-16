@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.TableResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
@@ -61,7 +62,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.column_points
 import mahjongtournamentsuite.ui.generated.resources.column_score
-import mahjongtournamentsuite.ui.generated.resources.places_history_title
 import mahjongtournamentsuite.ui.generated.resources.rank_of
 import mahjongtournamentsuite.ui.generated.resources.round_n
 import mahjongtournamentsuite.ui.generated.resources.stat_best_hand
@@ -74,8 +74,6 @@ import mahjongtournamentsuite.ui.generated.resources.stat_rank
 import mahjongtournamentsuite.ui.generated.resources.stats_places
 import mahjongtournamentsuite.ui.generated.resources.stats_skills
 import mahjongtournamentsuite.ui.generated.resources.table_n
-import mahjongtournamentsuite.ui.generated.resources.years_all
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -84,7 +82,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * the place, the points and the score of the player, so the list works as a summary of the whole career.
  * Unfolded, it shows the numbers, skills, places and hands of that tournament. Every card starts folded, however many
  * there are, and opens only when it is tapped.
- * With tournaments in more than one year, a row of year chips on top filters the list.
+ * With more than one tournament, a button on top filters the list by its dates: a year, a month or between two dates
+ * ([DatePeriodButton], 16-dic-2026).
  * With [tournamentId], chosen in the bar of [ChosenTournamentBar], the section shows only that tournament, folded too.
  */
 @Composable
@@ -108,18 +107,17 @@ fun PlayerTournamentsSection(
     // The round that each tournament card shows. A card without a round shows the whole tournament.
     val rounds = remember(ids) { mutableStateMapOf<String, Int>() }
     val requested = remember(ids) { mutableSetOf<String>() }
-    // The years with a tournament, the newest first. Null means all the years.
-    val years = remember(sorted) { sorted.mapNotNull { it.first.tournamentYear() }.distinct() }
-    var year by remember(ids) { mutableStateOf<Int?>(null) }
+    // The dates of the list. Null keeps every tournament.
+    val dates = remember(sorted) { sorted.map { it.first.eventStartDate } }
+    var period by remember(ids) { mutableStateOf<DatePeriod?>(null) }
     val single = sorted.firstOrNull { it.first.id == tournamentId }
-    val visible = remember(sorted, year, single) {
+    val visible = remember(sorted, period, single) {
         when {
             single != null -> listOf(single)
-            year == null -> sorted
-            else -> sorted.filter { it.first.tournamentYear() == year }
+            else -> sorted.filter { period?.keeps(it.first.eventStartDate) ?: true }
         }
     }
-    // The places load for the tournaments on screen. A new year asks only for its own tournaments.
+    // The places load for the tournaments on screen. New dates ask only for their own tournaments.
     LaunchedEffect(visible.map { it.first.id }) {
         val missing = visible.map { it.first.id }.filter { it !in requested }
         if (missing.isEmpty() || loadStandings == null) return@LaunchedEffect
@@ -133,11 +131,9 @@ fun PlayerTournamentsSection(
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (single == null && years.size > 1) {
-            // All the years or one, with the same button as the rounds ([MenuChoiceButton]).
-            val options = listOf(SelectOption(0, stringResource(Res.string.years_all))) + years.map { SelectOption(it, it.toString()) }
+        if (single == null && sorted.size > 1) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                MenuChoiceButton(options, year ?: 0, { year = it.takeIf { y -> y != 0 } })
+                DatePeriodButton(period, { period = it }, dates)
             }
         }
         visible.forEach { (tournament, wholeStats) ->
@@ -159,6 +155,8 @@ fun PlayerTournamentsSection(
                     if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.Black.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant,
                 ),
                 summary = { TournamentSummary(tournament, standing) },
+                // A bit smaller than the title of a card: the title of the section above has that size (Ernesto, 2026-12-16).
+                titleStyle = MaterialTheme.typography.headlineSmall.holdingTitle(),
             ) {
                 val hasHands = stats.tablesWithHands > 0
                 // The rounds of the tournament: Totals or one round. The row reaches the sides of the card.
@@ -204,7 +202,7 @@ fun PlayerTournamentsSection(
                         // It has no title: the title of the places block gives the context.
                         if (stats.results.size > 1) {
                             add { m ->
-                                Column(m) { PlaceHistory(stats.results, listOf(tournament), showTitle = false) }
+                                Column(m) { PlaceHistory(stats.results, listOf(tournament)) }
                             }
                         }
                     }
@@ -225,8 +223,6 @@ fun PlayerTournamentsSection(
         }
     }
 }
-
-private fun Tournament.tournamentYear(): Int? = eventStartDate?.take(4)?.toIntOrNull()
 
 /**
  * The line under the name of a folded tournament card: the dates, the place in the ranking with its medal color, the
@@ -342,12 +338,11 @@ internal fun tournamentRuns(results: List<TableResult>): List<TournamentRun> {
 }
 
 @Composable
-internal fun PlaceHistory(results: List<TableResult>, tournaments: List<Tournament>, showTitle: Boolean = true) {
+internal fun PlaceHistory(results: List<TableResult>, tournaments: List<Tournament>, modifier: Modifier = Modifier) {
     val places = results.map { it.position }
     val placeNames = placeNames()
     val times = results.map { tableTime(it, tournaments) }
     val tips = results.mapIndexed { index, result -> tableLabel(result, tournaments) + "\n" + times[index].replace('\n', ' ') }
-    if (showTitle) Text(pluralStringResource(Res.plurals.places_history_title, places.size, places.size), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleSmall)
     val pointColors = (1..4).map { positionColor(it) }
     // The tables of one tournament follow each other. Each run of tables gets a band of its own color behind it,
     // with the short name of the tournament on top, so the chart shows where each tournament starts and ends.
@@ -368,7 +363,7 @@ internal fun PlaceHistory(results: List<TableResult>, tournaments: List<Tourname
         textAlign = TextAlign.Center,
     )
     val topPad = if (grouped) PlaceHistoryGroupedTop else PlaceHistoryTop
-    BoxWithConstraints(Modifier.fillMaxWidth().height(230.dp + topPad - PlaceHistoryTop)) {
+    BoxWithConstraints(modifier.fillMaxWidth().height(230.dp + topPad - PlaceHistoryTop)) {
         Canvas(Modifier.fillMaxSize()) {
             val left = 36.dp.toPx()
             val pad = 12.dp.toPx()

@@ -44,8 +44,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasEndLine
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
@@ -164,7 +164,7 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
                     }
                     // Food restrictions is one more question: a plain line apart from the last one (Ernesto, 14-dic-2026).
-                    if (fields.isNotEmpty()) MtsDivider()
+                    RegistrationExtrasEndLine(fields, extras)
                     FoodFields(food, { food = it }, consent, { consent = it }, toProfile = accountEmail != null)
                     if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     MtsDialogScrollButtons {

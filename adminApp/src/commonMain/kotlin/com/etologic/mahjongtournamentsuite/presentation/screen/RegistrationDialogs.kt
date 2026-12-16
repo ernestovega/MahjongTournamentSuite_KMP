@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
@@ -190,8 +191,10 @@ internal fun RegistrationEditDialog(
                         )
                         if (settings.extras.isNotEmpty()) {
                             // The field above ends at its border, the title below keeps room over its letters: sm over
-                            // the line and xs under it keep it in the middle (Ernesto, 14-dic-2026: always symmetric).
-                            MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.xs))
+                            // the line and xs under it keep it in the middle (Ernesto, 14-dic-2026: always symmetric). Huge
+                            // letters keep more room over them by themselves.
+                            val under = if (LocalDensity.current.fontScale >= HUGE_LETTERS) 0.dp else MtsTheme.spacing.xs
+                            MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.sm, bottom = under))
                             RegistrationExtrasForm(
                                 fields = settings.extras,
                                 answers = extras,
@@ -201,7 +204,7 @@ internal fun RegistrationEditDialog(
                                 modifier = Modifier.testTag("registration-edit-extras"),
                             )
                         }
-                        RegistrationExtrasTotal(settings.feeCents, settings.currency, settings.extras, extras)
+                        RegistrationExtrasTotal(settings.feeCents, settings.currency, settings.extras, extras, lineTop = MtsTheme.spacing.xs)
                         MtsCheckboxRow(text = stringResource(Res.string.reg_paid), checked = paid, onCheckedChange = { paid = it })
                         if (registration == null) {
                             MtsCheckboxRow(text = stringResource(Res.string.reg_notify), checked = notify, onCheckedChange = { notify = it })

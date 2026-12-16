@@ -88,7 +88,8 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         MtsTitledDivider(stringResource(Res.string.draw_help_first_title), style = MethodTitleStyle, color = Color.Unspecified, allCaps = false)
                         // The diagrams keep an empty margin of their own under the drawing: no more padding under them
                         // keeps the line below in the middle (Ernesto, 14-dic-2026: always symmetric).
-                        DrawFlowDiagram(Modifier.fillMaxWidth().padding(top = 8.dp))
+                        // Under a titled line it needs less room above than under a text: xxs keeps the line in the middle.
+                        DrawFlowDiagram(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.xxs))
                         MtsDivider()
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_help_how))
                         HelpSection(stringResource(Res.string.draw_help_rules_title), stringResource(Res.string.draw_help_rules))

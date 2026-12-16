@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Log in om de handen van je tafel in te voeren</string>
     <string name="filter_country">Land</string>
     <string name="filter_all_countries">Alle</string>
-    <string name="filter_year">Jaar</string>
-    <string name="filter_all_years">Alle</string>
     <string name="filter_clear">Filters wissen</string>
     <string name="filter_button">Filters</string>
     <string name="filter_button_count">Filters %1$d</string>
@@ -238,7 +236,8 @@
     <string name="table_status_playing">Bezig</string>
     <string name="tables_no_match">Geen tafel past bij de filters</string>
     <string name="filter_search_label">Zoeken</string>
-    <string name="my_table_title">Tafel %1$d · Ronde %2$d</string>
+    <string name="my_table_heading">Je tafel begint zo</string>
+    <string name="my_table_starts_at">Begint om %1$s</string>
     <string name="my_table_starts_in">Begint over %1$s</string>
     <string name="my_table_awaiting_gong">Wachten op de startgong</string>
     <string name="my_table_started">%1$s geleden begonnen</string>

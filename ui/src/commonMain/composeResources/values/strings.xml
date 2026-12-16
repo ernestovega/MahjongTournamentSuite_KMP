@@ -225,10 +225,6 @@
     <string name="stat_penalties_info">This is the number of penalties.\nThe number in brackets is the total of points lost.</string>
     <string name="round_n">Round %1$d</string>
     <string name="table_n">Table %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Place in the last table</item>
-        <item quantity="other">Place in the last %1$d tables</item>
-    </plurals>
     <string name="leader_best_hand_value">Best hand avg. value</string>
     <string name="leader_best_win_rate">Best win rate</string>
     <string name="leader_lowest_deal_in">Lowest deal-in rate</string>
@@ -579,7 +575,6 @@
     <string name="dev_privacy_policy">Privacy policy</string>
     <string name="dev_staging">Staging (test site)</string>
     <string name="open_player_statistics">Open the statistics of the player</string>
-    <string name="years_all">All</string>
     <string name="stats_all_tournaments">All tournaments</string>
     <string name="stats_filters">Filters</string>
     <string name="stats_filters_title">Filter the stats</string>
@@ -592,17 +587,11 @@
     <string name="stats_chip_rival">vs %1$s</string>
     <string name="stats_filter_player_country">Country of the players</string>
     <string name="stats_filter_any_country">Any country</string>
-    <string name="stats_filter_from_year">From</string>
-    <string name="stats_filter_to_year">To</string>
-    <string name="stats_filter_any_year">Any year</string>
     <string name="stats_filter_apply">Apply</string>
     <string name="stats_filter_clear">Clear</string>
     <string name="stats_filter_everything">All tournaments and players</string>
     <string name="stats_chip_tournaments_in">Tournaments in %1$s</string>
     <string name="stats_chip_players_from">Players from %1$s</string>
-    <string name="stats_chip_years">%1$d–%2$d</string>
-    <string name="stats_chip_from_year">From %1$d</string>
-    <string name="stats_chip_to_year">Until %1$d</string>
     <string name="stats_chip_remove">Remove the filter %1$s</string>
     <string name="stats_group_empty_title">No stats with these filters</string>
     <string name="stats_group_empty_message">No completed table matches them.\nChange or remove a filter.</string>
@@ -856,4 +845,32 @@ The first one that works wins</string>
     <string name="text_size_extra_large">Extra large</string>
     <string name="dropdown_more_options">Showing %1$d of %2$d. Search to find the rest.</string>
     <string name="ema_search_more_matches">More players match. Type more of the name or the EMA number.</string>
+
+    <!-- The common date filter: a year, a month or between two dates (16-dic-2026). -->
+    <string name="date_period_title">Date</string>
+    <string name="date_period_all">All dates</string>
+    <string name="date_period_by_year">A year</string>
+    <string name="date_period_by_month">A month</string>
+    <string name="date_period_by_dates">Between dates</string>
+    <string name="date_period_year">Year</string>
+    <string name="date_period_month">Month</string>
+    <string name="date_period_from">From</string>
+    <string name="date_period_to">To</string>
+    <string name="date_period_month_value">%1$s %2$d</string>
+    <string name="date_period_from_value">From %1$s</string>
+    <string name="date_period_to_value">Until %1$s</string>
+    <string name="date_period_range_value">%1$s – %2$s</string>
+    <string name="date_period_dialog_title">Filter by date</string>
+    <string name="month_1">January</string>
+    <string name="month_2">February</string>
+    <string name="month_3">March</string>
+    <string name="month_4">April</string>
+    <string name="month_5">May</string>
+    <string name="month_6">June</string>
+    <string name="month_7">July</string>
+    <string name="month_8">August</string>
+    <string name="month_9">September</string>
+    <string name="month_10">October</string>
+    <string name="month_11">November</string>
+    <string name="month_12">December</string>
 </resources>

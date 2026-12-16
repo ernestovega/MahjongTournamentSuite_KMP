@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -102,7 +103,7 @@ class StatisticsViewsUiTest {
     }
 
     @Test
-    fun tournamentListShowsEveryTournamentWithItsSummaryAndFiltersByYear() = runComposeUiTest {
+    fun tournamentListShowsEveryTournamentWithItsSummaryAndFiltersByDate() = runComposeUiTest {
         val statistics = CalculateStatisticsUseCase()(players, tables()).players.first { it.playerId == 1 }
         // The list comes in play order, the oldest first: three tournaments in 2025 and five in 2026.
         val items = (1..8).map { number ->
@@ -134,25 +135,44 @@ class StatisticsViewsUiTest {
         assertEquals(8, onAllNodesWithText("2 of 8").fetchSemanticsNodes().size)
         // Every card starts folded, the newest too: no card shows its round chips.
         onNodeWithText("Totals").assertDoesNotExist()
-        // The years are one button with the chosen one, All, that opens the list of the years.
-        onNodeWithText("All").performClick()
+        // The dates are one button, «All dates», that opens the common date filter (16-dic-2026).
+        fun choose(field: String, option: String) {
+            onNodeWithText(field).performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(option).fetchSemanticsNodes().isNotEmpty() }
+            onAllNodesWithText(option).onLast().performClick()
+            waitForIdle()
+        }
+        onNodeWithText("All dates").performClick()
         waitForIdle()
-        listOf("2026", "2025").forEach { onNodeWithText(it).assertExists() }
-
-        // A year shows only its tournaments.
-        onAllNodesWithText("2025").onLast().performClick()
+        choose("Date", "A year")
+        choose("Year", "2025")
+        onNodeWithText("Apply").performClick()
         waitForIdle()
+        // A year shows only its tournaments, and the button says it.
         (1..3).forEach { onNodeWithText("Open $it").assertExists() }
         (4..8).forEach { onNodeWithText("Open $it").assertDoesNotExist() }
-        // Choosing a year does not open any card.
+        onNodeWithTag(DATE_PERIOD_BUTTON_TAG).assertTextContains("2025", substring = true)
+        // Choosing the dates does not open any card.
         onNodeWithText("Totals").assertDoesNotExist()
-        // All in the list shows all the years again. A button ignores a second press within 500 ms of real time.
+        // A month shows only the tournaments of that month. A button ignores a second press within 500 ms of real time.
         Thread.sleep(600)
-        onNodeWithText("2025").performClick()
+        onNodeWithTag(DATE_PERIOD_BUTTON_TAG).performClick()
         waitForIdle()
-        onAllNodesWithText("All").onLast().performClick()
+        choose("Date", "A month")
+        choose("Month", "May 2026")
+        onNodeWithText("Apply").performClick()
+        waitForIdle()
+        onNodeWithText("Open 5").assertExists()
+        listOf(1, 2, 3, 4, 6, 7, 8).forEach { onNodeWithText("Open $it").assertDoesNotExist() }
+        // Clear shows all the tournaments again.
+        Thread.sleep(600)
+        onNodeWithTag(DATE_PERIOD_BUTTON_TAG).performClick()
+        waitForIdle()
+        onNodeWithText("Clear").performClick()
+        onNodeWithText("Apply").performClick()
         waitForIdle()
         onNodeWithText("Open 8").assertExists()
+        onNodeWithText("All dates").assertExists()
         assertEquals(1, asked.size)
     }
 
@@ -179,19 +199,19 @@ class StatisticsViewsUiTest {
             }
         }
         waitForIdle()
-        // At the start the bar says "All tournaments" and every tournament shows, with the button of the years.
+        // At the start the bar says "All tournaments" and every tournament shows, with the button of the dates.
         onNodeWithText("All tournaments").assertExists()
         (1..4).forEach { onNodeWithText("Open $it").assertExists() }
-        onNodeWithText("All").assertExists()
+        onNodeWithText("All dates").assertExists()
 
         onNodeWithText("Change").performClick()
         onNodeWithText("Tournament").performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Open 2").fetchSemanticsNodes().size > 1 }
         onAllNodesWithText("Open 2").let { it[it.fetchSemanticsNodes().size - 1] }.performClick()
         waitForIdle()
-        // The bar shows the chosen tournament, and the list shows only that one, without the year chips.
+        // The bar shows the chosen tournament, and the list shows only that one, without the button of the dates.
         assertEquals(2, onAllNodesWithText("Open 2").fetchSemanticsNodes().size)
-        listOf("Open 1", "Open 3", "Open 4", "All").forEach { onNodeWithText(it).assertDoesNotExist() }
+        listOf("Open 1", "Open 3", "Open 4", "All dates").forEach { onNodeWithText(it).assertDoesNotExist() }
         // The chosen tournament starts folded too.
         onNodeWithText("Totals").assertDoesNotExist()
     }

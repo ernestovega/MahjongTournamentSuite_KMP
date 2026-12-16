@@ -208,8 +208,6 @@
     <string name="table_sign_in_to_enter_hands">Войдите, чтобы записывать раздачи своего стола</string>
     <string name="filter_country">Страна</string>
     <string name="filter_all_countries">Все</string>
-    <string name="filter_year">Год</string>
-    <string name="filter_all_years">Все</string>
     <string name="filter_clear">Сбросить фильтры</string>
     <string name="filter_button">Фильтры</string>
     <string name="filter_button_count">Фильтры %1$d</string>
@@ -244,7 +242,8 @@
     <string name="table_status_playing">Идёт игра</string>
     <string name="tables_no_match">Нет столов по этим фильтрам</string>
     <string name="filter_search_label">Поиск</string>
-    <string name="my_table_title">Стол %1$d · Раунд %2$d</string>
+    <string name="my_table_heading">Ваш стол скоро начнёт игру</string>
+    <string name="my_table_starts_at">Начало в %1$s</string>
     <string name="my_table_starts_in">Начало через %1$s</string>
     <string name="my_table_awaiting_gong">Ожидание стартового гонга</string>
     <string name="my_table_started">Начался %1$s назад</string>

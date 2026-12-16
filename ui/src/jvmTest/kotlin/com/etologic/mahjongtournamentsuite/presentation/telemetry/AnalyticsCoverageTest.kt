@@ -163,7 +163,7 @@ class AnalyticsCoverageTest {
         val docs = File("../docs/telemetry.md").readText()
         val notSent = mutableListOf<String>()
         val notDocumented = mutableListOf<String>()
-        listOf("TelemetryEvent", "TelemetryAction", "TelemetryLink", "TelemetryProfileAction", "TelemetryPreference", "TelemetryClockAction", "TelemetryRankingControlAction", "TelemetryRoundTablesAction", "TelemetryRegistrationAction", "TelemetryAppsAction", "TelemetryAppPlatform", "TelemetryAppsSpot", "TelemetryTimerControlAction", "TelemetryTimerAlertKind", "TelemetryQrControlAction", "TelemetryDialogChoice", "TelemetryEmaPick").forEach { objectName ->
+        listOf("TelemetryEvent", "TelemetryAction", "TelemetryLink", "TelemetryProfileAction", "TelemetryPreference", "TelemetryClockAction", "TelemetryRankingControlAction", "TelemetryRoundTablesAction", "TelemetryRegistrationAction", "TelemetryAppsAction", "TelemetryAppPlatform", "TelemetryAppsSpot", "TelemetryTimerControlAction", "TelemetryTimerAlertKind", "TelemetryQrControlAction", "TelemetryDialogChoice", "TelemetryEmaPick", "TelemetryDatePeriod").forEach { objectName ->
             val body = definitionText.substringAfter("object $objectName {").substringBefore("\n}\n")
             Regex("""const val (\w+) = "([^"]+)"""").findAll(body).forEach { match ->
                 val (constant, value) = match.destructured

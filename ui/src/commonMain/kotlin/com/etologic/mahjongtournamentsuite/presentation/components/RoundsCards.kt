@@ -118,7 +118,9 @@ private fun RoundsCardFrame(
                     views.forEach { section(it) }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg)) {
+                // The titled line between two views is the gap: xs here, plus its own sm and the room under a chart, is
+                // the same as the sm under it (Ernesto, 14-dic-2026: always symmetric).
+                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
                     views.forEach { section(it) }
                 }
             }

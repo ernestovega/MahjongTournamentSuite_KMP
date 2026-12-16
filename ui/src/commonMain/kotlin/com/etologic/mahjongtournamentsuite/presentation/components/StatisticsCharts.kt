@@ -110,6 +110,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
+/** The width from which the legend of [HandOutcomes] goes beside the ring, at normal letters. */
+private val HandOutcomesSideBySide = 520.dp
+
+/** How much wider the legend of [HandOutcomes] gets for each extra 100 % of letter size. */
+private val HandOutcomesLegendGrowth = 220.dp
+
 /** The hands won, lost and neutral (drawn, or won by a third player with a discard) in the inner ring. The way of each win or loss in the outer ring. */
 @Composable
 internal fun HandOutcomes(s: PlayerStatistics, chartSize: Dp, modifier: Modifier = Modifier) {
@@ -149,7 +155,9 @@ internal fun HandOutcomes(s: PlayerStatistics, chartSize: Dp, modifier: Modifier
         val chart: @Composable () -> Unit = {
             SectorChart(inner, outer, chartSize, 0.18f, s.handsPlayed.toString(), stringResource(Res.string.outcome_hands_unit))
         }
-        if (maxWidth >= 520.dp) {
+        // The legend grows with the letters and the ring does not: with big letters the legend goes under the ring,
+        // so its labels never break letter by letter (16-dic-2026).
+        if (maxWidth >= HandOutcomesSideBySide + HandOutcomesLegendGrowth * (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f)) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterHorizontally),
@@ -693,7 +701,8 @@ internal fun PlacesCard(statistics: PlayerStatistics, tournaments: List<Tourname
             }
         }
         PlaceSectors(window, 200.dp)
-        if (all > 1) PlaceHistory(window.results, tournaments)
+        // The chart has no title above it (Ernesto, 16-dic-2026): the room under the places is enough.
+        if (all > 1) PlaceHistory(window.results, tournaments, Modifier.padding(top = 12.dp))
     }
 }
 

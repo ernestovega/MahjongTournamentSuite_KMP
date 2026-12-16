@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Accedi per segnare le mani del tuo tavolo</string>
     <string name="filter_country">Paese</string>
     <string name="filter_all_countries">Tutti</string>
-    <string name="filter_year">Anno</string>
-    <string name="filter_all_years">Tutti</string>
     <string name="filter_clear">Rimuovi filtri</string>
     <string name="filter_button">Filtri</string>
     <string name="filter_button_count">Filtri %1$d</string>
@@ -238,7 +236,8 @@
     <string name="table_status_playing">In corso</string>
     <string name="tables_no_match">Nessun tavolo corrisponde ai filtri</string>
     <string name="filter_search_label">Cerca</string>
-    <string name="my_table_title">Tavolo %1$d · Turno %2$d</string>
+    <string name="my_table_heading">Il tuo tavolo sta per iniziare</string>
+    <string name="my_table_starts_at">Inizia alle %1$s</string>
     <string name="my_table_starts_in">Inizia tra %1$s</string>
     <string name="my_table_awaiting_gong">In attesa del gong iniziale</string>
     <string name="my_table_started">Iniziato %1$s fa</string>

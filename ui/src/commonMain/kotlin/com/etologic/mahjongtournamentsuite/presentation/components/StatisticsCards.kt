@@ -133,6 +133,8 @@ fun StatCard(
     border: BorderStroke? = null,
     /** A line under the title of a card that folds. It stays visible, and a tap on it folds the card too. */
     summary: (@Composable () -> Unit)? = null,
+    /** The style of the title. Null keeps the big title of a card ([CardTitle]). */
+    titleStyle: TextStyle? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // The color is opaque, so the edge of the tile does not show through the card.
@@ -160,7 +162,12 @@ fun StatCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        CardTitle(title, info = info, bottomGap = if (summary != null) MtsTheme.spacing.xs else 12.dp)
+                        CardTitle(
+                            title,
+                            info = info,
+                            style = titleStyle ?: MaterialTheme.typography.headlineMedium.holdingTitle(),
+                            bottomGap = if (summary != null) MtsTheme.spacing.xs else 12.dp,
+                        )
                         summary?.invoke()
                     }
                     Icon(
@@ -181,7 +188,7 @@ fun StatCard(
         } else {
             Column(Modifier.padding(MtsTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // A card that does not fold shows its title at the top of the card.
-                if (title != null) CardTitle(title, Modifier.padding(top = 4.dp), info = info)
+                if (title != null) CardTitle(title, Modifier.padding(top = 4.dp), info = info, style = titleStyle ?: MaterialTheme.typography.headlineMedium.holdingTitle())
                 if (title == null && info != null) InfoTip(info, Modifier.align(Alignment.End))
                 NoEntrance { InsideMtsCard(color) { content() } }
             }
@@ -456,8 +463,8 @@ internal fun OverviewCard(statistics: PlayerStatistics, modifier: Modifier) {
             BigNumber(stringResource(Res.string.stat_hands), if (hasHands) statistics.handsPlayed.toString() else EMPTY)
         }
         if (hasHands) {
-            MtsSectionDivider(Modifier.padding(vertical = 8.dp))
-            HandOutcomes(statistics, 300.dp)
+            // No line between the numbers and the chart (Ernesto, 16-dic-2026): the same room as between the title and the numbers.
+            HandOutcomes(statistics, 300.dp, Modifier.padding(top = 12.dp))
         }
     }
 }

@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Melde dich an, um die Hände deines Tisches einzutragen</string>
     <string name="filter_country">Land</string>
     <string name="filter_all_countries">Alle</string>
-    <string name="filter_year">Jahr</string>
-    <string name="filter_all_years">Alle</string>
     <string name="filter_clear">Filter löschen</string>
     <string name="filter_button">Filter</string>
     <string name="filter_button_count">Filter %1$d</string>
@@ -238,7 +236,8 @@
     <string name="table_status_playing">Läuft</string>
     <string name="tables_no_match">Kein Tisch passt zu den Filtern</string>
     <string name="filter_search_label">Suchen</string>
-    <string name="my_table_title">Tisch %1$d · Runde %2$d</string>
+    <string name="my_table_heading">Dein Tisch beginnt gleich</string>
+    <string name="my_table_starts_at">Beginnt um %1$s</string>
     <string name="my_table_starts_in">Beginnt in %1$s</string>
     <string name="my_table_awaiting_gong">Warten auf den Startgong</string>
     <string name="my_table_started">Vor %1$s begonnen</string>

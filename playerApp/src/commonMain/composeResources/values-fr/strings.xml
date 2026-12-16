@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Connectez-vous pour noter les mains de votre table</string>
     <string name="filter_country">Pays</string>
     <string name="filter_all_countries">Tous</string>
-    <string name="filter_year">Année</string>
-    <string name="filter_all_years">Toutes</string>
     <string name="filter_clear">Effacer les filtres</string>
     <string name="filter_button">Filtres</string>
     <string name="filter_button_count">Filtres %1$d</string>
@@ -238,7 +236,8 @@
     <string name="table_status_playing">En cours</string>
     <string name="tables_no_match">Aucune table ne correspond aux filtres</string>
     <string name="filter_search_label">Rechercher</string>
-    <string name="my_table_title">Table %1$d · Tour %2$d</string>
+    <string name="my_table_heading">Votre table va bientôt commencer</string>
+    <string name="my_table_starts_at">Commence à %1$s</string>
     <string name="my_table_starts_in">Commence dans %1$s</string>
     <string name="my_table_awaiting_gong">En attente du gong de départ</string>
     <string name="my_table_started">A commencé il y a %1$s</string>

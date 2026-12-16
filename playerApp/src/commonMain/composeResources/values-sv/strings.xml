@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Logga in för att föra in händerna vid ditt bord</string>
     <string name="filter_country">Land</string>
     <string name="filter_all_countries">Alla</string>
-    <string name="filter_year">År</string>
-    <string name="filter_all_years">Alla</string>
     <string name="filter_clear">Rensa filter</string>
     <string name="filter_button">Filter</string>
     <string name="filter_button_count">Filter %1$d</string>
@@ -238,7 +236,8 @@
     <string name="table_status_playing">Spelas</string>
     <string name="tables_no_match">Inget bord matchar filtren</string>
     <string name="filter_search_label">Sök</string>
-    <string name="my_table_title">Bord %1$d · Omgång %2$d</string>
+    <string name="my_table_heading">Ditt bord börjar snart</string>
+    <string name="my_table_starts_at">Börjar kl. %1$s</string>
     <string name="my_table_starts_in">Börjar om %1$s</string>
     <string name="my_table_awaiting_gong">Väntar på startgongen</string>
     <string name="my_table_started">Började för %1$s sedan</string>

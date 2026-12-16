@@ -1,7 +1,6 @@
 # Known findings of the UX audit of the screenshots, still to fix (see screenshotTesting UxAudit.kt).
 # One line per finding: <screenshot>/<variant>: "<text>" (<kind>). A finding that is not here fails the test.
 # Written by scripts/ux-audit-baseline.py; fix findings and run it again so the list only shrinks.
-components/dialog-profile/narrow-light-ru: "Сохранить" | "Удалить мою учётную запись" (separator not centred)
 components/dialog-statistics-filters/narrow-light-es: "Cualquier año" (word broken)
 components/dialog-statistics-filters/phone-light-font200: "HUGO GARCÍA (04010002)" (word broken)
 components/dialog-statistics-filters/phone-light-font200: "LUCÍA MARTÍN (04010001)" (word broken)

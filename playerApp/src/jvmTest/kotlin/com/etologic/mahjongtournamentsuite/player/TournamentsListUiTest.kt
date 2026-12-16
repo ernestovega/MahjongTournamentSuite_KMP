@@ -96,6 +96,31 @@ class TournamentsListUiTest {
         onNodeWithTag("tournament-mark").assertExists()
     }
 
+    /** "Playing" only while the tournament is in progress: a drawn tournament that has not started says "Registered" (16-dic-2026). */
+    @Test
+    fun theRibbonSaysPlayingOnlyWhileTheTournamentIsInProgress() = runComposeUiTest {
+        // The dates make the status: the ongoing one ends in 2099, so it is in progress.
+        val tournaments = ScreenshotData.tournaments.map { if (it.id == ScreenshotData.ONGOING) it.copy(eventEndDate = "2099-12-31") else it }
+        val server = object : ScreenshotTournamentRepository(tournaments = tournaments) {
+            override suspend fun listMyTournamentSlots() = AppResult.Success(
+                listOf(
+                    MyTournamentSlot(ScreenshotData.ONGOING, 1, 1),
+                    MyTournamentSlot(ScreenshotData.COMPLETED, 2, 0),
+                    MyTournamentSlot(ScreenshotData.UPCOMING, 3, 0),
+                ),
+            )
+        }
+        setContent { PlayerFrame(modules = { playerModules(tournaments = server) }, dark = false) { nav -> TournamentsScreen(nav) } }
+
+        waitForText("Paris Classic 2026")
+        onNode(hasText("Mine") and hasClickAction()).performClick()
+        waitForText("Lisbon Cup 2025")
+        waitForIdle()
+        assertEquals(1, onAllNodesWithContentDescription("Playing").fetchSemanticsNodes().size)
+        assertEquals(1, onAllNodesWithContentDescription("Played").fetchSemanticsNodes().size)
+        assertEquals(1, onAllNodesWithContentDescription("Registered").fetchSemanticsNodes().size)
+    }
+
     @Test
     fun theMyTournamentsTabWithoutOwnTournamentsSaysSo() = runComposeUiTest {
         setContent { PlayerFrame(modules = { playerModules() }, dark = false) { nav -> TournamentsScreen(nav) } }

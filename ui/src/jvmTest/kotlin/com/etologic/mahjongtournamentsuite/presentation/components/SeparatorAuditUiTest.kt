@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -114,5 +115,31 @@ class SeparatorAuditUiTest {
                 Text("Ýy", style = MaterialTheme.typography.bodySmall)
             }
         assertEquals(emptyList(), found)
+    }
+
+    @Test
+    fun aTextFieldCloserToTheLineThanTheTitleBelowIsFound() {
+        // A field ends at its drawn border, with no room of letters under it (Ernesto, 16-dic-2026: "aquí falta aire").
+        val found =
+            findings {
+                OutlinedTextField("Around 19:00", {}, Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                MtsDivider()
+                Spacer(Modifier.height(10.dp))
+                Text("Next question")
+            }
+        assertEquals(listOf("\"[field] Around 19:00\" | \"Next question\" (separator not centred)"), found.map { it.key })
+    }
+
+    @Test
+    fun aTitledDividerWithMoreRoomBelowIsFound() {
+        val found =
+            findings {
+                Text("Above")
+                MtsTitledDivider("Section")
+                Spacer(Modifier.height(24.dp))
+                Text("Below")
+            }
+        assertEquals(listOf("\"Above\" | \"Below\" (separator not centred)"), found.map { it.key })
     }
 }
