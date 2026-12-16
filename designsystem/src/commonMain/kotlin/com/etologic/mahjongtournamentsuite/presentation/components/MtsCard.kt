@@ -39,8 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenScreen
-import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
-import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTabFor
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -267,7 +266,7 @@ fun MtsCard(
         Card(
             onClick = onClick,
             // A card that opens a screen also opens it in a new tab of the browser (wheel or Ctrl+click).
-            modifier = if (enabled) cardModifier.opensInNewTab(onClick.screenRoute) else cardModifier,
+            modifier = if (enabled) cardModifier.opensInNewTabFor(onClick) else cardModifier,
             enabled = enabled,
             shape = shape,
             colors = colors,

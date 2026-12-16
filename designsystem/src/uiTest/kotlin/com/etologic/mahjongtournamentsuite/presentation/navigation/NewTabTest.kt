@@ -125,6 +125,21 @@ class NewTabTest {
     }
 
     @Test
+    fun aCardThatOpensSomethingElsewhereRunsItsNewTabActionWithoutAnOpener() = runComposeUiTest {
+        setContent {
+            MtsCard(onClick = OpenElsewhere(inNewTab = { clicks += "new tab" }) { clicks += "here" }) { Text("Other app") }
+        }
+        onNodeWithText("Other app").performMouseInput {
+            moveTo(center)
+            press(MouseButton.Tertiary)
+            release(MouseButton.Tertiary)
+        }
+        onNodeWithText("Other app").performClick()
+        waitForIdle()
+        assertEquals(listOf("new tab", "here"), clicks)
+    }
+
+    @Test
     fun aClickOnAnItemKeepsTheScreenOfThatItem() {
         val open = OpenItemScreen({ id: Int -> if (id > 0) "item-$id" else null }) { id -> clicks += "open $id" }
         assertEquals("item-2", open.forItem(2).screenRoute)

@@ -50,3 +50,8 @@ actual fun leaveAdminForPlayerApp(signIn: Boolean): Boolean {
 }
 
 actual val appSwitchLeavesPage: Boolean = true
+
+// Without the opener the new tab starts with its own session storage, like a link opened in a new tab.
+actual val appTabOpener: ((app: SuiteApp, tournamentId: String?) -> Unit)? = { app, tournamentId ->
+    window.open(app.path(tournamentId), "_blank", "noopener")
+}

@@ -40,8 +40,34 @@ fun Modifier.opensInNewTab(route: Any?): Modifier = if (route == null) {
     this.composed {
         val opener = LocalNewTabOpener.current ?: return@composed Modifier
         val currentRoute by rememberUpdatedState(route)
+        Modifier.onNewTabClick { opener.open(currentRoute) }
+    }
+}
+
+/**
+ * For a control with [click]: an [OpenScreen] opens its screen in a new tab of the browser ([opensInNewTab]), and an
+ * [OpenElsewhere] runs its own [OpenElsewhere.inNewTab]. Any other click changes nothing.
+ */
+fun Modifier.opensInNewTabFor(click: (() -> Unit)?): Modifier = when (click) {
+    is OpenScreen -> opensInNewTab(click.route)
+    is OpenElsewhere -> onNewTabClick(click.inNewTab)
+    else -> this
+}
+
+/**
+ * Runs [action] instead of the click of the control for a click with the wheel of the mouse, or with Ctrl (Cmd on the
+ * Mac): the gestures of a browser for a new tab. A plain click goes on as usual. Without [action] it changes nothing.
+ *
+ * It catches the press before the control below, so it can go on the whole control, also when its click lives deeper.
+ * When one goes inside another, like a button in a card, the innermost one under the pointer runs its action.
+ */
+fun Modifier.onNewTabClick(action: (() -> Unit)?): Modifier = if (action == null) {
+    this
+} else {
+    this.composed {
+        val currentAction by rememberUpdatedState(action)
         val owner = remember { Any() }
-        Modifier.pointerInput(opener) {
+        Modifier.pointerInput(Unit) {
             awaitPointerEventScope {
                 while (true) {
                     val press = awaitPointerEvent(PointerEventPass.Initial)
@@ -59,7 +85,7 @@ fun Modifier.opensInNewTab(route: Any?): Modifier = if (route == null) {
                             }
                             if (inside && NewTabPress.owner === owner) {
                                 NewTabPress.owner = null
-                                opener.open(currentRoute)
+                                currentAction()
                             }
                             break
                         }
@@ -84,6 +110,14 @@ internal fun PointerEvent.asksForNewTab(): Boolean = buttons.isTertiaryPressed |
  * the browser with the wheel or Ctrl+click ([opensInNewTab]). Anywhere else it is a plain click.
  */
 class OpenScreen(val route: Any, private val open: () -> Unit) : () -> Unit {
+    override fun invoke() = open()
+}
+
+/**
+ * A click that opens something outside the screens of this app, like the other app of the suite. [inNewTab] opens it
+ * in a new tab of the browser instead, for the wheel or Ctrl+click ([opensInNewTabFor]).
+ */
+class OpenElsewhere(val inNewTab: () -> Unit, private val open: () -> Unit) : () -> Unit {
     override fun invoke() = open()
 }
 
