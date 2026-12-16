@@ -490,6 +490,7 @@
     <string name="status_empty">Leer</string>
     <string name="status_incomplete">Unvollständig</string>
     <string name="status_partial">Teilweise abgeschlossen</string>
+    <string name="status_closed_incomplete">Geschlossen, unvollständig</string>
     <string name="timer_pause">Timer pausieren</string>
     <string name="timer_start">Timer starten</string>
     <string name="timer_gong_start">Start</string>

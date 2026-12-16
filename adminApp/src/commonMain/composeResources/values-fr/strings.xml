@@ -490,6 +490,7 @@
     <string name="status_empty">Vide</string>
     <string name="status_incomplete">Incomplet</string>
     <string name="status_partial">Partiellement terminé</string>
+    <string name="status_closed_incomplete">Fermée, incomplète</string>
     <string name="timer_pause">Mettre le minuteur en pause</string>
     <string name="timer_start">Démarrer le minuteur</string>
     <string name="timer_gong_start">Démarrer</string>

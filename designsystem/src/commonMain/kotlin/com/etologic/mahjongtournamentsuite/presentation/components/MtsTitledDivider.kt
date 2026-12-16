@@ -7,13 +7,17 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 
 /**
  * A title in the middle of a divider: the [title] centred, with the fine line of [MtsDivider] coming out of each side
@@ -30,6 +34,24 @@ fun MtsTitledDivider(
         TitleLine(color, fadeAtStart = true)
         Box(Modifier.padding(horizontal = MtsTheme.spacing.md)) { Row(content = title) }
         TitleLine(color, fadeAtStart = false)
+    }
+}
+
+/**
+ * The standard titled divider: [title] in CAPITALS, bold and in the link colour, centred on the line, with the same
+ * space above and below. It heads a part of a card, a screen or a dialog in place of a diamond divider followed by a
+ * title (Ernesto, 2026-12-15). [titleModifier] goes on the text, for a test tag.
+ */
+@Composable
+fun MtsTitledDivider(title: String, modifier: Modifier = Modifier, titleModifier: Modifier = Modifier) {
+    MtsTitledDivider(modifier.padding(vertical = MtsTheme.spacing.sm)) {
+        Text(
+            title.uppercase(),
+            titleModifier,
+            style = MaterialTheme.typography.titleSmall.emphasized(),
+            color = MtsTheme.colors.link,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

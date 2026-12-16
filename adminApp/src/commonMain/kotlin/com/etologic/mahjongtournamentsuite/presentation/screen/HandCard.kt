@@ -619,12 +619,12 @@ private fun SeatButton(
     ) {
         val tint = colors.onSurface.copy(alpha = alpha)
         if (seat == null) {
-            SelfDrawIcon(18.dp, Modifier.alpha(alpha))
+            SelfDrawIcon(18.dp.withTextScale(), Modifier.alpha(alpha))
         } else {
             Image(
                 painter = painterResource(SeatWindIcons[seat]),
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(18.dp.withTextScale()),
                 colorFilter = ColorFilter.tint(tint),
             )
         }

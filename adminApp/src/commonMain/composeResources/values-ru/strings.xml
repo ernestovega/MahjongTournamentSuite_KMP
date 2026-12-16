@@ -496,6 +496,7 @@
     <string name="status_empty">Пусто</string>
     <string name="status_incomplete">Не заполнено</string>
     <string name="status_partial">Частично заполнено</string>
+    <string name="status_closed_incomplete">Закрыта, не заполнена</string>
     <string name="timer_pause">Приостановить таймер</string>
     <string name="timer_start">Запустить таймер</string>
     <string name="timer_gong_start">Старт</string>

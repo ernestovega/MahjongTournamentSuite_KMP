@@ -146,6 +146,7 @@ import com.etologic.mahjongtournamentsuite.presentation.sync.TournamentListPoll
 import com.etologic.mahjongtournamentsuite.presentation.sync.waitOrUntilHidden
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
@@ -1122,14 +1123,14 @@ private fun RowScope.TournamentLogoCell(
     Box(
         modifier = Modifier
             .width(width)
-            .height(32.dp),
+            .height(32.dp.photoWithTextScale()),
         contentAlignment = Alignment.Center,
     ) {
         val shape = MaterialTheme.shapes.small
         if (logoUrl.isNullOrBlank()) {
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(32.dp.photoWithTextScale())
                     .background(MaterialTheme.colorScheme.surfaceVariant, shape)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                     .semantics { contentDescription = noLogoDescription },
@@ -1140,7 +1141,7 @@ private fun RowScope.TournamentLogoCell(
                 contentDescription = stringResource(Res.string.logo_for, tournamentName),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(32.dp.photoWithTextScale())
                     .clip(shape),
             )
         }
@@ -1258,7 +1259,7 @@ private fun tournamentColumnWidths(tournaments: List<Tournament>, available: Dp)
         ),
         FeatureColumnMinWidth,
     )
-    val logo = maxOf(dataTableWordsWidth(stringResource(Res.string.logo)), 40.dp)
+    val logo = maxOf(dataTableWordsWidth(stringResource(Res.string.logo)), 32.dp.photoWithTextScale() + 8.dp)
     val city = maxOf(dataTableWordsWidth(stringResource(Res.string.city)), dataTableWordsWidth(*tournaments.map { it.hostCity }.toTypedArray(), style = body), FlexibleColumnMinWidth)
     val name = maxOf(dataTableWordsWidth(stringResource(Res.string.name)), NameColumnMinWidth)
     // Each date keeps its words together (tournamentDateRange), so a whole date is the narrowest the column can be.

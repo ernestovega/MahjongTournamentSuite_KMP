@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Edit
@@ -72,9 +73,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PalmUpHand
 import com.etologic.mahjongtournamentsuite.presentation.components.PalmUpHandColor
@@ -269,34 +270,11 @@ private fun HandHistory(
     change: HandListChange?,
     onDetailsChange: (Boolean) -> Unit,
 ) {
-    // A divider and extra space separate the list from the players and the buttons above. The title under it has no
-    // fill around its letters while the button or the card above ends with its own, so it gets room below as well: the
-    // space looks the same on both sides (Ernesto, 14-dic-2026).
-    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.sm + MtsTheme.spacing.xxs))
-    val title: @Composable () -> Unit = {
-        Text(
-            stringResource(Res.string.stat_hands),
-            style = MaterialTheme.typography.headlineSmall.emphasized().holdingTitle(),
-            textAlign = TextAlign.Center,
-        )
-    }
-    val detailsSwitch: @Composable (Modifier) -> Unit = { modifier ->
-        MtsSwitchRow(checked = details, onCheckedChange = onDetailsChange, modifier = modifier) {
-            Text(stringResource(Res.string.table_details), style = MaterialTheme.typography.labelLarge)
-        }
-    }
-    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
-        // With a big system text the title and the switch do not fit in one line and overlapped: the switch goes under
-        // the title (UX review, 5-dic-2026).
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            title()
-            detailsSwitch(Modifier.align(Alignment.End))
-        }
-    } else {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            title()
-            detailsSwitch(Modifier.align(Alignment.CenterEnd))
-        }
+    // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026); lg above parts
+    // the list from the players and the buttons. The details switch goes under it, at the end, clear of the lines.
+    MtsTitledDivider(stringResource(Res.string.stat_hands), Modifier.padding(top = MtsTheme.spacing.lg - MtsTheme.spacing.sm))
+    MtsSwitchRow(checked = details, onCheckedChange = onDetailsChange, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.End)) {
+        Text(stringResource(Res.string.table_details), style = MaterialTheme.typography.labelLarge)
     }
     if (details) {
         HandDetailsTable(table, change) { seat -> SeatWind.entries.getOrNull(seat) }

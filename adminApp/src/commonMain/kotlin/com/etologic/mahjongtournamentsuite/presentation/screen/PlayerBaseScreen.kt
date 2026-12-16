@@ -110,8 +110,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWit
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalMtsCardColor
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
@@ -143,9 +143,10 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePres
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
@@ -1329,7 +1330,7 @@ private fun PlayerGroupRow(
                     modifier = Modifier.semantics { contentDescription = checkDescription },
                 )
             }
-            PlayerPhoto(player, PlayerPhotoSize)
+            PlayerPhoto(player, PlayerPhotoSize.photoWithTextScale())
             if (compact) {
                 Column(Modifier.weight(1f)) {
                     Text(player.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = player.rowTextStyle().emphasized())
@@ -1562,6 +1563,10 @@ private fun Player.rowTextStyle(): TextStyle = if (disabled) {
 
 internal val PlayerPhotoSize = 40.dp
 internal val PlayerPhotoColumnWidth = 48.dp
+
+/** The width of a photo column: [PlayerPhotoColumnWidth] with room for the photo grown with the letters. */
+@Composable
+internal fun playerPhotoColumnWidth(): Dp = PlayerPhotoColumnWidth + PlayerPhotoSize.photoWithTextScale() - PlayerPhotoSize
 private val PlayerEmaColumnWidth = 96.dp
 private const val MaxPlayerPhotoBytes = 5 * 1024 * 1024
 private val SupportedPlayerPhotoTypes = setOf("image/jpeg", "image/png", "image/webp", "image/gif")

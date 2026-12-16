@@ -92,8 +92,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -644,12 +644,8 @@ internal fun ColumnScope.ChooseContent(
         if (!during) {
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    // The info icon of the line of now ends in an empty band under its text, the title under the line keeps
-                    // room over its own: xs more above keeps the line in the middle (Ernesto, 14-dic-2026: always
-                    // symmetric). The line of after, under it, ends close to its letters and needs no more.
-                    val endsWithAfter = target % PlayerCountRules.STEP == 0
-                    MtsSectionDivider(Modifier.padding(top = if (endsWithAfter) 0.dp else MtsTheme.spacing.xs))
-                    SectionTitle(stringResource(Res.string.pc_come_title))
+                    // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
+                    MtsTitledDivider(stringResource(Res.string.pc_come_title))
                     AddTables(
                         added = form.addedTables,
                         canAdd = form.chosen.isEmpty() && PlayerCountRules.canAddTable(current, form.addedTables),
@@ -699,11 +695,7 @@ internal fun ColumnScope.ChooseContent(
         }
         item(key = "leave") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                // As over the people who come: sm more above keeps the line in the middle. Under the waiting list
-                // the last row already ends in the empty band of its box.
-                val afterWaitingList = adding && tournament.registration != null
-                MtsSectionDivider(Modifier.padding(top = if (afterWaitingList) 0.dp else MtsTheme.spacing.sm))
-                SectionTitle(stringResource(Res.string.pc_leave_people))
+                MtsTitledDivider(stringResource(Res.string.pc_leave_people))
                 MarkedStatus(current, form.chosen.size)
                 if (isTeams) Hint(stringResource(Res.string.pc_leave_people_teams))
                 when {

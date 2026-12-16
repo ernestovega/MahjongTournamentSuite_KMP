@@ -490,6 +490,7 @@
     <string name="status_empty">Tom</string>
     <string name="status_incomplete">Ofullständig</string>
     <string name="status_partial">Delvis klar</string>
+    <string name="status_closed_incomplete">Stängd, ofullständig</string>
     <string name="timer_pause">Pausa timern</string>
     <string name="timer_start">Starta timern</string>
     <string name="timer_gong_start">Start</string>

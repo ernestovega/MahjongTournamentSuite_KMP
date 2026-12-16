@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.WordFitText
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.icon_wind_east
@@ -184,7 +185,7 @@ internal fun RowScope.GridHeaderCell(
                     Image(
                         painter = painterResource(icon),
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(24.dp.withTextScale()),
                         colorFilter = ColorFilter.tint(LocalContentColor.current),
                     )
                 }

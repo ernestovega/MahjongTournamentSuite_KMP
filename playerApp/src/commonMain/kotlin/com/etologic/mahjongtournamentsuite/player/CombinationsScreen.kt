@@ -70,7 +70,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
 import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
@@ -619,13 +619,8 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             )
                         }
                         if (combination.examples.isNotEmpty()) {
-                            MtsSectionDivider()
-                            Text(
-                                stringResource(Res.string.combinations_examples),
-                                Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.titleMedium.emphasized().holdingTitle(alongWith = MaterialTheme.typography.titleLarge),
-                                textAlign = TextAlign.Center,
-                            )
+                            // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
+                            MtsTitledDivider(stringResource(Res.string.combinations_examples))
                             combination.examples.forEach { example -> CombinationExampleView(example) }
                         }
                     }

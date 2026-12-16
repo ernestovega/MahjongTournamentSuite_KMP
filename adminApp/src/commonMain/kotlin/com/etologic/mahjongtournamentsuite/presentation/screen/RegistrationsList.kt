@@ -68,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_food
@@ -192,7 +193,7 @@ internal fun RegistrationsHeaderRow(isTeams: Boolean, settings: RegistrationSett
     Column {
         DataTableHeaderRow {
             HeaderText("#", Modifier.width(PositionColumnWidth))
-            Spacer(Modifier.width(PhotoSize))
+            Spacer(Modifier.width(PhotoSize.photoWithTextScale()))
             HeaderText(stringResource(Res.string.reg_col_player), Modifier.weight(0.34f))
             HeaderText(stringResource(Res.string.reg_email), Modifier.weight(0.3f))
             if (isTeams) HeaderText(stringResource(Res.string.reg_col_team), Modifier.weight(0.2f))
@@ -281,7 +282,7 @@ internal fun RegistrationRow(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     RegistrationPosition(registration, Modifier.width(24.dp).padding(top = MtsTheme.spacing.sm))
-                    PlayerPhoto(photoUrl = photoUrl, name = displayName, size = PhotoSize)
+                    PlayerPhoto(photoUrl = photoUrl, name = displayName, size = PhotoSize.photoWithTextScale())
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         CompactIdentity(registration, displayName, teamName, isTeams)
                     }
@@ -301,7 +302,7 @@ internal fun RegistrationRow(
             return@DataTableRow
         }
         RegistrationPosition(registration, Modifier.width(if (compact) 24.dp else PositionColumnWidth))
-        PlayerPhoto(photoUrl = photoUrl, name = displayName, size = PhotoSize)
+        PlayerPhoto(photoUrl = photoUrl, name = displayName, size = PhotoSize.photoWithTextScale())
         if (compact) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 CompactIdentity(registration, displayName, teamName, isTeams)

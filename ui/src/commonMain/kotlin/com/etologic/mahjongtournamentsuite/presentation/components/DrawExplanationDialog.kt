@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -84,7 +83,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        MethodTitle(stringResource(Res.string.draw_help_first_title))
+                        MtsTitledDivider(stringResource(Res.string.draw_help_first_title))
                         // The diagrams keep an empty margin of their own under the drawing: no more padding under them
                         // keeps the line below in the middle (Ernesto, 14-dic-2026: always symmetric).
                         DrawFlowDiagram(Modifier.fillMaxWidth().padding(top = 8.dp))
@@ -92,12 +91,8 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_help_how))
                         HelpSection(stringResource(Res.string.draw_help_rules_title), stringResource(Res.string.draw_help_rules))
                         HelpSection(stringResource(Res.string.draw_help_random_title), stringResource(Res.string.draw_help_random))
-                        // At twice the letters the text above ends farther from its own last line box: more above.
-                        val sectionLineTop = if (LocalDensity.current.fontScale >= 1.75f) MtsTheme.spacing.sm + MtsTheme.spacing.xxs else MtsTheme.spacing.xs
-                        // The second way, after all of the first, so the two cases never mix (Ernesto, 22-nov). The title
-                        // under the line keeps an empty band over its letters: only 4 dp more above keeps the line in the middle.
-                        MtsSectionDivider(Modifier.padding(top = sectionLineTop))
-                        MethodTitle(stringResource(Res.string.draw_backup_title), Modifier.testTag("drawBackupTitle"))
+                        // The second way, after all of the first, so the two cases never mix (Ernesto, 22-nov).
+                        MtsTitledDivider(stringResource(Res.string.draw_backup_title), titleModifier = Modifier.testTag("drawBackupTitle"))
                         Text(
                             stringResource(Res.string.draw_backup_intro),
                             style = MaterialTheme.typography.bodyMedium,
@@ -108,8 +103,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_backup_how))
                         HelpSection(stringResource(Res.string.draw_backup_time_title), stringResource(Res.string.draw_backup_time))
                         // The third case, more rounds than fit without repeats: the blocks (Ernesto, 22-nov and 23-nov).
-                        MtsSectionDivider(Modifier.padding(top = sectionLineTop))
-                        MethodTitle(stringResource(Res.string.draw_blocks_title), Modifier.testTag("drawBlocksTitle"))
+                        MtsTitledDivider(stringResource(Res.string.draw_blocks_title), titleModifier = Modifier.testTag("drawBlocksTitle"))
                         Text(
                             stringResource(Res.string.draw_blocks_intro),
                             style = MaterialTheme.typography.bodyMedium,
@@ -125,12 +119,6 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
             confirmButton = NoDialogButtons,
         )
     }
-}
-
-/** The name of one way to draw, above its diagram. */
-@Composable
-private fun MethodTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier.fillMaxWidth())
 }
 
 /** The line of a progress dialog while the second way to draw runs. */

@@ -103,9 +103,10 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
 import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRouteFor
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
@@ -587,7 +588,7 @@ private fun RankingPlaceTag(row: RankingRow) {
  * half as much as they do, so the name keeps its width (Ernesto, 10-dic-2026).
  */
 @Composable
-private fun rankingPhotoSize(): Dp = 40.dp * (1f + (LocalDensity.current.fontScale.coerceAtLeast(1f) - 1f) / 2f)
+private fun rankingPhotoSize(): Dp = 40.dp.photoWithTextScale()
 
 /** The least width of the place of a ranking line: "#88" and the trophy of the first three fit. */
 private val RANKING_PLACE_WIDTH = 48.dp

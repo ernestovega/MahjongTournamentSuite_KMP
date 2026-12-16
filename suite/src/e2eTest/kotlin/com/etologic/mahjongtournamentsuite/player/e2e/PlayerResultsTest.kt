@@ -83,7 +83,7 @@ class PlayerResultsTest : PlayerE2eTest() {
         c.scrollListTo("Table 6", substring = true)
         // The floating "Go to my table" can sit over the card: its click action, not a touch.
         c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
-        c.waitForText("Hands")
+        c.waitForText("HANDS")
         // "Self-draw"
         c.waitForText("Self-draw", substring = true)
         c.clickButton("Details")

@@ -201,7 +201,7 @@ internal class TableManagerEditorState private constructor(
         hasValidManualTotals = summaryHasValidManualTotals,
         completionStatus = when (completionStatus) {
             CompletionStatus.Empty -> "empty"
-            CompletionStatus.InProgress -> "incomplete"
+            CompletionStatus.InProgress, CompletionStatus.ClosedIncomplete -> "incomplete"
             CompletionStatus.Manual -> "partial"
             CompletionStatus.Completed -> "completed"
         },
