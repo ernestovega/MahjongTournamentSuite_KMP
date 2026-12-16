@@ -727,10 +727,13 @@ private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) 
                             PodiumPlace(placed[index], place, onPlayerClick, Modifier.weight(if (place == 1) 1.15f else 1f))
                         }
                     }
-                    // The diamond parts the podium from the fourth place: here it reads well (Ernesto, 2026-12-12). The steps
-                    // end with their fill; the row of the fourth keeps room over its text, so the line gets sm more above
-                    // (always symmetric, Ernesto 14-dic-2026).
-                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.sm), color = MaterialTheme.colorScheme.outlineVariant)
+                    // A plain line parts the podium from the fourth place, without the diamond (Ernesto, 2026-12-16). The
+                    // steps end with their fill; the row of the fourth keeps room over its text, so the line gets sm more above
+                    // (always symmetric, Ernesto 14-dic-2026). The 4 dp on each side are the room the diamond took.
+                    MtsDivider(
+                        Modifier.padding(top = MtsTheme.spacing.sm + 4.dp, bottom = 4.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
                     PlaceRow(placed[ranked[3]], 4, onPlayerClick)
                 }
             }
