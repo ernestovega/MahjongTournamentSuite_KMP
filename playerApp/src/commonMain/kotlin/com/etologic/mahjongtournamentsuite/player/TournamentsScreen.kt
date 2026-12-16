@@ -484,9 +484,16 @@ private fun StatusLine(status: TournamentStatus, modifier: Modifier = Modifier) 
     )
 }
 
-/** The text of the mark of an own tournament: it plays or played, or it has a place or waits before the draw. */
+/**
+ * The text of the mark of an own tournament: it plays or played, or it has a place or waits before the draw. "Playing"
+ * only while the tournament is in progress: a drawn tournament that has not started says "Registered" (Ernesto, 16-dic-2026).
+ */
 private fun MyTournamentMark.label(status: TournamentStatus?): StringResource = when (this) {
-    MyTournamentMark.PLAYS -> if (status == TournamentStatus.FINISHED) Res.string.tournament_mark_played else Res.string.tournament_mark_plays
+    MyTournamentMark.PLAYS -> when (status) {
+        TournamentStatus.FINISHED -> Res.string.tournament_mark_played
+        TournamentStatus.IN_PROGRESS -> Res.string.tournament_mark_plays
+        TournamentStatus.UPCOMING, null -> Res.string.tournament_mark_registered
+    }
     MyTournamentMark.REGISTERED -> Res.string.tournament_mark_registered
     MyTournamentMark.WAITING -> Res.string.tournament_mark_waiting
 }
@@ -640,26 +647,23 @@ internal fun TournamentCard(
         if (mark != null && markText != null) {
             // Over the card, in a box of its size, so the ribbon never makes the card taller.
             Box(Modifier.matchParentSize()) {
-                MtsCornerRibbon(markText, markColor(mark, status), Modifier.align(Alignment.TopEnd).testTag("tournament-mark"))
+                MtsCornerRibbon(markText, markColor(status), Modifier.align(Alignment.TopEnd).testTag("tournament-mark"))
             }
         }
     }
 }
 
 /**
- * The color of the ribbon of an own tournament: playing now in the pink accent, like "In progress" (Ernesto,
- * 2026-12-07), played in the secondary color, registered in blue and on the waiting list in amber. The dark theme has a
+ * The color of the ribbon of an own tournament: the color of the status of the tournament, whatever the word says
+ * (Ernesto, 16-dic-2026: a registered or drawn tournament that has not started was pink like "In progress" and
+ * confused). Pink only while it is in progress, blue before it starts and green once finished. The dark theme has a
  * darker blue and green, so the white word reads on them.
  */
 @Composable
-private fun markColor(mark: MyTournamentMark, status: TournamentStatus?): Color = when (mark) {
-    MyTournamentMark.PLAYS -> if (status == TournamentStatus.FINISHED) {
-        MtsTheme.colors.ribbonPlayed.takeOrElse { MaterialTheme.colorScheme.secondary }
-    } else {
-        MaterialTheme.colorScheme.tertiary
-    }
-    MyTournamentMark.REGISTERED -> MtsTheme.colors.ribbonRegistered
-    MyTournamentMark.WAITING -> MtsTheme.colors.warning
+private fun markColor(status: TournamentStatus?): Color = when (status) {
+    TournamentStatus.IN_PROGRESS -> MaterialTheme.colorScheme.tertiary
+    TournamentStatus.FINISHED -> MtsTheme.colors.ribbonPlayed.takeOrElse { MaterialTheme.colorScheme.secondary }
+    TournamentStatus.UPCOMING, null -> MtsTheme.colors.ribbonRegistered
 }
 
 /**

@@ -92,7 +92,7 @@ const val MAX_ALIAS_LENGTH = 60
  * [onSavePhoto] and [onRemovePhoto] save the own photo. After a save, [onSaved] gets the new profile and the dialog stays open.
  * [onSaveFood] saves the private food restrictions, with Save, together with the alias.
  * The title is centered. The app version from [LocalAppVersion] sits faint in the top left corner.
- * The account actions (logout, delete the account, the anonymous analytics) are red buttons under the form.
+ * The account actions (logout, delete the account under it, the anonymous analytics) are red buttons under the form.
  * "Anonymous analytics" shows again the screen of the first start, when the app asks for them ([LocalAnalyticsConsent]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -463,27 +463,27 @@ fun ProfileDialog(
                         // The same room above and below the line, more than between the fields (Ernesto, 14-dic-2026:
                         // always symmetric, as the eye sees it). A text button keeps an empty band above its text, so
                         // the line gets as much more room above when one comes first; the filled Logout alone does not.
-                        val textButtonFirst = onDeleteAccount != null || analyticsConsent != null
+                        val textButtonFirst = onSignOut == null
                         MtsSectionDivider(
                             Modifier.padding(top = MtsTheme.spacing.sm + if (textButtonFirst) TextButtonEmptyBand else 0.dp, bottom = MtsTheme.spacing.sm),
                         )
                         AccountActions {
-                            // The special cases, rarely used, first and as red text without a border. Logout last, red and filled.
+                            // Logout first, red and filled; Delete my account right under it (Ernesto, 16-dic-2026); then
+                            // the anonymous analytics. The special cases, rarely used, as red text without a border.
+                            onSignOut?.let { DestructiveButton(Res.string.action_logout, !saving, filled = true, onClick = it) }
                             if (onDeleteAccount != null) {
+                                // A text button looks shorter than its height, so the filled one needs more room to look evenly spaced.
+                                if (onSignOut != null) Spacer(Modifier.height(MtsTheme.spacing.sm))
                                 DestructiveButton(Res.string.profile_delete_account, !saving, filled = false) { confirmingDelete = true }
                             }
                             if (analyticsConsent != null) {
+                                if (onSignOut != null && onDeleteAccount == null) Spacer(Modifier.height(MtsTheme.spacing.sm))
                                 DestructiveButton(
                                     Res.string.consent_title,
                                     !saving,
                                     filled = false,
                                     modifier = Modifier.testTag(PROFILE_ANALYTICS_TAG),
                                 ) { askingAnalytics = true }
-                            }
-                            onSignOut?.let {
-                                // A text button looks shorter than its height, so the filled one needs more room to look evenly spaced.
-                                if (textButtonFirst) Spacer(Modifier.height(MtsTheme.spacing.sm))
-                                DestructiveButton(Res.string.action_logout, !saving, filled = true, onClick = it)
                             }
                         }
                     }
