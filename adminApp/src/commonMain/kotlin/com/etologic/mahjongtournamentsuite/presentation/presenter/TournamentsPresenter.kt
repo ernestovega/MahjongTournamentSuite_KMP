@@ -1,12 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.presenter
 
-import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryProfileAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryProperty
 import com.etologic.mahjongtournamentsuite.presentation.platform.preventBrowserAutoSignIn
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
-import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.Country
 import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
@@ -33,39 +31,13 @@ class TournamentsPresenter(
     private val adminRepository: AdminRepository,
     private val authRepository: AuthRepository,
     private val telemetry: Telemetry = NoTelemetry,
-) {
+) : OwnProfileEditing by OwnProfileActions(authRepository, telemetry) {
     suspend fun loadProfile(force: Boolean = false): AppResult<UserProfile> = authRepository.getMe(force.toRefreshMode())
 
     suspend fun resolveVenueLink(url: String): AppResult<ResolvedVenueLink> = tournamentRepository.resolveVenueLink(url)
 
-    suspend fun updateAlias(alias: String): AppResult<UserProfile> = authRepository.updateAlias(alias).profileUpdated(TelemetryProfileAction.ALIAS)
-
-    suspend fun updatePhoto(contentType: String, bytes: ByteArray): AppResult<UserProfile> = authRepository.updatePhoto(contentType, bytes)
-        .profileUpdated(TelemetryProfileAction.PHOTO_UPDATED)
-
-    suspend fun removePhoto(): AppResult<UserProfile> = authRepository.removePhoto().profileUpdated(TelemetryProfileAction.PHOTO_REMOVED)
-
-    /** Only a super admin may change the own EMA number (the server checks). */
-    suspend fun updateOwnEmaId(emaId: String): AppResult<UserProfile> = authRepository.updateOwnEmaId(emaId).profileUpdated(TelemetryProfileAction.EMA_ID)
-
-    suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = authRepository.setPublicPhoto(visible)
-        .profileUpdated(if (visible) TelemetryProfileAction.PHOTO_SHOWN else TelemetryProfileAction.PHOTO_HIDDEN)
-
-    /**
-     * The food restrictions of the person: in its profile when [profile] is true (the next registration starts with
-     * them) and in its registrations of the [tournaments] it picked.
-     */
-    suspend fun setFoodRestrictions(food: String, consent: Boolean, profile: Boolean = true, tournaments: List<String> = emptyList()): AppResult<UserProfile> = authRepository.setFoodRestrictions(food, consent, profile, tournaments)
-        .also { if (profile) it.profileUpdated(TelemetryProfileAction.FOOD_UPDATED) }
-        .also { if (tournaments.isNotEmpty()) it.profileUpdated(TelemetryProfileAction.FOOD_COPIED) }
-
-    /** The food restrictions of the profile and of the registrations of the person in tournaments that go on. */
-    suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = authRepository.foodRestrictionsPlaces()
-
     /** Deletes the own account. On success the session ends. */
-    suspend fun deleteAccount(): AppResult<Unit> = authRepository.deleteAccount().profileUpdated(TelemetryProfileAction.ACCOUNT_DELETED)
-
-    private fun <T> AppResult<T>.profileUpdated(action: String) = track(telemetry, TelemetryEvent.PROFILE_UPDATED, mapOf(TelemetryParam.ACTION to action))
+    suspend fun deleteAccount(): AppResult<Unit> = authRepository.deleteAccount().profileUpdated(telemetry, TelemetryProfileAction.ACCOUNT_DELETED)
 
     suspend fun loadAdminStatus(force: Boolean = false): AppResult<AdminStatus> = adminRepository.whoAmI(force.toRefreshMode())
 

@@ -1,0 +1,84 @@
+# Starts the night tests on develop and waits for them: one run, one result, and one email to Ernesto when any fails.
+# GitHub starts its `schedule` runs 11 to 15 hours late (2026-12-16: the 02:37 cron ran at 13:43), so the night tests no
+# longer have their own schedules. A scheduled task outside GitHub starts this workflow at 03:07 in Madrid (audit of
+# 2026-12-16, proposal 1, Ernesto). The schedule below is only a backup: it does nothing when the task already ran.
+# Who starts this run gets the email: the outside task starts it as Ernesto.
+name: Test · Nightly
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 4 * * *"
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  nightly:
+    name: Night tests
+    runs-on: ubuntu-latest
+    # The emulators take the longest: about 3 h on a bad night.
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Skip a backup run when the night already ran
+        id: skip
+        if: github.event_name == 'schedule'
+        run: |
+          since=$(date -u -d '-20 hours' +%Y-%m-%dT%H:%M:%SZ)
+          runs=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=workflow_dispatch&created=%3E%3D$since" --jq '.total_count')
+          echo "Runs started by hand or by the task since $since: $runs"
+          echo "skip=$([ "$runs" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Start the night tests on develop
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          date -u +%Y-%m-%dT%H:%M:%SZ > started
+          start() { # workflow, then its inputs as name=value
+            local workflow=$1; shift
+            local args=(-X POST "repos/$REPO/actions/workflows/$workflow/dispatches" -f ref=develop)
+            for input in "$@"; do args+=(-f "inputs[${input%%=*}]=${input#*=}"); done
+            gh api "${args[@]}" && echo "Started $workflow $*" && echo "$workflow" >> workflows
+          }
+          # Every test, nothing deployed: a run by hand on a branch that is not main.
+          start firebase.yml
+          # Compares the screenshots and lists the changes; it does not fail on them (Ernesto, 2026-11-24).
+          start screenshots.yml mode=compare
+          start ui-tests.yml
+          start desktop-e2e.yml
+          start ios-e2e.yml
+          start web-e2e.yml
+          # Sundays the game day: small on even weeks of the year, corners on odd weeks, deployed to staging first.
+          if [ "$(date -u +%u)" = 7 ]; then
+            if [ $(( 10#$(date -u +%V) % 2 )) = 0 ]; then scenario=small; else scenario=corners; fi
+            start scenario.yml scenario=$scenario deploy_staging=true teams=true chicken=true best=true phone_emulators=false
+          fi
+
+      - name: Wait for them
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          since=$(cat started)
+          sleep 60
+          while true; do
+            pending=0; failed=0; : > summary
+            while read -r workflow; do
+              run=$(gh api "repos/$REPO/actions/workflows/$workflow/runs?event=workflow_dispatch&branch=develop&created=%3E%3D$since&per_page=1" \
+                --jq '.workflow_runs[0] | "\(.status) \(.conclusion) \(.html_url)"')
+              read -r status conclusion url <<< "$run"
+              echo "$workflow: ${status:-missing} ${conclusion:-} $url" >> summary
+              if [ "$status" != completed ]; then pending=$((pending + 1));
+              elif [ "$conclusion" != success ]; then failed=$((failed + 1)); fi
+            done < workflows
+            [ "$pending" = 0 ] && break
+            sleep 300
+          done
+          cat summary
+          { echo "## Night tests"; echo; sed 's/^/- /' summary; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$failed" = 0 ] || { echo "::error::$failed night workflows did not pass"; exit 1; }

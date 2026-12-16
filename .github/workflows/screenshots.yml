@@ -7,9 +7,7 @@
 name: Test · Screenshots
 
 on:
-  # Every night at 02:52 UTC it compares (Ernesto, 2026-11-24) and lists the changes; it does not fail on them.
-  schedule:
-    - cron: "52 2 * * *"
+  # Every night nightly.yml starts it to compare (Ernesto, 2026-11-24) and list the changes; it does not fail on them.
   workflow_dispatch:
     inputs:
       mode:

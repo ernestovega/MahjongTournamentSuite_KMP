@@ -52,7 +52,7 @@ internal class FoodScopeAsk(
     }
 
     @Composable
-    fun Dialog() {
+    fun Show() {
         question?.let { FoodScopeDialog(it, inRegistration = true, onConfirm = { answer -> close(answer) }, onDismiss = { close(null) }) }
     }
 }

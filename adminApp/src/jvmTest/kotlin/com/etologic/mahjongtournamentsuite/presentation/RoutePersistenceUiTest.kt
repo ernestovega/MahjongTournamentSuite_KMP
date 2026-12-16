@@ -2,7 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation
 
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -39,7 +39,7 @@ class RoutePersistenceUiTest {
         }
         waitForIdle()
         val storage = MemoryStorage()
-        val persistence = RoutePersistence(storage)
+        val persistence = appRoutePersistence(storage)
 
         runOnUiThread {
             persistence.save(controller.currentBackStack.value)
@@ -77,12 +77,12 @@ class RoutePersistenceUiTest {
             }
         }
         waitForIdle()
-        val persistence = RoutePersistence(MemoryStorage())
+        val persistence = appRoutePersistence(MemoryStorage())
         val text = runOnUiThread { persistence.textWith(controller.currentBackStack.value, TournamentRoute("t1", openPlayers = true)) }
 
         // The new tab opens the tournament as a page refresh does, without opening its players over it.
         val tab = MemoryStorage().apply { values["routes"] = text!! }
-        assertEquals(listOf(TournamentsRoute, TournamentRoute("t1")), RoutePersistence(tab).load())
+        assertEquals(listOf(TournamentsRoute, TournamentRoute("t1")), appRoutePersistence(tab).load())
         // A screen that a refresh does not keep does not open in a new tab.
         assertEquals(null, runOnUiThread { persistence.textWith(controller.currentBackStack.value, SignInRoute) })
     }
@@ -92,6 +92,6 @@ class RoutePersistenceUiTest {
         val storage = MemoryStorage()
         storage.values["routes"] = "TournamentsRoute {}\nGoneRoute {}\nTournamentRoute {oops\nTournamentRoute {\"tournamentId\":\"t2\"}"
 
-        assertEquals(listOf(TournamentsRoute, TournamentRoute("t2")), RoutePersistence(storage).load())
+        assertEquals(listOf(TournamentsRoute, TournamentRoute("t2")), appRoutePersistence(storage).load())
     }
 }

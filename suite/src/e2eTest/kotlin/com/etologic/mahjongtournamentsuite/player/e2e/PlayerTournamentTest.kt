@@ -8,7 +8,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
+import com.etologic.mahjongtournamentsuite.e2e.pressBack
+import com.etologic.mahjongtournamentsuite.e2e.waitForAnyText
+import com.etologic.mahjongtournamentsuite.e2e.waitForNoText
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.Test
 
 class PlayerTournamentTest : PlayerE2eTest() {

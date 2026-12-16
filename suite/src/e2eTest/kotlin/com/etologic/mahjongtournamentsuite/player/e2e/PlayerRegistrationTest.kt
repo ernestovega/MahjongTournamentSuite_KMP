@@ -13,7 +13,14 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
+import com.etologic.mahjongtournamentsuite.e2e.E2eApi
+import com.etologic.mahjongtournamentsuite.e2e.clickLastButton
 import com.etologic.mahjongtournamentsuite.e2e.currentTimeMillis
+import com.etologic.mahjongtournamentsuite.e2e.onlyWithBackend
+import com.etologic.mahjongtournamentsuite.e2e.performTextReplacementText
+import com.etologic.mahjongtournamentsuite.e2e.waitForNoText
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

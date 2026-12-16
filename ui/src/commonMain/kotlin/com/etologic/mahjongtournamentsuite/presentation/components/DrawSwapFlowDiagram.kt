@@ -15,7 +15,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
@@ -23,7 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
@@ -114,14 +112,8 @@ fun DrawSwapFlowDiagram(modifier: Modifier = Modifier) {
                     drawSwapArrows(g, yes, no, lineColor, loopColor, textMeasurer, labelStyle)
                 },
         ) { measurables, constraints ->
-            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else 520.dp.roundToPx()
-            val leftGutter = (if (compact) 8.dp else 16.dp).roundToPx()
-            val rightGutter = (if (compact) 30.dp else 40.dp).roundToPx()
-            val columnGap = (if (compact) 16.dp else 30.dp).roundToPx()
-            val rowGap = 24.dp.roundToPx()
-            val available = (width - leftGutter - rightGutter - columnGap).coerceAtLeast(1)
-            val mainWidth = (available * 0.5f).toInt()
-            val sideWidth = available - mainWidth
+            val columns = flowColumns(constraints, compact)
+            val (width, leftGutter, _, _, rowGap, mainWidth, sideWidth) = columns
 
             val note = textMeasurer.measure(
                 limitNote,
@@ -137,7 +129,7 @@ fun DrawSwapFlowDiagram(modifier: Modifier = Modifier) {
             val mainPlaceables = measurables.take(S_MAIN_COUNT).mapIndexed { i, m -> m.measure(constraintsFor(main[i], mainWidth)) }
             val sidePlaceables = measurables.drop(S_MAIN_COUNT).mapIndexed { i, m -> m.measure(constraintsFor(side[i], sideWidth)) }
 
-            val sideX = leftGutter + mainWidth + columnGap
+            val sideX = columns.sideX
             val rows = maxOf(S_MAIN_COUNT, S_CHECK + S_SIDE_COUNT)
             val mainRects = ArrayList<Rect>(S_MAIN_COUNT)
             val sideRects = ArrayList<Rect>(S_SIDE_COUNT)
@@ -163,7 +155,7 @@ fun DrawSwapFlowDiagram(modifier: Modifier = Modifier) {
             geometry = SwapGeometry(
                 main = mainRects,
                 side = sideRects,
-                loopX = (width - rightGutter / 2).toFloat(),
+                loopX = columns.loopX,
                 region = Rect(
                     left = 2.dp.toPx(),
                     top = mainRects[S_MERGE].top - note.size.height - regionPad,
@@ -199,25 +191,13 @@ private fun DrawScope.drawSwapArrows(
     textMeasurer: TextMeasurer,
     labelStyle: TextStyle,
 ) {
-    val stroke = 1.5.dp.toPx()
-    val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx()))
-    val gap = 4.dp.toPx()
-    fun besideLabel(text: String, at: Offset) {
-        val layout = textMeasurer.measure(text, labelStyle)
-        drawText(layout, topLeft = Offset(at.x + gap, at.y - layout.size.height / 2f))
-    }
-    fun aboveLabel(text: String, at: Offset) {
-        val layout = textMeasurer.measure(text, labelStyle)
-        drawText(layout, topLeft = Offset(at.x - layout.size.width / 2f, at.y - layout.size.height - 1.dp.toPx()))
-    }
+    val stroke = flowStroke
+    val dash = flowDash
+    fun besideLabel(text: String, at: Offset) = besideLabel(text, at, textMeasurer, labelStyle)
+    fun aboveLabel(text: String, at: Offset) = aboveLabel(text, at, textMeasurer, labelStyle)
 
     // The main path, straight down.
-    for (i in 0 until S_MAIN_COUNT - 1) {
-        val from = Offset(g.main[i].center.x, g.main[i].bottom)
-        val to = Offset(g.main[i + 1].center.x, g.main[i + 1].top)
-        arrow(listOf(from, to), lineColor, stroke)
-        if (i == S_CHECK) besideLabel(no, Offset(from.x, (from.y + to.y) / 2f))
-    }
+    drawMainPath(g.main, lineColor) { i, middle -> if (i == S_CHECK) besideLabel(no, middle) }
 
     val check = g.main[S_CHECK]
     val merge = g.main[S_MERGE]

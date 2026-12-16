@@ -346,7 +346,7 @@ fun MtsNotice(
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = content)
                 if (!actionBelow) action?.invoke(this)
             }
-            if (actionBelow) Row(verticalAlignment = Alignment.CenterVertically) { action?.invoke(this) }
+            if (actionBelow) Row(verticalAlignment = Alignment.CenterVertically) { action(this) }
         }
     }
 }

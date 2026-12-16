@@ -872,4 +872,6 @@ Vince la prima che riesce</string>
     <string name="month_10">Ottobre</string>
     <string name="month_11">Novembre</string>
     <string name="month_12">Dicembre</string>
+    <string name="sign_in_enter_email">Inserisci prima il tuo indirizzo email.</string>
+    <string name="sign_in_reset_sent">Se esiste un account, abbiamo inviato le istruzioni per reimpostare la password alla tua email.</string>
 </resources>

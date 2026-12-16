@@ -3,7 +3,7 @@ package com.etologic.mahjongtournamentsuite
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.data.cache.PersistedValues
 import com.etologic.mahjongtournamentsuite.data.cache.PersistentCacheStore
 import com.etologic.mahjongtournamentsuite.data.session.AuthSessionStore

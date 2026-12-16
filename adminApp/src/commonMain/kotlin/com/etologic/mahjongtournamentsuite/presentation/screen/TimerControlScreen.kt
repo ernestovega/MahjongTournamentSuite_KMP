@@ -8,7 +8,6 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,11 +35,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
-import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
-import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
-import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.open_another_projection
@@ -251,32 +246,7 @@ private fun TimerDisplayCard(
             )
         }
         // The theme of the projected Timer, not of this screen.
-        val preference = when (control.dark) {
-            null -> ThemePreference.System
-            false -> ThemePreference.Light
-            true -> ThemePreference.Dark
-        }
-        val select: (ThemePreference) -> Unit = { option ->
-            change {
-                it.copy(
-                    dark = when (option) {
-                        ThemePreference.System -> null
-                        ThemePreference.Light -> false
-                        ThemePreference.Dark -> true
-                    },
-                )
-            }
-        }
-        CompositionLocalProvider(
-            LocalThemeController provides ThemeController(
-                preference = preference,
-                isDarkTheme = control.dark == true,
-                onTogglePreference = { select(preference.next()) },
-                onSelectPreference = select,
-            ),
-        ) {
-            ThemeSelector()
-        }
+        ProjectionThemeSelector(control.dark) { dark -> change { it.copy(dark = dark) } }
         // The language that the room reads, English by default (Ernesto, 2026-11-29).
         ProjectionLanguageSelector(Projection.TIMER, Modifier.fillMaxWidth())
     }

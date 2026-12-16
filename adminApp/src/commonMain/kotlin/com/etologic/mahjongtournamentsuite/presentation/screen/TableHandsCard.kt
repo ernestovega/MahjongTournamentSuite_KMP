@@ -56,7 +56,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.at_least_one_hand_is_invalid
 import mahjongtournamentsuite.adminapp.generated.resources.calculated_from_hands_trophies_show_the
-import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.completed
 import mahjongtournamentsuite.adminapp.generated.resources.done
 import mahjongtournamentsuite.adminapp.generated.resources.fold_hands
@@ -359,7 +358,7 @@ internal fun HandSummaryTitleAction(editor: TableManagerEditorState, otherTables
         ) {
             if (chickenHandCount > 0) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ChickenIcon(contentDescription = stringResource(Res.string.chicken_hands))
+                    ChickenIcon()
                     Text("$chickenHandCount", style = MaterialTheme.typography.titleLarge.inTextFont().holdingTitle())
                 }
             }

@@ -67,6 +67,8 @@ kotlin {
             implementation(libs.coil.compose)
             // The web apps tie the back stack of the navigation to the history of the browser.
             implementation(libs.androidx.navigation.compose)
+            // The saved routes of a page refresh (RoutePersistence).
+            implementation(libs.kotlinx.serialization.json)
             api(projects.designsystem)
             implementation(libs.koin.compose)
             implementation(libs.koin.core)

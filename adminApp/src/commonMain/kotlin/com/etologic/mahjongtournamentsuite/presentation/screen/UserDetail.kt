@@ -92,11 +92,11 @@ internal fun ColumnScope.UserDetailContent(
             color = if (user.disabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         )
     }
-    DetailValue(stringResource(Res.string.role)) {
+    DetailSection(stringResource(Res.string.role)) {
         Text(user.roles.sorted().map { it.label() }.joinToString(" + ").ifBlank { user.role.label() })
     }
     user.emaId?.let { emaId ->
-        DetailValue(stringResource(Res.string.ema_id)) {
+        DetailSection(stringResource(Res.string.ema_id)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 emaPlayer?.country?.takeIf { it.isNotBlank() }?.let { CountryFlag(code = it, width = 20.dp) }
                 MtsDotSeparatedText(listOfNotNull(emaId, emaPlayer?.let { "${it.firstName} ${it.lastName}".trim() }).joinToString(" · "))
@@ -104,12 +104,12 @@ internal fun ColumnScope.UserDetailContent(
         }
     }
     if (user.adminOrganizations.isNotEmpty()) {
-        DetailValue(stringResource(Res.string.admin_organizations)) {
+        DetailSection(stringResource(Res.string.admin_organizations)) {
             user.adminOrganizations.map { id -> organizations.firstOrNull { it.id == id }?.name ?: id }.sorted().forEach { Text(it) }
         }
     }
     if (user.tournamentAssignments.isNotEmpty()) {
-        DetailValue(stringResource(Res.string.tournament_assignments)) {
+        DetailSection(stringResource(Res.string.tournament_assignments)) {
             user.tournamentAssignments.map { it.tournamentName.ifBlank { it.tournamentId } }.forEach { Text(it) }
         }
     }
@@ -162,7 +162,7 @@ internal fun ColumnScope.UserDetailContent(
 
 /** One value of the details: its name in small bold letters above it. */
 @Composable
-private fun DetailValue(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun DetailSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title.uppercase(), style = MaterialTheme.typography.labelMedium.emphasized(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         content()

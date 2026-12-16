@@ -25,7 +25,7 @@ class IconGrowthConventionTest {
     private val unbounded = Regex("""(fontSize\.toDp\(\)|lineHeight\.toDp\(\)|\.sp\.toDp\(\)|fontScale\b|roomForText\(\))""")
 
     /** Files whose sizes do not follow the letters of the user, or that define the sizes. */
-    private val skipped = setOf("TimerScreen.kt", "RankingProjectionLayout.kt", "TableQrScreen.kt", "MtsCatalog.kt", "MtsTextScale.kt", "TextSize.kt")
+    private val skipped = setOf("TimerScreen.kt", "TimerScreenParts.kt", "RankingProjectionLayout.kt", "RankingProjectionLayoutParts.kt", "TableQrScreen.kt", "MtsCatalog.kt", "MtsTextScale.kt", "TextSize.kt")
 
     private val files: List<File> by lazy {
         listOf("designsystem", "ui", "adminApp", "playerApp", "suite")

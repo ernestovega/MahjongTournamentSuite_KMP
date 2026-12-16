@@ -2,6 +2,8 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.Test
 
 class PlayerSignInTest : PlayerE2eTest() {

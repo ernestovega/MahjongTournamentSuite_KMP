@@ -11,7 +11,13 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
+import com.etologic.mahjongtournamentsuite.e2e.field
+import com.etologic.mahjongtournamentsuite.e2e.performTextReplacementText
+import com.etologic.mahjongtournamentsuite.e2e.text
+import com.etologic.mahjongtournamentsuite.e2e.waitForNoText
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.Test
 
 /** The profile of a player: the data of the account, the private alias, the version that copies with a tap, and the delete. */

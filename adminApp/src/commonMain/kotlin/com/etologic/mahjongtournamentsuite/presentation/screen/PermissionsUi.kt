@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -743,96 +741,4 @@ internal fun NewRoleNameDialog(
             )
         }
     }
-}
-
-/** The dialogs of the permissions of one account, with their saves. The accounts screen shows them. */
-@Composable
-internal fun AccountPermissionsFlow(
-    user: ManagedUser,
-    access: AdminStatus,
-    presenter: UsersPresenter,
-    onDismiss: () -> Unit,
-    onSaved: (ManagedUser) -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    var catalog by remember { mutableStateOf<RolesCatalog?>(null) }
-    var saving by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<UiText?>(null) }
-    var newRole by remember { mutableStateOf<Pair<GlobalUserRole, Set<Permission>>?>(null) }
-    LaunchedEffect(user.uid) {
-        when (val result = presenter.loadRoles()) {
-            is AppResult.Success -> catalog = result.value
-            is AppResult.Failure -> error = result.error.toUiText()
-        }
-    }
-
-    fun save(levels: Map<GlobalUserRole, LevelPermissions>) {
-        scope.launch {
-            saving = true
-            when (val result = presenter.setUserPermissions(user.uid, levels)) {
-                is AppResult.Success -> onSaved(result.value)
-                is AppResult.Failure -> error = result.error.toUiText()
-            }
-            saving = false
-        }
-    }
-
-    error?.let {
-        AppErrorDialog(message = it, onDismiss = {
-            error = null
-            if (catalog == null) onDismiss()
-        })
-    }
-    val roles = catalog ?: return
-    val pending = newRole
-    if (pending != null) {
-        NewRoleNameDialog(
-            catalog = roles,
-            initialName = user.alias.ifBlank { user.email.substringBefore('@') },
-            saving = saving,
-            onDismiss = { newRole = null },
-            onConfirm = { name ->
-                scope.launch {
-                    saving = true
-                    when (val created = presenter.createRole(name, pending.first, pending.second)) {
-                        is AppResult.Success -> {
-                            newRole = null
-                            saving = false
-                            val levels = RolesCatalog.CUSTOMIZABLE.filter { it in user.roles }.associateWith { level ->
-                                if (level == pending.first) LevelPermissions(created.value.id, created.value.permissions) else LevelPermissions(user.customRoleIds[level], null)
-                            }
-                            save(levels)
-                        }
-                        is AppResult.Failure -> {
-                            error = created.error.toUiText()
-                            saving = false
-                        }
-                    }
-                }
-            },
-        )
-        return
-    }
-    AccountPermissionsDialog(
-        user = user,
-        catalog = roles,
-        access = access,
-        saving = saving,
-        onDismiss = onDismiss,
-        onSave = ::save,
-        onSaveAsNewRole = { level, permissions -> newRole = level to permissions },
-    )
-}
-
-/** How much the name of the role in the field grows at most with the letters of the user. */
-private const val ROLE_VALUE_MAX_SCALE = 1.5f
-
-/** This style grown with the user's letters up to [maxScale] times its size, never more. */
-@Composable
-@ReadOnlyComposable
-private fun TextStyle.grownAtMost(maxScale: Float): TextStyle {
-    val scale = LocalDensity.current.fontScale
-    if (scale <= maxScale || !fontSize.isSp) return this
-    val factor = maxScale / scale
-    return copy(fontSize = fontSize * factor, lineHeight = if (lineHeight.isSp) lineHeight * factor else lineHeight)
 }

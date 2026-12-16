@@ -36,7 +36,6 @@ import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RegistrationsRoute
 import com.etologic.mahjongtournamentsuite.presentation.RolesRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
-import com.etologic.mahjongtournamentsuite.presentation.RoutePersistence
 import com.etologic.mahjongtournamentsuite.presentation.SignInRoute
 import com.etologic.mahjongtournamentsuite.presentation.SplashRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
@@ -47,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.UsersRoute
+import com.etologic.mahjongtournamentsuite.presentation.appRoutePersistence
 import com.etologic.mahjongtournamentsuite.presentation.components.BackgroundExports
 import com.etologic.mahjongtournamentsuite.presentation.components.BackgroundExportsHost
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAdaptiveTopBar
@@ -67,6 +67,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.LocalNewTabOp
 import com.etologic.mahjongtournamentsuite.presentation.navigation.SuiteAppHandoffEffect
 import com.etologic.mahjongtournamentsuite.presentation.navigation.holdsList
 import com.etologic.mahjongtournamentsuite.presentation.navigation.rememberNewTabOpener
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screen
 import com.etologic.mahjongtournamentsuite.presentation.navigation.showTournamentOverList
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
@@ -76,7 +77,6 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.openRankings
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTableQrWindow
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
-import com.etologic.mahjongtournamentsuite.presentation.screen
 import com.etologic.mahjongtournamentsuite.presentation.screen.ActivityScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.DesignSystemScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.ErrorsScreen
@@ -219,7 +219,7 @@ fun TimerApp(tournamentId: String?, initialRound: Int = 1, modules: List<Module>
 private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
     val navController = rememberNavController()
     val themeController = rememberThemeController()
-    val routePersistence = remember(sessionStorage) { sessionStorage?.let { RoutePersistence(it) } }
+    val routePersistence = remember(sessionStorage) { sessionStorage?.let { appRoutePersistence(it) } }
     // The saved routes are read one time, before the first navigation changes them.
     val restoredRoutes = remember(routePersistence) { routePersistence?.load().orEmpty() }
     val scrollPositions = remember(sessionStorage) { sessionStorage?.let { ScrollPositionStore(it) } }

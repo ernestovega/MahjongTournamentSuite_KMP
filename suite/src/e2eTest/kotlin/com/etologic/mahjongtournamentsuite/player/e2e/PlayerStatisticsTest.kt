@@ -7,6 +7,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.Test
 
 /** The numbers come from the seeded live tournament, so they are the same on every run. */

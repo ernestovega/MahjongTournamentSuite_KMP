@@ -41,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
@@ -157,14 +159,14 @@ fun DrawFlowDiagram(modifier: Modifier = Modifier) {
                     drawArrows(g, yes, no, lineColor, loopColor, failColor, labelBackground, textMeasurer, labelStyle)
                 },
         ) { measurables, constraints ->
-            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else 520.dp.roundToPx()
-            val leftGutter = (if (compact) 24.dp else 30.dp).roundToPx()
-            val rightGutter = (if (compact) 36.dp else 46.dp).roundToPx()
-            val columnGap = (if (compact) 16.dp else 30.dp).roundToPx()
-            val rowGap = 24.dp.roundToPx()
-            val available = (width - leftGutter - rightGutter - columnGap).coerceAtLeast(1)
-            val mainWidth = (available * (if (compact) 0.6f else 0.58f)).toInt()
-            val sideWidth = available - mainWidth
+            val columns = flowColumns(
+                constraints,
+                compact,
+                leftGutter = if (compact) 24.dp else 30.dp,
+                rightGutter = if (compact) 36.dp else 46.dp,
+                mainShare = if (compact) 0.6f else 0.58f,
+            )
+            val (width, leftGutter, rightGutter, columnGap, rowGap, mainWidth, sideWidth) = columns
 
             // The note of the part that runs in parallel goes in its top right corner, right of the arrow that enters it.
             val note = textMeasurer.measure(
@@ -190,7 +192,7 @@ fun DrawFlowDiagram(modifier: Modifier = Modifier) {
             val sidePlaceables = measurables.drop(MAIN_COUNT).mapIndexed { i, m -> m.measure(constraintsFor(side[i], sideWidth)) }
 
             val mainX = leftGutter
-            val sideX = leftGutter + mainWidth + columnGap
+            val sideX = columns.sideX
             val mainRects = ArrayList<Rect>(MAIN_COUNT)
             val sideRects = ArrayList<Rect>(sidePlaceables.size)
             var y = 0
@@ -372,20 +374,15 @@ private fun DrawScope.drawArrows(
     textMeasurer: TextMeasurer,
     labelStyle: TextStyle,
 ) {
-    val stroke = 1.5.dp.toPx()
-    val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx()))
+    val stroke = flowStroke
+    val dash = flowDash
     // A label on a straight arrow goes beside it, so it does not hide the arrowhead. A label on a long loop goes on it.
     val beside = ArrayList<Pair<String, Offset>>()
     val above = ArrayList<Pair<String, Offset>>()
     val onLine = ArrayList<Pair<String, Offset>>()
 
     // The main path, straight down.
-    for (i in 0 until MAIN_COUNT - 1) {
-        val from = Offset(g.main[i].center.x, g.main[i].bottom)
-        val to = Offset(g.main[i + 1].center.x, g.main[i + 1].top)
-        arrow(listOf(from, to), lineColor, stroke)
-        if (i == CHECK || i == MORE_SEATS) beside += no to Offset(from.x, (from.y + to.y) / 2f)
-    }
+    drawMainPath(g.main, lineColor) { i, middle -> if (i == CHECK || i == MORE_SEATS) beside += no to middle }
 
     val check = g.main[CHECK]
     val discard = g.side[0]
@@ -444,15 +441,8 @@ private fun DrawScope.drawArrows(
     )
     onLine += yes to Offset(g.leftLoopX, (more.center.y + nextSeat.center.y) / 2f)
 
-    val gap = 4.dp.toPx()
-    beside.forEach { (text, at) ->
-        val layout = textMeasurer.measure(text, labelStyle)
-        drawText(layout, topLeft = Offset(at.x + gap, at.y - layout.size.height / 2f))
-    }
-    above.forEach { (text, at) ->
-        val layout = textMeasurer.measure(text, labelStyle)
-        drawText(layout, topLeft = Offset(at.x - layout.size.width / 2f, at.y - layout.size.height - 1.dp.toPx()))
-    }
+    beside.forEach { (text, at) -> besideLabel(text, at, textMeasurer, labelStyle) }
+    above.forEach { (text, at) -> aboveLabel(text, at, textMeasurer, labelStyle) }
     // On a loop, the label sits on a small pill that hides the line under it.
     onLine.forEach { (text, center) ->
         val layout = textMeasurer.measure(text, labelStyle)
@@ -463,6 +453,74 @@ private fun DrawScope.drawArrows(
         val topLeft = Offset(center.x - w / 2f, center.y - h / 2f)
         drawRoundRect(labelBackground, topLeft, Size(w, h), CornerRadius(h / 2f))
         drawText(layout, topLeft = Offset(topLeft.x + padH, topLeft.y + padV))
+    }
+}
+
+/**
+ * The columns of a flow diagram [width] wide: the main path on the left ([mainShare] of the room), a side path on the
+ * right and, in the right gutter, the loops that go back up.
+ */
+internal data class FlowColumns(
+    val width: Int,
+    val leftGutter: Int,
+    val rightGutter: Int,
+    val columnGap: Int,
+    val rowGap: Int,
+    val mainWidth: Int,
+    val sideWidth: Int,
+) {
+    /** Where the side column starts. */
+    val sideX: Int get() = leftGutter + mainWidth + columnGap
+
+    /** The line of the loops, in the middle of the right gutter. */
+    val loopX: Float get() = (width - rightGutter / 2).toFloat()
+}
+
+/** The columns of a flow diagram in [constraints]. A [compact] one (a phone) has smaller gutters and gaps. */
+internal fun Density.flowColumns(
+    constraints: Constraints,
+    compact: Boolean,
+    leftGutter: Dp = if (compact) 8.dp else 16.dp,
+    rightGutter: Dp = if (compact) 30.dp else 40.dp,
+    mainShare: Float = 0.5f,
+): FlowColumns {
+    val width = if (constraints.hasBoundedWidth) constraints.maxWidth else 520.dp.roundToPx()
+    val left = leftGutter.roundToPx()
+    val right = rightGutter.roundToPx()
+    val columnGap = (if (compact) 16.dp else 30.dp).roundToPx()
+    val available = (width - left - right - columnGap).coerceAtLeast(1)
+    val mainWidth = (available * mainShare).toInt()
+    return FlowColumns(width, left, right, columnGap, 24.dp.roundToPx(), mainWidth, available - mainWidth)
+}
+
+/** A label beside a straight arrow, right of the point [at], so it does not hide the arrowhead. */
+internal fun DrawScope.besideLabel(text: String, at: Offset, textMeasurer: TextMeasurer, style: TextStyle) {
+    val layout = textMeasurer.measure(text, style)
+    drawText(layout, topLeft = Offset(at.x + 4.dp.toPx(), at.y - layout.size.height / 2f))
+}
+
+/** A label centred above the point [at] of a horizontal arrow. */
+internal fun DrawScope.aboveLabel(text: String, at: Offset, textMeasurer: TextMeasurer, style: TextStyle) {
+    val layout = textMeasurer.measure(text, style)
+    drawText(layout, topLeft = Offset(at.x - layout.size.width / 2f, at.y - layout.size.height - 1.dp.toPx()))
+}
+
+/** The width of the arrows of a flow diagram. */
+internal val DrawScope.flowStroke: Float get() = 1.5.dp.toPx()
+
+/** The dashes of the loops of a flow diagram. */
+internal val DrawScope.flowDash: PathEffect get() = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx()))
+
+/**
+ * The main path, straight down from each box of [main] to the next one. [label] gets the index of each arrow and the
+ * middle of it, to put a label beside it.
+ */
+internal fun DrawScope.drawMainPath(main: List<Rect>, color: Color, label: (index: Int, middle: Offset) -> Unit = { _, _ -> }) {
+    for (i in 0 until main.size - 1) {
+        val from = Offset(main[i].center.x, main[i].bottom)
+        val to = Offset(main[i + 1].center.x, main[i + 1].top)
+        arrow(listOf(from, to), color, flowStroke)
+        label(i, Offset(from.x, (from.y + to.y) / 2f))
     }
 }
 

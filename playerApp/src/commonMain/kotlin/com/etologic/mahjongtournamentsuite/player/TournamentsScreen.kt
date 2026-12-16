@@ -246,7 +246,7 @@ fun TournamentsScreen(navController: NavHostController) {
     val account = rememberAccountActions(navController)
     account.Dialogs()
     val infoDialogs = rememberInfoDialogsState()
-    infoDialogs.Dialog()
+    infoDialogs.Show()
     // On the web, the apps of MTS, until the person hides the notice.
     AppsNotice()
     AppScaffold(

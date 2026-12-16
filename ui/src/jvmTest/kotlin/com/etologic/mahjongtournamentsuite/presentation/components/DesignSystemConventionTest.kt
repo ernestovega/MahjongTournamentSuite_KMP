@@ -27,7 +27,8 @@ class DesignSystemConventionTest {
         // Projected on a screen of the room or drawn into a shared image: their texts scale with the window or the image.
         "TimerScreen.kt" to "projection",
         "RankingProjectionLayout.kt" to "projection",
-        "RankingStandaloneScreen.kt" to "projection",
+        "RankingProjectionLayoutParts.kt" to "projection",
+        "RankingStandaloneScreenParts.kt" to "projection",
         "TableQrScreen.kt" to "projection",
         "ResultsSummary.kt" to "shared image",
         "RankingShare.kt" to "shared image",

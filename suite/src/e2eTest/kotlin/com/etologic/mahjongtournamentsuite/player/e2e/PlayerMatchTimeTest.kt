@@ -9,6 +9,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performSemanticsAction
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
+import com.etologic.mahjongtournamentsuite.e2e.E2eApi
+import com.etologic.mahjongtournamentsuite.e2e.onlyWithBackend
+import com.etologic.mahjongtournamentsuite.e2e.waitForNoText
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

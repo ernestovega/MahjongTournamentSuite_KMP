@@ -64,6 +64,14 @@ object MtsButtons {
     @Composable
     fun destructiveTextColors(): ButtonColors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
 
+    /** A pill that a filter toggles on and off (a country, a value): filled with the primary color while on. */
+    @Composable
+    fun toggleColors(selected: Boolean): ButtonColors = if (selected) {
+        ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+    } else {
+        ButtonDefaults.textButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
     /** The border of a secondary destructive button. A disabled one keeps the usual soft border. */
     @Composable
     fun destructiveBorder(enabled: Boolean = true): BorderStroke = if (enabled) {

@@ -1,28 +1,8 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
-import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.icon_chicken
-import org.jetbrains.compose.resources.painterResource
-
-/** Chicken image from the app resources (`drawable/icon_chicken.png`, Twemoji). */
-@Composable
-fun ChickenIcon(
-    contentDescription: String? = null,
-    modifier: Modifier = Modifier.size(22.dp.withTextScale()),
-) {
-    Image(
-        painter = painterResource(Res.drawable.icon_chicken),
-        contentDescription = contentDescription,
-        modifier = modifier,
-    )
-}
 
 /** Which hand statistics the tournament counts and shows. See `Tournament.countBestHands`. */
 data class HandStatOptions(

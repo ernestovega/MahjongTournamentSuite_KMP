@@ -9,7 +9,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
+import com.etologic.mahjongtournamentsuite.e2e.E2eApi
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
+import com.etologic.mahjongtournamentsuite.e2e.onlyWithBackend
+import com.etologic.mahjongtournamentsuite.e2e.settle
+import com.etologic.mahjongtournamentsuite.e2e.text
+import com.etologic.mahjongtournamentsuite.e2e.waitForNoText
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

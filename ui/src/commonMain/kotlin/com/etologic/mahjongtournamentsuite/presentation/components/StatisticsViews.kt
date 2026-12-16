@@ -332,26 +332,32 @@ fun PlayerStatisticsHeader(profile: PlayerProfile, modifier: Modifier = Modifier
 @Composable
 fun PlayerPhoto(photoUrl: String?, name: String, size: Dp = HeaderImageSize) {
     if (photoUrl.isNullOrBlank()) {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = stringResource(Res.string.player_photo_none),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(size * 0.62f),
-            )
-        }
+        PlayerPhotoPlaceholder(size)
     } else {
         AsyncImage(
             model = photoUrl,
             contentDescription = stringResource(Res.string.photo_of, name),
             contentScale = ContentScale.Crop,
             modifier = Modifier.size(size).clip(CircleShape),
+        )
+    }
+}
+
+/** A person icon in a grey circle, in place of the photo of a player that has none. */
+@Composable
+fun PlayerPhotoPlaceholder(size: Dp) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Default.Person,
+            contentDescription = stringResource(Res.string.player_photo_none),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(size * 0.62f),
         )
     }
 }

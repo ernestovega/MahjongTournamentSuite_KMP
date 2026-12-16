@@ -7,10 +7,10 @@ agp = "9.4.1"
 # Bump the patch with: python3 scripts/versions.py bump <web|admin|backend>
 # See the published ones with: python3 scripts/versions.py status
 # MAJOR and MINOR only change by hand, when the owner decides.
-web-versionName = "1.0.834"
-admin-versionName = "1.0.777"
-admin-versionCode = "777"
-backend-versionName = "1.0.155"
+web-versionName = "1.0.835"
+admin-versionName = "1.0.778"
+admin-versionCode = "778"
+backend-versionName = "1.0.156"
 android-compileSdk = "37"
 android-compileSdkMinor = "1"
 android-minSdk = "24"

@@ -2,7 +2,6 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,18 +9,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,7 +57,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
@@ -78,8 +73,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWit
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -105,7 +100,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.clear_slot
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.edit
 import mahjongtournamentsuite.adminapp.generated.resources.edit_team_n
@@ -114,18 +108,14 @@ import mahjongtournamentsuite.adminapp.generated.resources.id
 import mahjongtournamentsuite.adminapp.generated.resources.name
 import mahjongtournamentsuite.adminapp.generated.resources.no_country
 import mahjongtournamentsuite.adminapp.generated.resources.no_matches
-import mahjongtournamentsuite.adminapp.generated.resources.no_players_match_the_search
 import mahjongtournamentsuite.adminapp.generated.resources.no_teams
 import mahjongtournamentsuite.adminapp.generated.resources.no_teams_match
 import mahjongtournamentsuite.adminapp.generated.resources.no_teams_message
 import mahjongtournamentsuite.adminapp.generated.resources.not_assigned
 import mahjongtournamentsuite.adminapp.generated.resources.player_assignments_are_locked_because_table
-import mahjongtournamentsuite.adminapp.generated.resources.player_n
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.remove_country_filter
-import mahjongtournamentsuite.adminapp.generated.resources.rival_ema
 import mahjongtournamentsuite.adminapp.generated.resources.save_team
-import mahjongtournamentsuite.adminapp.generated.resources.select_player_n
 import mahjongtournamentsuite.adminapp.generated.resources.team_members
 import mahjongtournamentsuite.adminapp.generated.resources.team_move_warning
 import mahjongtournamentsuite.adminapp.generated.resources.team_n
@@ -326,17 +316,7 @@ fun TeamsScreen(
                                 }
                             },
                             shape = CircleShape,
-                            colors = if (isSelected) {
-                                ButtonDefaults.textButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                )
-                            } else {
-                                ButtonDefaults.textButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
+                            colors = MtsButtons.toggleColors(isSelected),
                             border = BorderStroke(
                                 width = if (isSelected) 2.dp else 1.dp,
                                 color = if (isSelected) {
@@ -708,126 +688,4 @@ internal fun TeamEditorDialog(
             )
         }
     }
-}
-
-@Composable
-private fun PlayerPickerDialog(
-    slot: TournamentPlayer,
-    selectedEmaId: String?,
-    players: List<Player>,
-    slotsByEma: Map<String, TournamentPlayer>,
-    teamNamesById: Map<Int, String>,
-    saving: Boolean,
-    onSelect: (Player) -> Unit,
-    onClear: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var query by remember(slot.id) { mutableStateOf("") }
-    val searchFocusRequester = remember(slot.id) { FocusRequester() }
-    val listState = rememberLazyListState()
-    val normalizedQuery = normalizeSearchText(query.trim())
-    val filteredPlayers = remember(players, normalizedQuery) {
-        if (normalizedQuery.isEmpty()) {
-            players
-        } else {
-            players.filter { player ->
-                normalizeSearchText(player.displayName).contains(normalizedQuery) ||
-                    normalizeSearchText(player.emaId).contains(normalizedQuery) ||
-                    normalizeSearchText(player.country).contains(normalizedQuery)
-            }
-        }
-    }
-
-    LaunchedEffect(slot.id) { searchFocusRequester.requestFocus() }
-    LaunchedEffect(normalizedQuery) {
-        if (filteredPlayers.isNotEmpty()) listState.scrollToItem(0)
-    }
-
-    TrackedDialog("SelectPlayer") {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            modifier = Modifier.appFocusGroup(),
-            title = { ClosableDialogTitle(stringResource(Res.string.select_player_n, slot.id), onClose = onDismiss, enabled = !saving) },
-            text = {
-                // The buttons go at the end of the list, inside its scroll (Ernesto, 29-nov-2026).
-                val buttons: @Composable () -> Unit = {
-                    MtsDialogScrollButtons {
-                        FocusedButton(
-                            onClick = onClear,
-                            enabled = !saving && selectedEmaId != null,
-                        ) { ButtonText(stringResource(Res.string.clear_slot)) }
-                    }
-                }
-                Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    AdminSearchField(
-                        value = query,
-                        onValueChange = { query = it },
-                        onClear = { searchFocusRequester.requestFocus() },
-                        modifier = Modifier.fillMaxWidth(),
-                        fieldModifier = Modifier.focusRequester(searchFocusRequester),
-                    )
-                    if (filteredPlayers.isEmpty()) {
-                        Text(
-                            text = stringResource(Res.string.no_players_match_the_search),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        buttons()
-                    } else {
-                        Box(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                            LazyColumnWithScrollbar(state = listState, inDialog = true) {
-                                itemsIndexed(filteredPlayers, key = { _, player -> player.emaId }) { _, player ->
-                                    val assignedSlot = slotsByEma[player.emaId]
-                                    val assignedTeam = assignedSlot?.let {
-                                        teamNamesById[it.team] ?: stringResource(Res.string.team_n, it.team)
-                                    }
-                                    DataTableRow(
-                                        onClick = { onSelect(player) },
-                                        highlighted = player.emaId == selectedEmaId,
-                                    ) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text(player.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            Text(
-                                                buildString {
-                                                    append(stringResource(Res.string.rival_ema, player.emaId))
-                                                    if (assignedTeam != null) {
-                                                        append(" • $assignedTeam • ")
-                                                        append(stringResource(Res.string.player_n, assignedSlot.id))
-                                                    }
-                                                },
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                    DataTableDivider()
-                                }
-                                item { buttons() }
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = ButtonsInContent,
-        )
-    }
-}
-
-private data class TeamPlayerSummary(
-    val id: Int,
-    val name: String?,
-    val country: String,
-)
-
-@Composable
-private fun TeamHeader(text: String, modifier: Modifier) {
-    Text(
-        text = text,
-        modifier = modifier,
-        style = MaterialTheme.typography.labelLarge.emphasized(),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
 }

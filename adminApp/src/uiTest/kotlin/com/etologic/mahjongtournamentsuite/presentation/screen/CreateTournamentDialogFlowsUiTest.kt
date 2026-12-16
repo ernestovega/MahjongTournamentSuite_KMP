@@ -68,8 +68,11 @@ import kotlin.time.TestTimeSource
 /**
  * The form that creates a tournament: the check of each field before the creation (it opens the tab of the first
  * wrong field), the creation with a draw or with registrations, and the errors of the server.
+ * It keeps the old test API on purpose: with the v2 API (queued coroutines) the second date picker of a test does not
+ * open (audit, 2026-12-16).
  */
 @OptIn(ExperimentalTestApi::class)
+@Suppress("DEPRECATION")
 class CreateTournamentDialogFlowsUiTest {
     // The form gives the progress and the result on the main dispatcher, which a test has only when it sets one.
     @BeforeTest

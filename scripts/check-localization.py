@@ -49,6 +49,8 @@ def used_names() -> set[str]:
     ).stdout.split()
     names: set[str] = set()
     for source in sources:
+        if not Path(source).is_file():  # deleted in the working tree but not yet in git
+            continue
         text = Path(source).read_text(encoding="utf-8", errors="ignore")
         names.update(re.findall(r"\b(?:string|plurals)\.([A-Za-z0-9_]+)", text))
         names.update(re.findall(r'"([a-z0-9_]+)"', text))

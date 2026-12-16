@@ -5,7 +5,11 @@ package com.etologic.mahjongtournamentsuite.player.e2e
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
+import com.etologic.mahjongtournamentsuite.e2e.pressBack
+import com.etologic.mahjongtournamentsuite.e2e.tap
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.Test
 
 /**

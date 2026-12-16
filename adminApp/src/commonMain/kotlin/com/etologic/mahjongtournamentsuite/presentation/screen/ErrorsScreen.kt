@@ -252,13 +252,7 @@ fun ErrorsScreen(navController: NavHostController) {
         autoFocusFirst = false,
         onBack = { navController.popBackStack() },
         actions = {
-            AppTopBarButton(
-                text = stringResource(Res.string.errors_reload),
-                icon = Icons.Default.Refresh,
-                onClick = { reloadCount++ },
-                focusRequester = reloadFocusRequester,
-                enabled = !loading,
-            )
+            ReloadTopBarButton(onClick = { reloadCount++ }, focusRequester = reloadFocusRequester, enabled = !loading)
         },
     ) {
         // The figures and the filters hide when the list scrolls down and show when it scrolls up.
@@ -755,4 +749,16 @@ private fun relativeTime(millis: Long, now: Long): String {
         minutes < 60 * 24 -> stringResource(Res.string.errors_hours_ago, (minutes / 60).toInt())
         else -> stringResource(Res.string.errors_days_ago, (minutes / (60 * 24)).toInt())
     }
+}
+
+/** The Reload button of the top bar of the log screens (App errors, Activity): reads the log again. */
+@Composable
+internal fun ReloadTopBarButton(onClick: () -> Unit, focusRequester: FocusRequester, enabled: Boolean) {
+    AppTopBarButton(
+        text = stringResource(Res.string.errors_reload),
+        icon = Icons.Default.Refresh,
+        onClick = onClick,
+        focusRequester = focusRequester,
+        enabled = enabled,
+    )
 }

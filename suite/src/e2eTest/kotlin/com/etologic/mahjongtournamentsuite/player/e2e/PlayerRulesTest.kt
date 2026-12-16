@@ -5,6 +5,11 @@ package com.etologic.mahjongtournamentsuite.player.e2e
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
+import com.etologic.mahjongtournamentsuite.e2e.field
+import com.etologic.mahjongtournamentsuite.e2e.isOnScreen
+import com.etologic.mahjongtournamentsuite.e2e.waitForNoText
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.Test
 
 /** The Rules of the player part: the list of the combinations, with its search and its folds, and the penalties. */

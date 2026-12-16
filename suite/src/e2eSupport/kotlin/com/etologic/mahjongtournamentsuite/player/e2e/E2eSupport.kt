@@ -16,7 +16,6 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -36,40 +35,27 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runSkikoComposeUiTest
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
-import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.unit.Density
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.etologic.mahjongtournamentsuite.SuiteRoot
 import com.etologic.mahjongtournamentsuite.data.session.storedSessionUid
+import com.etologic.mahjongtournamentsuite.e2e.E2E_BACKEND_URL
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
+import com.etologic.mahjongtournamentsuite.e2e.E2eApi
 import com.etologic.mahjongtournamentsuite.e2e.E2eBack
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
+import com.etologic.mahjongtournamentsuite.e2e.WAIT_MS
+import com.etologic.mahjongtournamentsuite.e2e.field
+import com.etologic.mahjongtournamentsuite.e2e.hasLabel
+import com.etologic.mahjongtournamentsuite.e2e.scrollToIfHidden
+import com.etologic.mahjongtournamentsuite.e2e.tap
+import com.etologic.mahjongtournamentsuite.e2e.text
+import com.etologic.mahjongtournamentsuite.e2e.toDebugString
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
+import com.etologic.mahjongtournamentsuite.e2e.windowOf
 import com.etologic.mahjongtournamentsuite.player.PLAYER_CHOICE_TAG
 import kotlin.time.Duration.Companion.minutes
-
-/** The accounts of the local test backend. See firebase/functions/src/scripts/startE2eBackend.ts. */
-object E2eAccounts {
-    const val PASSWORD = "Passw0rd!-e2e"
-    const val ADMIN = "admin@e2e.test"
-    const val EDITOR = "editor@e2e.test"
-    const val OUTSIDER = "outsider@e2e.test"
-    const val SEATED = "seated@e2e.test"
-    const val WAITING = "waiting@e2e.test"
-    const val DONE = "done@e2e.test"
-    const val STRANGER = "stranger@e2e.test"
-    const val PLAYER = "player@e2e.test"
-    const val DISABLED = "disabled@e2e.test"
-    const val EXTRA_TIME = "extra@e2e.test"
-    const val TIME_OVER = "over@e2e.test"
-}
-
-/** The local test backend. The iOS simulator reaches the Mac that runs it at 127.0.0.1. */
-val E2E_BACKEND_URL: String = E2ePlatform.backendUrl ?: "http://127.0.0.1:5055/api"
-
-/** How long a test waits for a screen. The slow emulator of the CI runner gets more time with the `e2eWaitMs` argument. */
-private val WAIT_MS: Long = E2ePlatform.waitMs
 
 /**
  * The app under test: [SuiteRoot] in a Compose test of the iOS simulator, as the iOS app shows it. Unlike Android, no
@@ -172,43 +158,6 @@ class PlayerApp {
     }
 }
 
-@OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.waitForText(text: String, substring: Boolean = false, timeoutMs: Long = WAIT_MS) {
-    waitUntilAtLeastOneExists(hasLabel(text, substring), timeoutMs)
-}
-
-/**
- * Waits until [text] is the explanation of one of the info icons on the screen (Ernesto, 14-dic-2026: explanatory texts
- * live in tooltips, never in plain view). It opens the tooltip of each icon, the last ones first (a dialog comes after
- * the screen behind it), until one shows [text].
- */
-@OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.waitForInfoTip(text: String, substring: Boolean = false, timeoutMs: Long = WAIT_MS) {
-    val icon = hasContentDescription("More information")
-    val tip = hasText(text, substring = substring)
-    waitUntil(timeoutMillis = timeoutMs) {
-        if (onAllNodes(tip).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
-        val count = onAllNodes(icon).fetchSemanticsNodes().size
-        for (index in count - 1 downTo 0) {
-            val icons = onAllNodes(icon)
-            if (index >= icons.fetchSemanticsNodes().size) continue
-            runCatching { icons[index].performScrollTo() }
-            // The clickable box of the icon merges its description: the click opens the tooltip and keeps it open.
-            runCatching { icons[index].performSemanticsAction(SemanticsActions.OnClick) }
-            waitForIdle()
-            if (runCatching { waitUntil(timeoutMillis = 1_500) { onAllNodes(tip).fetchSemanticsNodes().isNotEmpty() } }.isSuccess) return@waitUntil true
-        }
-        false
-    }
-}
-
-@OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.waitForNoText(text: String, substring: Boolean = false, timeoutMs: Long = WAIT_MS) {
-    waitUntilDoesNotExist(hasLabel(text, substring), timeoutMs)
-}
-
-fun SemanticsNodeInteractionsProvider.text(text: String, substring: Boolean = false): SemanticsNodeInteraction = onNodeWithText(text, substring = substring)
-
 /**
  * Opens the sign-in form. Everything is public, so the app opens on the tournament list and the Sign in button of the
  * top bar opens the form.
@@ -228,13 +177,6 @@ fun ComposeUiTest.signIn(email: String, password: String = E2eAccounts.PASSWORD)
     clickButton("Sign in")
 }
 
-/** Presses a button by its text. A screen title can have the same text, so only nodes that click are used. */
-/** A node whose click action has this label, such as the profile button with the photo and the name. */
-private fun hasClickLabel(label: String): SemanticsMatcher = SemanticsMatcher("OnClick label = '$label'") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
-
-/** A node that shows the text, or describes itself with it, or has it as the label of its click action. */
-private fun hasLabel(text: String, substring: Boolean = false): SemanticsMatcher = hasText(text, substring = substring) or hasContentDescription(text, substring = substring) or hasClickLabel(text)
-
 /**
  * Closes the "Go to my table" reminder with Later when it shows. It is a dialog that only its buttons close, so it
  * takes every tap of a test that does not deal with it. A test that wants it presses its buttons itself.
@@ -250,21 +192,6 @@ fun ComposeUiTest.closeTableReminder() {
 
 private const val TABLE_REMINDER_GO = "Go to my table"
 private const val TABLE_REMINDER_LATER = "Later"
-
-/** The id of the root of the tree that holds the node: one tree for each window (the screen, each dialog). */
-private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
-
-/**
- * Scrolls the node into view when its scrolling parent hides it. A node that already shows but sticks out of its
- * scrolling parent (the cross at the corner of the details of a player) makes performScrollTo scroll forever, so a node
- * whose middle is inside the parent is left as it is.
- */
-fun SemanticsNodeInteraction.scrollToIfHidden() {
-    val node = runCatching { fetchSemanticsNode() }.getOrNull() ?: return
-    val parent = generateSequence(node.parent) { it.parent }.firstOrNull { it.config.contains(SemanticsActions.ScrollBy) } ?: return
-    if (parent.boundsInRoot.contains(node.boundsInRoot.center)) return
-    runCatching { performScrollTo() }
-}
 
 /**
  * Opens the own page from Me: the button "See all your stats" is under the place in Me, where the floating "Go to my
@@ -340,36 +267,6 @@ private fun SemanticsNodeInteraction.isUnderTheTableButton(): Boolean {
 }
 
 /**
- * A tap, or the click action of the node when the system refuses the touch ("Failed to inject touch input"): the window
- * can lose the focus for a while, for example while the system shows a notice.
- */
-fun SemanticsNodeInteraction.tap() {
-    try {
-        performClick()
-    } catch (error: AssertionError) {
-        if (error.message?.contains("Failed to inject touch input") != true) throw error
-        performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-    }
-}
-
-/** The texts, descriptions and clickable nodes on the screen, as an indented list. */
-fun SemanticsNode.toDebugString(depth: Int = 0): String {
-    val texts = config.getOrNull(SemanticsProperties.Text)?.joinToString("|") { it.text }.orEmpty()
-    val editable = config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
-    val description = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("|").orEmpty()
-    val parts = listOf(texts, editable, description).filter { it.isNotEmpty() }
-    val line = "  ".repeat(depth) + parts.joinToString(" / ") + if (config.contains(SemanticsActions.OnClick)) " [click]" else ""
-    val own = if (parts.all { it == "-" } && !config.contains(SemanticsActions.OnClick)) "" else line
-    return (listOf(own) + children.map { it.toDebugString(depth + 1) }).filter { it.isNotBlank() }.joinToString("\n")
-}
-
-/** Writes the screen to the output of the test. Use it while writing a test. */
-fun ComposeUiTest.dumpScreen(label: String) {
-    val tree = onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().joinToString("\n") { it.toDebugString() }
-    println("E2E [$label]\n$tree")
-}
-
-/**
  * Opens a tournament of the list with a tap on its card, and then its [tab] when one is given ("Tables", "Registrations").
  * A tournament opens on Me while the signed-in player plays it, or on Info (2026-12-09).
  */
@@ -392,22 +289,10 @@ fun ComposeUiTest.selectTable(number: Int) {
     onAllNodes(hasClickAction() and hasAnyDescendant(hasText(number.toString())), useUnmergedTree = true)[0].performClick()
 }
 
-/** Lets the app run for a while. The test clock only moves when the test moves it, so never use Thread.sleep alone. */
-fun ComposeUiTest.settle(frames: Int = 6) {
-    repeat(frames) {
-        mainClock.advanceTimeBy(300)
-        waitForIdle()
-        E2ePlatform.sleep(100)
-    }
-}
-
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.assertNoText(text: String, substring: Boolean = false) {
     onAllNodes(hasText(text, substring = substring) or hasContentDescription(text, substring = substring)).assertCountEquals(0)
 }
-
-/** The editable field that has this label. */
-fun ComposeUiTest.field(label: String): SemanticsNodeInteraction = onNode(hasSetTextAction() and hasText(label))
 
 /** Base class of the player app tests. Each test runs its body with [e2e]. */
 abstract class PlayerE2eTest {
@@ -431,17 +316,6 @@ abstract class PlayerE2eTest {
 }
 
 fun SemanticsNodeInteraction.performTextInputText(text: String) = performTextInput(text)
-
-fun SemanticsNodeInteraction.performTextReplacementText(text: String) = performTextReplacement(text)
-
-/** True when a text is on the screen now. */
-fun ComposeUiTest.isOnScreen(text: String): Boolean = onAllNodes(hasText(text) or hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty()
-
-/** Waits until one of the texts is on the screen. */
-@OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.waitForAnyText(vararg texts: String, timeoutMs: Long = WAIT_MS) {
-    waitUntil(timeoutMillis = timeoutMs) { texts.any { isOnScreen(it) } }
-}
 
 /**
  * Scrolls the lazy list of the screen until a text is composed. It finds the text as waitForText does: a card whose title
@@ -470,11 +344,6 @@ fun ComposeUiTest.pickPlayer(index: Int) {
     onAllNodesWithTag(PLAYER_CHOICE_TAG)[index].apply { scrollToIfHidden() }.performClick()
 }
 
-/** Presses the last button with this text. A dialog is the last one in the tree, so this reaches its button, not the page's. */
-fun ComposeUiTest.clickLastButton(text: String) {
-    onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onLast().tap()
-}
-
 /**
  * Types the score of a hand. The phone and tablet apps type it on the numpad of the dialog (the field is read only);
  * without the numpad, in the field.
@@ -489,18 +358,6 @@ fun ComposeUiTest.typeHandScore(score: String) {
         onAllNodes(hasText(key.toString()) and hasClickAction() and hasAnyAncestor(numpad))[0].apply { scrollToIfHidden() }.performClick()
         waitForIdle()
     }
-}
-
-/** The back of the system: the swipe from the left edge on iOS, the back button on Android. */
-fun ComposeUiTest.pressBack() {
-    waitForIdle()
-    runOnIdle { E2eBack.input.backCompleted() }
-    waitForIdle()
-}
-
-/** Runs [block] only when the local backend runs. The normal test run has none, and the tests then do nothing. */
-fun onlyWithBackend(block: () -> Unit) {
-    if (E2ePlatform.backendUrl != null) block()
 }
 
 /** The largest text of the system that the tests use: 200 %, the largest of Android and about the largest of iOS. */

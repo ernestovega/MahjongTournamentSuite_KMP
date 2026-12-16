@@ -50,11 +50,11 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | Screenshot tests (Roborazzi) | `*ScreenshotTest`, references in `*/screenshots/` | `docs/screenshot-tests.md` | By hand and Actions > Check · Screenshots |
 | Backend unit tests | `firebase/functions/src/**/*.test.ts` | `npm test` | By hand and on the pull request to `main` |
 | Backend integration tests (Auth and Firestore emulators) | `firebase/functions/src/**/*.integration.test.ts` | `npm run test:integration` | Same |
-| Android instrumented E2E | `androidApp/src/androidTest` (36 classes, journeys included) | `scripts/run-e2e-parallel.py` on the Mac | By hand, and every night at 03:07 UTC (Actions > Test · UI) |
+| Android instrumented E2E | `androidApp/src/androidTest` (36 classes, journeys included) | `scripts/run-e2e-parallel.py` on the Mac | By hand, and every night (Actions > Test · Nightly) |
 | Game day (bots on staging) | `scripts/rehearsal`, `.github/workflows/scenario.yml`, `rehearsal.yml` | Actions > Test · Game day | By hand |
 | Tests of the Game day scripts | `scripts/rehearsal/test/*.test.mjs` | `node --test scripts/rehearsal/test/*.test.mjs` | By hand |
 | Project rules | `scoringCases` (server, admin, player share `testdata/scoring-cases.json`), `clientContract.test` (app calls match API routes), `CommonCodeIsMultiplatformTest` (no JVM-only APIs in `commonMain`), `AnalyticsCoverageTest`, `LocalizationParityTest`, `DesignTokenRatchetTest`, `ButtonConventionTest`, `ScrollIndicatorsConventionTest` | With the Kotlin and backend tests | Same |
-| Web E2E (Playwright, Chromium) | `e2e/web/tests/*.test.mjs`: the Wasm Player against the local test backend | `e2e/web/README.md` | Every night at 03:37 UTC (Actions > Test · Web E2E) and by hand |
+| Web E2E (Playwright, Chromium) | `e2e/web/tests/*.test.mjs`: the Wasm Player against the local test backend | `e2e/web/README.md` | Every night (Actions > Test · Nightly) and by hand |
 | Smoke test of a deploy | `scripts/smoke/smoke.mjs`, its tests in `scripts/smoke/test/` | `node scripts/smoke/smoke.mjs` (`MTS_SITE_URL` for staging) | At the end of every deploy to production and to staging |
 | Performance | `benchmarks/`, `.github/workflows/benchmark.yml` | Actions | Every morning against production |
 | Tooling scripts | `scripts/versions_test.py`, `scripts/recovery.test.mjs` | `python3 scripts/versions_test.py`, `node --test` | CI: Scripts and diagnostics tests (and nightly) |

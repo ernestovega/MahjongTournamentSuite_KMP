@@ -149,7 +149,6 @@
     <string name="no_player_selected">Aucun joueur sélectionné</string>
     <string name="choose_a_player_in_the_list">Choisissez un joueur dans la liste pour voir les détails.</string>
     <string name="only_admins_can_edit_the_player">Seul un super administrateur peut modifier les joueurs EMA.</string>
-    <string name="no_player_photo">Aucune photo de joueur</string>
     <string name="statistics">Statistiques</string>
     <string name="players_results">Joueurs et résultats</string>
     <string name="manual_scores">Scores manuels</string>

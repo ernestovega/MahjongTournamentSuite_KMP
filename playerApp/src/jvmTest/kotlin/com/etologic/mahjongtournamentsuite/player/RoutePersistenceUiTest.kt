@@ -2,7 +2,7 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -44,7 +44,7 @@ class RoutePersistenceUiTest {
     @Test
     fun theBackStackComesBackInTheSameOrderWithItsValues() = graph { controller ->
         val storage = MemoryStorage()
-        val persistence = RoutePersistence(storage)
+        val persistence = appRoutePersistence(storage)
         controller.navigate(TournamentsRoute)
         controller.navigate(TournamentRoute("t1", myTables = true))
         controller.navigate(TableRoute("t1", roundId = 2, tableId = 7))
@@ -62,7 +62,7 @@ class RoutePersistenceUiTest {
     @Test
     fun theSplashScreenDoesNotEraseTheSavedScreensAndSignInIsNotSaved() = graph { controller ->
         val storage = MemoryStorage()
-        val persistence = RoutePersistence(storage)
+        val persistence = appRoutePersistence(storage)
         storage.values["routes"] = """TournamentsRoute {}""" + "\n" + """TournamentRoute {"tournamentId":"t9"}"""
 
         persistence.save(controller.currentBackStack.value)
@@ -75,7 +75,7 @@ class RoutePersistenceUiTest {
 
     @Test
     fun aNewTabOfTheBrowserOpensTheSameScreensWithTheNewOneOnTop() = graph { controller ->
-        val persistence = RoutePersistence(MemoryStorage())
+        val persistence = appRoutePersistence(MemoryStorage())
         controller.navigate(TournamentsRoute)
         controller.navigate(TournamentRoute("t1"))
 
@@ -84,14 +84,14 @@ class RoutePersistenceUiTest {
 
         // The new tab finds the text where a page refresh finds its screens.
         val tab = MemoryStorage().apply { values["routes"] = text!! }
-        assertEquals(listOf(TournamentsRoute, TournamentRoute("t1"), TableRoute("t1", 2, 7)), RoutePersistence(tab).load())
+        assertEquals(listOf(TournamentsRoute, TournamentRoute("t1"), TableRoute("t1", 2, 7)), appRoutePersistence(tab).load())
         assertEquals(listOf(TournamentsRoute, TournamentRoute("t1")), controller.openRoutes(), "this tab stays where it was")
     }
 
     @Test
     fun aScreenThatARefreshDoesNotKeepDoesNotOpenInANewTab() = graph { controller ->
         controller.navigate(TournamentsRoute)
-        assertEquals(null, RoutePersistence(MemoryStorage()).textWith(controller.currentBackStack.value, SupportRoute()))
+        assertEquals(null, appRoutePersistence(MemoryStorage()).textWith(controller.currentBackStack.value, SupportRoute()))
     }
 
     @Test
@@ -104,8 +104,8 @@ class RoutePersistenceUiTest {
             "TableRoute {\"tournamentId\":\"t1\",\"roundId\":1,\"tableId\":3,\"newField\":true}",
         ).joinToString("\n")
 
-        assertEquals(listOf(TournamentsRoute, TableRoute("t1", 1, 3)), RoutePersistence(storage).load())
-        assertTrue(RoutePersistence(MemoryStorage()).load().isEmpty())
+        assertEquals(listOf(TournamentsRoute, TableRoute("t1", 1, 3)), appRoutePersistence(storage).load())
+        assertTrue(appRoutePersistence(MemoryStorage()).load().isEmpty())
     }
 
     @Test

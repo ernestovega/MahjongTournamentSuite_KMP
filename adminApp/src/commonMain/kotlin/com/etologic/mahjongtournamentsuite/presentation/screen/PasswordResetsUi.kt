@@ -160,7 +160,6 @@ internal fun PasswordResetsResultDialog(results: List<PasswordResetResult>, user
                             Icons.Filled.Email,
                             stringResource(Res.string.result_section_sent),
                             sent.map { PlayerLine(emailOf(it.uid), emptyList()) },
-                            maxHeight = 120.dp,
                         )
                     }
                     if (failed.isNotEmpty()) {

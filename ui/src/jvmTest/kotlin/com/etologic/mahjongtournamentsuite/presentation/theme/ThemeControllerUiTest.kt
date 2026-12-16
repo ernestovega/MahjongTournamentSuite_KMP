@@ -2,9 +2,9 @@ package com.etologic.mahjongtournamentsuite.presentation.theme
 
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.v2.runComposeUiTest
 import java.util.Locale
 import java.util.prefs.Preferences
 import kotlin.test.AfterTest

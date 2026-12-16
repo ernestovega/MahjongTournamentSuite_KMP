@@ -161,7 +161,7 @@ internal fun RegisterDialog(
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     val person = me ?: picked
     val signInNeeded = me == null && picked?.let { it.emaId in withAccount } == true
-    askFoodScope.Dialog()
+    askFoodScope.Show()
     TrackedDialog("Register") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },

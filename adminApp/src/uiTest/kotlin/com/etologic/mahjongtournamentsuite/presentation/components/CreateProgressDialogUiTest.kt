@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter.Phase
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter.Progress
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme

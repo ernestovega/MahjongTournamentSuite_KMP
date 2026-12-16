@@ -154,7 +154,7 @@ internal fun ManageRegistrationDialog(
         busy = false
     }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
-    askFoodScope.Dialog()
+    askFoodScope.Show()
     TrackedDialog("ManageRegistration") {
         AlertDialog(
             onDismissRequest = onDismiss,

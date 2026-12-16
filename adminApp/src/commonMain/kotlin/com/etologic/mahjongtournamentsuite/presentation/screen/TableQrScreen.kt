@@ -437,7 +437,7 @@ private fun TableQrProjectionContent(
                         Modifier.weight(1f).height(qrSize).padding(vertical = MtsTheme.spacing.sm),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 120.dp)
+                        QrOrganizerLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 120.dp)
                         Spacer(Modifier.height(MtsTheme.spacing.lg))
                         Text(tournamentName, style = titleStyle.emphasized(), color = colors.text, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -456,7 +456,7 @@ private fun TableQrProjectionContent(
                 }
             } else {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterVertically)) {
-                    ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 96.dp)
+                    QrOrganizerLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 96.dp)
                     Text(tournamentName, style = titleStyle.emphasized(), color = colors.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
                         QrCode(link, Modifier.size(minOf(roomWidth, roomHeight * 0.7f)).testTag("table_qr_projection_code"), colors)
@@ -473,7 +473,7 @@ private const val PROJECTION_MARGIN = 0.08f
 
 /** The logo of the main organizer over the name, or its initial on its color when it has no logo. */
 @Composable
-private fun ProjectionLogo(organizerName: String, logoUrl: String?, organizerColor: String, size: Dp) {
+private fun QrOrganizerLogo(organizerName: String, logoUrl: String?, organizerColor: String, size: Dp) {
     OrganizationLogo(
         name = organizerName,
         logoUrl = logoUrl,

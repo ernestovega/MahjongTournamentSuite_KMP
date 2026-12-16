@@ -7,6 +7,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import com.etologic.mahjongtournamentsuite.e2e.E2eApi
+import com.etologic.mahjongtournamentsuite.e2e.JourneyApi
+import com.etologic.mahjongtournamentsuite.e2e.onlyWithBackend
+import com.etologic.mahjongtournamentsuite.e2e.settle
+import com.etologic.mahjongtournamentsuite.e2e.waitForNoText
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import com.etologic.mahjongtournamentsuite.player.SEAT_OPTION_TAG
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest

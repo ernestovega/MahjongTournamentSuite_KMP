@@ -71,7 +71,7 @@ val E2E_BACKEND_URL: String =
     InstrumentationRegistry.getArguments().getString("e2eBackendUrl") ?: "http://10.0.2.2:5055/api"
 
 /** How long a test waits for a screen. The slow emulator of the CI runner gets more time with the `e2eWaitMs` argument. */
-private val WAIT_MS: Long = InstrumentationRegistry.getArguments().getString("e2eWaitMs")?.toLongOrNull() ?: 20_000L
+internal val WAIT_MS: Long = InstrumentationRegistry.getArguments().getString("e2eWaitMs")?.toLongOrNull() ?: 20_000L
 
 /** Starts every test with no saved session, and points the app to the local backend. */
 class FreshAppState : ExternalResource() {
@@ -237,7 +237,7 @@ fun ComposeTestRule.clickButton(text: String) {
 }
 
 /** The id of the root of the tree that holds the node: one tree for each window (the screen, each dialog). */
-private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
+internal fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
 
 /**
  * Presses an option of the "More" menu of the top bar of a tournament (Teams, Players, Stats, EMA report, Activity).

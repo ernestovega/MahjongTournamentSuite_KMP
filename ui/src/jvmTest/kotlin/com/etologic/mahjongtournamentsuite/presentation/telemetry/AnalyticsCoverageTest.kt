@@ -122,7 +122,8 @@ class AnalyticsCoverageTest {
         }.filterNot { readPrefixes.containsMatchIn(it) }.toSet()
         assertTrue(writes.size > 30, "The scan found only these writes: $writes")
         val call = Regex("""\b\w*[Rr]epository\w*\s*\.\s*(${writes.joinToString("|")})\s*\(""")
-        val counts = Regex("""\btrack(Action)?\s*\(|\btelemetry\.\w+\s*\(""")
+        // A shared helper that gets the telemetry first, like profileUpdated(telemetry, action), counts too.
+        val counts = Regex("""\btrack(Action)?\s*\(|\btelemetry\.\w+\s*\(|\b\w+\s*\(\s*telemetry\s*,""")
         val offenders = presentation.flatMap { source ->
             val functions = functionBodies(source.code)
             // A small function of the same file that counts, like profileUpdated(), counts for its callers.

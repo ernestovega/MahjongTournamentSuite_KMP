@@ -41,6 +41,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.LocalNewTabOp
 import com.etologic.mahjongtournamentsuite.presentation.navigation.SuiteAppHandoffEffect
 import com.etologic.mahjongtournamentsuite.presentation.navigation.holdsList
 import com.etologic.mahjongtournamentsuite.presentation.navigation.rememberNewTabOpener
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screen
 import com.etologic.mahjongtournamentsuite.presentation.navigation.showTournamentOverList
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
@@ -208,7 +209,7 @@ private fun PlayerNavigation(
     openApps: Boolean,
 ) {
     val navController = rememberNavController()
-    val routePersistence = remember(sessionStorage) { sessionStorage?.let { RoutePersistence(it) } }
+    val routePersistence = remember(sessionStorage) { sessionStorage?.let { appRoutePersistence(it) } }
     // The saved routes are read one time, before the first navigation changes them.
     val restoredRoutes = remember(routePersistence) { routePersistence?.load().orEmpty() }
     LaunchedEffect(navController, routePersistence) {

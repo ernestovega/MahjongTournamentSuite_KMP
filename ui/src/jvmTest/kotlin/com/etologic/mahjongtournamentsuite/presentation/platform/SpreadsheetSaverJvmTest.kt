@@ -1,7 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.platform
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import java.io.File
 import kotlin.io.path.createTempDirectory

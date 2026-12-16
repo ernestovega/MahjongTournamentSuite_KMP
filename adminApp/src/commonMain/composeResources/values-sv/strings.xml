@@ -149,7 +149,6 @@
     <string name="no_player_selected">Ingen spelare vald</string>
     <string name="choose_a_player_in_the_list">Välj en spelare i listan för att se detaljerna.</string>
     <string name="only_admins_can_edit_the_player">Bara en superadministratör kan redigera EMA-spelarna.</string>
-    <string name="no_player_photo">Inget spelarfoto</string>
     <string name="statistics">Statistik</string>
     <string name="players_results">Spelare &amp; resultat</string>
     <string name="manual_scores">Manuella resultat</string>

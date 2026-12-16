@@ -3,15 +3,15 @@ package com.etologic.mahjongtournamentsuite.presentation.util
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.runComposeUiTest
-import java.util.Locale
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import androidx.compose.ui.test.v2.runComposeUiTest
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.date_field_pick
 import mahjongtournamentsuite.ui.generated.resources.rival_player
 import mahjongtournamentsuite.ui.generated.resources.sign_out_title
+import java.util.Locale
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class UiTextTest {

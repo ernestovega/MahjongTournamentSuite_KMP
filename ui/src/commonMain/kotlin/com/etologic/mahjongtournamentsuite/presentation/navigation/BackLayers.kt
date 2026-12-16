@@ -2,7 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.currentCompositeKeyHash
+import androidx.compose.runtime.currentCompositeKeyHashCode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.update
  * start screen, a team open in its tab, a dialog. [owner] is the id of the entry of the back stack that shows it, or
  * null for one over every screen, like a dialog outside the `NavHost`, which goes after the top screen.
  */
-class BackLayer internal constructor(val owner: String?, internal val key: Int, onBack: () -> Unit) {
+class BackLayer internal constructor(val owner: String?, internal val key: Long, onBack: () -> Unit) {
     internal var onBack: () -> Unit = onBack
 }
 
@@ -34,12 +34,12 @@ class BackLayers {
     val layers: StateFlow<List<BackLayer>> = mutable.asStateFlow()
 
     /** Adds the layer [key] of [owner], or gives a new [onBack] to the one that is already there. */
-    internal fun put(owner: String?, key: Int, onBack: () -> Unit) {
+    internal fun put(owner: String?, key: Long, onBack: () -> Unit) {
         val existing = mutable.value.firstOrNull { it.owner == owner && it.key == key }
         if (existing != null) existing.onBack = onBack else mutable.update { it + BackLayer(owner, key, onBack) }
     }
 
-    internal fun remove(owner: String?, key: Int) = mutable.update { layers -> layers.filterNot { it.owner == owner && it.key == key } }
+    internal fun remove(owner: String?, key: Long) = mutable.update { layers -> layers.filterNot { it.owner == owner && it.key == key } }
 
     /** Forgets the layers of the screens that left the back stack, which has the entries [owners]. */
     internal fun keepOnly(owners: Set<String>) {
@@ -62,7 +62,7 @@ class BackLayers {
 fun BackLayerEffect(enabled: Boolean, onBack: () -> Unit, layers: BackLayers = BackLayers.page) {
     val entry = LocalLifecycleOwner.current as? NavBackStackEntry
     val owner = entry?.id
-    val key = currentCompositeKeyHash
+    val key = currentCompositeKeyHashCode
     val currentOnBack by rememberUpdatedState(onBack)
     DisposableEffect(owner, key, enabled, layers) {
         if (enabled) layers.put(owner, key) { currentOnBack() } else layers.remove(owner, key)

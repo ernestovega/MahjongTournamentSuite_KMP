@@ -1,19 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteFailure
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteOutcome
@@ -24,9 +15,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -35,11 +24,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.delete_failure_last_a
 import mahjongtournamentsuite.adminapp.generated.resources.delete_failure_self
 import mahjongtournamentsuite.adminapp.generated.resources.delete_failure_unknown
 import mahjongtournamentsuite.adminapp.generated.resources.delete_selected_count
-import mahjongtournamentsuite.adminapp.generated.resources.dialog_done_title
-import mahjongtournamentsuite.adminapp.generated.resources.ema_players_delete_partial_title
 import mahjongtournamentsuite.adminapp.generated.resources.reset_failure_not_found
-import mahjongtournamentsuite.adminapp.generated.resources.result_section_deleted
-import mahjongtournamentsuite.adminapp.generated.resources.result_section_not_deleted
 import mahjongtournamentsuite.adminapp.generated.resources.users_delete_confirm_text
 import mahjongtournamentsuite.adminapp.generated.resources.users_delete_confirm_title
 import org.jetbrains.compose.resources.StringResource
@@ -86,36 +71,11 @@ internal fun UserDeletesResultDialog(results: List<UserDeleteResult>, users: Lis
     val deleted = results.filter { it.outcome == UserDeleteOutcome.DELETED }
     val emailOf = { uid: String -> users.firstOrNull { it.uid == uid }?.email ?: uid }
     val failed = results.filter { it.outcome == UserDeleteOutcome.FAILED }
-    TrackedDialog("DeleteAccountsDone") {
-        AlertDialog(
-            textScrolls = true,
-            modifier = Modifier.appFocusGroup(),
-            onDismissRequest = onDismiss,
-            // The cross of the title closes it, with no OK button (Ernesto, 2026-12-15).
-            title = { ClosableDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.ema_players_delete_partial_title), onClose = onDismiss) },
-            text = {
-                // One section for each outcome that happened: its title, its count and its accounts. One that stays shows why.
-                Column(Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (deleted.isNotEmpty()) {
-                        PlayerLinesSection(
-                            Icons.Filled.Delete,
-                            stringResource(Res.string.result_section_deleted),
-                            deleted.map { result -> PlayerLine(emailOf(result.uid), emptyList()) },
-                            maxHeight = 120.dp,
-                        )
-                    }
-                    if (failed.isNotEmpty()) {
-                        PlayerLinesSection(
-                            Icons.Filled.ErrorOutline,
-                            stringResource(Res.string.result_section_not_deleted),
-                            failed.map { result -> PlayerLine(emailOf(result.uid), listOf(stringResource(result.reason.textRes()))) },
-                            color = MaterialTheme.colorScheme.error,
-                            detailColor = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                }
-            },
-            confirmButton = NoDialogButtons,
-        )
-    }
+    DeleteResultsDialog(
+        trackingName = "DeleteAccountsDone",
+        deleted = deleted.map { result -> PlayerLine(emailOf(result.uid), emptyList()) },
+        deactivated = emptyList(),
+        failed = failed.map { result -> PlayerLine(emailOf(result.uid), listOf(stringResource(result.reason.textRes()))) },
+        onDismiss = onDismiss,
+    )
 }

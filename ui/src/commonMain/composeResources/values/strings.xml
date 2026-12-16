@@ -873,4 +873,6 @@ The first one that works wins</string>
     <string name="month_10">October</string>
     <string name="month_11">November</string>
     <string name="month_12">December</string>
+    <string name="sign_in_enter_email">Enter your email address first.</string>
+    <string name="sign_in_reset_sent">If an account exists, we sent password reset instructions to your email.</string>
 </resources>

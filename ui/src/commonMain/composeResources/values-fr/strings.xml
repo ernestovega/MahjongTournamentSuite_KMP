@@ -872,4 +872,6 @@ La première qui marche gagne</string>
     <string name="month_10">Octobre</string>
     <string name="month_11">Novembre</string>
     <string name="month_12">Décembre</string>
+    <string name="sign_in_enter_email">Saisissez d'abord votre adresse e-mail.</string>
+    <string name="sign_in_reset_sent">Si un compte existe, nous avons envoyé les instructions de réinitialisation du mot de passe à votre e-mail.</string>
 </resources>

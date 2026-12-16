@@ -43,17 +43,24 @@ The workflow `.github/workflows/firebase.yml` (shown in GitHub as **Deploy · Pr
 
 ### Every night
 
-Every test runs on `develop` (the default branch) every night (the game day once a week), and GitHub emails the owner when one fails (Ernesto, 2026-11-24). Times in UTC
-(Madrid is one hour later in winter). The minutes are off the hour and the half hour on purpose: GitHub starts the
-schedules that most repositories put there hours late (in December 2026 about 14 h).
+Every test runs on `develop` every night (the game day once a week). GitHub started its own `schedule` runs 11 to 15
+hours late in December 2026, so since 2026-12-16 (audit, Ernesto) one workflow, **Test · Nightly** (`nightly.yml`),
+starts them all by hand on `develop` and waits for them. A Claude scheduled task of Ernesto's account starts it at
+03:07 Madrid time, as Ernesto, so the failure email reaches him; its own `schedule` (04:47 UTC) is only a backup that
+does nothing when the night already ran. The summary of its run links each workflow; it fails when any of them fails.
+
+| Workflow | What |
+|---|---|
+| Deploy · Production | The five checks of **Build and test**, and **Test coverage**: it measures the coverage again and shows the table of tests per part of the code in the summary of the run (`scripts/test-coverage.py --measure`). Nothing is deployed. |
+| Test · Screenshots | Compares every screen with its reference image and the store screenshots with the current screens, and lists the differences in the summary. Differences do not fail it (the references are recorded once before each release, see [screenshot-tests.md](screenshot-tests.md#when-they-run-and-when-to-record-ernesto-2026-12-14)); a crash or the UX audit does. |
+| Test · UI (emulators), (desktop), (iOS simulator) | The UI tests of both parts on the GitHub emulators, the desktop and the iOS simulator. |
+| Test · Game day · Auto (Sundays only) | Weekly, because it costs money. Deploys `develop` to staging and plays a tournament: `small` on even weeks of the year, `corners` on odd weeks. |
+| Test · Web E2E | The Player web app in Chromium (Playwright) against the local test backend. See [e2e/web/README.md](../e2e/web/README.md). |
+
+The production benchmark keeps its own schedule (05:07 UTC), since a late start does not matter there:
 
 | Time | Workflow | What |
 |---|---|---|
-| 02:37 | Deploy · Production | The five checks of **Build and test**, and **Test coverage**: it measures the coverage again and shows the table of tests per part of the code in the summary of the run (`scripts/test-coverage.py --measure`). Nothing is deployed. |
-| 02:52 | Test · Screenshots | Compares every screen with its reference image and the store screenshots with the current screens, and lists the differences in the summary. Differences do not fail it (the references are recorded once before each release, see [screenshot-tests.md](screenshot-tests.md#when-they-run-and-when-to-record-ernesto-2026-12-14)); a crash or the UX audit does. |
-| 03:07 | Test · UI (emulators) | The instrumented UI tests of both parts on the GitHub emulators. |
-| 03:22 (Sundays only) | Test · Game day · Auto | Weekly, because it costs money. Deploys `develop` to staging and plays a tournament: `small` on even weeks of the year, `corners` on odd weeks. |
-| 03:37 | Test · Web E2E | The Player web app in Chromium (Playwright) against the local test backend. See [e2e/web/README.md](../e2e/web/README.md). |
 | 05:07 | Check · Production benchmark | The times of production (see [benchmark.md](benchmark.md)). |
 
 Two tests guard the lists themselves: `testList.test.ts` fails when a unit test of the functions is not in `npm test`,

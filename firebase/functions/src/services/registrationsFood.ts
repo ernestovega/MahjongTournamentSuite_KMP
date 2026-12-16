@@ -106,28 +106,33 @@ export async function ownFoodRegistrations(uid: string, today: string = new Date
     db.collection("tournaments").where("eventEndDate", ">=", today).get(),
     emaIdOfUid(uid),
   ]);
-  const found: { ref: FirebaseFirestore.DocumentReference; registration: FoodRegistration }[] = [];
-  for (const tournament of tournaments.docs) {
-    const registrations = tournament.ref.collection(REGISTRATIONS);
-    const [byUid, byEma] = await Promise.all([
-      registrations.where("uid", "==", uid).get(),
-      emaId == null ? null : registrations.doc(emaId).get(),
-    ]);
-    const docs = [...byUid.docs, ...(byEma?.exists ? [byEma] : [])];
-    const seen = new Set<string>();
-    for (const doc of docs) {
-      if (seen.has(doc.id) || doc.get("status") === "PENDING") continue;
-      seen.add(doc.id);
-      found.push({
-        ref: doc.ref,
-        registration: {
-          tournamentId: tournament.id,
-          tournamentName: String(tournament.get("name") ?? ""),
-          foodRestrictions: String(doc.get("foodRestrictions") ?? ""),
-        },
-      });
-    }
-  }
+  // Every tournament at the same time: one after another took a round trip per tournament that goes on (audit, 2026-12-16).
+  const perTournament = await Promise.all(
+    tournaments.docs.map(async (tournament) => {
+      const registrations = tournament.ref.collection(REGISTRATIONS);
+      const [byUid, byEma] = await Promise.all([
+        registrations.where("uid", "==", uid).get(),
+        emaId == null ? null : registrations.doc(emaId).get(),
+      ]);
+      const docs = [...byUid.docs, ...(byEma?.exists ? [byEma] : [])];
+      const seen = new Set<string>();
+      const found: { ref: FirebaseFirestore.DocumentReference; registration: FoodRegistration }[] = [];
+      for (const doc of docs) {
+        if (seen.has(doc.id) || doc.get("status") === "PENDING") continue;
+        seen.add(doc.id);
+        found.push({
+          ref: doc.ref,
+          registration: {
+            tournamentId: tournament.id,
+            tournamentName: String(tournament.get("name") ?? ""),
+            foodRestrictions: String(doc.get("foodRestrictions") ?? ""),
+          },
+        });
+      }
+      return found;
+    }),
+  );
+  const found = perTournament.flat();
   return found.sort((a, b) => a.registration.tournamentName.localeCompare(b.registration.tournamentName));
 }
 

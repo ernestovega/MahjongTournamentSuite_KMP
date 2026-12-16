@@ -128,7 +128,7 @@ class DefaultPlayerImportRepositoryTest {
         repository.preview("t1", "players.csv", byteArrayOf(1, 2, 3))
 
         assertTrue(request?.url?.encodedPath?.endsWith("/tournaments/t1/player-import/preview") == true)
-        val body = (request?.body as TextContent).text
+        val body = (request.body as TextContent).text
         assertTrue(body.contains("\"fileName\":\"players.csv\"") && body.contains("\"dataBase64\":\"AQID\""))
         assertFalse(body.contains("phase") || body.contains("replaceExisting"))
         assertTrue(cache.stale.isEmpty())

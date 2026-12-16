@@ -10,7 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -56,7 +56,7 @@ class RulesTopBarUiTest {
     @Composable
     private fun InfoScreen(nav: NavHostController) {
         val infoDialogs = rememberInfoDialogsState()
-        infoDialogs.Dialog()
+        infoDialogs.Show()
         AppScaffold(title = "Tournaments", actions = { InfoTopBarButtons(nav, infoDialogs) }) {}
     }
 

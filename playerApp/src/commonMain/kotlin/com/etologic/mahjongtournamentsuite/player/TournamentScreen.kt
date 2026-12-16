@@ -161,7 +161,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     val account = rememberAccountActions(navController)
     account.Dialogs()
     val infoDialogs = rememberInfoDialogsState()
-    infoDialogs.Dialog()
+    infoDialogs.Show()
     AppScaffold(
         rootLeadingActions = { account.Buttons(withAppSwitch = false) },
         // Admins and editors keep the button to the admin app in sight, also on a phone, and it opens this tournament

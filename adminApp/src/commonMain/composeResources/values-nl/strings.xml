@@ -149,7 +149,6 @@
     <string name="no_player_selected">Geen speler gekozen</string>
     <string name="choose_a_player_in_the_list">Kies een speler in de lijst om de gegevens te zien.</string>
     <string name="only_admins_can_edit_the_player">Alleen een superbeheerder kan de EMA-spelers bewerken.</string>
-    <string name="no_player_photo">Geen spelersfoto</string>
     <string name="statistics">Statistieken</string>
     <string name="players_results">Spelers &amp; resultaten</string>
     <string name="manual_scores">Handmatig</string>

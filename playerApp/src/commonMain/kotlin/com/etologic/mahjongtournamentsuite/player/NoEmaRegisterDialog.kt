@@ -112,7 +112,7 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
     }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     val chosen = country
-    askFoodScope.Dialog()
+    askFoodScope.Show()
     TrackedDialog("NoEmaRegister") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },

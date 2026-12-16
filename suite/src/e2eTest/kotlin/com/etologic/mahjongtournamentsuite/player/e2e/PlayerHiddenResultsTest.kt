@@ -2,7 +2,10 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.e2e.E2eApi
+import com.etologic.mahjongtournamentsuite.e2e.onlyWithBackend
+import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.AfterTest
 import kotlin.test.Test
 

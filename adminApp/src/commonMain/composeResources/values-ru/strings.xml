@@ -149,7 +149,6 @@
     <string name="no_player_selected">Игрок не выбран</string>
     <string name="choose_a_player_in_the_list">Выберите игрока в списке, чтобы увидеть данные.</string>
     <string name="only_admins_can_edit_the_player">Только суперадминистратор может редактировать игроков EMA.</string>
-    <string name="no_player_photo">Нет фото игрока</string>
     <string name="statistics">Статистика</string>
     <string name="players_results">Игроки и результаты</string>
     <string name="manual_scores">Ручной счёт</string>

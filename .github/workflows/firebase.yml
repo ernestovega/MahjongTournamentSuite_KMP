@@ -14,10 +14,7 @@ on:
     branches: [main]
   push:
     branches: [main]
-  # Every night at 02:37 UTC (03:37 in Madrid) every test runs on the default branch (develop), and nothing is deployed. GitHub emails the owner
-  # when it fails.
-  schedule:
-    - cron: "37 2 * * *"
+  # Every night the workflow nightly.yml starts it by hand on develop: every test runs and nothing is deployed.
   workflow_dispatch:
     inputs:
       store_listing:

@@ -6,24 +6,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.DesktopComposeUiTest
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import kotlin.test.Test
-import kotlin.test.assertTrue
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.level_info
 import mahjongtournamentsuite.ui.generated.resources.rivals_info
 import mahjongtournamentsuite.ui.generated.resources.skill_deal_in_rate_info
 import org.jetbrains.compose.resources.stringResource
+import kotlin.test.Test
+import kotlin.test.assertTrue
 
 /**
  * The tooltips with the most text, near each edge of a small window.

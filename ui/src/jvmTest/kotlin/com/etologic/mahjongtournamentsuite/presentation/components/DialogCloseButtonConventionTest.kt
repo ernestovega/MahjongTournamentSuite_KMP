@@ -15,7 +15,8 @@ class DialogCloseButtonConventionTest {
 
     /** Screens, inline editors and pickers, not dialogs, with a button of their own. */
     private val allowed = mapOf(
-        "PlayerCountScreen.kt" to "a whole screen: its result and its lock end with Close, and its Cancel goes back",
+        "PlayerCountChoose.kt" to "a whole screen (the player count): its Cancel goes back",
+        "PlayerCountReview.kt" to "a whole screen (the player count): its result and its lock end with Close",
         "DateField.kt" to "a calendar: OK confirms the date that was picked and Cancel keeps the old one",
         "TournamentFormFields.kt" to "the date, time and colour pickers: OK confirms what was picked and Cancel keeps the old one",
         "HandEntryPanel.kt" to "the hand entry is a panel of the table, not a dialog: Cancel leaves it",

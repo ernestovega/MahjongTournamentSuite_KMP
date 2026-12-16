@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
@@ -27,12 +26,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanati
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
-import com.etologic.mahjongtournamentsuite.presentation.components.PasswordResetConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.SignInForm
 import com.etologic.mahjongtournamentsuite.presentation.components.SuiteAppChooserDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TopBarMenuScope
-import com.etologic.mahjongtournamentsuite.presentation.components.passwordResetEmailError
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberOpenPrivacyPolicy
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPasswordReset
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.appSwitchLeavesPage
 import com.etologic.mahjongtournamentsuite.presentation.platform.currentAppSwitcher
@@ -48,9 +46,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.menu_contact
 import mahjongtournamentsuite.playerapp.generated.resources.menu_more
 import mahjongtournamentsuite.playerapp.generated.resources.menu_privacy
-import mahjongtournamentsuite.playerapp.generated.resources.sign_in_enter_email
 import mahjongtournamentsuite.playerapp.generated.resources.sign_in_no_account
-import mahjongtournamentsuite.playerapp.generated.resources.sign_in_reset_sent
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -168,56 +164,20 @@ fun SignInScreen(navController: NavHostController, openTournamentId: String?) {
         }
     }
 
-    var confirmingReset by remember { mutableStateOf(false) }
-
-    fun requestPasswordReset() {
-        errorMessage = null
-        infoMessage = null
-        if (email.trim().isEmpty()) {
-            errorMessage = UiText.of(Res.string.sign_in_enter_email)
-            emailRequester.requestFocus()
-            return
-        }
-        passwordResetEmailError(email)?.let {
-            errorMessage = it
-            emailRequester.requestFocus()
-            return
-        }
-        confirmingReset = true
-    }
-
-    fun sendPasswordReset() {
-        confirmingReset = false
-        busy = true
-        scope.launch {
-            val result = presenter.resetPassword(email.trim())
-            withContext(Dispatchers.Main) {
-                when {
-                    // A well formed email never gets an error: only a lost connection is worth telling.
-                    result is AppResult.Failure && result.error == AppError.Network -> errorMessage = result.error.toUiText()
-                    else -> infoMessage = UiText.of(Res.string.sign_in_reset_sent)
-                }
-                busy = false
-            }
-        }
-    }
+    val requestPasswordReset = rememberPasswordReset(
+        email = email,
+        emailRequester = emailRequester,
+        onError = { errorMessage = it },
+        onInfo = { infoMessage = it },
+        onBusy = { busy = it },
+        send = presenter::resetPassword,
+    )
 
     if (choosingApp && appSwitcher != null) {
         SuiteAppChooserDialog { app ->
             choosingApp = false
             if (app == SuiteApp.ADMIN) openAdminApp(appSwitcher) else continueInPlayerApp()
         }
-    }
-
-    if (confirmingReset) {
-        PasswordResetConfirmDialog(
-            email = email.trim(),
-            onConfirm = ::sendPasswordReset,
-            onDismiss = {
-                confirmingReset = false
-                emailRequester.requestFocus()
-            },
-        )
     }
 
     SignInForm(
@@ -230,7 +190,7 @@ fun SignInScreen(navController: NavHostController, openTournamentId: String?) {
         infoMessage = infoMessage,
         emailRequester = emailRequester,
         onSubmit = ::submit,
-        onForgotPassword = ::requestPasswordReset,
+        onForgotPassword = requestPasswordReset,
         onErrorDismiss = { errorMessage = null },
         onNeedHelp = { navController.navigate(SupportRoute(email = email.trim())) },
         onGetTheApp = LocalWebApps.current?.let { apps -> apps::openDialog },
@@ -307,7 +267,7 @@ class InfoDialogsState {
     }
 
     @Composable
-    fun Dialog() {
+    fun Show() {
         if (drawExplanation) DrawExplanationDialog(onDismiss = { drawExplanation = false })
         if (credits) AppCreditsDialog(onDismiss = { credits = false })
     }

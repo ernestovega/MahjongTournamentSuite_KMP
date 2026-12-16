@@ -10,12 +10,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.etologic.mahjongtournamentsuite.player.chooseImageFile
-import com.etologic.mahjongtournamentsuite.player.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.player.e2e.PlayerE2eTest
 import com.etologic.mahjongtournamentsuite.player.e2e.clickButton
 import com.etologic.mahjongtournamentsuite.player.e2e.openTournament
-import com.etologic.mahjongtournamentsuite.player.e2e.waitForNoText
-import com.etologic.mahjongtournamentsuite.player.e2e.waitForText
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import java.io.File
 import kotlin.test.AfterTest

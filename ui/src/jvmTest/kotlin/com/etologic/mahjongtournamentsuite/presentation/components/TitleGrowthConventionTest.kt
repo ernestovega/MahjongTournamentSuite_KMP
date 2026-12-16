@@ -23,7 +23,7 @@ class TitleGrowthConventionTest {
     private val keptStyle = Regex("""\bval\s+(\w+)\s*=""")
 
     /** Files whose texts do not follow the letters of the user. */
-    private val projectedScreens = setOf("TimerScreen.kt", "RankingProjectionLayout.kt", "TableQrScreen.kt", "MtsCatalog.kt")
+    private val projectedScreens = setOf("TimerScreen.kt", "TimerScreenParts.kt", "RankingProjectionLayout.kt", "RankingProjectionLayoutParts.kt", "TableQrScreen.kt", "MtsCatalog.kt")
 
     /** Single lines out of the rule, by file and a piece of the line. */
     private val allowed = listOf(

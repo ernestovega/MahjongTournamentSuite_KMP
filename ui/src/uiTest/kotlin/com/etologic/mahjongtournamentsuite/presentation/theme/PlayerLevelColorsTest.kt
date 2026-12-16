@@ -1,7 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.theme
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals

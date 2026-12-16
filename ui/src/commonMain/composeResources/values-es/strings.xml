@@ -872,4 +872,6 @@ Gana el primero que sale bien</string>
     <string name="month_10">Octubre</string>
     <string name="month_11">Noviembre</string>
     <string name="month_12">Diciembre</string>
+    <string name="sign_in_enter_email">Escribe primero tu correo electrónico.</string>
+    <string name="sign_in_reset_sent">Si existe una cuenta, hemos enviado las instrucciones para restablecer la contraseña a tu correo electrónico.</string>
 </resources>

@@ -15,14 +15,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -107,20 +105,14 @@ fun DrawBlocksFlowDiagram(modifier: Modifier = Modifier) {
                     drawBlocksArrows(g, yes, no, lineColor, loopColor, textMeasurer, labelStyle)
                 },
         ) { measurables, constraints ->
-            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else 520.dp.roundToPx()
-            val leftGutter = (if (compact) 8.dp else 16.dp).roundToPx()
-            val rightGutter = (if (compact) 30.dp else 40.dp).roundToPx()
-            val columnGap = (if (compact) 16.dp else 30.dp).roundToPx()
-            val rowGap = 24.dp.roundToPx()
-            val available = (width - leftGutter - rightGutter - columnGap).coerceAtLeast(1)
-            val mainWidth = (available * 0.5f).toInt()
-            val sideWidth = available - mainWidth
+            val columns = flowColumns(constraints, compact)
+            val (width, leftGutter, _, _, rowGap, mainWidth, sideWidth) = columns
 
             fun constraintsFor(node: FlowNode, columnWidth: Int): Constraints = if (node.kind == NodeKind.Action) Constraints.fixedWidth(columnWidth) else Constraints(maxWidth = columnWidth)
             val mainPlaceables = measurables.take(B_MAIN_COUNT).mapIndexed { i, m -> m.measure(constraintsFor(main[i], mainWidth)) }
             val sidePlaceable = measurables[B_MAIN_COUNT].measure(constraintsFor(swaps, sideWidth))
 
-            val sideX = leftGutter + mainWidth + columnGap
+            val sideX = columns.sideX
             val mainRects = ArrayList<Rect>(B_MAIN_COUNT)
             var side = Rect.Zero
             var y = 0
@@ -137,7 +129,7 @@ fun DrawBlocksFlowDiagram(modifier: Modifier = Modifier) {
                 y += rowHeight + rowGap
             }
             val height = y - rowGap + 2.dp.roundToPx()
-            geometry = BlocksGeometry(main = mainRects, side = side, loopX = (width - rightGutter / 2).toFloat())
+            geometry = BlocksGeometry(main = mainRects, side = side, loopX = columns.loopX)
 
             layout(width, height) {
                 mainPlaceables.forEachIndexed { i, p -> p.place(mainRects[i].left.toInt(), mainRects[i].top.toInt()) }
@@ -162,25 +154,15 @@ private fun DrawScope.drawBlocksArrows(
     textMeasurer: TextMeasurer,
     labelStyle: TextStyle,
 ) {
-    val stroke = 1.5.dp.toPx()
-    val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 4.dp.toPx()))
-    val gap = 4.dp.toPx()
-    fun besideLabel(text: String, at: Offset) {
-        val layout = textMeasurer.measure(text, labelStyle)
-        drawText(layout, topLeft = Offset(at.x + gap, at.y - layout.size.height / 2f))
-    }
-    fun aboveLabel(text: String, at: Offset) {
-        val layout = textMeasurer.measure(text, labelStyle)
-        drawText(layout, topLeft = Offset(at.x - layout.size.width / 2f, at.y - layout.size.height - 1.dp.toPx()))
-    }
+    val stroke = flowStroke
+    val dash = flowDash
+    fun besideLabel(text: String, at: Offset) = besideLabel(text, at, textMeasurer, labelStyle)
+    fun aboveLabel(text: String, at: Offset) = aboveLabel(text, at, textMeasurer, labelStyle)
 
     // The main path, straight down.
-    for (i in 0 until B_MAIN_COUNT - 1) {
-        val from = Offset(g.main[i].center.x, g.main[i].bottom)
-        val to = Offset(g.main[i + 1].center.x, g.main[i + 1].top)
-        arrow(listOf(from, to), lineColor, stroke)
-        if (i == B_PATTERN_CHECK) besideLabel(yes, Offset(from.x, (from.y + to.y) / 2f))
-        if (i == B_LEFT) besideLabel(no, Offset(from.x, (from.y + to.y) / 2f))
+    drawMainPath(g.main, lineColor) { i, middle ->
+        if (i == B_PATTERN_CHECK) besideLabel(yes, middle)
+        if (i == B_LEFT) besideLabel(no, middle)
     }
 
     val check = g.main[B_PATTERN_CHECK]

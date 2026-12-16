@@ -84,7 +84,7 @@ object E2eAccounts {
 val E2E_BACKEND_URL: String = E2ePlatform.backendUrl ?: "http://127.0.0.1:5055/api"
 
 /** How long a test waits for a screen. The slow emulator of the CI runner gets more time with the `e2eWaitMs` argument. */
-private val WAIT_MS: Long = E2ePlatform.waitMs
+internal val WAIT_MS: Long = E2ePlatform.waitMs
 
 /**
  * The app under test: [SuiteRoot] in a Compose test of the iOS simulator, as the iOS app shows it. Unlike Android, no
@@ -279,9 +279,8 @@ fun ComposeUiTest.signIn(email: String, password: String = E2eAccounts.PASSWORD)
     clickButton("Sign in")
 }
 
-/** Presses a button by its text. A screen title can have the same text, so only nodes that click are used. */
 /** The id of the root of the tree that holds the node: one tree for each window (the screen, each dialog). */
-private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
+internal fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
 
 /**
  * Scrolls the node into view when its scrolling parent hides it. A node that already shows but sticks out of its

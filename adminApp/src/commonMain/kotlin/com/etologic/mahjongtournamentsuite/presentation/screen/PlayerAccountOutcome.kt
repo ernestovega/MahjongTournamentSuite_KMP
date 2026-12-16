@@ -136,7 +136,6 @@ internal fun SendSummaryDialog(
                             Icons.Filled.PersonAdd,
                             stringResource(Res.string.send_section_invited),
                             invited.map { PlayerLine(nameOf(it.playerId), emptyList()) },
-                            maxHeight = 120.dp,
                         )
                     }
                     if (reminded.isNotEmpty()) {
@@ -144,7 +143,6 @@ internal fun SendSummaryDialog(
                             Icons.Filled.NotificationsActive,
                             stringResource(Res.string.send_section_reminded),
                             reminded.map { PlayerLine(nameOf(it.playerId), emptyList()) },
-                            maxHeight = 120.dp,
                         )
                     }
                     if (failed.isNotEmpty()) {

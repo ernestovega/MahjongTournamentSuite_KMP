@@ -3,7 +3,6 @@ package com.etologic.mahjongtournamentsuite.player
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
-import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.HandPreview
 import com.etologic.mahjongtournamentsuite.domain.model.HandProposal
@@ -38,6 +37,9 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.PersonStatisticsData
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 import com.etologic.mahjongtournamentsuite.domain.usecase.TournamentStatisticsData
 import com.etologic.mahjongtournamentsuite.presentation.platform.preventBrowserAutoSignIn
+import com.etologic.mahjongtournamentsuite.presentation.presenter.OwnProfileActions
+import com.etologic.mahjongtournamentsuite.presentation.presenter.OwnProfileEditing
+import com.etologic.mahjongtournamentsuite.presentation.presenter.profileUpdated
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -47,7 +49,7 @@ class PlayerSessionPresenter(
     private val authRepository: AuthRepository,
     private val logger: Logger,
     private val telemetry: Telemetry = NoTelemetry,
-) {
+) : OwnProfileEditing by OwnProfileActions(authRepository, telemetry) {
     suspend fun hasSession(): Boolean = authRepository.currentSession() != null
 
     /** The EMA number of the signed-in player, or null without an account or without a linked player. */
@@ -75,34 +77,8 @@ class PlayerSessionPresenter(
         if (result is AppResult.Success) telemetry.userProperty(TelemetryProperty.ROLE, result.value.roles.telemetryRole())
     }
 
-    suspend fun updateAlias(alias: String): AppResult<UserProfile> = authRepository.updateAlias(alias).profileUpdated(TelemetryProfileAction.ALIAS)
-
-    suspend fun updatePhoto(contentType: String, bytes: ByteArray): AppResult<UserProfile> = authRepository.updatePhoto(contentType, bytes)
-        .profileUpdated(TelemetryProfileAction.PHOTO_UPDATED)
-
-    suspend fun removePhoto(): AppResult<UserProfile> = authRepository.removePhoto().profileUpdated(TelemetryProfileAction.PHOTO_REMOVED)
-
-    /** Only a super admin may change the own EMA number (the server checks). */
-    suspend fun updateOwnEmaId(emaId: String): AppResult<UserProfile> = authRepository.updateOwnEmaId(emaId).profileUpdated(TelemetryProfileAction.EMA_ID)
-
-    suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = authRepository.setPublicPhoto(visible)
-        .profileUpdated(if (visible) TelemetryProfileAction.PHOTO_SHOWN else TelemetryProfileAction.PHOTO_HIDDEN)
-
-    /**
-     * The food restrictions of the person: in its profile when [profile] is true (the next registration starts with
-     * them) and in its registrations of the [tournaments] it picked.
-     */
-    suspend fun setFoodRestrictions(food: String, consent: Boolean, profile: Boolean = true, tournaments: List<String> = emptyList()): AppResult<UserProfile> = authRepository.setFoodRestrictions(food, consent, profile, tournaments)
-        .also { if (profile) it.profileUpdated(TelemetryProfileAction.FOOD_UPDATED) }
-        .also { if (tournaments.isNotEmpty()) it.profileUpdated(TelemetryProfileAction.FOOD_COPIED) }
-
-    /** The food restrictions of the profile and of the registrations of the person in tournaments that go on. */
-    suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = authRepository.foodRestrictionsPlaces()
-
-    private fun <T> AppResult<T>.profileUpdated(action: String) = track(telemetry, TelemetryEvent.PROFILE_UPDATED, mapOf(TelemetryParam.ACTION to action))
-
     /** Deletes the own account. On success the player is signed out. */
-    suspend fun deleteAccount(): AppResult<Unit> = authRepository.deleteAccount().profileUpdated(TelemetryProfileAction.ACCOUNT_DELETED).also { result ->
+    suspend fun deleteAccount(): AppResult<Unit> = authRepository.deleteAccount().profileUpdated(telemetry, TelemetryProfileAction.ACCOUNT_DELETED).also { result ->
         if (result is AppResult.Success) {
             logger.i { "Player deleted the own account." }
             telemetry.event(TelemetryEvent.LOGOUT)

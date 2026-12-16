@@ -9,14 +9,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.navigation.NavHostController
-import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.presentation.SignInRoute
 import com.etologic.mahjongtournamentsuite.presentation.SupportRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
-import com.etologic.mahjongtournamentsuite.presentation.components.PasswordResetConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.SignInForm
-import com.etologic.mahjongtournamentsuite.presentation.components.passwordResetEmailError
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPasswordReset
 import com.etologic.mahjongtournamentsuite.presentation.platform.loadBrowserCredentials
 import com.etologic.mahjongtournamentsuite.presentation.platform.saveBrowserCredentials
 import com.etologic.mahjongtournamentsuite.presentation.presenter.AuthPresenter
@@ -26,9 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.sign_in_enter_email
 import mahjongtournamentsuite.adminapp.generated.resources.sign_in_no_manager_access
-import mahjongtournamentsuite.adminapp.generated.resources.sign_in_reset_sent
 import org.koin.compose.koinInject
 
 @Composable
@@ -98,8 +94,6 @@ fun SignInScreen(
         }
     }
 
-    var confirmingReset by remember { mutableStateOf(false) }
-
     LaunchedEffect(signInWithSavedCredentials) {
         if (signInWithSavedCredentials) {
             signInWithSavedCredentials = false
@@ -107,45 +101,14 @@ fun SignInScreen(
         }
     }
 
-    fun requestPasswordReset() {
-        errorMessage = null
-        infoMessage = null
-        if (email.trim().isEmpty()) {
-            errorMessage = UiText.of(Res.string.sign_in_enter_email)
-            emailRequester.requestFocus()
-            return
-        }
-        passwordResetEmailError(email)?.let {
-            errorMessage = it
-            emailRequester.requestFocus()
-            return
-        }
-        confirmingReset = true
-    }
-
-    fun sendPasswordReset() {
-        confirmingReset = false
-        isLoading = true
-        coroutineScope.launch {
-            when (val result = authPresenter.requestPasswordReset(email.trim())) {
-                // A well formed email never gets an error: only a lost connection is worth telling.
-                is AppResult.Failure if result.error == AppError.Network -> errorMessage = result.error.toUiText()
-                else -> infoMessage = UiText.of(Res.string.sign_in_reset_sent)
-            }
-            isLoading = false
-        }
-    }
-
-    if (confirmingReset) {
-        PasswordResetConfirmDialog(
-            email = email.trim(),
-            onConfirm = ::sendPasswordReset,
-            onDismiss = {
-                confirmingReset = false
-                emailRequester.requestFocus()
-            },
-        )
-    }
+    val requestPasswordReset = rememberPasswordReset(
+        email = email,
+        emailRequester = emailRequester,
+        onError = { errorMessage = it },
+        onInfo = { infoMessage = it },
+        onBusy = { isLoading = it },
+        send = authPresenter::requestPasswordReset,
+    )
 
     SignInForm(
         email = email,
@@ -157,7 +120,7 @@ fun SignInScreen(
         infoMessage = infoMessage,
         emailRequester = emailRequester,
         onSubmit = ::submit,
-        onForgotPassword = ::requestPasswordReset,
+        onForgotPassword = requestPasswordReset,
         onErrorDismiss = { errorMessage = null },
         onNeedHelp = { navController.navigate(SupportRoute(email = email.trim())) },
     )
