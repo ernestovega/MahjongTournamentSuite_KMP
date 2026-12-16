@@ -4,6 +4,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class TournamentScreenTest {
 
@@ -95,7 +96,7 @@ class TournamentScreenTest {
     }
 
     @Test
-    fun aRoundWithEveryTableClosedButSomeWithoutResultsShowsThePadlock() {
+    fun aRoundWithEveryTableClosedButSomeWithoutResultsShowsTheOrangeCheck() {
         val closedEmpty = statusTable("empty", closed = true)
         assertEquals(CompletionStatus.ClosedIncomplete, roundCompletionStatus(listOf(closedEmpty, statusTable("completed", closed = true))))
         assertEquals(CompletionStatus.ClosedIncomplete, roundCompletionStatus(listOf(closedEmpty, statusTable("incomplete", closed = true))))
@@ -106,7 +107,15 @@ class TournamentScreenTest {
     }
 
     @Test
-    fun aClosedTableWithoutResultsShowsThePadlock() {
+    fun everyStatusIconExplainsItselfForATableAndForARound() {
+        val shown = CompletionStatus.entries - CompletionStatus.Empty
+        assertEquals(shown.size, shown.map { it.description }.toSet().size)
+        assertEquals(shown.size, shown.map { it.roundDescription }.toSet().size)
+        shown.forEach { assertTrue(it.description != it.label && it.roundDescription != it.description, "$it") }
+    }
+
+    @Test
+    fun aClosedTableWithoutResultsShowsTheOrangeCheck() {
         assertEquals(CompletionStatus.ClosedIncomplete, CompletionStatus.Empty.shownFor(closed = true))
         assertEquals(CompletionStatus.ClosedIncomplete, CompletionStatus.InProgress.shownFor(closed = true))
         assertEquals(CompletionStatus.Completed, CompletionStatus.Completed.shownFor(closed = true))

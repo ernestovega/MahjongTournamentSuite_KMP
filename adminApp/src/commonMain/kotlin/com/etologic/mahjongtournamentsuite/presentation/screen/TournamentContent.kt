@@ -338,7 +338,7 @@ private fun RoundTabs(
                 )
             }
         },
-        trailing = { roundId -> StatusIconWithTooltip(roundCompletionStatus(allTables.filter { it.roundId == roundId })) },
+        trailing = { roundId -> StatusIconWithTooltip(roundCompletionStatus(allTables.filter { it.roundId == roundId }), ofRound = true) },
     )
 }
 

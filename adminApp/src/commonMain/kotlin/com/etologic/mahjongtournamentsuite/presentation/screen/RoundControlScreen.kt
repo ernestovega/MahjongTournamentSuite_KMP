@@ -670,7 +670,7 @@ internal fun RoundStrip(
             }
         },
         trailing = { round ->
-            allTables?.let { tables -> StatusIconWithTooltip(roundCompletionStatus(tables.filter { it.roundId == round })) }
+            allTables?.let { tables -> StatusIconWithTooltip(roundCompletionStatus(tables.filter { it.roundId == round }), ofRound = true) }
             openTablesByRound[round]?.takeIf { it > 0 }?.let { count ->
                 val description = stringResource(Res.string.round_control_finished_badge, count)
                 Badge(

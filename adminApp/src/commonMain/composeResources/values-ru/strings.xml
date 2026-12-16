@@ -497,6 +497,14 @@
     <string name="status_incomplete">Не заполнено</string>
     <string name="status_partial">Частично заполнено</string>
     <string name="status_closed_incomplete">Закрыта, не заполнена</string>
+    <string name="status_round_completed">Все столы заполнены, с раздачами.</string>
+    <string name="status_round_partial">Все столы заполнены. У некоторых только итоги, без раздач.</string>
+    <string name="status_round_in_progress">Идёт игра: некоторые столы ещё открыты и не заполнены.</string>
+    <string name="status_round_closed_incomplete">Все столы закрыты, но у некоторых нет полных результатов (пустые или незаконченные).</string>
+    <string name="status_table_completed">Заполнен, с раздачами.</string>
+    <string name="status_table_partial">Заполнен только итогами, без раздач.</string>
+    <string name="status_table_in_progress">Идёт игра: результаты ещё не полные.</string>
+    <string name="status_table_closed_incomplete">Закрыт без полных результатов (пустой или незаконченный).</string>
     <string name="timer_pause">Приостановить таймер</string>
     <string name="timer_start">Запустить таймер</string>
     <string name="timer_gong_start">Старт</string>

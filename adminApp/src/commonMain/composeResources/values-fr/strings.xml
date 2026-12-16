@@ -491,6 +491,14 @@
     <string name="status_incomplete">Incomplet</string>
     <string name="status_partial">Partiellement terminé</string>
     <string name="status_closed_incomplete">Fermée, incomplète</string>
+    <string name="status_round_completed">Toutes les tables sont complètes, avec leurs mains.</string>
+    <string name="status_round_partial">Toutes les tables sont complètes. Certaines n’ont que leurs totaux, sans mains.</string>
+    <string name="status_round_in_progress">En jeu : certaines tables sont encore ouvertes, sans résultats complets.</string>
+    <string name="status_round_closed_incomplete">Toutes les tables sont fermées, mais certaines n’ont pas de résultats complets (vides ou inachevées).</string>
+    <string name="status_table_completed">Complète, avec ses mains.</string>
+    <string name="status_table_partial">Complète avec ses totaux seulement, sans mains.</string>
+    <string name="status_table_in_progress">En jeu : les résultats ne sont pas encore complets.</string>
+    <string name="status_table_closed_incomplete">Fermée sans résultats complets (vide ou inachevée).</string>
     <string name="timer_pause">Mettre le minuteur en pause</string>
     <string name="timer_start">Démarrer le minuteur</string>
     <string name="timer_gong_start">Démarrer</string>
