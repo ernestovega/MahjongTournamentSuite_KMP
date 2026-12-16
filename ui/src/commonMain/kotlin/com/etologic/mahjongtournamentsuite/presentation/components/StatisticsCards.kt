@@ -2,7 +2,8 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -150,9 +152,13 @@ fun StatCard(
         if (title != null && onToggle != null) {
             // The title of a card that folds is a button as wide as the card. Its hover and its ripple reach the sides
             // and the top of the card, with the margins inside it, so no smaller box lights up inside the card.
+            // Its hover lights up exactly that part of the face, with the round corners of the card on top (and below
+            // while folded), so the card does not seem to grow by a pixel (faceClickable, Ernesto 2026-12-16).
+            val cardShape = MtsCardDefaults.shape
+            val titleShape = if (expanded && cardShape is CornerBasedShape) cardShape.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)) else cardShape
             Column {
                 Row(
-                    Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(MtsTheme.spacing.lg),
+                    Modifier.fillMaxWidth().faceClickable(titleShape, LocalContentColor.current, onClick = onToggle).padding(MtsTheme.spacing.lg),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {

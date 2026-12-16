@@ -267,7 +267,9 @@ Apply these rules to every new or changed dialog:
 - For a custom focus mark use `Modifier.focusRing`, not a `background` that follows `collectIsHoveredAsState` or
   `collectIsFocusedAsState`.
 - A clickable card uses `MtsCard(onClick = ...)` (a surface `Surface(onClick = ...)`), so the ripple follows its round
-  corners. A folding card header is clickable edge to edge, with its margins inside the click area.
+  corners. A folding card header is clickable edge to edge, with its margins inside the click area. Their hover is
+  drawn with the outline of the face (`Modifier.faceClickable`, designsystem), not the clipped Material ripple, so the
+  tile never seems to grow by a pixel under the mouse (`MtsCardHoverTest`).
 - The hover and focus layers are stronger than the Material default (`MtsRippleConfiguration` in `MtsTheme`), so a
   hovered filled button shows the change.
 - Only one mark at a time, by the last input used (`MtsInputModality`, kept up to date by `InputModalityTracker` in

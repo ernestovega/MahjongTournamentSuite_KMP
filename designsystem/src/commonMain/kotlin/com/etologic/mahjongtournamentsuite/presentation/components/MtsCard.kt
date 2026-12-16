@@ -263,18 +263,11 @@ fun MtsCard(
         { CompositionLocalProvider(LocalMtsCardColor provides containerColor) { content() } }
     }
     if (onClick != null) {
-        Card(
-            onClick = onClick,
-            // A card that opens a screen also opens it in a new tab of the browser (wheel or Ctrl+click).
-            modifier = if (enabled) cardModifier.opensInNewTabFor(onClick) else cardModifier,
-            enabled = enabled,
-            shape = shape,
-            colors = colors,
-            elevation = elevation,
-            border = stroke,
-            interactionSource = interactionSource,
-            content = inner,
-        )
+        // A card that opens a screen also opens it in a new tab of the browser (wheel or Ctrl+click). Its hover lights up
+        // exactly its face (faceClickable), so the tile does not seem to grow by a pixel (Ernesto, 2026-12-16).
+        val clickModifier = (if (enabled) cardModifier.opensInNewTabFor(onClick) else cardModifier)
+            .faceClickable(shape, contentColor, enabled, interactionSource, onClick)
+        Card(modifier = clickModifier, shape = shape, colors = colors, elevation = elevation, border = stroke, content = inner)
     } else {
         Card(modifier = cardModifier, shape = shape, colors = colors, elevation = elevation, border = stroke, content = inner)
     }
