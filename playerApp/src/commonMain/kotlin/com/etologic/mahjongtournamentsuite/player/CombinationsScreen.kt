@@ -623,6 +623,9 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
                             MtsTitledDivider(
                                 stringResource(Res.string.combinations_examples),
+                                // The tiles of the first example start right at their top, while the text above keeps the
+                                // room of its line under it: xs more below keeps the line in the middle.
+                                Modifier.padding(bottom = MtsTheme.spacing.xs),
                                 style = MaterialTheme.typography.titleMedium.emphasized().holdingTitle(alongWith = MaterialTheme.typography.titleLarge),
                                 color = Color.Unspecified,
                                 allCaps = false,

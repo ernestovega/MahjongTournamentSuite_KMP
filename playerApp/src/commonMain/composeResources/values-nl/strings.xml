@@ -237,6 +237,8 @@
     <string name="tables_no_match">Geen tafel past bij de filters</string>
     <string name="filter_search_label">Zoeken</string>
     <string name="my_table_title">Tafel %1$d · Ronde %2$d</string>
+    <string name="my_table_heading">Je tafel begint zo</string>
+    <string name="my_table_next_round_at">De volgende ronde begint om %1$s</string>
     <string name="my_table_starts_in">Begint over %1$s</string>
     <string name="my_table_awaiting_gong">Wachten op de startgong</string>
     <string name="my_table_started">%1$s geleden begonnen</string>

@@ -237,6 +237,8 @@
     <string name="tables_no_match">No table matches the filters</string>
     <string name="filter_search_label">Search</string>
     <string name="my_table_title">Table %1$d · Round %2$d</string>
+    <string name="my_table_heading">Your table is about to start</string>
+    <string name="my_table_next_round_at">Next round starts at %1$s</string>
     <string name="my_table_starts_in">Starts in %1$s</string>
     <string name="my_table_awaiting_gong">Waiting for the starting gong</string>
     <string name="my_table_started">Started %1$s ago</string>

@@ -115,4 +115,16 @@ class SeparatorAuditUiTest {
             }
         assertEquals(emptyList(), found)
     }
+
+    @Test
+    fun aTitledDividerWithMoreRoomBelowIsFound() {
+        val found =
+            findings {
+                Text("Above")
+                MtsTitledDivider("Section")
+                Spacer(Modifier.height(24.dp))
+                Text("Below")
+            }
+        assertEquals(listOf("\"Above\" | \"Below\" (separator not centred)"), found.map { it.key })
+    }
 }

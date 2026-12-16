@@ -625,6 +625,9 @@ internal fun ColumnScope.ChooseContent(
     val teamNames = data.teams.associate { it.id to it.name }
     val adding = form.addedTables > 0
     val during = data.duringTournament
+    val hugeLetters = LocalDensity.current.fontScale >= HUGE_LETTERS
+    // The title of who leaves comes right under the rows of the waiting list.
+    val afterWaiting = adding && tournament.registration != null && data.waiting.any { it.matches(form.query) }
     LazyColumnWithScrollbar(
         state = rememberLazyListState(),
         modifier = Modifier.weight(1f).fillMaxWidth().testTag("playerCountList"),
@@ -645,7 +648,10 @@ internal fun ColumnScope.ChooseContent(
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
-                    MtsTitledDivider(stringResource(Res.string.pc_come_title), style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
+                    // At huge letters the line "After the change" above ends with the room of its letters: sm more below
+                    // keeps the line in the middle (Ernesto, 14-dic-2026: always symmetric).
+                    val roomBelow = if (hugeLetters && target % PlayerCountRules.STEP == 0) MtsTheme.spacing.sm else 0.dp
+                    MtsTitledDivider(stringResource(Res.string.pc_come_title), Modifier.padding(bottom = roomBelow), style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
                     AddTables(
                         added = form.addedTables,
                         canAdd = form.chosen.isEmpty() && PlayerCountRules.canAddTable(current, form.addedTables),
@@ -695,7 +701,9 @@ internal fun ColumnScope.ChooseContent(
         }
         item(key = "leave") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                MtsTitledDivider(stringResource(Res.string.pc_leave_people), style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
+                // Under the rows of the waiting list, whose touch area reaches past their text, xs more below keeps the
+                // line in the middle.
+                MtsTitledDivider(stringResource(Res.string.pc_leave_people), Modifier.padding(bottom = if (afterWaiting) MtsTheme.spacing.xs else 0.dp), style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
                 MarkedStatus(current, form.chosen.size)
                 if (isTeams) Hint(stringResource(Res.string.pc_leave_people_teams))
                 when {

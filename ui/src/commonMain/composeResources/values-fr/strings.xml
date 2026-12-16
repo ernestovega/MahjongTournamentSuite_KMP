@@ -61,7 +61,7 @@
     <string name="food_scope_none">Aucune restriction</string>
     <string name="profile_food_consent">J'accepte que l'application conserve cette information pour remplir mes inscriptions.</string>
     <string name="profile_public_photo">Montrer ma photo en public</string>
-    <string name="profile_public_photo_info">Votre photo est visible publiquement dans les classements, les statistiques et les listes d'inscrits.\n\nSans photo à vous, celle de votre joueur EMA est utilisée.\nSans aucune des deux, aucune photo n'est affichée.\n\nDésactivez cette option pour n'afficher aucune photo, ni la vôtre ni celle de l'EMA.</string>
+    <string name="profile_public_photo_info">Votre photo est visible publiquement dans les classements, les statistiques et les listes d'inscrits.\n\nDésactivez cette option pour n'afficher aucune photo, ni la vôtre ni celle de l'EMA.</string>
     <string name="photo_public_notice_title">Bon à savoir</string>
     <string name="photo_public_notice_text">Votre photo apparaîtra dans les classements, les statistiques et les listes d'inscrits.</string>
     <string name="photo_public_notice_hide">Si vous n'avez pas de photo à vous, celle de votre joueur EMA est utilisée (s'il en a une).\n\nVous pouvez choisir de n'en montrer aucune dans votre profil.</string>

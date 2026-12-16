@@ -20,8 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
-import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
-import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTabFor
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 
 /** The values of [MtsTableCard], in one place. */
@@ -50,7 +49,7 @@ fun MtsTableCard(
     val outer = MaterialTheme.shapes.large
     val inner = MaterialTheme.shapes.medium
     Column(modifier) {
-        Surface(onClick = onClick, modifier = Modifier.fillMaxWidth().opensInNewTab(onClick.screenRoute), shape = outer, color = colors.tableWood, contentColor = Color.White) {
+        Surface(onClick = onClick, modifier = Modifier.fillMaxWidth().opensInNewTabFor(onClick), shape = outer, color = colors.tableWood, contentColor = Color.White) {
             Column(
                 Modifier
                     .padding(MtsTableCardDefaults.RimWidth)

@@ -237,6 +237,8 @@
     <string name="tables_no_match">Kein Tisch passt zu den Filtern</string>
     <string name="filter_search_label">Suchen</string>
     <string name="my_table_title">Tisch %1$d · Runde %2$d</string>
+    <string name="my_table_heading">Dein Tisch beginnt gleich</string>
+    <string name="my_table_next_round_at">Die nächste Runde beginnt um %1$s</string>
     <string name="my_table_starts_in">Beginnt in %1$s</string>
     <string name="my_table_awaiting_gong">Warten auf den Startgong</string>
     <string name="my_table_started">Vor %1$s begonnen</string>

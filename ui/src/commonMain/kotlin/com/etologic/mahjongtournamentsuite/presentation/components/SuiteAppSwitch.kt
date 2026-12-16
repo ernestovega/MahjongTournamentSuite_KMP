@@ -20,8 +20,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenElsewhere
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteAppHandoff
+import com.etologic.mahjongtournamentsuite.presentation.platform.appTabOpener
 import com.etologic.mahjongtournamentsuite.presentation.platform.currentAppSwitcher
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -50,13 +52,15 @@ fun SuiteAppSwitchButton(target: SuiteApp, tournamentId: String? = null) {
         SuiteApp.PLAYER -> stringResource(Res.string.app_switch_to_player)
         SuiteApp.ADMIN -> stringResource(Res.string.app_switch_to_admin)
     }
+    val open = {
+        tournamentId?.let { SuiteAppHandoff.request(target, it) }
+        switcher(target)
+    }
     AppTopBarButton(
         text = label,
         icon = target.icon,
-        onClick = {
-            tournamentId?.let { SuiteAppHandoff.request(target, it) }
-            switcher(target)
-        },
+        // On the web the wheel or Ctrl+click opens the other app in a new tab of the browser, on the same tournament.
+        onClick = appTabOpener?.let { tab -> OpenElsewhere(inNewTab = { tab(target, tournamentId) }, open = open) } ?: open,
     )
 }
 

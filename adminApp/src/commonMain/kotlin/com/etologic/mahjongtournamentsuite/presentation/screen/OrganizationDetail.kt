@@ -46,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
@@ -137,7 +138,7 @@ internal fun OrganizationDetailPage(
                     }
                 }
                 staff?.let { people ->
-                    OrganizationSection(stringResource(Res.string.organization_section_admins), people.admins.size, stringResource(Res.string.organization_no_admins)) {
+                    OrganizationSection(stringResource(Res.string.organization_section_admins), people.admins.size, stringResource(Res.string.organization_no_admins), afterButton = onEdit != null) {
                         people.admins.forEach { user -> PersonRow(user, lines = emptyList(), enabled = enabled, onClick = onOpenUser?.forItem(user)) }
                     }
                     OrganizationSection(stringResource(Res.string.organization_section_editors), people.editors.size, stringResource(Res.string.organization_no_editors)) {
@@ -152,7 +153,7 @@ internal fun OrganizationDetailPage(
                     }
                 }
                 tournaments?.let { list ->
-                    OrganizationSection(stringResource(Res.string.organization_section_tournaments), list.size, stringResource(Res.string.organization_no_tournaments)) {
+                    OrganizationSection(stringResource(Res.string.organization_section_tournaments), list.size, stringResource(Res.string.organization_no_tournaments), afterButton = onEdit != null && staff == null) {
                         list.forEach { tournament ->
                             CompactTournamentCard(
                                 tournament = tournament,
@@ -224,11 +225,15 @@ internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier)
     }
 }
 
-/** A section of the page: its title with how many it holds in the middle of a line, and its rows or [empty]. */
+/**
+ * A section of the page: its title with how many it holds in the middle of a line, and its rows or [empty]. Right
+ * [afterButton] Edit, whose touch area reaches past it, the line gets more room below, so it stays in the middle.
+ */
 @Composable
-private fun OrganizationSection(title: String, count: Int, empty: String, rows: @Composable ColumnScope.() -> Unit) {
+private fun OrganizationSection(title: String, count: Int, empty: String, afterButton: Boolean = false, rows: @Composable ColumnScope.() -> Unit) {
     // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
-    MtsTitledDivider("$title ($count)", style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
+    val below = if (afterButton) MtsTheme.spacing.xs + MtsTheme.spacing.xxs else 0.dp
+    MtsTitledDivider("$title ($count)", Modifier.padding(bottom = below), style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
     if (count == 0) {
         Text(empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else {

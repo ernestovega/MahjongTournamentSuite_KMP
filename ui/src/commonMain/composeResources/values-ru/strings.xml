@@ -60,7 +60,7 @@
     <string name="food_scope_none">Без ограничений</string>
     <string name="profile_food_consent">Я согласен, чтобы приложение хранило эти данные для заполнения моих регистраций.</string>
     <string name="profile_public_photo">Показывать моё фото публично</string>
-    <string name="profile_public_photo_info">Ваше фото видно всем в рейтингах, статистике и списках участников.\n\nЕсли своего фото нет, используется фото вашего игрока EMA.\nЕсли нет ни одного, фото не показывается.\n\nВыключите, чтобы не показывать никакого фото: ни вашего, ни фото EMA.</string>
+    <string name="profile_public_photo_info">Ваше фото видно всем в рейтингах, статистике и списках участников.\n\nВыключите, чтобы не показывать никакого фото: ни вашего, ни фото EMA.</string>
     <string name="photo_public_notice_title">Полезно знать</string>
     <string name="photo_public_notice_text">Ваше фото будет видно в рейтингах, статистике и списках участников.</string>
     <string name="photo_public_notice_hide">Если у вас нет своего фото, используется фото вашего игрока EMA (если оно есть).\n\nВ профиле можно выбрать не показывать никакое.</string>
