@@ -490,6 +490,7 @@
     <string name="status_empty">Vuoto</string>
     <string name="status_incomplete">Incompleto</string>
     <string name="status_partial">Parzialmente completo</string>
+    <string name="status_closed_incomplete">Chiusa, incompleta</string>
     <string name="timer_pause">Metti in pausa il timer</string>
     <string name="timer_start">Avvia il timer</string>
     <string name="timer_gong_start">Avvia</string>
@@ -733,6 +734,7 @@
     <string name="round_close_previous_message">Il turno %1$s ha ancora tavoli aperti: %2$s.\nVerranno chiusi con le mani che hanno. Potrai correggerli dopo nell'editor dei tavoli.</string>
     <string name="round_close_previous_never_started">Il turno %1$s non è mai iniziato. I suoi tavoli %2$s verranno chiusi senza risultati.</string>
     <string name="round_close_previous_confirm">Chiudili e inizia</string>
+    <string name="round_close_previous_tables">Chiudili</string>
     <string name="timer_tournament_completed">Il torneo è completato. I suoi orologi non possono cambiare.</string>
     <string name="timer_late_start">Il turno doveva iniziare alle %1$s.\nPremi Avvia al suono del gong. Fino ad allora, i giocatori non possono aggiungere mani.</string>
     <string name="timer_stop">Termina il turno</string>

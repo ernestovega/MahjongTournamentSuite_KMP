@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -26,9 +27,11 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControl
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
+import com.etologic.mahjongtournamentsuite.presentation.components.BUSY_BUTTON_PROGRESS_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsBrandTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
+import kotlinx.coroutines.CompletableDeferred
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -103,6 +106,79 @@ class TimerScreenUiTest {
         )
         onNodeWithText("Start round 2?").assertDoesNotExist()
         onNodeWithContentDescription("Pause timer").assertExists()
+    }
+
+    @Test
+    fun closeThemAndStartShowsItsProgressUntilTheRoundStartsAndItsErrorIfItFails() = runComposeUiTest {
+        val server = server(RoundClock(roundId = 1, startedAtMs = now - 200 * min))
+        server.startRefusal = { _, action ->
+            if (action.closePrevious) null else AppError.Conflict("open", code = ConflictCode.PREVIOUS_ROUND_OPEN_TABLES, args = listOf("1", "3, 5", "true"))
+        }
+        show(server, round = 2)
+        onNodeWithContentDescription("Start timer").performClick()
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+
+        // Without network: the dialog stays, with the error, and the button can be pressed again.
+        server.clockError = AppError.Network
+        onNodeWithText("Close them and start").performClick()
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        onNodeWithText("Start round 2?").assertExists()
+        onNodeWithTag(CLOSE_PREVIOUS_ERROR_TAG).assertExists()
+        onNodeWithTag(BUSY_BUTTON_PROGRESS_TAG).assertDoesNotExist()
+
+        // A slow answer: a spinner in the button, Cancel off, and the dialog waits.
+        server.clockError = null
+        val gate = CompletableDeferred<Unit>()
+        server.clockGate = gate
+        onNodeWithText("Close them and start").performClick()
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        onNodeWithText("Start round 2?").assertExists()
+        onNodeWithTag(BUSY_BUTTON_PROGRESS_TAG).assertExists()
+        onNodeWithTag(CLOSE_PREVIOUS_ERROR_TAG).assertDoesNotExist()
+        onNodeWithText("Cancel").assertIsNotEnabled()
+
+        gate.complete(Unit)
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        onNodeWithText("Start round 2?").assertDoesNotExist()
+        onNodeWithContentDescription("Pause timer").assertExists()
+        assertEquals(1, server.clockActions.size)
+    }
+
+    @Test
+    fun aRoundWhoseRoundBeforeHasOpenTablesShowsTheRestrictionBeforeTheGong() = runComposeUiTest {
+        val server = server(RoundClock(roundId = 1, startedAtMs = now - 200 * min))
+        server.seed(syncTable(roundId = 1, tableId = 3))
+        show(server, round = 2)
+
+        // No gong for the room while the round cannot start: the organizer sees why, and closes the tables.
+        onNodeWithContentDescription("Start timer").assertDoesNotExist()
+        onNodeWithTag(START_BLOCK_TAG).assertExists()
+        onNodeWithText("Round 1 still has open tables: 3.", substring = true).assertExists()
+        onNodeWithText("Close them").performClick()
+        mainClock.advanceTimeBy(2_000)
+        waitForIdle()
+
+        onNodeWithTag(START_BLOCK_TAG).assertDoesNotExist()
+        onNodeWithContentDescription("Start timer").assertExists()
+        assertEquals(emptyList(), server.clockActions.toList())
+    }
+
+    @Test
+    fun aRoundWhoseRoundBeforeIsInPlayShowsNoGong() = runComposeUiTest {
+        val server = server(RoundClock(roundId = 1, startedAtMs = now - 30 * min))
+        server.seed(syncTable(roundId = 1, tableId = 1))
+        val controller = show(server, round = 2)
+        controller.selectRound(2)
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+
+        onNodeWithContentDescription("Start timer").assertDoesNotExist()
+        onNodeWithText("Round 1 is in play.", substring = true).assertExists()
+        onNodeWithText("Close them").assertDoesNotExist()
     }
 
     @Test

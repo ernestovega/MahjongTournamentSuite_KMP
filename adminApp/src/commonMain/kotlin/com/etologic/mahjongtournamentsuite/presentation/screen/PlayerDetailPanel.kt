@@ -60,9 +60,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
@@ -173,7 +176,7 @@ internal fun PlayerDetailContent(
                 Text(
                     player?.let { "${it.firstName.trim()} ${it.lastName.trim()}" } ?: stringResource(Res.string.not_assigned),
                     // The name in the text font, as in the list: the display font of the titles reads badly in a name.
-                    style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
+                    style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle(),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -239,7 +242,7 @@ internal fun PlayerDetailContent(
                         ButtonText(stringResource(if (state == SlotAccountState.READY) Res.string.send_reminder else Res.string.send_invitation))
                     }
                 }
-                actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
+                actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled, modifier = Modifier.opensInNewTab(it.screenRoute)) { ButtonText(stringResource(Res.string.edit_account)) } }
             }
             val onSubstitute = actions.onSubstitute
             if (slot.isAssignedSlot() && onSubstitute != null) {

@@ -49,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotio
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
@@ -66,6 +67,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
+import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
+import com.etologic.mahjongtournamentsuite.presentation.navigation.openingEach
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
@@ -179,8 +182,11 @@ internal fun PlayerListCard(row: PlayerListRow, onClick: () -> Unit) {
     MtsCard(
         onClick = onClick,
         modifier = Modifier.entrance().fillMaxWidth(),
-        border = if (row.mine) MtsCardDefaults.ownBorder() else null,
+        // The own line is filled with the green of a selected item, as the own line of the ranking (Ernesto, 15-dic-2026).
+        containerColor = if (row.mine) MtsTheme.colors.selection else MtsCardDefaults.containerColor(MtsCardStyle.Raised),
+        contentColor = if (row.mine) colors.onPrimary else colors.onSurface,
     ) {
+        val soft = if (row.mine) colors.onPrimary else colors.onSurfaceVariant
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -191,13 +197,13 @@ internal fun PlayerListCard(row: PlayerListRow, onClick: () -> Unit) {
                 // The names of the players are always bold, on two lines when they are long.
                 NameText(row.name)
                 row.team?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             row.position?.let {
-                Text(stringResource(Res.string.player_position, it), style = MaterialTheme.typography.labelLarge.inTextFont(), color = colors.onSurfaceVariant)
+                Text(stringResource(Res.string.player_position, it), style = MaterialTheme.typography.labelLarge.inTextFont(), color = soft)
             }
-            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant)
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = soft)
         }
     }
 }
@@ -286,9 +292,14 @@ internal fun TournamentPlayerScreen(navController: NavHostController, route: Tou
                             // One table at a time, chosen by its round (Ernesto, 15-dic-2026: not all of them in the scroll).
                             trailing = tables.takeIf { it.isNotEmpty() }?.let {
                                 { modifier ->
-                                    TablesByRoundCard(view, tables, key = "player-$slotId", highlight = { slotId }, modifier = modifier) { table ->
-                                        navController.navigate(TableRoute(route.tournamentId, table.roundId, table.tableId))
-                                    }
+                                    TablesByRoundCard(
+                                        view,
+                                        tables,
+                                        key = "player-$slotId",
+                                        highlight = { slotId },
+                                        modifier = modifier,
+                                        onOpen = navController.openingEach { table: PlayerTable -> TableRoute(route.tournamentId, table.roundId, table.tableId) },
+                                    )
                                 }
                             },
                             bottom = {
@@ -343,7 +354,7 @@ private fun TablesByRoundCard(
             modifier = Modifier.bleedHorizontally(MtsTheme.spacing.lg),
         )
         tables.filter { it.roundId == round }.sortedBy { it.tableId }.forEach { table ->
-            TableSummaryCard(view, table, highlightSlot = highlight(table), showRound = true) { onOpen(table) }
+            TableSummaryCard(view, table, highlightSlot = highlight(table), showRound = true, onClick = onOpen.forItem(table))
         }
     }
 }
@@ -388,7 +399,7 @@ internal fun TournamentTeamScreen(navController: NavHostController, route: Tourn
                     ranking = view.rankings.teams.firstOrNull { it.teamId == teamId },
                     places = remember(view, teamId) { view.rankingsByRound().placesOfTeam(teamId) },
                     teamCount = view.rankings.teams.size,
-                    onOpenPlayer = { navController.navigate(TournamentPlayerRoute(route.tournamentId, it)) },
+                    onOpenPlayer = navController.openingEach { slot: Int -> TournamentPlayerRoute(route.tournamentId, slot) },
                     onLoadingChange = { statisticsLoading = it },
                     bottom = {
                         if (tables.isNotEmpty()) {
@@ -399,9 +410,8 @@ internal fun TournamentTeamScreen(navController: NavHostController, route: Tourn
                                 key = "team-$teamId",
                                 highlight = { table -> table.playerSlots().firstOrNull { it in members } },
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { table ->
-                                navController.navigate(TableRoute(route.tournamentId, table.roundId, table.tableId))
-                            }
+                                onOpen = navController.openingEach { table: PlayerTable -> TableRoute(route.tournamentId, table.roundId, table.tableId) },
+                            )
                         }
                     },
                 )

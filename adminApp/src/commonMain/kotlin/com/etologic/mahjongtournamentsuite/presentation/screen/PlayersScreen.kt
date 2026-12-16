@@ -127,6 +127,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullT
 import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusIfAttached
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -725,7 +727,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             onAssign = { openAssignment(slot.id) },
             onClear = if (slot.isAssigned && !tournamentStarted) ({ openClearAssignment(slot.id) }) else null,
             onEditEmail = if (slot.isAssigned && !slot.hasAccount) ({ emailSlotId = slot.id }) else null,
-            onEditAccount = if (canEditAccounts && slot.hasAccount && accountUid != null) ({ navController.navigate(UsersRoute(editUid = accountUid)) }) else null,
+            onEditAccount = if (canEditAccounts && slot.hasAccount && accountUid != null) navController.opening(UsersRoute(editUid = accountUid)) else null,
             onSend = if (state != SlotAccountState.NOT_ASSIGNED) ({ sendPlan = planSend(listOf(slot)) }) else null,
             onPaidChange = if (canMarkPaid && emaId != null) ({ paid -> markPaid(listOf(emaId), paid) }) else null,
             onEditTeam = if (isTeamsTournament) ({ editingTeamId = slot.team }) else null,
@@ -856,14 +858,14 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                 onIdCards = { idCardsDialogOpen = true },
                 onIdList = ::exportIdList,
                 onTeams = if (isTeamsTournament) {
-                    { navController.navigate(TeamsRoute(tournamentId)) }
+                    navController.opening(TeamsRoute(tournamentId))
                 } else {
                     null
                 },
                 // A tournament that had registrations keeps them after the draw, for the payments and the extra options.
                 onRegistrations = currentTournament
                     ?.takeIf { it.registration != null && adminStatus?.can(Permission.TOURNAMENT_PLAYER_EMAILS, it.permissions) == true }
-                    ?.let { { navController.navigate(RegistrationsRoute(tournamentId = tournamentId)) } },
+                    ?.let { navController.opening(RegistrationsRoute(tournamentId = tournamentId)) },
             )
         },
         actions = {
@@ -872,7 +874,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                 importLocked = tournamentStarted,
                 onExportPlayers = exportPlayers,
                 onPlayerCount = currentTournament?.takeIf { canChangePlayerCount }?.let {
-                    { navController.navigate(PlayerCountRoute(tournamentId = tournamentId, started = tournamentStarted)) }
+                    navController.opening(PlayerCountRoute(tournamentId = tournamentId, started = tournamentStarted))
                 },
                 // During the tournament people can still leave, while some round has no table data yet.
                 playerCountLocked = currentTournament?.let { PlayerCountRules.blockerOf(it, PlayerCountRules.firstRoundToDraw(tables)) } != null,
@@ -1423,6 +1425,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                                 DropdownMenuItem(
                                                                                     enabled = accountActionsEnabled,
                                                                                     text = { Text(stringResource(Res.string.edit_account)) },
+                                                                                    // The account also opens in a new tab of the browser (wheel or Ctrl+click).
+                                                                                    modifier = Modifier.opensInNewTab(UsersRoute(editUid = accountUid)),
                                                                                     onClick = {
                                                                                         actionsMenuOpen = false
                                                                                         navController.navigate(UsersRoute(editUid = accountUid))

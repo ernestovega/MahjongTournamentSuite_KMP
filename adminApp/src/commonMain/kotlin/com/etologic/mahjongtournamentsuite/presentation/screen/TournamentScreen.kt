@@ -77,6 +77,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberBackgroundExports
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentOptionalInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
+import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenScreen
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.openRankings
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
@@ -474,6 +476,10 @@ fun TournamentScreen(
         if (hasUnsavedChanges) pendingAction = action else perform(action)
     }
 
+    // A button whose action opens [route] also opens it in a new tab of the browser (wheel or Ctrl+click). The new tab
+    // leaves this one as it is, so it needs no save of the changes first.
+    fun actionClick(action: RoundEditorAction, route: Any?): () -> Unit = if (route == null) ({ requestAction(action) }) else OpenScreen(route) { requestAction(action) }
+
     /**
      * Saves the given tables, or all tables with changes. Table saves are independent, so one failure keeps the other data.
      * A changed hand with a valid result and Done off does not count: the user confirms it first ([HandsNotDoneDialog]).
@@ -604,7 +610,7 @@ fun TournamentScreen(
                 // The clock lives in one place, Timer control (UX review, 5-dic-2026). Here a card with the time opens it,
                 // on the round of the tab. On Android and iOS the projected Timer keeps its own buttons, as the ranking.
                 parts = RoundControlParts.TABLES,
-                onOpenClock = { navController.navigate(TimerControlRoute(tournamentId, selectedRoundId ?: 1)) },
+                onOpenClock = navController.opening(TimerControlRoute(tournamentId, selectedRoundId ?: 1)),
                 openClockLabel = stringResource(Res.string.timer_control_button),
                 embedded = true,
                 round = selectedRoundId,
@@ -649,9 +655,12 @@ fun TournamentScreen(
                 // Timer, Ranking and QR at the right, before the More menu (Ernesto, 2026-11-29). Round control is no longer
                 // here: it folds in the card of the rounds (Ernesto, 2026-11-30).
                 AppTopBarLeadingActions(
-                    onTimer = { requestAction(RoundEditorAction.Timer) },
+                    onTimer = actionClick(
+                        RoundEditorAction.Timer,
+                        if (timerControlsInSeparateScreen) TimerControlRoute(tournamentId, tournament?.timerRound(allTables.roundsWithHands()) ?: 1) else null,
+                    ),
                     timerLabel = if (timerControlsInSeparateScreen) stringResource(Res.string.timer_control_button) else null,
-                    onRanking = { requestAction(RoundEditorAction.Rankings) },
+                    onRanking = actionClick(RoundEditorAction.Rankings, if (rankingControlsInSeparateScreen) RankingControlRoute(tournamentId) else null),
                     // On the desktop and the web it opens the control of the ranking (Ernesto, 2026-11-30).
                     rankingLabel = if (rankingControlsInSeparateScreen) stringResource(Res.string.ranking_control_button) else null,
                 )
@@ -661,7 +670,7 @@ fun TournamentScreen(
                     AppTopBarButton(
                         text = stringResource(Res.string.table_qr_show),
                         icon = Icons.Default.QrCode2,
-                        onClick = { requestAction(RoundEditorAction.TableQrControl) },
+                        onClick = actionClick(RoundEditorAction.TableQrControl, TableQrControlRoute(tournamentId)),
                         enabled = tournament != null,
                     )
                 }
@@ -669,7 +678,7 @@ fun TournamentScreen(
                 AppTopBarButton(
                     text = stringResource(Res.string.players),
                     icon = Icons.Default.People,
-                    onClick = { requestAction(RoundEditorAction.Players) },
+                    onClick = actionClick(RoundEditorAction.Players, PlayersRoute(tournamentId)),
                     enabled = !isLoading,
                 )
                 // The rest, in one menu so that the top bar stays light, the most used first and Credits apart at the end.
@@ -690,7 +699,12 @@ fun TournamentScreen(
                     AppTopBarButton(
                         text = stringResource(Res.string.statistics),
                         icon = StatisticsIcon,
-                        onClick = { requestAction(RoundEditorAction.Statistics) },
+                        onClick = actionClick(
+                            RoundEditorAction.Statistics,
+                            selectedRoundId?.let { round ->
+                                selectedTableId?.let { table -> StatisticsRoute(StatisticsScope.TABLE.name, tournamentId = tournamentId, roundId = round, tableId = table) }
+                            } ?: StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId),
+                        ),
                         enabled = !isLoading,
                     )
                     AppTopBarButton(
@@ -700,7 +714,7 @@ fun TournamentScreen(
                         enabled = !isLoading && !isLoadingRest,
                     )
                     if (canHere(Permission.TOURNAMENT_ACTIVITY)) {
-                        AppTopBarLeadingActions(onActivity = { requestAction(RoundEditorAction.Activity) })
+                        AppTopBarLeadingActions(onActivity = actionClick(RoundEditorAction.Activity, ActivityRoute(tournamentId)))
                     }
                     // The works of other people the app uses, like the gong of the Timer (Ernesto, 2026-12-01). Apart from the
                     // tools of the tournament.

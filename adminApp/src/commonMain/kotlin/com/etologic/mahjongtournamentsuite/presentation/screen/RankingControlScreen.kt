@@ -96,6 +96,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.dataRevisionIn
@@ -421,7 +422,7 @@ private fun OnScreenHeader(title: String, status: RankingDisplayStatus) {
         OnScreenBadge(Modifier.padding(bottom = MtsTheme.spacing.xs))
         Text(
             title,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.holdingTitle(),
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag("ranking_control_on_screen"),
         )

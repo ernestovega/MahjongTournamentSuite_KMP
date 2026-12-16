@@ -1,9 +1,9 @@
 package com.etologic.mahjongtournamentsuite
 
-import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.etologic.mahjongtournamentsuite.domain.AppVersion
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screensFromUrl
 import com.etologic.mahjongtournamentsuite.presentation.platform.BrowserSessionStorage
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.handoffFromUrl
@@ -31,6 +31,9 @@ fun main() {
         .toMap()
     // A switch from the player app in a tournament opens the same tournament here.
     if (parameters["standalone"] == null) handoffFromUrl(SuiteApp.ADMIN)
+    // A screen opened in a new tab (wheel or Ctrl+click) comes with the screens to open.
+    val sessionStorage = BrowserSessionStorage("adminApp")
+    if (parameters["standalone"] == null) screensFromUrl(sessionStorage)
     ComposeViewport(configure = { isA11YEnabled = accessibilityTreeRequested() }) {
         when (parameters["standalone"]) {
             "timer" -> TimerApp(parameters["tournamentId"]?.ifEmpty { null }, parameters["initialRound"]?.toIntOrNull() ?: 1)
@@ -43,7 +46,7 @@ fun main() {
                 organizerColor = decodeURIComponent(parameters["color"].orEmpty()),
                 dark = parameters["dark"] == "1",
             )
-            else -> App(remember { BrowserSessionStorage("adminApp") }, appVersion = AppVersion.web)
+            else -> App(sessionStorage, appVersion = AppVersion.web)
         }
     }
 }

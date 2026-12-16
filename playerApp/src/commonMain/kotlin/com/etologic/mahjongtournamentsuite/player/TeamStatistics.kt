@@ -42,6 +42,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.hasResults
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRouteFor
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
@@ -148,7 +150,7 @@ private fun MembersCard(data: TournamentStatisticsData, members: List<Int>, onOp
         rows.forEach { slot ->
             val player = stats[slot]
             Column(
-                Modifier.fillMaxWidth().clickable { onOpenPlayer(slot) }.padding(vertical = MtsTheme.spacing.xs),
+                Modifier.fillMaxWidth().opensInNewTab(onOpenPlayer.screenRouteFor(slot)).clickable { onOpenPlayer(slot) }.padding(vertical = MtsTheme.spacing.xs),
                 verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {

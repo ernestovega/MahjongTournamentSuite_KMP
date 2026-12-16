@@ -87,6 +87,7 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerImportPr
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -256,7 +257,7 @@ fun PlayerImportDialog(
                     ) {
                         // No padding at the bottom: the table and its fading edge reach the bottom edge (Ernesto, 29-nov-2026).
                         Column(Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text(stringResource(Res.string.import_players_title), style = MaterialTheme.typography.headlineSmall)
+                            Text(stringResource(Res.string.import_players_title), style = MaterialTheme.typography.headlineSmall.holdingTitle())
                             // The buttons go at the end of the table, inside its scroll (Ernesto, 29-nov-2026).
                             Box(Modifier.weight(1f)) {
                                 ImportPreviewContent(preview = preview, playerNameOf = playerNameOf) {

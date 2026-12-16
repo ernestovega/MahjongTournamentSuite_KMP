@@ -477,7 +477,7 @@ private fun PointsHeader(points: Int, modifier: Modifier = Modifier) {
         Text(
             pluralStringResource(Res.plurals.combinations_points, points, points),
             Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
             color = colors.onSurface,
         )
     }
@@ -506,7 +506,8 @@ private fun CombinationRow(
                     Text(
                         name,
                         Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium.emphasized(),
+                        // Smaller than the header of its points also with big letters, when that one holds as a title.
+                        style = MaterialTheme.typography.titleMedium.emphasized().holdingTitle(alongWith = MaterialTheme.typography.titleLarge),
                     )
                     if (miniTiles) {
                         TileGroupsRow(
@@ -596,7 +597,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                         Text(
                             pluralStringResource(Res.plurals.combinations_points, combination.points, combination.points),
                             Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.titleLarge.emphasized(),
+                            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
                             color = MtsTheme.colors.link,
                             textAlign = TextAlign.Center,
                         )

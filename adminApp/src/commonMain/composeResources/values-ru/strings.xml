@@ -496,6 +496,7 @@
     <string name="status_empty">Пусто</string>
     <string name="status_incomplete">Не заполнено</string>
     <string name="status_partial">Частично заполнено</string>
+    <string name="status_closed_incomplete">Закрыта, не заполнена</string>
     <string name="timer_pause">Приостановить таймер</string>
     <string name="timer_start">Запустить таймер</string>
     <string name="timer_gong_start">Старт</string>
@@ -749,6 +750,7 @@
     <string name="round_close_previous_message">В раунде %1$s ещё есть открытые столы: %2$s.\nОни будут закрыты с уже записанными раздачами. Исправить их можно позже в редакторе столов.</string>
     <string name="round_close_previous_never_started">Раунд %1$s так и не начался. Его столы %2$s будут закрыты без результатов.</string>
     <string name="round_close_previous_confirm">Закрыть и начать</string>
+    <string name="round_close_previous_tables">Закрыть их</string>
     <string name="timer_tournament_completed">Турнир завершён. Его часы нельзя изменить.</string>
     <string name="timer_late_start">Раунд должен был начаться в %1$s.\nНажмите «Старт», когда прозвучит гонг. До этого игроки не могут добавлять раздачи.</string>
     <string name="timer_stop">Остановить раунд</string>

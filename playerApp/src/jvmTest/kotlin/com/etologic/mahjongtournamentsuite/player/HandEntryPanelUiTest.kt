@@ -3,14 +3,20 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -737,8 +743,12 @@ class HandEntryPanelUiTest {
 
         onNodeWithText("Add penalty").performClick()
         awaitText("Penalized player")
-        onNodeWithText("Review").assertIsNotEnabled()
+        // The first step only asks who: no points, no Review.
+        onNodeWithText("Points").assertDoesNotExist()
+        onNodeWithText("Review").assertDoesNotExist()
         onAllNodesWithText("Player 3").onFirst().performClick()
+        awaitText("Points")
+        onNodeWithText("Review").assertIsNotEnabled()
         onAllNodes(hasSetTextAction()).onFirst().performTextInput("10")
         onNodeWithText("Paid to the others").performClick()
         // A shared penalty is split in three.
@@ -783,6 +793,7 @@ class HandEntryPanelUiTest {
         onNodeWithText("Add penalty").performClick()
         awaitText("Penalized player")
         onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Points")
         onAllNodes(hasSetTextAction()).onFirst().performTextInput("10")
         onNodeWithText("Review").performClick()
         awaitText("Check penalty")
@@ -892,12 +903,15 @@ class HandEntryPanelUiTest {
         onNodeWithText("Add penalty").performClick()
         awaitText("Penalized player")
         onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Points")
         onAllNodes(hasSetTextAction()).onFirst().performTextInput("10")
         onNodeWithText("Review").performClick()
         awaitText("Check penalty")
         onNodeWithText("Edit").performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Check penalty").fetchSemanticsNodes().isEmpty() }
-        awaitText("Penalized player")
+        // Back on the points, with the player and the points kept.
+        awaitText("Points")
+        onAllNodes(hasSetTextAction()).onFirst().assert(hasText("10"))
     }
 
     @Test
@@ -908,11 +922,138 @@ class HandEntryPanelUiTest {
         onNodeWithText("Add penalty").performClick()
         awaitText("Penalized player")
         onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Points")
         onAllNodes(hasSetTextAction()).onFirst().performTextInput("10")
         onNodeWithText("Review").performClick()
         awaitText("Check penalty")
         onNodeWithText("Confirm").performClick()
 
         awaitText("Network request failed.")
+    }
+
+    @Test
+    fun aPenaltyIsAskedInStepsLikeAWin() = runComposeUiTest {
+        show(MatchEndMode.FINISH_HAND, "11:00")
+
+        onNodeWithText("Add penalty").performClick()
+        // Step 1: a tap on the player goes on, with no OK button.
+        awaitText("Penalized player")
+        onNodeWithText("Back").assertDoesNotExist()
+        onAllNodesWithText("Player 3").onFirst().performClick()
+        // Step 2: the player in the red box, the points and the share.
+        awaitText("Points")
+        onNodeWithText("Penalized player").assertDoesNotExist()
+        onNodeWithText("Penalized").assertIsDisplayed()
+        onAllNodesWithText("Player 3").onFirst().assertIsDisplayed()
+        onNodeWithText("Paid to the others").assertIsDisplayed()
+        // Back goes to the player, and another tap comes back to the points.
+        onNodeWithText("Back").performClick()
+        awaitText("Penalized player")
+        onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Points")
+        onAllNodesWithText("Player 2").onFirst().assertIsDisplayed()
+        // Cancel ends the whole entry.
+        onNodeWithText("Cancel").performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isEmpty() }
+        onNodeWithText("Add win").assertIsDisplayed()
+    }
+
+    @Test
+    fun theScoreFieldTakesTheFocusWhenItsStepOpens() = runComposeUiTest {
+        show(MatchEndMode.FINISH_HAND, "11:00")
+
+        awaitText("Add win")
+        onNodeWithText("Add win").performClick()
+        awaitText("Who won?")
+        onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Who discarded?")
+        onAllNodesWithText("Player 1").onFirst().performClick()
+        awaitText("Hand score")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+        // Typed at once, with no tap on the field.
+        onAllNodes(hasSetTextAction()).onFirst().assertIsFocused()
+    }
+
+    @Test
+    fun thePenaltyPointsTakeTheFocusWhenTheirStepOpens() = runComposeUiTest {
+        show(MatchEndMode.FINISH_HAND, "11:00")
+
+        onNodeWithText("Add penalty").performClick()
+        awaitText("Penalized player")
+        onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Points")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasSetTextAction()).onFirst().assertIsFocused()
+    }
+
+    @Test
+    fun onAPhoneThePenaltyPointsAreTypedOnTheNumpad() = runComposeUiTest {
+        val repository = RecordingHandRepository()
+        val view = view(MatchEndMode.FINISH_HAND, 0, "11:00")
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                KoinApplication(application = { modules(module { single { PlayerTablePresenter(repository) } }) }) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalNumpadEntry provides true) {
+                        HandEntryPanel(
+                            tournamentId = "t",
+                            roundId = 1,
+                            tableId = 1,
+                            view = view,
+                            table = view.tables.single(),
+                            now = LocalDateTime.parse("2026-10-10T11:00"),
+                            onSaved = {},
+                        )
+                    }
+                }
+            }
+        }
+        awaitText("Add penalty")
+        onNodeWithText("Add penalty").performClick()
+        awaitText("Penalized player")
+        onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Points")
+        onNodeWithTag(SCORE_NUMPAD_TAG).assertIsDisplayed()
+        // The numpad types, so the field never takes the focus and the system keyboard stays closed.
+        waitForIdle()
+        onAllNodes(isFocused() and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).assertCountEquals(0)
+        // A penalty has three digits at most.
+        listOf("1", "2", "5", "7").forEach { key -> onAllNodesWithText(key).let { nodes -> nodes[nodes.fetchSemanticsNodes().size - 1] }.performClick() }
+        onNodeWithText("Review").performClick()
+        awaitText("Check penalty")
+        onNodeWithText("Confirm").performClick()
+        waitUntil(timeoutMillis = 5_000) { repository.penalties.isNotEmpty() }
+        // Player 2 sits at South, the second seat.
+        assertEquals(listOf(listOf(PenaltyEntry(1, 125, false))), repository.penalties)
+    }
+
+    @Test
+    fun onAPhoneTheScoreFieldNeverTakesTheFocus() = runComposeUiTest {
+        val view = view(MatchEndMode.FINISH_HAND, 0, "11:00")
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                KoinApplication(application = { modules(module { single { PlayerTablePresenter(RecordingHandRepository()) } }) }) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalNumpadEntry provides true) {
+                        HandEntryPanel(
+                            tournamentId = "t",
+                            roundId = 1,
+                            tableId = 1,
+                            view = view,
+                            table = view.tables.single(),
+                            now = LocalDateTime.parse("2026-10-10T11:00"),
+                            onSaved = {},
+                        )
+                    }
+                }
+            }
+        }
+        awaitText("Add win")
+        onNodeWithText("Add win").performClick()
+        awaitText("Who won?")
+        onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Who discarded?")
+        onNodeWithText("Self-draw").performClick()
+        awaitText("Hand score")
+        waitForIdle()
+        onAllNodes(isFocused() and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).assertCountEquals(0)
     }
 }

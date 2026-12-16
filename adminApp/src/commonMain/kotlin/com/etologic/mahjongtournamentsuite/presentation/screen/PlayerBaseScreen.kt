@@ -143,6 +143,7 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePres
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -1485,7 +1486,7 @@ private fun EmaPlayerProfile(
             ) {
                 Text(
                     player.displayName,
-                    style = (MaterialTheme.typography.titleLarge.merge(player.rowTextStyle())).emphasized(),
+                    style = (MaterialTheme.typography.titleLarge.merge(player.rowTextStyle())).emphasized().holdingTitle(),
                     textAlign = TextAlign.Center,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

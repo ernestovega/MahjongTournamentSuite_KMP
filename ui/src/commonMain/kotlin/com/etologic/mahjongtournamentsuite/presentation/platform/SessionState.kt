@@ -75,3 +75,6 @@ class ScrollPositionStore(private val storage: SessionStateStorage) {
 
 /** Is null where the app does not restore scroll positions. */
 val LocalScrollPositionStore = staticCompositionLocalOf<ScrollPositionStore?> { null }
+
+/** The name of the saved screens of the back stack (see `RoutePersistence` of each app). */
+const val SAVED_ROUTES = "routes"

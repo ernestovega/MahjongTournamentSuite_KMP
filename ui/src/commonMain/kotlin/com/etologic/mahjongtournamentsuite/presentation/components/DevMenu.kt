@@ -23,8 +23,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.design_system
@@ -119,6 +122,8 @@ fun DevMenuButton(actions: DevMenuActions) {
                 DropdownMenuItem(
                     text = { Text(entry.text) },
                     leadingIcon = { Icon(entry.icon, contentDescription = null) },
+                    // The screens also open in a new tab of the browser (wheel or Ctrl+click).
+                    modifier = Modifier.opensInNewTab(entry.onClick.screenRoute),
                     onClick = {
                         open = false
                         outerMenu?.dismiss()

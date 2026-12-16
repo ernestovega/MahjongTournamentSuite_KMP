@@ -71,6 +71,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrol
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.preview_tournament
@@ -461,7 +462,7 @@ private fun TableChipsRow(
                     }
                     TableChip(
                         label = "${table.tableId}",
-                        status = editor?.completionStatus ?: tableCompletionStatus(table),
+                        status = (editor?.completionStatus ?: tableCompletionStatus(table)).shownFor(closed = editor?.isCompleted ?: table.isCompleted),
                         hasUnsavedChanges = editor?.hasUnsavedChanges == true,
                         selected = table.tableId == selectedTableId,
                         // A table that is not loaded yet stays disabled until its data arrives.
@@ -507,7 +508,7 @@ private fun TableChip(
                 Text(
                     text = label,
                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else LocalContentColor.current,
-                    style = MaterialTheme.typography.titleLarge.emphasized(),
+                    style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
                     maxLines = 1,
                 )
                 StatusIconWithTooltip(status = status)

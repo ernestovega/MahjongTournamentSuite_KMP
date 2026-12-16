@@ -14,6 +14,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
 import com.etologic.mahjongtournamentsuite.domain.model.of
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
@@ -53,6 +54,15 @@ data class RoundTimerState(
     val closePrevious: PreviousRoundOpen? = null,
     /** The server refused a Play because the round before is still in play. The screen says so. */
     val refusal: AppError? = null,
+    /**
+     * The tables of the round before the selected one, as last read. They say before the gong shows whether the round
+     * can start ([startBlock]): the gong is for the room, so a restriction comes first (Ernesto, 15-dic-2026).
+     */
+    val previousTables: PreviousRoundTables? = null,
+    /** "Close them" of a [StartBlock.OpenTables] is on its way to the server. */
+    val closingPreviousTables: Boolean = false,
+    /** Why the last "Close them" failed, or null. */
+    val closePreviousTablesFailure: AppError? = null,
     val loadFailed: Boolean = false,
     /** A Timer opened without a tournament. Its clock lives only on this device and touches no data. */
     val independent: Boolean = false,
@@ -78,6 +88,27 @@ data class RoundTimerState(
     /** The manual control of the selected round. Automatic when an admin did not change it. */
     val control: RoundControl get() = controls.of(roundId)
     val isStarted: Boolean get() = clock != null
+
+    /**
+     * True once the Timer knows whether the selected round can start: the tables of the round before are read. Until
+     * then the gong waits, so it never shows and then goes away. A round that started, round 1 and a Timer without a
+     * tournament need nothing.
+     */
+    val startChecked: Boolean get() = independent || isStarted || roundId <= 1 || previousTables?.roundId == roundId - 1
+
+    /**
+     * What keeps the selected round from starting, as the server would refuse its Play: the round before still in
+     * play with open tables, or over (or never started) with open tables. Null when it can start, or before it is known.
+     */
+    fun startBlock(deviceNowMs: Long): StartBlock? {
+        if (independent || isStarted || roundId <= 1 || tournamentCompleted) return null
+        val previous = previousTables?.takeIf { it.roundId == roundId - 1 } ?: return null
+        val open = previous.tables.filter { !it.isCompleted }.map { it.tableId }.sorted()
+        if (open.isEmpty()) return null
+        val clock = clocks.firstOrNull { it.roundId == previous.roundId }
+        val over = clock == null || clock.elapsedMs(serverNow(deviceNowMs)) >= clock.durationMs(durationMinutes) + extraMs
+        return if (!over) StartBlock.InPlay(previous.roundId) else StartBlock.OpenTables(previous.roundId, open, started = clock != null)
+    }
     val isRunning: Boolean get() = clock?.isPaused == false
     val isOffline: Boolean get() = pending != null
 
@@ -192,6 +223,40 @@ class RoundTimerController(
             // Without network the Timer works with the clocks that it has.
             mutableState.update { if (it.tournament != null) it.copy(clocksLoaded = true) else it }
         }
+        refreshPreviousTables()
+    }
+
+    /**
+     * Reads the tables of the round before the selected one, so the Timer knows whether the round can start before it
+     * shows the gong. The screens call it on a change of round too. A failed read lets the gong show: the server still
+     * refuses a Play that cannot go, with its dialog.
+     */
+    suspend fun refreshPreviousTables(refreshMode: RefreshMode = RefreshMode.IF_CHANGED) {
+        val tournamentId = tournamentId ?: return
+        val state = mutableState.value
+        val round = state.roundId
+        if (round <= 1 || state.isStarted) return
+        val tables = when (val result = repository.listTournamentTables(tournamentId, round - 1, refreshMode)) {
+            is AppResult.Success -> result.value
+            is AppResult.Failure -> if (state.previousTables?.roundId == round - 1) return else emptyList()
+        }
+        mutableState.update { if (it.roundId == round) it.copy(previousTables = PreviousRoundTables(round - 1, tables)) else it }
+    }
+
+    /**
+     * "Close them": completes the open tables of the round before, so the selected round can start and its gong shows.
+     * A second press while busy does nothing. The error stays on screen until the next press.
+     */
+    suspend fun closePreviousTables() {
+        val tournamentId = tournamentId ?: return
+        val state = mutableState.value
+        if (state.closingPreviousTables) return
+        val block = state.startBlock(deviceNowMs()) as? StartBlock.OpenTables ?: return
+        mutableState.update { it.copy(closingPreviousTables = true, closePreviousTablesFailure = null) }
+        val keys = block.tables.map { TableKey(block.roundId, it) }
+        val result = repository.completeTables(tournamentId, keys).trackAction(telemetry, TelemetryAction.TABLES_COMPLETED)
+        if (result is AppResult.Success) refreshPreviousTables(RefreshMode.FORCE)
+        mutableState.update { it.copy(closingPreviousTables = false, closePreviousTablesFailure = (result as? AppResult.Failure)?.error) }
     }
 
     /**
@@ -219,7 +284,7 @@ class RoundTimerController(
             // round over at once, and round 4 must not become round 1.
             val loaded = state.independent || state.tournament != null
             val round = if (loaded) roundId.coerceIn(1, state.numRounds.coerceAtLeast(1)) else roundId.coerceAtLeast(1)
-            state.copy(roundId = round, confirmReset = false)
+            state.copy(roundId = round, confirmReset = false, closePreviousTablesFailure = null)
         }
     }
 
@@ -236,10 +301,14 @@ class RoundTimerController(
 
     suspend fun setRemainingMinutes(minutes: Long) = perform(RoundClockAction.SetRemaining(remainingSeconds = minutes.coerceAtLeast(0) * 60))
 
-    /** Reset. A round with saved hands asks first; [force] confirms it. */
+    /**
+     * Reset. A round with saved hands asks first; [force] confirms it. The confirmation stays open, its button busy,
+     * until the server answers (Ernesto, 15-dic-2026: no seconds without feedback).
+     */
     suspend fun reset(force: Boolean = false) {
-        mutableState.update { it.copy(confirmReset = false) }
+        if (!force) mutableState.update { it.copy(confirmReset = false) }
         perform(RoundClockAction.Reset(force = force))
+        if (force) mutableState.update { it.copy(confirmReset = false) }
     }
 
     /** Stop: the round ends now, before its time is over. The screen asks for a confirmation first. */
@@ -283,14 +352,20 @@ class RoundTimerController(
 
     fun dismissResetConfirmation() = mutableState.update { it.copy(confirmReset = false) }
 
-    /** "Close them and start": the server completes the open tables of the round before, then starts the round. */
+    /**
+     * "Close them and start": the server completes the open tables of the round before, then starts the round. It
+     * takes seconds, so the dialog stays open with its button busy until the answer (Ernesto, 15-dic-2026): it closes
+     * once the round started, and shows the error when the request fails. A second press while busy does nothing.
+     */
     suspend fun startClosingPrevious() {
         val ask = mutableState.value.closePrevious ?: return
-        mutableState.update { it.copy(closePrevious = null) }
+        if (ask.closing) return
+        mutableState.update { it.copy(closePrevious = ask.copy(closing = true, failure = null)) }
         perform(RoundClockAction.Start(agoSeconds = ask.agoSeconds, closePrevious = true))
     }
 
-    fun dismissClosePrevious() = mutableState.update { it.copy(closePrevious = null) }
+    /** Cancel of "Close them and start". Ignored while the request is on its way. */
+    fun dismissClosePrevious() = mutableState.update { if (it.closePrevious?.closing == true) it else it.copy(closePrevious = null) }
 
     fun dismissRefusal() = mutableState.update { it.copy(refusal = null) }
 
@@ -333,10 +408,16 @@ class RoundTimerController(
             is RoundClockAction.Reset, RoundClockAction.Stop -> action
         }
         val sentAt = deviceNowMs()
+        // "Close them and start" waits in its dialog: it is never left to send again in the background.
+        val closingPrevious = action is RoundClockAction.Start && action.closePrevious
         when (val result = repository.updateRoundClock(tournamentId, pending.roundId, action)) {
             is AppResult.Success -> {
-                mutableState.update { it.copy(pending = null) }
+                mutableState.update { it.copy(pending = null, closePrevious = if (closingPrevious) null else it.closePrevious) }
                 apply(result.value, sentAt)
+            }
+            // The answers about the round before keep their own dialogs: the new list of open tables, or "still in play".
+            is AppResult.Failure if closingPrevious && !result.error.isAboutPreviousRound() -> mutableState.update {
+                it.copy(pending = null, closePrevious = it.closePrevious?.copy(closing = false, failure = result.error))
             }
             is AppResult.Failure -> when (val error = result.error) {
                 is AppError.Conflict -> mutableState.update {
@@ -392,6 +473,9 @@ class RoundTimerController(
     }
 }
 
+/** The server refused a Play because of the round before: its open tables, or a round still in play. */
+private fun AppError.isAboutPreviousRound(): Boolean = this is AppError.Conflict && (code == ConflictCode.PREVIOUS_ROUND_OPEN_TABLES || code == ConflictCode.PREVIOUS_ROUND_IN_PLAY)
+
 /** The highest round whose clock runs or is paused before the end of its time, or null. */
 internal fun List<RoundClock>.runningRound(durationMinutes: Int, nowMs: Long): Int? = filter { it.remainingMs(durationMinutes, nowMs) > 0 }
     .maxOfOrNull { it.roundId }
@@ -421,4 +505,28 @@ internal fun List<RoundClock>.applyLocally(
 }
 
 /** The round before a Play that still has open tables ([tables], "3, 5"). [started] is false for a round never started. */
-data class PreviousRoundOpen(val roundId: Int, val tables: String, val started: Boolean, val agoSeconds: Long)
+data class PreviousRoundOpen(
+    val roundId: Int,
+    val tables: String,
+    val started: Boolean,
+    val agoSeconds: Long,
+    /** "Close them and start" was pressed and the server did not answer yet. */
+    val closing: Boolean = false,
+    /** Why the last "Close them and start" failed, shown in the dialog, or null. */
+    val failure: AppError? = null,
+)
+
+/** The tables of [roundId], read to know whether the round after it can start. */
+data class PreviousRoundTables(val roundId: Int, val tables: List<TournamentTable>)
+
+/** What keeps a round from starting. The gong does not show while there is one (Ernesto, 15-dic-2026). */
+sealed interface StartBlock {
+    /** The round before. */
+    val roundId: Int
+
+    /** The round before still runs (or is paused) and has open tables: Stop ends it. */
+    data class InPlay(override val roundId: Int) : StartBlock
+
+    /** The round before is over, or never started ([started] false), and these tables of it are still open. */
+    data class OpenTables(override val roundId: Int, val tables: List<Int>, val started: Boolean) : StartBlock
+}

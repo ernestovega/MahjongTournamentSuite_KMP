@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -460,7 +461,11 @@ internal fun TimerContent(
     // A round that waits for its start shows the big gong over its time: striking it starts the round (Ernesto,
     // 2026-12-01). It waits for the clocks of the server, so it never shows for a round that already runs.
     val reduceMotion = rememberReduceMotion()
-    val waitingForGong = state.clocksLoaded && !isStarted && state.canControl
+    // The gong is for the room: a round that cannot start yet (open tables or a round in play before it) shows the
+    // restriction to the organizer first, and no gong at all until it is solved (Ernesto, 15-dic-2026).
+    val startBlock = state.startBlock(now)
+    LaunchedEffect(controller, roundNum) { controller.refreshPreviousTables() }
+    val waitingForGong = state.clocksLoaded && !isStarted && state.canControl && state.startChecked && startBlock == null
     val gong = rememberGongStageState(key = roundNum, waiting = waitingForGong)
     GongStageSync(
         gong = gong,
@@ -502,6 +507,9 @@ internal fun TimerContent(
         "${"8".repeat(digits)}:88:88"
     }
 
+    // A confirmation whose action waits for the server: it stays open with a spinner in its button (Ernesto, 15-dic-2026).
+    var confirming by remember { mutableStateOf(false) }
+
     // The dialogs are tools of the organizer: the colors of the admin app, not the color of the organizer.
     AdminDialogTheme {
         when (val open = dialog) {
@@ -532,7 +540,7 @@ internal fun TimerContent(
             TimerDialog.ConfirmStop -> TrackedDialog("ConfirmRoundStop") {
                 AlertDialog(
                     modifier = Modifier.appFocusGroup(),
-                    onDismissRequest = { dialog = null },
+                    onDismissRequest = { if (!confirming) dialog = null },
                     title = { MtsDialogTitle(stringResource(Res.string.timer_stop_confirm_title)) },
                     text = { MtsDialogText(stringResource(Res.string.timer_stop_confirm_message)) },
                     confirmButton = {
@@ -540,14 +548,20 @@ internal fun TimerContent(
                         MtsDialogButtons {
                             Button(
                                 onClick = {
-                                    dialog = null
-                                    scope.launch { controller.stop() }
+                                    if (!confirming) {
+                                        confirming = true
+                                        scope.launch {
+                                            controller.stop()
+                                            confirming = false
+                                            dialog = null
+                                        }
+                                    }
                                 },
                             ) {
-                                ButtonText(stringResource(Res.string.timer_stop_confirm))
+                                BusyButtonText(stringResource(Res.string.timer_stop_confirm), busy = confirming)
                             }
 
-                            FocusedTextButton(onClick = { dialog = null }) {
+                            FocusedTextButton(onClick = { dialog = null }, enabled = !confirming) {
                                 ButtonText(stringResource(Res.string.cancel))
                             }
                         }
@@ -563,17 +577,27 @@ internal fun TimerContent(
             TrackedDialog("ConfirmRoundReset") {
                 AlertDialog(
                     modifier = Modifier.appFocusGroup(),
-                    onDismissRequest = { controller.dismissResetConfirmation() },
+                    onDismissRequest = { if (!confirming) controller.dismissResetConfirmation() },
                     title = { MtsDialogTitle(stringResource(Res.string.timer_reset_confirm_title)) },
                     text = { MtsDialogText(stringResource(Res.string.timer_reset_confirm_message)) },
                     confirmButton = {
                         // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
                         MtsDialogButtons {
-                            Button(onClick = { scope.launch { controller.reset(force = true) } }) {
-                                ButtonText(stringResource(Res.string.timer_reset_confirm))
+                            Button(
+                                onClick = {
+                                    if (!confirming) {
+                                        confirming = true
+                                        scope.launch {
+                                            controller.reset(force = true)
+                                            confirming = false
+                                        }
+                                    }
+                                },
+                            ) {
+                                BusyButtonText(stringResource(Res.string.timer_reset_confirm), busy = confirming)
                             }
 
-                            FocusedTextButton(onClick = { controller.dismissResetConfirmation() }) {
+                            FocusedTextButton(onClick = { controller.dismissResetConfirmation() }, enabled = !confirming) {
                                 ButtonText(stringResource(Res.string.cancel))
                             }
                         }
@@ -750,7 +774,15 @@ internal fun TimerContent(
                             !isStarted && !state.independent && !separateControls -> stringResource(Res.string.timer_waiting_gong)
                             else -> null
                         }
-                        if (status != null) {
+                        if (startBlock != null && !separateControls) {
+                            StartBlockNotice(
+                                block = startBlock,
+                                closing = state.closingPreviousTables,
+                                failure = state.closePreviousTablesFailure,
+                                onClose = { scope.launch { controller.closePreviousTables() } },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else if (status != null) {
                             Text(
                                 text = status,
                                 style = MaterialTheme.typography.bodyMedium,

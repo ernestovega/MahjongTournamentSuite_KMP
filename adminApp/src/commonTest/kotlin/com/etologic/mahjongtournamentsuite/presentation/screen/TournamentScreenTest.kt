@@ -94,8 +94,27 @@ class TournamentScreenTest {
         assertEquals(CompletionStatus.Empty, roundCompletionStatus(listOf(statusTable("empty"), statusTable("empty"))))
     }
 
-    private fun statusTable(status: String) =
-        tournamentTable(roundId = 1, tableId = 1, isCompleted = false, hasProgress = false).copy(completionStatus = status)
+    @Test
+    fun aRoundWithEveryTableClosedButSomeWithoutResultsShowsThePadlock() {
+        val closedEmpty = statusTable("empty", closed = true)
+        assertEquals(CompletionStatus.ClosedIncomplete, roundCompletionStatus(listOf(closedEmpty, statusTable("completed", closed = true))))
+        assertEquals(CompletionStatus.ClosedIncomplete, roundCompletionStatus(listOf(closedEmpty, statusTable("incomplete", closed = true))))
+        // One table still open: the round is still in progress.
+        assertEquals(CompletionStatus.InProgress, roundCompletionStatus(listOf(closedEmpty, statusTable("incomplete"))))
+        // Complete results keep the green check, closed or not.
+        assertEquals(CompletionStatus.Completed, roundCompletionStatus(listOf(statusTable("completed", closed = true), statusTable("completed"))))
+    }
+
+    @Test
+    fun aClosedTableWithoutResultsShowsThePadlock() {
+        assertEquals(CompletionStatus.ClosedIncomplete, CompletionStatus.Empty.shownFor(closed = true))
+        assertEquals(CompletionStatus.ClosedIncomplete, CompletionStatus.InProgress.shownFor(closed = true))
+        assertEquals(CompletionStatus.Completed, CompletionStatus.Completed.shownFor(closed = true))
+        assertEquals(CompletionStatus.Manual, CompletionStatus.Manual.shownFor(closed = true))
+        assertEquals(CompletionStatus.Empty, CompletionStatus.Empty.shownFor(closed = false))
+    }
+
+    private fun statusTable(status: String, closed: Boolean = false) = tournamentTable(roundId = 1, tableId = 1, isCompleted = closed, hasProgress = false).copy(completionStatus = status)
 
     private fun tournamentTable(
         roundId: Int,

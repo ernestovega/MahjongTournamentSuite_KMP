@@ -311,7 +311,7 @@ fun PlayerStatisticsHeader(profile: PlayerProfile, modifier: Modifier = Modifier
     val photo: @Composable () -> Unit = { PlayerPhoto(profile.photoUrl, profile.name) }
     val texts: @Composable (Alignment.Horizontal) -> Unit = { alignment ->
         Column(horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(profile.name, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
+            Text(profile.name, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle())
             Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg), verticalAlignment = Alignment.CenterVertically) {
                 if (profile.country.isNotBlank() || profile.emaId.isNotBlank()) { // No country: the globe of a guest.
                     CountryFlag(profile.country, width = 24.dp)
