@@ -275,6 +275,30 @@ fun ComposeUiTest.openOwnPage() {
     onNode(hasTestTag("me-player")).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
 }
 
+/**
+ * Opens the table with [text] (such as "Table 6") from the card "Tables" of a player page. The card shows one round at a
+ * time behind its round tabs (2026-12-15), so each round is tried until the table shows. The floating buttons can sit
+ * over the card: the table gets its click action, not a touch.
+ */
+fun ComposeUiTest.openTableOfTablesCard(text: String) {
+    val card = androidx.compose.ui.test.hasTestTag("tables-card")
+    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+    onNode(card).performScrollTo()
+    val table = hasText(text, substring = true) and hasClickAction() and hasAnyAncestor(card)
+    val roundTab = SemanticsMatcher("round tab") {
+        it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("round_tab_") == true
+    } and hasAnyAncestor(card)
+    if (onAllNodes(table).fetchSemanticsNodes().isEmpty()) {
+        val tabs = onAllNodes(roundTab).fetchSemanticsNodes().size
+        for (index in 0 until tabs) {
+            onAllNodes(roundTab)[index].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            waitForIdle()
+            if (onAllNodes(table).fetchSemanticsNodes().isNotEmpty()) break
+        }
+    }
+    onAllNodes(table)[0].performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+}
+
 fun ComposeUiTest.clickButton(text: String) {
     if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true) && !text.equals(TABLE_REMINDER_LATER, ignoreCase = true)) closeTableReminder()
     val label = hasLabel(text)

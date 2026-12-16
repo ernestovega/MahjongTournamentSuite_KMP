@@ -168,7 +168,11 @@ class PlayerCountUiTest {
 
     /** The node of [tag], scrolled into view first when it is a line of the list. */
     private fun ComposeUiTest.see(tag: String): SemanticsNodeInteraction {
-        runCatching { onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag(tag)) }
+        // Only a node that is not there yet is looked for in the list: a node outside it (Continue, the steps of a
+        // dialog) made the search of the list scroll for ever (15-dic-2026).
+        if (onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()) {
+            runCatching { onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag(tag)) }
+        }
         return onNodeWithTag(tag)
     }
 

@@ -159,7 +159,7 @@ class RoundControlTest : AdminE2eTest() {
 
     /**
      * After a Stop the server closes the tables of round 4 with hands. Tables 8 (seats only), 9 and 10 (empty) stay
-     * open: the Start of round 5 lists them, and "Close them and start" completes them and starts the round.
+     * open: round 5 lists them before its Start, and "Close them" completes them; then the round starts.
      */
     @Test
     fun afterAStopTheStartOfTheNextRoundClosesTheOpenTablesFirst() = e2e {
@@ -173,12 +173,13 @@ class RoundControlTest : AdminE2eTest() {
 
         c.goToRound(5)
         c.waitForText("Not started")
-        c.clickButton("Start")
-        c.waitForText("Start round 5?")
+        // The open tables of round 4 show before Start, with their Close them (2026-12-15); then the round starts.
         c.waitForText("Round 4 still has open tables: 8, 9, 10.", substring = true)
-        c.clickButton("Close them and start")
+        c.clickButton("Close them")
+        c.waitUntil(timeoutMillis = SERVER_WAIT_MS) { listOf(8, 9, 10).all { isCompleted(4, it) } }
+        c.waitForNoText("Round 4 still has open tables", substring = true)
+        c.clickButton("Start")
         c.waitUntil(timeoutMillis = SERVER_WAIT_MS) { hasClock(5) }
-        listOf(8, 9, 10).forEach { table -> check(isCompleted(4, table)) { "Table $table of round 4 is still open" } }
         c.waitForText("Stop the round")
     }
 

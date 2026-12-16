@@ -72,9 +72,8 @@ class PlayerLargeTextTest : PlayerE2eTest() {
         c.clickButton("Me")
         // The finished tables are on the own page of the player, from Me.
         c.openOwnPage()
-        c.scrollListTo("Table 6", substring = true)
-        // With big letters the card can sit under the floating "Go to my table": its click action, not a touch.
-        c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        // The card "Tables" shows one round at a time, behind its round tabs (2026-12-15).
+        c.openTableOfTablesCard("Table 6")
         c.waitForText("HANDS")
         c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(PODIUM_ROWS_TAG)).fetchSemanticsNodes().isNotEmpty() }
     }

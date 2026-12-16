@@ -1868,6 +1868,14 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             // looks again and taps again until its deadline.
             val tapped = runCatching {
                 when {
+                    // The round before still has open tables: the Timer shows no gong until they are closed, with its
+                    // Close them (Ernesto, 2026-12-15).
+                    c.isOnScreen("Round $round") && c.isOnScreen("Close them") -> {
+                        log("round $round: the Timer shows the open tables of round ${round - 1}, the organizer closes them")
+                        timerAction("Close them")
+                        c.waitForText("Start timer", timeoutMs = 60_000)
+                        check(openTables(tournamentId, round - 1) == 0) { "Round ${round - 1} still has open tables after Close them" }
+                    }
                     c.isOnScreen("Pause timer") -> {
                         timerAction("Pause timer")
                         c.waitForText("Start timer", timeoutMs = 10_000)
@@ -1887,7 +1895,8 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             log("the tap on Start timer was refused, attempt $attempt")
             Thread.sleep(1_000)
         }
-        // One round at a time: a round before with open tables asks first, and the organizer closes them and starts.
+        // One round at a time: should the server still find open tables in the round before, it asks first, and the
+        // organizer closes them and starts.
         c.waitForAnyText("Pause timer", "Close them and start", timeoutMs = 60_000)
         if (c.isOnScreen("Close them and start")) {
             log("round $round: the Play asks to close the open tables of round ${round - 1} first, the organizer closes them")

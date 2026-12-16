@@ -32,6 +32,8 @@ class PlayerResultsTest : PlayerE2eTest() {
     @Test
     fun myResultsShowEveryRoundAndTheCardToShare() = e2e {
         openMyResults()
+        // The table of every round opens from the floating "Share my results", in a preview with its Share (2026-12-15).
+        c.clickButton("Share my results")
         listOf("Round", "Table", "Seat", "Points", "Score", "Total points", "Total score", "Rank").forEach { c.waitForText(it) }
         c.waitForText("ELENA MARTIN")
         c.waitForText("EMA 10000029")
@@ -80,9 +82,8 @@ class PlayerResultsTest : PlayerE2eTest() {
         open()
         // The tables of the player are at the end of the own page.
         c.openOwnPage()
-        c.scrollListTo("Table 6", substring = true)
-        // The floating "Go to my table" can sit over the card: its click action, not a touch.
-        c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        // The card "Tables" shows one round at a time, behind its round tabs (2026-12-15).
+        c.openTableOfTablesCard("Table 6")
         c.waitForText("HANDS")
         // "Self-draw"
         c.waitForText("Self-draw", substring = true)

@@ -50,13 +50,14 @@ internal fun PlayerChoiceButton(
     onClick: () -> Unit,
 ) {
     EdgeTagged(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         // The number with the flag on the left and the wind on the right (Ernesto, 2026-12-09); the tags keep their own
         // color when the card is chosen, only the card turns green (Ernesto, 2026-12-06).
         startTags = { NumberAndFlagEdgeTag(slot, country) },
         endTags = wind?.let { { WindEdgeTag(it) } },
     ) { topInset ->
-        ChoiceSurface(selected, Modifier, onClick, topInset = topInset) { ink ->
+        // The modifier (and so the test tag) goes on the card that is pressed, not on the frame with the tags.
+        ChoiceSurface(selected, modifier, onClick, topInset = topInset) { ink ->
             NameText(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.inTextFont(), color = ink)
         }
     }
