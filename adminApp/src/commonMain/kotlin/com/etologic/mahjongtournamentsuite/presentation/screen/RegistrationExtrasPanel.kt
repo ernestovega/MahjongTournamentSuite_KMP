@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -225,78 +226,103 @@ private fun ExtraRow(
     onRemove: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm).testTag("registration-extra-${field.id}"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-    ) {
-        Box(
-            Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(iconOf(field.type), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp.withTextScale()))
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(field.title, style = MaterialTheme.typography.bodyLarge.emphasized())
-            Text(extraSummary(field, fields, currency), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout.current) {
-                Text(counts, style = MaterialTheme.typography.bodySmall.emphasized(), modifier = Modifier.testTag("registration-extra-counts-${field.id}"))
+    // The height of the row is the one of its texts and icon, plus the same room above and below: the menu button keeps
+    // an empty touch area around its dots, which centred the short rows lower than the tall ones and left more room on
+    // one side of the lines (Ernesto, 14-dic-2026: separators always symmetric). The button stays in the middle.
+    val gap = MtsTheme.spacing.md
+    val padding = MtsTheme.spacing.sm
+    Layout(
+        modifier = Modifier.fillMaxWidth().testTag("registration-extra-${field.id}"),
+        content = {
+            Box(
+                Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(iconOf(field.type), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp.withTextScale()))
             }
-        }
-        if (!com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout.current) {
-            Text(
-                counts,
-                style = MaterialTheme.typography.bodyMedium.emphasized(),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(220.dp).testTag("registration-extra-counts-${field.id}"),
-            )
-        }
-        if (canConfigure) {
-            Box {
-                FocusedIconButton(onClick = { menu = true }, enabled = !busy, modifier = Modifier.testTag("registration-extra-menu-${field.id}")) {
-                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.regx_more_actions, field.title))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(field.title, style = MaterialTheme.typography.bodyLarge.emphasized())
+                Text(extraSummary(field, fields, currency), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout.current) {
+                    Text(counts, style = MaterialTheme.typography.bodySmall.emphasized(), modifier = Modifier.testTag("registration-extra-counts-${field.id}"))
                 }
-                MtsDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.regx_edit)) },
-                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                        onClick = {
-                            menu = false
-                            onEdit()
-                        },
-                    )
-                    if (!first) {
+            }
+            if (!com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout.current) {
+                Text(
+                    counts,
+                    style = MaterialTheme.typography.bodyMedium.emphasized(),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.width(220.dp).testTag("registration-extra-counts-${field.id}"),
+                )
+            }
+            if (canConfigure) {
+                Box {
+                    FocusedIconButton(onClick = { menu = true }, enabled = !busy, modifier = Modifier.testTag("registration-extra-menu-${field.id}")) {
+                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.regx_more_actions, field.title))
+                    }
+                    MtsDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.regx_move_up)) },
-                            leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                            text = { Text(stringResource(Res.string.regx_edit)) },
+                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                             onClick = {
                                 menu = false
-                                onMove(-1)
+                                onEdit()
                             },
                         )
-                    }
-                    if (!last) {
+                        if (!first) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.regx_move_up)) },
+                                leadingIcon = { Icon(Icons.Default.ArrowUpward, contentDescription = null) },
+                                onClick = {
+                                    menu = false
+                                    onMove(-1)
+                                },
+                            )
+                        }
+                        if (!last) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.regx_move_down)) },
+                                leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                                onClick = {
+                                    menu = false
+                                    onMove(1)
+                                },
+                            )
+                        }
+                        MtsDivider()
                         DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.regx_move_down)) },
-                            leadingIcon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                            text = { Text(stringResource(Res.string.regx_remove), color = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 menu = false
-                                onMove(1)
+                                onRemove()
                             },
+                            modifier = Modifier.testTag("registration-extra-remove-${field.id}"),
                         )
                     }
-                    MtsDivider()
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.regx_remove), color = MaterialTheme.colorScheme.error) },
-                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                        onClick = {
-                            menu = false
-                            onRemove()
-                        },
-                        modifier = Modifier.testTag("registration-extra-remove-${field.id}"),
-                    )
                 }
+            }
+        },
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val spacing = gap.roundToPx()
+        val icon = measurables[0].measure(loose)
+        val others = measurables.drop(2).map { it.measure(loose) }
+        val textWidth = (constraints.maxWidth - icon.width - others.sumOf { it.width } - spacing * (others.size + 1)).coerceAtLeast(0)
+        val texts = measurables[1].measure(loose.copy(minWidth = textWidth, maxWidth = textWidth))
+        val pad = padding.roundToPx()
+        val content = maxOf(icon.height, texts.height, others.filterIndexed { index, _ -> index < others.size - (if (canConfigure) 1 else 0) }.maxOfOrNull { it.height } ?: 0)
+        val height = maxOf(content + 2 * pad, others.lastOrNull()?.takeIf { canConfigure }?.height ?: 0)
+        layout(constraints.maxWidth, height) {
+            var x = 0
+            icon.place(x, (height - icon.height) / 2)
+            x += icon.width + spacing
+            texts.place(x, (height - texts.height) / 2)
+            x += texts.width + spacing
+            others.forEach { placeable ->
+                placeable.place(x, (height - placeable.height) / 2)
+                x += placeable.width + spacing
             }
         }
     }

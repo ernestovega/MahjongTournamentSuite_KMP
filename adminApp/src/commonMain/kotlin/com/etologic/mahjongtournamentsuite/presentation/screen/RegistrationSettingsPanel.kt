@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -328,13 +329,41 @@ private fun SettingRow(label: String, actions: @Composable () -> Unit, value: @C
             Column(Modifier.fillMaxWidth().padding(bottom = MtsTheme.spacing.sm)) { value() }
         }
     } else {
-        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            title(Modifier.width(200.dp))
-            Column(Modifier.weight(1f)) { value() }
-            Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+        // The height of the row is the one of its texts, plus the same room above and below: the buttons keep an empty
+        // touch area around their word, which centred the short rows lower than the tall ones and left more room on
+        // one side of the lines (Ernesto, 14-dic-2026: separators always symmetric). The buttons stay in the middle,
+        // their touch area reaching into that room.
+        val padding = MtsTheme.spacing.md
+        Layout(
+            content = {
+                title(Modifier.width(SettingTitleWidth))
+                Column { value() }
+                Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { measurables, constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val titlePlaceable = measurables[0].measure(loose)
+            val actionsPlaceable = measurables[2].measure(loose)
+            val valueWidth = (constraints.maxWidth - titlePlaceable.width - actionsPlaceable.width).coerceAtLeast(0)
+            val valuePlaceable = measurables[1].measure(loose.copy(minWidth = valueWidth, maxWidth = valueWidth))
+            val content = maxOf(titlePlaceable.height, valuePlaceable.height, SettingMinTextHeight.roundToPx())
+            val pad = padding.roundToPx()
+            val height = content + 2 * pad
+            layout(constraints.maxWidth, height) {
+                titlePlaceable.place(0, pad + (content - titlePlaceable.height) / 2)
+                valuePlaceable.place(titlePlaceable.width, pad + (content - valuePlaceable.height) / 2)
+                actionsPlaceable.place(constraints.maxWidth - actionsPlaceable.width, (height - actionsPlaceable.height) / 2)
+            }
         }
     }
 }
+
+/** The column of the titles of the settings on a wide screen. */
+private val SettingTitleWidth = 200.dp
+
+/** A row of the settings is never lower than one line of text, so a button alone in it keeps its room. */
+private val SettingMinTextHeight = 24.dp
 
 @Composable
 private fun SettingDetail(text: String, modifier: Modifier = Modifier) {
