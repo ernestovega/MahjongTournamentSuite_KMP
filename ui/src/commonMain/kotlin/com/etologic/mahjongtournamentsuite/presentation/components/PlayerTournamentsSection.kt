@@ -157,6 +157,8 @@ fun PlayerTournamentsSection(
                     if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.Black.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant,
                 ),
                 summary = { TournamentSummary(tournament, standing) },
+                // A bit smaller than the title of a card: the title of the section above has that size (Ernesto, 2026-12-16).
+                titleStyle = MaterialTheme.typography.headlineSmall.holdingTitle(),
             ) {
                 val hasHands = stats.tablesWithHands > 0
                 // The rounds of the tournament: Totals or one round. The row reaches the sides of the card.
