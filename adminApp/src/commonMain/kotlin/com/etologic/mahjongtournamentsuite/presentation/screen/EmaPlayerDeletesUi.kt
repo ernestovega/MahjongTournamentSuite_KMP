@@ -3,8 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
@@ -32,8 +29,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.DotSeparatedBlocks
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ListSelectionHeader
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
@@ -75,41 +72,37 @@ internal fun PlayerSelectionBar(
     onClear: () -> Unit,
     onDelete: () -> Unit,
     compact: Boolean = false,
-    /** How many players the list shows, before the selected ones and a "·" (Ernesto, 2026-12-02). */
+    /** How many players the list shows, on a line over the selected ones (Ernesto, 2026-12-02 and 16-dic). */
     summary: String? = null,
-    /** True puts the delete button at the end of the line, as in Users. */
-    actionsAtEnd: Boolean = false,
 ) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        // The buttons already have room around their text, so the rows of a phone go one after the other.
-        verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    ListSelectionHeader(
+        summary = summary,
+        selection = {
+            // The box in the header of the list selects every player that it shows. A phone has no header: the box goes here.
+            if (compact) {
+                SelectShownCheckbox(
+                    shownCount = shownCount,
+                    selectedCount = selectedCount,
+                    enabled = !busy,
+                    onSelectAllShown = onSelectAllShown,
+                    onClear = onClear,
+                    label = stringResource(Res.string.selected_count, selectedCount),
+                )
+            } else {
+                Text(stringResource(Res.string.selected_count, selectedCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
     ) {
-        // Each block of the count stays whole and keeps its dot: the line folds between blocks (Ernesto, 16-dic-2026).
-        summary?.let { DotSeparatedBlocks(it, color = MaterialTheme.colorScheme.onSurfaceVariant, trailingDot = true) }
-        // The box in the header of the list selects every player that it shows. A phone has no header: the box goes here.
-        if (compact) {
-            SelectShownCheckbox(
-                shownCount = shownCount,
-                selectedCount = selectedCount,
+        // Only with players selected (Ernesto, 16-dic-2026).
+        if (selectedCount > 0) {
+            TextButton(
                 enabled = !busy,
-                onSelectAllShown = onSelectAllShown,
-                onClear = onClear,
-                label = stringResource(Res.string.selected_count, selectedCount),
-            )
-        } else {
-            Text(stringResource(Res.string.selected_count, selectedCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (actionsAtEnd) Spacer(Modifier.weight(1f))
-        TextButton(
-            enabled = selectedCount > 0 && !busy,
-            onClick = onDelete,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        ) {
-            Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-            ButtonText(stringResource(Res.string.delete_players_count, selectedCount), Modifier.padding(start = 8.dp))
+                onClick = onDelete,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+                Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(18.dp.withTextScale()))
+                ButtonText(stringResource(Res.string.delete_players_count, selectedCount), Modifier.padding(start = 8.dp))
+            }
         }
     }
 }

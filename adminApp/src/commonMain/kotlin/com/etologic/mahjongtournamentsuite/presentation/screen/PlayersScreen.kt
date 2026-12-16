@@ -111,6 +111,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollT
 import com.etologic.mahjongtournamentsuite.presentation.components.IdCardsExportDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
+import com.etologic.mahjongtournamentsuite.presentation.components.ListSelectionHeader
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
@@ -1037,29 +1038,23 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                             )
                                         }
                                         if (orderedPlayers.isNotEmpty() || (grouping == PlayersGrouping.TABLE && tablesRound != null)) {
-                                            FlowRow(
-                                                Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                itemVerticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                if (orderedPlayers.isNotEmpty()) {
-                                                    // The box selects every player that the list shows; the count says how many it shows,
-                                                    // and after a "·" how many are selected (Ernesto, 2026-12-02).
-                                                    // The dot goes with the count, so a folded line never starts with it (16-dic-2026).
-                                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            // How many players the list shows on a line, and under it the box that selects them,
+                                            // how many are selected and the actions on them (Ernesto, 2026-12-02 and 16-dic).
+                                            ListSelectionHeader(
+                                                summary = stringResource(Res.string.players_count_shown, orderedPlayers.size).takeIf { orderedPlayers.isNotEmpty() },
+                                                selection = {
+                                                    if (orderedPlayers.isNotEmpty()) {
                                                         SelectShownCheckbox(
                                                             shownCount = orderedPlayers.size,
                                                             selectedCount = orderedPlayers.count { it.id in selectedIds },
                                                             enabled = actionsEnabled,
                                                             onSelectAllShown = { selectedIds = selectedIds + orderedPlayers.map { it.id } },
                                                             onClear = { selectedIds = selectedIds - orderedPlayers.map { it.id }.toSet() },
-                                                            label = stringResource(Res.string.players_count_shown, orderedPlayers.size),
+                                                            label = stringResource(Res.string.selected_count, selectedIds.size),
                                                         )
-                                                        Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                     }
-                                                    Text(stringResource(Res.string.selected_count, selectedIds.size), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                }
-                                                Spacer(Modifier.weight(1f))
+                                                },
+                                            ) {
                                                 if (tablesOnSecondLine) {
                                                     TextButton(
                                                         onClick = { tablesFolded = !tablesFolded },

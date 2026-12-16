@@ -1,6 +1,14 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +63,33 @@ internal fun SelectShownCheckbox(
         TriStateCheckbox(state = state, onClick = null, enabled = enabled && shownCount > 0, modifier = Modifier.padding(12.dp))
         if (label != null) {
             Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp))
+        }
+    }
+}
+
+/**
+ * The head of a list with checkboxes: [summary] ("20 players · 12 countries") on its own line, then a line with the
+ * selection ([selection]: the box and "N selected") and, at its right end, the actions on the selected rows, which
+ * fold under it when they do not fit (Ernesto, 16-dic-2026). The line keeps the height of a button, so it does not
+ * jump when an action shows up.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ListSelectionHeader(
+    summary: String?,
+    selection: @Composable () -> Unit,
+    actions: @Composable FlowRowScope.() -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        summary?.let { MtsDotSeparatedText(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        FlowRow(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            selection()
+            Spacer(Modifier.weight(1f))
+            actions()
         }
     }
 }

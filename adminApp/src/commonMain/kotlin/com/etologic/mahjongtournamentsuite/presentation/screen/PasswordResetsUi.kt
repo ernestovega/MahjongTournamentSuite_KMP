@@ -3,8 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
@@ -28,7 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetResult
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.DotSeparatedBlocks
+import com.etologic.mahjongtournamentsuite.presentation.components.ListSelectionHeader
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
@@ -77,34 +74,30 @@ internal fun PasswordResetBar(
     showDelete: Boolean = true,
     /** True on a phone, where the list has no header for the box that selects every account. */
     showSelectAll: Boolean = false,
-    /** How many accounts the list shows, before the selected ones and a "·" (Ernesto, 2026-12-02). */
+    /** How many accounts the list shows, on a line over the selected ones (Ernesto, 2026-12-02 and 16-dic). */
     summary: String? = null,
 ) {
-    // The items wrap on a narrow screen. On a wide one the send button stays at the end of the line.
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    ListSelectionHeader(
+        summary = summary,
+        selection = {
+            // The box in the header of the list selects every account that it shows. A phone has no header: the box goes here.
+            if (showSelectAll) {
+                SelectShownCheckbox(
+                    shownCount = shownCount,
+                    selectedCount = selectedCount,
+                    enabled = !busy,
+                    onSelectAllShown = onSelectAllShown,
+                    onClear = onClear,
+                    label = stringResource(Res.string.selected_count, selectedCount),
+                )
+            } else {
+                Text(stringResource(Res.string.selected_count, selectedCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
     ) {
-        // Each block of the count stays whole and keeps its dot: the line folds between blocks (Ernesto, 16-dic-2026).
-        summary?.let { DotSeparatedBlocks(it, color = MaterialTheme.colorScheme.onSurfaceVariant, trailingDot = true) }
-        // The box in the header of the list selects every account that it shows. A phone has no header: the box goes here.
-        if (showSelectAll) {
-            SelectShownCheckbox(
-                shownCount = shownCount,
-                selectedCount = selectedCount,
-                enabled = !busy,
-                onSelectAllShown = onSelectAllShown,
-                onClear = onClear,
-                label = stringResource(Res.string.selected_count, selectedCount),
-            )
-        } else {
-            Text(stringResource(Res.string.selected_count, selectedCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (showSend) Spacer(Modifier.weight(1f))
-        // On a phone the delete stays here, and the send button floats at the bottom of the screen.
-        if (showDelete) {
+        // On a phone the delete stays here, and the send button floats at the bottom of the screen. The delete shows only
+        // with accounts selected (Ernesto, 16-dic-2026).
+        if (showDelete && selectedCount > 0) {
             TextButton(
                 enabled = deleteCount > 0 && !busy,
                 onClick = onDelete,

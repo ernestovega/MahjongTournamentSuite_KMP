@@ -1029,7 +1029,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                 onDelete = { openDeleteConfirmation() },
                                 compact = true,
                                 summary = summary,
-                                actionsAtEnd = !compact,
                             )
                         }
                     }
