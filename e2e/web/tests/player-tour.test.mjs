@@ -87,8 +87,8 @@ describe("Player web: every screen", () => {
     await tapButton(page, "More");
     await tapButton(page, "Get the app");
     await seeText(page, "MTS apps");
-    // The names of the apps and their stores, whatever buttons they sit on (one Mac button opens its two chips, 15-dic).
-    for (const app of ["Android", "Google Play", "iOS", "App Store", "Windows", "Mac"]) await seeText(page, app);
+    // The names of the apps, whatever buttons they sit on (one Mac button opens Apple Silicon and Intel, 15-dic).
+    for (const app of ["Android", "iOS", "Windows", "Linux", "Mac"]) await seeText(page, app);
     await tapButton(page, "Close");
 
     await freshTree(page, button(page, "More"));
