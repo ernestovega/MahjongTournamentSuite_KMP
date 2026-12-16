@@ -143,7 +143,15 @@ class PlayerScreensScreenshotTest {
         variants = dialogVariants,
         ready = { waitForText(playerText("my_table_go")) },
     ) {
-        MyTableReminderDialog("Madrid Open 2026", roundId = 3, tableId = 7, moment = RoundMoment.StartedAgo(12 * 60_000L), onOpen = {}, onDismiss = {})
+        MyTableReminderDialog(
+            "Madrid Open 2026",
+            roundId = 3,
+            tableId = 7,
+            moment = RoundMoment.StartedAgo(12 * 60_000L),
+            onOpen = {},
+            onDismiss = {},
+            startTime = "16:00",
+        )
     }
 
     @Test
