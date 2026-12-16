@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
@@ -178,18 +179,22 @@ fun DatePeriodFields(
                 Modifier.fillMaxWidth().testTag(DATE_PERIOD_MONTH_TAG),
             )
             is DatePeriod.Dates -> {
-                // One under the other: each has a calendar and a clear button, also with big letters on a phone.
+                // One under the other, each with its calendar. With big letters the clear button goes, so the whole
+                // date shows (numbers always complete); the kind of dates or Clear empty it then.
+                val showClear = LocalDensity.current.fontScale < LARGE_TEXT_SCALE
                 DateField(
                     stringResource(Res.string.date_period_from),
                     period.from.orEmpty(),
                     { from -> onChange(DatePeriod.Dates(from.ifEmpty { null }, period.to?.takeIf { from.isEmpty() || it >= from })) },
                     Modifier.fillMaxWidth().testTag(DATE_PERIOD_FROM_TAG),
+                    showClear = showClear,
                 )
                 DateField(
                     stringResource(Res.string.date_period_to),
                     period.to.orEmpty(),
                     { to -> onChange(DatePeriod.Dates(period.from?.takeIf { to.isEmpty() || it <= to }, to.ifEmpty { null })) },
                     Modifier.fillMaxWidth().testTag(DATE_PERIOD_TO_TAG),
+                    showClear = showClear,
                 )
             }
             null -> Unit
