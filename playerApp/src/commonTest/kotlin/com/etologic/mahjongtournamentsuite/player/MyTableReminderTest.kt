@@ -67,4 +67,17 @@ class MyTableReminderTest {
         // 12:40: round 1 is over, round 2 waits for the gong.
         assertEquals(2, t.reminderRound(at("12:40")))
     }
+
+    @Test
+    fun theDialogShowsThePlannedStartTimeOfTheRound() {
+        val t = tournament().copy(
+            numRounds = 3,
+            roundSchedules = listOf(TournamentRoundSchedule(1, "2026-10-10", "9:05"), TournamentRoundSchedule(2, "2026-10-10", " ")),
+        )
+
+        assertEquals("09:05", t.roundStartClock(1))
+        // No start time, or no schedule at all: no time on the dialog.
+        assertNull(t.roundStartClock(2))
+        assertNull(t.roundStartClock(3))
+    }
 }

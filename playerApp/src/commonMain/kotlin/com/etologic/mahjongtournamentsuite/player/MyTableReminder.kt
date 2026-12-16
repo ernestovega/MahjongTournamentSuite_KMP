@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TableRestaurant
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -28,11 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -58,7 +63,9 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedTime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
@@ -280,8 +287,10 @@ internal fun BoxScope.MyTableReminder(navController: NavHostController, sessionS
         // One "shown" for each round, the first time the reminder appears.
         LaunchedEffect(shown.key) { track(TelemetryReminderAction.SHOWN) }
         MyTableReminderDialog(
-            tournamentName = shown.tournament.shortName.ifBlank { shown.tournament.name },
+            // The full name: the short one ("TMC 2026") did not say enough on its own (Ernesto, 2026-12-16).
+            tournamentName = shown.tournament.name.ifBlank { shown.tournament.shortName },
             roundId = shown.roundId,
+            startTime = shown.tournament.roundStartClock(shown.roundId),
             tableId = shown.tableId,
             moment = moment,
             onOpen = {
@@ -343,6 +352,12 @@ private fun RoundMoment.telemetryKind(): String = when (this) {
     is RoundMoment.StartedAgo -> TelemetryReminderMoment.PLAYING
 }
 
+/** The planned start time of a round as "16:00", or null when the round has no start time. */
+internal fun Tournament.roundStartClock(roundId: Int): String? {
+    val time = roundSchedules.firstOrNull { it.roundId == roundId }?.startTime?.trim()
+    return time?.ifEmpty { null }?.let(::formatLocalizedTime)
+}
+
 /** When the round starts, or since when it plays, for example "Started 12 minutes ago". */
 @Composable
 internal fun myTableReminderTime(moment: RoundMoment): String = when (moment) {
@@ -370,6 +385,7 @@ internal fun MyTableReminderDialog(
     moment: RoundMoment,
     onOpen: () -> Unit,
     onDismiss: () -> Unit,
+    startTime: String? = null,
 ) {
     val openRequester = remember { FocusRequester() }
     val laterRequester = remember { FocusRequester() }
@@ -392,6 +408,9 @@ internal fun MyTableReminderDialog(
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
+                        // A long name takes two lines and ends with an ellipsis, never smaller letters.
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             },
@@ -401,6 +420,18 @@ internal fun MyTableReminderDialog(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
                 ) {
+                    if (startTime != null) {
+                        // The planned start, big and bold above the countdown, at least as big as it (Ernesto, 2026-12-16).
+                        val timeStyle = MaterialTheme.typography.headlineMedium.inTextFont().emphasized().holdingTitle()
+                        Row(
+                            Modifier.testTag(MY_TABLE_REMINDER_START_TAG),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                        ) {
+                            Icon(Icons.Default.Schedule, contentDescription = null, Modifier.size(with(LocalDensity.current) { timeStyle.fontSize.toDp() }))
+                            Text(startTime, style = timeStyle, textAlign = TextAlign.Center)
+                        }
+                    }
                     Text(
                         myTableReminderTime(moment),
                         // The time is what the player must see first, so it is the biggest text.
@@ -445,3 +476,4 @@ internal fun MyTableReminderDialog(
 }
 
 internal const val MY_TABLE_REMINDER_TAG = "myTableReminder"
+internal const val MY_TABLE_REMINDER_START_TAG = "myTableReminderStart"

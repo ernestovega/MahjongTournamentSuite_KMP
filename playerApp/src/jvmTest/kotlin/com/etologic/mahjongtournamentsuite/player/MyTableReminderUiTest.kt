@@ -118,7 +118,11 @@ class MyTableReminderUiTest {
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag(MY_TABLE_REMINDER_TAG).assertExists() }.isSuccess }
         onNodeWithText("Table 2 · Round 2").assertExists()
         onNodeWithText("Started 20 minutes ago").assertExists()
-        onNodeWithText("MO").assertExists()
+        // The full name of the tournament, not the short one.
+        onNodeWithText("Madrid Open").assertExists()
+        onNodeWithText("MO").assertDoesNotExist()
+        // The round has no planned time: no start time.
+        onNodeWithTag(MY_TABLE_REMINDER_START_TAG, useUnmergedTree = true).assertDoesNotExist()
         onNodeWithText("Go to my table").performClick()
 
         waitForIdle()
@@ -261,5 +265,26 @@ class MyTableReminderUiTest {
             }
         }
         onNodeWithText("3 minutes", substring = true).assertExists()
+    }
+
+    @Test
+    fun theDialogShowsTheStartTimeOfTheRoundAboveTheCountdown() = runComposeUiTest {
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                MyTableReminderDialog(
+                    "Madrid Open",
+                    roundId = 2,
+                    tableId = 3,
+                    moment = RoundMoment.AwaitingGong,
+                    onOpen = {},
+                    onDismiss = {},
+                    startTime = "16:00",
+                )
+            }
+        }
+        val time = onNodeWithText("16:00", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val countdown = onNodeWithText("Waiting for the starting gong", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        kotlin.test.assertTrue(time.bottom <= countdown.top, "The start time goes above the countdown")
+        onNodeWithTag(MY_TABLE_REMINDER_START_TAG, useUnmergedTree = true).assertExists()
     }
 }
