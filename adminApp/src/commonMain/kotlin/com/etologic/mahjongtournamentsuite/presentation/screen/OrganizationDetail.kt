@@ -39,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
@@ -181,13 +182,13 @@ private fun OrganizationHeader(organization: Organization, details: String) {
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 20.dp)
-            Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            MtsDotSeparatedText(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         val place = organization.place
         if (!place.isEmpty) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Place, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp.withTextScale()))
-                Text(
+                MtsDotSeparatedText(
                     listOf(place.name, place.address, place.city).filter { it.isNotBlank() }.distinct().joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -50,7 +50,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
@@ -72,6 +71,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaul
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
@@ -652,12 +652,10 @@ private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams
                 }
                 val ema = if (row.emaPending) stringResource(Res.string.preg_ema_pending) else stringResource(Res.string.preg_ema, row.emaId)
                 val details = listOfNotNull(ema, if (isTeams) teamName ?: stringResource(Res.string.preg_without_team) else null)
-                Text(
+                MtsDotSeparatedText(
                     details.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isMe) content else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             // The own line has the pencil of My registration.

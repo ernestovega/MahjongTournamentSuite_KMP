@@ -32,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.DotSeparatedBlocks
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
@@ -86,10 +87,8 @@ internal fun PlayerSelectionBar(
         verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        summary?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        // Each block of the count stays whole and keeps its dot: the line folds between blocks (Ernesto, 16-dic-2026).
+        summary?.let { DotSeparatedBlocks(it, color = MaterialTheme.colorScheme.onSurfaceVariant, trailingDot = true) }
         // The box in the header of the list selects every player that it shows. A phone has no header: the box goes here.
         if (compact) {
             SelectShownCheckbox(

@@ -1045,15 +1045,18 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                 if (orderedPlayers.isNotEmpty()) {
                                                     // The box selects every player that the list shows; the count says how many it shows,
                                                     // and after a "·" how many are selected (Ernesto, 2026-12-02).
-                                                    SelectShownCheckbox(
-                                                        shownCount = orderedPlayers.size,
-                                                        selectedCount = orderedPlayers.count { it.id in selectedIds },
-                                                        enabled = actionsEnabled,
-                                                        onSelectAllShown = { selectedIds = selectedIds + orderedPlayers.map { it.id } },
-                                                        onClear = { selectedIds = selectedIds - orderedPlayers.map { it.id }.toSet() },
-                                                        label = stringResource(Res.string.players_count_shown, orderedPlayers.size),
-                                                    )
-                                                    Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    // The dot goes with the count, so a folded line never starts with it (16-dic-2026).
+                                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                        SelectShownCheckbox(
+                                                            shownCount = orderedPlayers.size,
+                                                            selectedCount = orderedPlayers.count { it.id in selectedIds },
+                                                            enabled = actionsEnabled,
+                                                            onSelectAllShown = { selectedIds = selectedIds + orderedPlayers.map { it.id } },
+                                                            onClear = { selectedIds = selectedIds - orderedPlayers.map { it.id }.toSet() },
+                                                            label = stringResource(Res.string.players_count_shown, orderedPlayers.size),
+                                                        )
+                                                        Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    }
                                                     Text(stringResource(Res.string.selected_count, selectedIds.size), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
                                                 Spacer(Modifier.weight(1f))
