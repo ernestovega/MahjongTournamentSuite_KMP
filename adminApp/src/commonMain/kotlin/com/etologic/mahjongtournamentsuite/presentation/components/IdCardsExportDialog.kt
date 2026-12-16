@@ -72,7 +72,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.add_a_sheet
 import mahjongtournamentsuite.adminapp.generated.resources.add_person
 import mahjongtournamentsuite.adminapp.generated.resources.back_sheet
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.card_back
 import mahjongtournamentsuite.adminapp.generated.resources.card_back_help
 import mahjongtournamentsuite.adminapp.generated.resources.card_back_none
@@ -263,7 +262,7 @@ fun IdCardsExportDialog(
         AlertDialog(
             onDismissRequest = onDismiss,
             // The title is centered as in every dialog; restoring the settings is a button at the end (Ernesto, 2026-12-02).
-            title = { MtsDialogTitle(stringResource(Res.string.create_id_cards)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.create_id_cards), onClose = onDismiss) },
             text = {
                 Column(
                     modifier = Modifier.dialogVerticalScroll(),
@@ -418,7 +417,6 @@ fun IdCardsExportDialog(
                             Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
                             ButtonText(stringResource(Res.string.restore_settings), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
                         }
-                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

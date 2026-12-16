@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -24,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImportRow
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.test.Test
@@ -211,7 +213,7 @@ class RegistrationDialogsUiTest {
     @Test
     fun cancelClosesTheFormWithoutSaving() = runComposeUiTest {
         val host = showEdit(registration = registration())
-        button("Cancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(1, host.dismissed)
         assertNull(host.saved)
@@ -326,7 +328,7 @@ class RegistrationDialogsUiTest {
         button("Import 2").performClick()
         waitForIdle()
         onNodeWithText("Network request failed.").assertExists()
-        button("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         onNodeWithText("Network request failed.").assertDoesNotExist()
         onNodeWithText("2 rows will be imported.").assertExists()
@@ -338,7 +340,7 @@ class RegistrationDialogsUiTest {
         val host = showImport(preview = { AppResult.Failure(AppError.Network) })
         onNodeWithText("Network request failed.").assertExists()
         assertEquals(0, count("Import the Google Form"))
-        button("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(listOf<Int?>(null), host.done)
     }
@@ -354,10 +356,10 @@ class RegistrationDialogsUiTest {
     fun whileTheFileIsReadCancelIsOffAndAfterwardsItClosesTheImport() = runComposeUiTest {
         val gate = CompletableDeferred<AppResult<RegistrationImport>>()
         val host = showImport(preview = { gate.await() })
-        button("Cancel").assertIsNotEnabled()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().assertIsNotEnabled()
         gate.complete(AppResult.Success(twoRows))
         waitForIdle()
-        button("Cancel").assertIsEnabled().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().assertIsEnabled().performClick()
         waitForIdle()
         assertEquals(listOf<Int?>(null), host.done)
         assertEquals(0, host.applies)

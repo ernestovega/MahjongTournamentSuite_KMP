@@ -9,7 +9,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
@@ -28,6 +30,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.presentation.SignInRoute
 import com.etologic.mahjongtournamentsuite.presentation.SupportRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.presenter.AuthPresenter
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
@@ -161,9 +164,9 @@ class AdminSignInScreenUiTest {
         val auth = Auth(roles = setOf(GlobalUserRole.PLAYER))
         show(auth)
         signIn()
-        waitFor("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, auth.signOuts)
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
     }
 
     @Test
@@ -171,17 +174,17 @@ class AdminSignInScreenUiTest {
         val auth = Auth(profileFails = true)
         show(auth)
         signIn()
-        waitFor("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, auth.signOuts)
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
     }
 
     @Test
     fun aWrongPasswordSaysSo() = runComposeUiTest {
         show(Auth(signInFails = true))
         signIn()
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
     }
 
     @Test
@@ -190,15 +193,15 @@ class AdminSignInScreenUiTest {
         show(auth)
         click("Forgot password?")
         waitFor("Enter your email address first.")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         type("Email", "not-an-email")
         click("Forgot password?")
         waitFor("does not look right")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         type("Email", "a@x.es")
         click("Forgot password?")
         waitFor("Yes, send it")
-        click("Cancel")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         click("Forgot password?")
         waitFor("Yes, send it")
         click("Yes, send it")
@@ -214,7 +217,7 @@ class AdminSignInScreenUiTest {
         click("Forgot password?")
         waitFor("Yes, send it")
         click("Yes, send it")
-        waitFor("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(listOf("a@x.es"), auth.resets)
     }
 }

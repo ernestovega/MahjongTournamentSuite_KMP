@@ -41,7 +41,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.photo_crop_hint
 import mahjongtournamentsuite.ui.generated.resources.photo_crop_title
 import mahjongtournamentsuite.ui.generated.resources.photo_custom_info
@@ -262,12 +261,11 @@ internal fun PhotoPublicNoticeDialog(text: String, onAccept: () -> Unit, onDismi
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.photo_public_notice_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.photo_public_notice_title), onClose = onDismiss) },
             text = { MtsDialogText(text) },
             confirmButton = {
                 MtsDialogButtons {
                     FocusedButton(onClick = onAccept) { ButtonText(stringResource(Res.string.photo_public_notice_accept)) }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.action_cancel)) }
                 }
             },
         )

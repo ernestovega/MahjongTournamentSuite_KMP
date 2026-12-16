@@ -14,7 +14,9 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,6 +28,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,7 +71,7 @@ class PlayerAssignmentDialogsUiTest {
     }
 
     private fun ComposeUiTest.search() = onNode(hasSetTextAction())
-    private fun ComposeUiTest.cancel() = onNode(hasClickAction() and hasText("Cancel"))
+    private fun ComposeUiTest.cancel() = onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast()
     private fun ComposeUiTest.focused() = onNode(isFocused())
 
     private fun ComposeUiTest.press(key: Key, shift: Boolean = false) {
@@ -176,13 +179,13 @@ class PlayerAssignmentDialogsUiTest {
     }
 
     @Test
-    fun inTheClearDialogEveryArrowOrTabSwapsTheButtons() = runComposeUiTest {
+    fun inTheClearDialogEveryArrowOrTabGoesToTheCrossAndTabComesBack() = runComposeUiTest {
         showClear("ANA LOPEZ")
         confirm().isTheFocus()
         listOf(Key.Tab, Key.DirectionLeft, Key.DirectionRight, Key.DirectionUp, Key.DirectionDown).forEach { key ->
             press(key)
             cancel().isTheFocus()
-            press(key)
+            press(Key.Tab)
             confirm().isTheFocus()
         }
     }

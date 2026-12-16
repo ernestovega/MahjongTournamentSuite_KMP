@@ -55,7 +55,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.action_logout
 import mahjongtournamentsuite.ui.generated.resources.action_save
 import mahjongtournamentsuite.ui.generated.resources.consent_title
@@ -563,7 +562,7 @@ private fun DeleteOwnAccountDialog(
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!deleting) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.profile_delete_account_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.profile_delete_account_title), onClose = onDismiss, enabled = !deleting, focusRequester = cancelFocus) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MtsDialogText(stringResource(Res.string.profile_delete_account_message))
@@ -580,12 +579,6 @@ private fun DeleteOwnAccountDialog(
                         colors = MtsButtons.destructiveColors(),
                     ) { ButtonText(stringResource(Res.string.profile_delete_account_confirm)) }
 
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        enabled = !deleting,
-                        focusRequester = cancelFocus,
-                        buttonModifier = Modifier.focusLoop(deleteFocus, deleteFocus),
-                    ) { ButtonText(stringResource(Res.string.action_cancel)) }
                 }
             },
         )

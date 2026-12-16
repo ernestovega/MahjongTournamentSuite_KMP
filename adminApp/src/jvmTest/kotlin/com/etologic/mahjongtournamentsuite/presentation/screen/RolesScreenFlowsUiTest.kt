@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
@@ -29,6 +30,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
@@ -176,22 +178,22 @@ class RolesScreenFlowsUiTest {
         click("New role")
         onNode(hasSetTextAction() and hasText("Name")).performTextReplacement("Scorer")
         click("Save")
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         // The dialog stays open after the error.
-        click("Cancel")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         click("Referee")
         click("Delete role")
         click("Delete role", last = true)
-        waitFor("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(listOf("create:Scorer:EDITOR", "delete:r1"), server.calls)
     }
 
     @Test
     fun rolesThatDoNotLoadShowTheError() = runComposeUiTest {
         showRoles(RolesServer(loads = false))
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
     }
 
     @Test
@@ -212,8 +214,8 @@ class RolesScreenFlowsUiTest {
     fun anAccountWhoseRolesDoNotLoadClosesAfterTheError() = runComposeUiTest {
         var dismissed = 0
         frame { AccountPermissionsFlow(RolesServer.user, AdminStatus("me", GlobalUserRole.SUPER_ADMIN), presenter(RolesServer(loads = false)), onDismiss = { dismissed++ }, onSaved = {}) }
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(1, dismissed)
     }
 
@@ -225,11 +227,11 @@ class RolesScreenFlowsUiTest {
         click("ID cards")
         click("Save as a new role")
         click("Save", last = true)
-        waitFor("OK")
-        click("OK")
-        click("Cancel", last = true)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         click("Save")
-        waitFor("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(listOf("create:ed:EDITOR", "permissions:e1"), server.calls)
     }
 

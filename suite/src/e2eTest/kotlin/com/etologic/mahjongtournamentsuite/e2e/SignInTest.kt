@@ -45,7 +45,7 @@ class SignInTest : AdminE2eTest() {
         app.launch()
         c.signIn(E2eAccounts.ADMIN, password = "wrong-password")
         c.waitForText("The email or password is incorrect.")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForNoText("The email or password is incorrect.")
     }
 

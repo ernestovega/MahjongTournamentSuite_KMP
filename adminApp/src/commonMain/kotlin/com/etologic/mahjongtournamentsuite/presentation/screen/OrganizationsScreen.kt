@@ -81,6 +81,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaCountryDropdown
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitle
@@ -97,7 +98,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
@@ -139,7 +139,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.create
 import mahjongtournamentsuite.adminapp.generated.resources.delete
@@ -1035,14 +1034,13 @@ internal fun DeleteOrganizationDialog(organization: Organization, saving: Boolea
             onDismissRequest = { if (!saving) onDismiss() },
             modifier = Modifier.appFocusGroup(),
             // The name goes under the title, smaller: a long name in the title took four lines on a phone.
-            title = { MtsDialogTitle(stringResource(Res.string.organization_delete_title), subtitle = organization.name) },
+            title = { ClosableDialogTitle(stringResource(Res.string.organization_delete_title), subtitle = organization.name, onClose = onDismiss, enabled = !saving) },
             text = { MtsDialogText(stringResource(Res.string.organization_delete_text)) },
             confirmButton = {
                 MtsDialogButtons {
                     FocusedButton(onClick = onConfirm, enabled = !saving, colors = MtsButtons.destructiveColors()) {
                         ButtonText(stringResource(Res.string.delete))
                     }
-                    FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

@@ -53,13 +53,11 @@ import com.etologic.mahjongtournamentsuite.domain.model.physicalTableCount
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ExportFile
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberBackgroundExports
@@ -74,7 +72,6 @@ import io.github.alexzhirkevich.qrose.options.QrBrush
 import io.github.alexzhirkevich.qrose.options.solid
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.create_pdf
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_card_size
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_hint
@@ -169,11 +166,11 @@ internal fun TablesIdsDialogContent(
             onDismissRequest = onDismiss,
             // What the PDF has goes in the info icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
             title = {
-                if (tableCount > 0) {
-                    MtsDialogTitleWithInfo(stringResource(Res.string.table_qr_top_bar), stringResource(Res.string.table_qr_print_info, tableCount))
-                } else {
-                    MtsDialogTitle(stringResource(Res.string.table_qr_top_bar))
-                }
+                ClosableDialogTitle(
+                    stringResource(Res.string.table_qr_top_bar),
+                    onClose = onDismiss,
+                    info = if (tableCount > 0) stringResource(Res.string.table_qr_print_info, tableCount) else null,
+                )
             },
             text = {
                 Column(
@@ -228,7 +225,6 @@ internal fun TablesIdsDialogContent(
                         ) {
                             ButtonText(stringResource(Res.string.create_pdf))
                         }
-                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

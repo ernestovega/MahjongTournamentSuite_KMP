@@ -39,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalPickedImageForTests
@@ -225,7 +226,7 @@ class GlobalUsersScreenFlowsUiTest {
 
         awaitText("Account created. Firebase sent a password-reset email to new@example.test.")
         assertEquals(listOf("create PLAYER "), world.admin.calls)
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         onNodeWithText("new@example.test").assertExists()
         assertEquals(0, count("Add account"))
     }
@@ -248,7 +249,7 @@ class GlobalUsersScreenFlowsUiTest {
         waitForIdle()
         saveForm()
         awaitText("Network request failed.")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         onNodeWithText("Add account").assertExists()
     }
 
@@ -308,7 +309,7 @@ class GlobalUsersScreenFlowsUiTest {
         lastButton("Delete")
         awaitText("ann@example.test is deleted.")
         assertEquals(listOf("delete p1"), world.admin.calls)
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(0, count("ann@example.test"))
     }
 
@@ -357,7 +358,7 @@ class GlobalUsersScreenFlowsUiTest {
         onAllNodes(hasClickAction() and hasText("Reject"))[1].scrollToAndClick()
         waitForIdle()
         awaitText("The request was rejected.")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
 
         click("Approve")
         onNodeWithText("Delete account?").assertExists()
@@ -382,7 +383,7 @@ class GlobalUsersScreenFlowsUiTest {
     fun aFailedLoadOfTheAccountsShowsTheError() = runComposeUiTest {
         show(World(users = listOf(me, ann), listFails = true), waitFor = null)
         awaitText("Network request failed.")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(0, count("Network request failed."))
     }
 
@@ -457,7 +458,7 @@ class GlobalUsersScreenFlowsUiTest {
         open("ed@example.test")
         press("Permissions")
         awaitText("ID cards")
-        press("Cancel", last = true)
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(0, count("ID cards"))
     }
 

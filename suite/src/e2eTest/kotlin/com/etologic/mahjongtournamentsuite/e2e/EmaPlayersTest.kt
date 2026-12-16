@@ -68,7 +68,7 @@ class EmaPlayersTest : AdminE2eTest() {
         c.field("First name").performTextInputText("Zeta")
         c.clickButton("Create")
         c.waitForText("Last name is required.")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForText("First name")
         check(!Registry.exists(emaId)) { "The player was created without a last name" }
     }
@@ -99,7 +99,7 @@ class EmaPlayersTest : AdminE2eTest() {
         c.clickButton("Create")
         // The form stays open with the reason, and the player of the seed keeps its name.
         c.waitForText("This EMA number already exists.")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForText("First name")
         check(Registry.player("10000119").getString("lastName") == "ALVAREZ")
     }
@@ -143,7 +143,7 @@ class EmaPlayersTest : AdminE2eTest() {
         c.waitForText("Deleting cannot be undone.", substring = true)
         c.clickLastButton("Delete players (1)")
         c.waitForText("Deleted")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitUntil(timeoutMillis = 30_000) { !Registry.exists(emaId) }
     }
 
@@ -157,7 +157,7 @@ class EmaPlayersTest : AdminE2eTest() {
         c.waitForText("1 player has results in tournaments, so it will be deactivated instead of deleted.", substring = true)
         c.waitForText("CARMEN ALVAREZ (10000119)")
         c.waitForText("• Test - Live ongoing tournament")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Delete the EMA players?")
         check(!Registry.player("10000119").optBoolean("disabled")) { "Cancel deactivated the player" }
     }

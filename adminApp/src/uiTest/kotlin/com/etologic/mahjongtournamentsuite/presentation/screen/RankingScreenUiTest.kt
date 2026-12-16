@@ -36,6 +36,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRankingControlAction
 import com.etologic.mahjongtournamentsuite.domain.usecase.CalculateTournamentRankingsUseCase
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.language.AppLanguage
@@ -256,8 +257,8 @@ class RankingScreenUiTest {
     @Test
     fun aFailedLoadShowsTheError() = runComposeUiTest {
         show(server().apply { failPlayers = true })
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("OK").fetchSemanticsNodes().isNotEmpty() }
-        onAllNodesWithText("OK").onFirst().performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
     }
 
@@ -497,7 +498,7 @@ class RankingScreenUiTest {
         run {
             onNodeWithTag("round_tab_${last - 1}").performClick()
             onNodeWithText("Show the ranking after round ${last - 1}?").assertExists()
-            onNodeWithText("Cancel", ignoreCase = true).performClick()
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
             waitForIdle()
             assertEquals(null, RankingDisplayLink.control("t1").round, "a cancelled change keeps the round")
             onNodeWithTag("round_tab_${last - 1}").performClick()

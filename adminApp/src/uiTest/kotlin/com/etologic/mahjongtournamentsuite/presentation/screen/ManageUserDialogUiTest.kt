@@ -500,7 +500,7 @@ class ManageUserDialogUiTest {
         onNodeWithText("ed@example.test will be deleted for good", substring = true).assertExists()
         button("Delete").scrollToAndClick()
         waitForIdle()
-        button("Cancel").scrollToAndClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(1, host.confirmed)
         assertEquals(1, host.dismissed)
@@ -513,7 +513,7 @@ class ManageUserDialogUiTest {
         onNodeWithText("ed@example.test will not be able to sign in. Its profile and history will remain.").assertExists()
         button("Disable").scrollToAndClick()
         waitForIdle()
-        button("Cancel").scrollToAndClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(1, host.confirmed)
         assertEquals(1, host.dismissed)
@@ -523,7 +523,7 @@ class ManageUserDialogUiTest {
     fun whileSavingTheConfirmDialogsDoNothing() = runComposeUiTest {
         val host = showConfirm(delete = true, saving = true)
         button("Delete").assertIsNotEnabled()
-        button("Cancel").assertIsNotEnabled()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().assertIsNotEnabled()
         button("Delete").scrollToAndClick()
         waitForIdle()
         assertEquals(0, host.confirmed)
@@ -533,6 +533,6 @@ class ManageUserDialogUiTest {
     fun whileSavingTheDisableDialogDoesNothing() = runComposeUiTest {
         showConfirm(delete = false, saving = true)
         button("Disable").assertIsNotEnabled()
-        button("Cancel").assertIsNotEnabled()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().assertIsNotEnabled()
     }
 }

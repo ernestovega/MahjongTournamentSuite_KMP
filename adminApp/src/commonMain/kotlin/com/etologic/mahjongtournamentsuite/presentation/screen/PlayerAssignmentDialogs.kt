@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,19 +24,18 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.assign_ema_player_to_player
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.clear_assignment
 import mahjongtournamentsuite.adminapp.generated.resources.clear_assignment_2
 import mahjongtournamentsuite.adminapp.generated.resources.clear_assignment_message
@@ -46,7 +46,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.search_ema_players
 import mahjongtournamentsuite.adminapp.generated.resources.this_assignment
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 
 /**
  * The dialog that assigns an EMA player to the place [slotId] of the tournament: the same EMA search as the
@@ -70,9 +69,9 @@ internal fun AssignEmaPlayerDialog(
         AlertDialog(
             onDismissRequest = { onDismiss() },
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.assign_ema_player_to_player, slotId)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.assign_ema_player_to_player, slotId), onClose = onDismiss) },
             text = {
-                Column(Modifier.fillMaxWidth().dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().dialogVerticalScroll().padding(bottom = MtsDialogPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     EmaPlayerSearchField(
                         query = searchQuery,
                         onQueryChange = onSearchQueryChange,
@@ -91,12 +90,10 @@ internal fun AssignEmaPlayerDialog(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    MtsDialogScrollButtons {
-                        TextButton(onClick = { onDismiss() }) { ButtonText(stringResource(Res.string.cancel)) }
-                    }
                 }
             },
-            confirmButton = ButtonsInContent,
+            confirmButton = NoDialogButtons,
+            textScrolls = true,
         )
     }
 }
@@ -113,7 +110,6 @@ internal fun ClearAssignmentDialog(
     val clearConfirmFocusRequester = remember(slotId) { FocusRequester() }
     val clearCancelFocusRequester = remember(slotId) { FocusRequester() }
     val clearConfirmInteractionSource = remember(slotId) { MutableInteractionSource() }
-    val clearCancelInteractionSource = remember(slotId) { MutableInteractionSource() }
 
     LaunchedEffect(slotId) {
         clearConfirmFocusRequester.requestFocus()
@@ -123,7 +119,7 @@ internal fun ClearAssignmentDialog(
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.clear_assignment)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.clear_assignment), onClose = onDismiss, focusRequester = clearCancelFocusRequester) },
             text = {
                 MtsDialogText(
                     stringResource(
@@ -164,36 +160,6 @@ internal fun ClearAssignmentDialog(
                                     }
                                 },
                         ) { ButtonText(stringResource(Res.string.clear_assignment_2)) }
-                    }
-
-                    Box {
-                        TextButton(
-                            onClick = { onDismiss() },
-                            interactionSource = clearCancelInteractionSource,
-                            modifier = Modifier
-                                .focusRequester(clearCancelFocusRequester)
-                                .focusProperties {
-                                    previous = clearConfirmFocusRequester
-                                    next = clearConfirmFocusRequester
-                                }
-                                .onPreviewKeyEvent { event ->
-                                    if (event.type != KeyEventType.KeyDown) {
-                                        return@onPreviewKeyEvent false
-                                    }
-                                    when (event.key) {
-                                        Key.Tab,
-                                        Key.DirectionLeft,
-                                        Key.DirectionRight,
-                                        Key.DirectionUp,
-                                        Key.DirectionDown,
-                                        -> {
-                                            clearConfirmFocusRequester.requestFocus()
-                                            true
-                                        }
-                                        else -> false
-                                    }
-                                },
-                        ) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

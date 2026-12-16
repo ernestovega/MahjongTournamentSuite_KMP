@@ -99,7 +99,7 @@ class OrganizationsTest : AdminE2eTest() {
         c.clickBackOf("Edit organization")
         c.waitForText("Unsaved changes")
         // Cancel stays in the form with the change.
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Unsaved changes")
         c.waitForText("Club renamed by a test")
         // Right after a dialog closes, a press can be lost: press Back again until the warning shows.

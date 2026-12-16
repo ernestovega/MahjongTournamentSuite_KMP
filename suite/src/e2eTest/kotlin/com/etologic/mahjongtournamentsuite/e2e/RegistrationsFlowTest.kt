@@ -49,7 +49,7 @@ class RegistrationsFlowTest : AdminE2eTest() {
         openRegistrations(CARMEN)
         moreActionsOf("Carmen ALVAREZ", "Change")
         c.field("Food restrictions").performTextInputText("Never saved")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Food restrictions")
         check(E2eRegistrationTournament.registration(tournamentId, CARMEN).getString("foodRestrictions").isEmpty()) { "Cancel saved the change" }
     }
@@ -76,7 +76,7 @@ class RegistrationsFlowTest : AdminE2eTest() {
         c.waitForText("Make the draw?")
         c.clickLastButton("Make the draw")
         c.waitForText("The draw needs a multiple of 4 confirmed people, and at least 16.", substring = true)
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForText("Registrations closed")
     }
 
@@ -88,7 +88,7 @@ class RegistrationsFlowTest : AdminE2eTest() {
         c.clickButton("Make the draw")
         c.waitForText("Make the draw?")
         c.waitForText("The draw places the 16 confirmed people in 2 rounds.", substring = true)
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Make the draw?")
         c.waitForText("Registrations closed")
     }

@@ -3,7 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.runtime.Composable
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.sign_out_confirm
 import mahjongtournamentsuite.ui.generated.resources.sign_out_message
 import mahjongtournamentsuite.ui.generated.resources.sign_out_title
@@ -15,12 +14,11 @@ fun SignOutConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     TrackedDialog("SignOut") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.sign_out_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.sign_out_title), onClose = onDismiss) },
             text = { MtsDialogText(stringResource(Res.string.sign_out_message)) },
             confirmButton = {
                 MtsDialogButtons {
                     DebouncedButton(onClick = onConfirm) { ButtonText(stringResource(Res.string.sign_out_confirm)) }
-                    AppTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.action_cancel)) }
                 }
             },
         )

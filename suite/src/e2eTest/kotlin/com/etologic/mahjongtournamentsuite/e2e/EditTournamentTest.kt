@@ -5,6 +5,7 @@ package com.etologic.mahjongtournamentsuite.e2e
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onLast
@@ -121,7 +122,7 @@ class EditTournamentTest : AdminE2eTest() {
         openDialog()
         c.clickButton("Delete")
         c.waitForText("Delete tournament")
-        c.onAllNodes(hasText("Cancel") and hasClickAction()).onLast().performClick()
+        c.onAllNodes(hasContentDescription("Close") and hasClickAction()).onLast().performClick()
         c.waitForNoText("Delete tournament")
         c.waitForText(DIALOG_TAB)
     }

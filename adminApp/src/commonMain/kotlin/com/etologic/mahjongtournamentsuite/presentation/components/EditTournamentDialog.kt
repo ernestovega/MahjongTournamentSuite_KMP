@@ -20,8 +20,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.form_section_scoring_
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_venue
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,7 +63,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.best_hand_scores
 import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_hand_scores_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_table_scores_and_show
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.choose_end_date
 import mahjongtournamentsuite.adminapp.generated.resources.choose_start_date
@@ -893,7 +890,14 @@ fun EditTournamentDialog(
             AlertDialog(
                 modifier = Modifier.appFocusGroup(),
                 onDismissRequest = { if (!isLoading) deleteDialogTournament = null },
-                title = { MtsDialogTitle(stringResource(Res.string.delete_tournament)) },
+                title = {
+                    ClosableDialogTitle(
+                        stringResource(Res.string.delete_tournament),
+                        onClose = { deleteDialogTournament = null },
+                        enabled = !isLoading,
+                        focusRequester = cancelFocusRequester,
+                    )
+                },
                 text = {
                     // An editor whose only tournament is this one stops being an editor, so the dialog says it.
                     MtsDialogText(
@@ -939,17 +943,6 @@ fun EditTournamentDialog(
                             ButtonText(stringResource(Res.string.delete))
                         }
 
-                        Button(
-                            enabled = !isLoading,
-                            onClick = { deleteDialogTournament = null },
-                            focusRequester = cancelFocusRequester,
-                            buttonModifier = Modifier.focusLoop(
-                                previous = deleteFocusRequester,
-                                next = deleteFocusRequester,
-                            ),
-                        ) {
-                            ButtonText(stringResource(Res.string.cancel))
-                        }
                     }
                 },
             )

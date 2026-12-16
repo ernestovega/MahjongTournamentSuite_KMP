@@ -44,10 +44,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.currencySymbol
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -56,7 +56,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.edit_team_n
 import mahjongtournamentsuite.adminapp.generated.resources.players_mark_paid
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_confirm
@@ -126,7 +125,7 @@ internal fun PlayersSendConfirmDialog(
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!busy) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.players_send_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.players_send_title), onClose = onDismiss, enabled = !busy) },
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (plan.invitations.isNotEmpty()) {
@@ -146,7 +145,6 @@ internal fun PlayersSendConfirmDialog(
             confirmButton = {
                 MtsDialogButtons {
                     Button(enabled = !busy && total > 0, onClick = onConfirm) { ButtonText(stringResource(Res.string.players_send_confirm, total)) }
-                    TextButton(enabled = !busy, onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

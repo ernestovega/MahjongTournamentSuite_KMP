@@ -63,6 +63,7 @@ import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
@@ -402,7 +403,7 @@ class TournamentScreenUiTest {
             server.otherUserSaves(1, 1, handScore = "24")
             pass(2)
 
-            onNodeWithText("OK").performClick()
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
             waitForIdle()
 
             onAllNodesWithText("Table updated").assertCountEquals(0)
@@ -493,7 +494,7 @@ class TournamentScreenUiTest {
             clickTableChip("table-chip-2")
             waitForIdle()
 
-            onNodeWithText("Cancel").performClick()
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
             waitForIdle()
 
             onNodeWithText("Table 1").assertExistsOnScreen()
@@ -661,7 +662,7 @@ class TournamentScreenUiTest {
             server.otherUserSaves(1, 1, handScore = "24")
 
             pass(2)
-            onNodeWithText("OK").performClick()
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
             waitForIdle()
 
             onNodeWithText("Results r3", substring = true).assertExistsOnScreen()
@@ -851,7 +852,7 @@ class TournamentScreenUiTest {
             onNodeWithText("Tables IDs").performClick()
             waitForText("Cards per sheet", substring = true)
             assertInfoTip("One card for each table (2 tables)", substring = true)
-            onAllNodesWithText("Cancel").onLast().performClick()
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
             waitForIdle()
             onAllNodesWithText("Cards per sheet", substring = true).assertCountEquals(0)
         }
@@ -866,7 +867,7 @@ class TournamentScreenUiTest {
             waitForText("Score sheets", substring = true)
             waitForText("Blank")
             assertInfoTip("Score sheets to print on A4", substring = true)
-            onAllNodesWithText("Cancel").onLast().performClick()
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
             waitForIdle()
             onAllNodesWithText("Blank").assertCountEquals(0)
         }
@@ -932,7 +933,7 @@ class TournamentScreenUiTest {
             loadScreen()
             onNodeWithTag("resetTableButton").performClick()
             waitForText("Clear table 1?")
-            onAllNodesWithText("Cancel").onLast().performClick()
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Clear table 1?").fetchSemanticsNodes().isEmpty() }
             assertTrue(server.calls.none { it.startsWith("reset") })
         }
@@ -1123,7 +1124,7 @@ class TournamentScreenUiTest {
         val harness = ScreenHarness()
         untickTheDoneOfTheFirstHand(harness)
 
-        onNodeWithTag("handsNotDoneCancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         onAllNodesWithText("Mark it as done?").assertCountEquals(0)
         assertTrue(harness.server.calls.none { it.startsWith("save ") })

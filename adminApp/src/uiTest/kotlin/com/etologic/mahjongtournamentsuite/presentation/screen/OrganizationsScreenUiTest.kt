@@ -10,10 +10,12 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onParent
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -30,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalPickedImageForTests
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
@@ -229,8 +232,8 @@ class OrganizationsScreenUiTest {
     @Test
     fun aFailedReadOfTheAccountShowsTheError() = runComposeUiTest {
         show(Server(failStatus = true))
-        waitUntil(timeoutMillis = 5_000) { shown("OK") }
-        tap("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitUntil(timeoutMillis = 5_000) { shown("Spanish Federation") }
     }
 
@@ -247,11 +250,11 @@ class OrganizationsScreenUiTest {
         onAllNodes(hasSetTextAction() and hasText("Name")).onLast().performTextInput(" ")
         waitForIdle()
         tap("Save")
-        waitUntil(timeoutMillis = 5_000) { shown("OK") }
-        tap("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         tap("Delete")
         tap("Delete")
-        waitUntil(timeoutMillis = 5_000) { shown("OK") }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(server.calls.any { it.startsWith("delete") })
     }
 
@@ -267,7 +270,7 @@ class OrganizationsScreenUiTest {
         onAllNodes(hasSetTextAction() and hasText("Name")).onLast().performTextInput(" ")
         waitForIdle()
         tap("Save")
-        waitUntil(timeoutMillis = 5_000) { shown("OK") }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -279,12 +282,12 @@ class OrganizationsScreenUiTest {
 
         tap("Choose logo")
         waitUntil(timeoutMillis = 5_000) { shown("Logo must be a JPEG or PNG image.") }
-        tap("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
 
         nextImage = SelectedImage("logo.png", "image/png", ByteArray(2 * 1024 * 1024 + 1))
         tap("Choose logo")
         waitUntil(timeoutMillis = 5_000) { shown("Logo must be 2 MB or smaller.") }
-        tap("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
 
         nextImage = SelectedImage("logo.png", "image/png", ByteArray(16))
         tap("Choose logo")

@@ -71,7 +71,7 @@ class HiddenResultsTest : AdminE2eTest() {
         c.scrollListTo("Reveal results")
         c.clickButton("Reveal results")
         c.waitForText("Reveal the results?")
-        c.clickLastButton("Cancel")
+        c.clickLastButton("Close")
         c.waitForNoText("Reveal the results?")
         c.assertNoText("Hide again")
         check(!revealed()) { "A canceled reveal showed the results" }

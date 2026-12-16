@@ -9,6 +9,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -25,6 +27,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.SavedCredentials
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
@@ -177,7 +180,7 @@ class PlayerAccountActionsUiTest {
         if (onAllNodes(hasText("Logout")).fetchSemanticsNodes().isEmpty()) click("Anita")
         click("Logout")
         waitFor("Yes, sign out")
-        click("Cancel")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         click("Anita")
         click("Logout")
         click("Yes, sign out")
@@ -228,8 +231,8 @@ class PlayerAccountActionsUiTest {
         show(auth)
         waitFor("Profile")
         click("Profile")
-        waitFor("OK")
-        click("OK")
-        assertEquals(0, onAllNodes(hasText("OK")).fetchSemanticsNodes().size)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
+        assertEquals(0, onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().size)
     }
 }

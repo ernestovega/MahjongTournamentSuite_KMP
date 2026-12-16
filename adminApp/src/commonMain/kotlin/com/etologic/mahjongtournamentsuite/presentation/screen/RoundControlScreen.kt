@@ -75,13 +75,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
@@ -105,7 +103,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.enter_remaining_time_in_minutes
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_message
@@ -1338,13 +1335,12 @@ internal fun ConfirmDialog(
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(title) },
+            title = { ClosableDialogTitle(title, onClose = onDismiss) },
             text = { MtsDialogText(message) },
             confirmButton = {
                 // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
                 MtsDialogButtons {
                     FocusedButton(onClick = onConfirm) { ButtonText(confirm) }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

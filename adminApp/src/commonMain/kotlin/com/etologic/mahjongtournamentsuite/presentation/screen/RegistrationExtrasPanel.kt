@@ -55,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.parseMoneyCents
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
@@ -67,7 +68,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
@@ -84,7 +84,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.regx_add
 import mahjongtournamentsuite.adminapp.generated.resources.regx_add_option
 import mahjongtournamentsuite.adminapp.generated.resources.regx_count_answers
@@ -404,7 +403,7 @@ internal fun RegistrationExtraDialog(
         FieldTitlesAbove {
             AlertDialog(
                 onDismissRequest = onDismiss,
-                title = { MtsDialogTitle(stringResource(if (initial == null) Res.string.regx_new_title else Res.string.regx_edit_title)) },
+                title = { ClosableDialogTitle(stringResource(if (initial == null) Res.string.regx_new_title else Res.string.regx_edit_title), onClose = onDismiss) },
                 text = {
                     Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                         MtsOutlinedTextField(
@@ -533,7 +532,6 @@ internal fun RegistrationExtraDialog(
                             FocusedButton(enabled = valid, onClick = { onSave(build(), notify) }, buttonModifier = Modifier.testTag("registration-extra-save")) {
                                 ButtonText(stringResource(Res.string.regx_save))
                             }
-                            FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                         }
                     }
                 },
@@ -566,14 +564,13 @@ internal fun RemoveRegistrationExtraDialog(field: RegistrationExtra, onConfirm: 
     TrackedDialog("RemoveRegistrationExtra") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.regx_remove_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.regx_remove_title), onClose = onDismiss) },
             text = { MtsDialogText(stringResource(Res.string.regx_remove_message, field.title)) },
             confirmButton = {
                 MtsDialogButtons {
                     FocusedButton(onClick = onConfirm, colors = MtsButtons.destructiveColors(), modifier = Modifier.testTag("registration-extra-remove-confirm")) {
                         ButtonText(stringResource(Res.string.regx_remove))
                     }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

@@ -219,7 +219,7 @@ class ProfileDialogUiTest {
         onNodeWithText("No restrictions").assertExists()
         onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t3").assertDoesNotExist()
         // Going back keeps the profile open, with nothing saved.
-        onNodeWithText("Cancel").performScrollTo().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(emptyList(), calls)
         onNodeWithText("Save").performScrollTo().performClick()
@@ -348,7 +348,7 @@ class ProfileDialogUiTest {
 
         onNodeWithText("Delete my account").performScrollTo().performClick()
         onNodeWithText("Delete your account?").assertExists()
-        onNodeWithText("Cancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         onNodeWithText("Profile").assertExists()
         assertEquals(0, deletes)
 

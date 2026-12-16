@@ -54,7 +54,7 @@ class TimerAndRankingControlTest : AdminE2eTest() {
         check(clocks.length() == 1 && clocks.getJSONObject(0).getInt("roundId") == 1) { "Round 1 has no clock: $clocks" }
         c.clickButton("Stop the round")
         c.waitForText("Stop the round?")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Stop the round?")
         c.waitForText("Pause timer")
     }

@@ -43,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerAccountRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
@@ -301,7 +302,7 @@ class RoleGatingUiTest {
         awaitText("Deactivated")
 
         assertEquals(listOf(listOf("10002", "10003")), registry.deleteRequests)
-        onNodeWithText("OK").scrollToAndClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         // The deleted player leaves the list at once. The deactivated one stays, and its details say so.
         onAllNodesWithText("10002", substring = true).assertCountEquals(0)

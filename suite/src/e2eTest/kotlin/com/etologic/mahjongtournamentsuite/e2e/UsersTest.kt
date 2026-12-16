@@ -118,7 +118,7 @@ class UsersTest : AdminE2eTest() {
         c.waitForNoText("A player account needs an EMA ID.")
         c.clickButton("Create")
         c.waitForText("Account created. Firebase sent a password-reset email to $email.")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForNoText("Add account")
         c.waitUntil(timeoutMillis = 30_000) { Accounts.uidOf(email) != null }
         c.waitUntil(timeoutMillis = 30_000) { E2eApi.sentEmails().any { it.getString("to") == email } }
@@ -166,7 +166,7 @@ class UsersTest : AdminE2eTest() {
         c.clickButton("Send password reset (1)")
         c.waitForText("Send password reset emails?")
         c.waitForText("The app sends an email to 1 account.", substring = true)
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Send password reset emails?")
         check(E2eApi.sentEmails().isEmpty()) { "Cancel sent an email" }
     }
@@ -194,12 +194,12 @@ class UsersTest : AdminE2eTest() {
         c.clickButton("Disable")
         // A dialog says it is done.
         c.waitForText("$email is disabled.")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitUntil(timeoutMillis = 30_000) { Accounts.isDisabled(email) }
         // Enabling again is not destructive: it asks nothing.
         c.clickButton("Enable account")
         c.waitForText("$email is enabled.")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForText("Disable account")
         check(!Accounts.isDisabled(email)) { "The account is still disabled" }
     }
@@ -211,7 +211,7 @@ class UsersTest : AdminE2eTest() {
         openUsers()
         openAccount(email)
         c.clickButton("Disable account")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Disable account?")
         check(!Accounts.isDisabled(email)) { "Cancel disabled the account" }
     }
@@ -225,7 +225,7 @@ class UsersTest : AdminE2eTest() {
         c.clickButton("Delete (1)")
         c.waitForText("Delete accounts?")
         c.waitForText("1 account will be deleted for good: the sign-in, the email, the alias and the photo.", substring = true)
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Delete accounts?")
         check(Accounts.uidOf(email) != null) { "Cancel deleted the account" }
     }
@@ -239,7 +239,7 @@ class UsersTest : AdminE2eTest() {
         c.clickButton("Delete (1)")
         c.clickLastButton("Delete (1)")
         c.waitForText("Deleted")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForText("0 of", substring = true)
         check(Accounts.uidOf(email) == null) { "The account is still there" }
     }

@@ -6,7 +6,9 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
@@ -24,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerImportReposit
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarActions
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerImportPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TeamsPresenter
@@ -92,7 +95,7 @@ class ImportLockedUiTest {
 
         onNodeWithText("Import").performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(lockedTitle).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(lockedTitle).fetchSemanticsNodes().isEmpty() }
         // The buttons ignore a second press within 500 ms, so the test waits as a person would.
         Thread.sleep(600)

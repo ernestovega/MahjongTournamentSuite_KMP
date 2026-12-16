@@ -11,6 +11,8 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControl
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsBrandTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
@@ -239,7 +242,7 @@ class TimerScreenUiTest {
         onNodeWithContentDescription("Stop the round").performClick()
         mainClock.advanceTimeBy(500)
         waitForIdle()
-        onNodeWithText("Cancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         mainClock.advanceTimeBy(500)
         waitForIdle()
 
@@ -271,10 +274,6 @@ class TimerScreenUiTest {
         val stop = onNode(hasText("Stop") and hasClickAction()).captureToImage().toPixelMap()
         val fill = stop[stop.width / 5, stop.height / 2]
         assertEquals(Color(0xFF00752E), fill.copy(alpha = 1f), "fill of Stop")
-        // Cancel is a text button, like in the other dialogs: no fill, only the green text.
-        val cancel = onNode(hasText("Cancel") and hasClickAction()).captureToImage().toPixelMap()
-        val cancelBackground = cancel[2, cancel.height / 2]
-        assertTrue(cancelBackground.blue < 0.5f && cancelBackground.red < 0.5f, "Cancel has no fill: $cancelBackground")
     }
 
     @Test

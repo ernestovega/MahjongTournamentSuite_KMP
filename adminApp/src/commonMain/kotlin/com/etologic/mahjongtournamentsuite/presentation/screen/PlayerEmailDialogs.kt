@@ -4,6 +4,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
@@ -36,11 +37,9 @@ import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.email
 import mahjongtournamentsuite.adminapp.generated.resources.email_dialog_hidden_hint
 import mahjongtournamentsuite.adminapp.generated.resources.email_invalid
@@ -50,7 +49,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.these_players_have_no
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 internal val EMAIL_PATTERN = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
 
@@ -81,7 +79,7 @@ internal fun SlotEmailDialog(
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = onDismiss,
             // The name goes under the title, smaller: a long name in the title took three lines on a phone.
-            title = { MtsDialogTitle(stringResource(Res.string.email), subtitle = playerName) },
+            title = { ClosableDialogTitle(stringResource(Res.string.email), subtitle = playerName, onClose = onDismiss) },
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MtsOutlinedTextField(
@@ -109,7 +107,6 @@ internal fun SlotEmailDialog(
                             border = MtsButtons.destructiveBorder(!busy),
                         ) { ButtonText(stringResource(Res.string.remove_email)) }
                     }
-                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )
@@ -140,7 +137,7 @@ internal fun MissingEmailsDialog(
             modifier = Modifier.appFocusGroup().padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.emails_are_missing)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.emails_are_missing), onClose = onDismiss) },
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.these_players_have_no_email))
@@ -176,7 +173,6 @@ internal fun MissingEmailsDialog(
                                     ButtonText("$confirmLabel (${filled.size})")
                                 }
 
-                                TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                             }
                         }
                     }

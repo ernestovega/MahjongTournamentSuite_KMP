@@ -22,18 +22,15 @@ import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteResult
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.delete_failure_last_admin
 import mahjongtournamentsuite.adminapp.generated.resources.delete_failure_self
 import mahjongtournamentsuite.adminapp.generated.resources.delete_failure_unknown
@@ -59,7 +56,7 @@ internal fun UserDeletesConfirmDialog(count: Int, busy: Boolean, onConfirm: () -
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!busy) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.users_delete_confirm_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.users_delete_confirm_title), onClose = onDismiss, enabled = !busy, focusRequester = cancelFocus) },
             text = { MtsDialogText(pluralStringResource(Res.plurals.users_delete_confirm_text, count, count)) },
             confirmButton = {
                 MtsDialogButtons {
@@ -71,12 +68,6 @@ internal fun UserDeletesConfirmDialog(count: Int, busy: Boolean, onConfirm: () -
                         colors = MtsButtons.destructiveColors(),
                     ) { ButtonText(stringResource(Res.string.delete_selected_count, count)) }
 
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        enabled = !busy,
-                        focusRequester = cancelFocus,
-                        buttonModifier = Modifier.focusLoop(deleteFocus, deleteFocus),
-                    ) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

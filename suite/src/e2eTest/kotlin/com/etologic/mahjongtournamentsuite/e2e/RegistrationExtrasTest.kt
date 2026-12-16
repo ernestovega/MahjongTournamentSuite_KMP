@@ -95,7 +95,7 @@ class RegistrationExtrasTest : AdminE2eTest() {
         openRegistrations()
         addOption()
         c.onNodeWithTag("registration-extra-save").assertIsNotEnabled()
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("New extra option")
         check(extras().isEmpty()) { "Cancel saved an option" }
     }
@@ -173,7 +173,7 @@ class RegistrationExtrasTest : AdminE2eTest() {
         c.clickButton("Remove")
         c.waitForText("Remove the option")
         c.waitForText("Remove «Lunch»? Its answers will no longer show.")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Remove the option")
         check(titles() == listOf("Lunch")) { "Cancel removed the option" }
     }

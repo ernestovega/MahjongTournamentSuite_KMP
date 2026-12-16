@@ -7,6 +7,8 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -81,7 +83,7 @@ class ProfilePhotoVisibilityUiTest {
         onNodeWithText("show in rankings", substring = true).assertExists()
         onNodeWithText("EMA player", substring = true).assertExists()
         onNodeWithText("Accept").assertExists()
-        onNodeWithText("Cancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         onNodeWithText("Good to know").assertDoesNotExist()
     }
 

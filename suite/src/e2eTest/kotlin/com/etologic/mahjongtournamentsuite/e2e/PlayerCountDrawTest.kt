@@ -75,7 +75,7 @@ class PlayerCountDrawTest : AdminE2eTest() {
         c.scrollListTo("Make the new draw")
         c.clickButton("Make the new draw")
         c.waitForText("Make a new draw?")
-        c.clickLastButton("Cancel")
+        c.clickLastButton("Close")
         // The page of the review has the same title as the question: the text of the question goes.
         c.waitForNoText("The tables of every round are drawn again.", substring = true)
         c.waitForText("From 28 to 24 players")

@@ -7,6 +7,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -24,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.SavedCredentials
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
@@ -139,8 +142,8 @@ class PlayerSignInScreenUiTest {
         type("Email", "p@x.es")
         type("Password", "wrong")
         click("Sign in")
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         onNodeWithText("Something went wrong", substring = true).assertDoesNotExist()
         assertEquals(null, auth.session)
         mainClock.advanceTimeBy(700)
@@ -157,7 +160,7 @@ class PlayerSignInScreenUiTest {
         type("Email", "p@x.es")
         click("Forgot password?")
         waitFor("Yes, send it")
-        click("Cancel")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(emptyList(), auth.resets)
     }
 
@@ -190,12 +193,12 @@ class PlayerSignInScreenUiTest {
         show(auth)
         click("Forgot password?")
         waitFor("Enter your email address first.")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         type("Email", "not-an-email")
         mainClock.advanceTimeBy(700)
         click("Forgot password?")
         waitFor("does not look right")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         type("Email", "@x.es")
         mainClock.advanceTimeBy(700)
         click("Forgot password?")
@@ -212,7 +215,7 @@ class PlayerSignInScreenUiTest {
         type("Email", "p@x.es")
         click("Forgot password?")
         click("Yes, send it")
-        waitFor("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, auth.resets.size)
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -56,6 +57,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepositor
 import com.etologic.mahjongtournamentsuite.domain.usecase.DrawTournamentScheduleUseCase
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.EditTournamentDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.presenter.IdCardProofPresenter
@@ -274,7 +276,7 @@ class PlayerCountUiTest {
         click("playerCountContinue")
         click("playerCountConfirmButton")
         press()
-        onNodeWithText("Cancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         onNodeWithTag("playerCountConfirm").assertIsDisplayed()
         assertNull(world.server.playerCountRequest)
@@ -547,7 +549,7 @@ class PlayerCountUiTest {
             onAllNodesWithText("The tournament already has data in its tables. The draw can no longer change.").fetchSemanticsNodes().isNotEmpty()
         }
         press()
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         onNodeWithTag("playerCountConfirm").assertIsDisplayed()
         assertEquals(20, world.store.tournaments.value.single().numPlayers)
@@ -748,7 +750,7 @@ class PlayerCountUiTest {
     fun aFailedLoadOfThePlayersSaysWhy() = runComposeUiTest {
         val world = World(individual, slots(20)).apply { server.failPlayers = true }
         show(world) { PlayerCountScreen(tournamentId = "t1", onBack = {}) }
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("OK").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

@@ -53,7 +53,7 @@ class AccountPermissionsTest : AdminE2eTest() {
         c.scrollListTo("Save")
         c.clickButton("Save")
         c.waitForText("The permissions of", substring = true)
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitUntil(timeoutMillis = 30_000) { Api.user(email).toString().contains("tools.venues") }
     }
 
@@ -70,8 +70,7 @@ class AccountPermissionsTest : AdminE2eTest() {
     fun cancelKeepsThePermissions() = e2e {
         openPermissions()
         untickVenues()
-        c.scrollListTo("Cancel")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Role as Editor")
         check(!Api.user(email).toString().contains("tools.venues")) { "Cancel saved the change" }
     }
@@ -85,7 +84,7 @@ class AccountPermissionsTest : AdminE2eTest() {
         c.field("Name").performTextReplacementText(ROLE)
         c.clickButton("Save")
         c.waitForText("The permissions of", substring = true)
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitUntil(timeoutMillis = 30_000) { Api.roleIds().isNotEmpty() }
     }
 
@@ -97,7 +96,7 @@ class AccountPermissionsTest : AdminE2eTest() {
         c.clickButton("Save as a new role")
         c.field("Name").performTextReplacementText(ROLE)
         c.waitForText("Another role already has this name.")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForText("Role as Editor")
     }
 

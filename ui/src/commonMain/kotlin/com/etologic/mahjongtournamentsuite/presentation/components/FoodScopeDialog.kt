@@ -22,7 +22,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.FoodRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.action_save
 import mahjongtournamentsuite.ui.generated.resources.food_scope_none
 import mahjongtournamentsuite.ui.generated.resources.food_scope_only_here
@@ -80,7 +79,10 @@ fun FoodScopeDialog(
             modifier = Modifier.appFocusGroup().testTag(FOOD_SCOPE_TAG),
             onDismissRequest = onDismiss,
             title = {
-                MtsDialogTitle(stringResource(if (inRegistration) Res.string.food_scope_title_registration else Res.string.food_scope_title_profile))
+                ClosableDialogTitle(
+                    stringResource(if (inRegistration) Res.string.food_scope_title_registration else Res.string.food_scope_title_profile),
+                    onClose = onDismiss,
+                )
             },
             text = {
                 ScrollableColumnWithScrollbar(
@@ -133,7 +135,6 @@ fun FoodScopeDialog(
                             onClick = { onConfirm(FoodScope(profile = toProfile ?: true, tournaments = question.others.map { it.tournamentId }.filter { it in picked })) },
                             enabled = ready,
                         ) { ButtonText(stringResource(Res.string.action_save)) }
-                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.action_cancel)) }
                     }
                 }
             },

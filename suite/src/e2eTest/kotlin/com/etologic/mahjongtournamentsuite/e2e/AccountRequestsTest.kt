@@ -55,7 +55,7 @@ class AccountRequestsTest : AdminE2eTest() {
     fun cancelKeepsTheAccountInTheOrganization() = e2e {
         openAccount(CLUB)
         c.clickButton("Remove from my organizations")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Reason for the Super Admins")
         check(CLUB_ORG in Api.organizationsOf(email)) { "Cancel removed the organization" }
     }

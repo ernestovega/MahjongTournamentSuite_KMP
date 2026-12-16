@@ -5,7 +5,9 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -17,6 +19,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImportRow
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalPickedSpreadsheetForTests
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedSpreadsheet
@@ -114,7 +117,7 @@ class RegistrationsImportUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("2 rows will be imported.").fetchSemanticsNodes().isNotEmpty() }
         click("Import 2")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("2 people were imported.").fetchSemanticsNodes().isNotEmpty() }
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
 
         assertEquals(listOf("preview:form.csv", "apply:form.csv"), registrations.calls)
         onNodeWithText("2 people were imported.").assertDoesNotExist()

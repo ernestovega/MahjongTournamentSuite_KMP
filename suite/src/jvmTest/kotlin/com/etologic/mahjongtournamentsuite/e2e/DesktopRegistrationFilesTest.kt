@@ -61,7 +61,7 @@ class DesktopRegistrationFilesTest : AdminE2eTest() {
         c.waitForText("The email is not valid.", substring = true)
         c.clickButton("Import 2")
         c.waitForText("2 people were imported.")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitUntil(timeoutMillis = 30_000) { E2eRegistrationTournament.registrations(tournamentId).size == 2 }
         c.waitForText("With problems (1)")
     }
@@ -74,7 +74,7 @@ class DesktopRegistrationFilesTest : AdminE2eTest() {
         c.waitForText("Import the Google Form")
         c.onNodeWithTag("registrations-import-replaces").assertExists()
         c.waitForText("The file replaces the current list", substring = true)
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Import the Google Form")
         check(E2eRegistrationTournament.registrations(tournamentId).map { it.getString("emaId") } == listOf("10000119")) { "Cancel changed the list" }
     }

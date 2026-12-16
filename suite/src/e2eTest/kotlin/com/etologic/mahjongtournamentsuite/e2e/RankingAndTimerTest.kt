@@ -141,7 +141,7 @@ class RankingAndTimerTest : AdminE2eTest() {
         c.clickButton("Start timer")
         c.waitForNoText("2:00:00")
         c.clickButton("Stop the round")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Stop the round?")
         c.waitForText("Pause timer")
         c.assertNoText("Time is up.")

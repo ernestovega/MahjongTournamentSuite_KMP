@@ -83,7 +83,7 @@ class DesktopFilesTest : AdminE2eTest() {
         c.clickMoreMenuButton("EMA report")
         c.waitForText("Official results cannot be exported.", substring = true)
         c.waitForText("Round 4, Table 5: the table is not marked Completed.", substring = true)
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForNoText("Official results cannot be exported.", substring = true)
         check(folder.listFiles().orEmpty().isEmpty()) { "A report was saved" }
     }

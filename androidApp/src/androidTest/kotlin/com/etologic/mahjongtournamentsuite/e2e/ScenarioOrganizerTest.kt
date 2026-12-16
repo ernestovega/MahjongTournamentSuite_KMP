@@ -179,7 +179,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         // The form saves with its button at the bottom (the pink one), which says Create for a new account.
         c.clickLastButton("Create")
         c.waitForText("Account created", substring = true, timeoutMs = 60_000)
-        c.clickButton("OK")
+        c.clickButton("Close")
         log("account of slot ${slot.slot} created")
     }
 
@@ -418,7 +418,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.clickLastButton("Make the draw")
         c.waitForText("Some people with a place have no valid EMA number yet.", substring = true, timeoutMs = 60_000)
         c.waitForText(mistyped.getString("name"), substring = true)
-        c.clickLastButton("OK")
+        c.clickLastButton("Close")
         c.waitForNoText("Some people with a place have no valid EMA number yet.", substring = true, timeoutMs = 10_000)
         log("the draw is refused while ${mistyped.getString("file")} is not in the EMA registry")
 
@@ -668,7 +668,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.waitForText("$count rows will be imported.", timeoutMs = 60_000)
         // The file replaces the list: the review says how many registrations go away. Cancel keeps the list.
         c.waitForText("the $count people registered now are removed", substring = true, timeoutMs = 10_000)
-        c.clickLastButton("Cancel")
+        c.clickLastButton("Close")
         c.waitForNoText("Import the Google Form", timeoutMs = 10_000)
         log("the exported file goes back in the import: $count rows, replacing the $count people of the list")
     }
@@ -998,7 +998,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             if (c.isOnScreen(title)) return
             if (anyAssignDialog()) {
                 log("assign: another slot's dialog opened, attempt $attempt")
-                c.clickLastButton("Cancel")
+                c.clickLastButton("Close")
                 runCatching { c.waitUntil(10_000) { !anyAssignDialog() } }
             }
             // The row of the slot: its ID, exactly, then the Assign button nearest to it on the screen.
@@ -1053,7 +1053,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             c.clickButton("Send $reminded emails")
             c.waitForText("Done", timeoutMs = 300_000)
             c.waitForText("Reminded")
-            c.clickLastButton("OK")
+            c.clickLastButton("Close")
         }
         if (invited > 0) {
             selectEveryPlayer()
@@ -1094,7 +1094,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             // The summary has one section for each outcome: its title, then its count.
             c.waitForText("Invited", timeoutMs = 60_000)
             check(c.onAllNodes(hasText("$invited")).fetchSemanticsNodes().isNotEmpty()) { "The summary does not count $invited invited players." }
-            c.clickLastButton("OK")
+            c.clickLastButton("Close")
         }
         log("invitations sent: $invited new accounts, $reminded reminders")
     }
@@ -1418,7 +1418,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                 // The app asks before saving a hand with a result and Done off: here that is a mistake, so back.
                 if (c.isOnScreen("Save without marking")) {
                     log("table $round-$table: the app asked about hands without Done, attempt $attempt")
-                    c.clickLastButton("Cancel")
+                    c.clickLastButton("Close")
                     continue
                 }
                 if (tableUpdatedShown()) continue
@@ -1807,7 +1807,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     private fun dismissTableUpdated() {
         repeat(3) {
             if (!tableUpdatedShown()) return
-            c.clickLastButton("OK")
+            c.clickLastButton("Close")
             c.waitUntil(10_000) { !tableUpdatedShown() }
         }
     }

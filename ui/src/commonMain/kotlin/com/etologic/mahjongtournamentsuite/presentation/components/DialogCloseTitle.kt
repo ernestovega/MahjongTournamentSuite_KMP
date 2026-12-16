@@ -2,18 +2,15 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_close
@@ -25,11 +22,13 @@ const val DIALOG_CLOSE_TAG = "dialogClose"
 /**
  * The title of a dialog with a cross in its top right corner that closes it. Dialogs have no Close button: the cross
  * takes its place, so the content has that height, and a scroll reaches the bottom edge of the dialog (Ernesto,
- * 15-dic-2026; the profile had it since 26-nov). Buttons for a real choice, like Cancel, stay where they were.
+ * 15-dic-2026; the profile had it since 26-nov). An OK, a Done or a Cancel that only closes goes too; the buttons that
+ * act stay where they were.
  *
  * The cross sits in the corner of the dialog, over its padding. The title keeps the same margin on both sides, so it
- * stays centered and never runs under the cross. [content] is the title itself; without one, the slot keeps only the
- * height that the cross needs above the text of the dialog.
+ * stays centered and never runs under the cross. When its longest word does not fit between those margins (large
+ * letters on a phone), the title goes under the cross with the whole width, so no word breaks. [content] is the title
+ * itself; without one, the slot keeps only the height that the cross needs above the text of the dialog.
  */
 @Composable
 fun ClosableDialogTitle(
@@ -40,25 +39,38 @@ fun ClosableDialogTitle(
     focusRequester: FocusRequester? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
-    Box(modifier.fillMaxWidth()) {
-        if (content != null) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = DialogCloseInset)) { content() }
-        } else {
-            Box(Modifier.fillMaxWidth().height(DialogCloseAloneHeight))
-        }
-        Box(Modifier.matchParentSize()) {
+    Layout(
+        modifier = modifier.fillMaxWidth(),
+        content = {
+            Box { content?.invoke() }
             FocusedIconButton(
                 onClick = onClose,
                 enabled = enabled,
                 focusRequester = focusRequester,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                    .offset(x = DialogCloseOutset, y = -DialogCloseOutset),
                 buttonModifier = Modifier.testTag(DIALOG_CLOSE_TAG),
             ) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.action_close))
             }
+        },
+    ) { measurables, constraints ->
+        val cross = measurables[1].measure(Constraints())
+        val outset = DialogCloseOutset.roundToPx()
+        val inset = DialogCloseInset.roundToPx()
+        if (content == null) {
+            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else cross.width
+            val height = DialogCloseAloneHeight.roundToPx()
+            return@Layout layout(width, height) { cross.place(width - cross.width + outset, -outset) }
+        }
+        // Measured without a bound (an intrinsic size): the title on one line, between the two margins.
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else measurables[0].maxIntrinsicWidth(Constraints.Infinity) + 2 * inset
+        val beside = (width - 2 * inset).coerceAtLeast(0)
+        val under = measurables[0].minIntrinsicWidth(Constraints.Infinity) > beside
+        val titleWidth = if (under) width else beside
+        val title = measurables[0].measure(Constraints(minWidth = titleWidth, maxWidth = titleWidth))
+        val top = if (under) cross.height - outset else 0
+        layout(width, top + title.height) {
+            title.place(if (under) 0 else inset, top)
+            cross.place(width - cross.width + outset, -outset)
         }
     }
 }

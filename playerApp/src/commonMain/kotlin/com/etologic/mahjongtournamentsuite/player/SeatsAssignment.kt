@@ -24,6 +24,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
@@ -38,7 +39,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.seats_assign
 import mahjongtournamentsuite.playerapp.generated.resources.seats_change
 import mahjongtournamentsuite.playerapp.generated.resources.seats_restart
@@ -49,7 +49,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /** The buttons with the names of the players that the seats dialog offers. */
 const val SEAT_OPTION_TAG = "seat-option"
@@ -98,17 +97,19 @@ internal fun SeatsAssignment(
             onDismissRequest = { if (!busy) close() },
             // The question of the seat to pick is the title. Once the four seats are set, the title names the table's seats.
             title = {
-                if (complete) {
-                    MtsDialogTitle(stringResource(Res.string.seats_title))
-                } else {
-                    val wind = SeatWind.entries[picks.size]
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md, Alignment.CenterHorizontally),
-                    ) {
-                        WindIcon(wind, size = 32.dp)
-                        Text(stringResource(Res.string.seats_who_sits, wind.label()))
+                ClosableDialogTitle(onClose = { close() }, enabled = !busy) {
+                    if (complete) {
+                        MtsDialogTitle(stringResource(Res.string.seats_title))
+                    } else {
+                        val wind = SeatWind.entries[picks.size]
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md, Alignment.CenterHorizontally),
+                        ) {
+                            WindIcon(wind, size = 32.dp)
+                            Text(stringResource(Res.string.seats_who_sits, wind.label()))
+                        }
                     }
                 }
             },
@@ -164,9 +165,7 @@ internal fun SeatsAssignment(
                         },
                     ) { ButtonText(stringResource(Res.string.seats_save)) }
 
-                    // Cancel under Start again (Ernesto, 2026-11-25).
                     if (picks.isNotEmpty()) OutlinedButton(enabled = !busy, onClick = { picks.clear() }) { ButtonText(stringResource(Res.string.seats_restart)) }
-                    TextButton(enabled = !busy, onClick = { close() }) { ButtonText(stringResource(Res.string.action_cancel)) }
                 }
             },
         )

@@ -38,12 +38,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountrySelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
@@ -59,7 +59,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email_account
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email_hint
@@ -75,7 +74,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_register
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /**
  * A person without an EMA number registers with the number pending (Ernesto, 2026-12-01): the same form as a
@@ -119,7 +117,15 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
             // How the registration without an EMA number works is in the info icon of the title (Ernesto, 14-dic-2026).
-            title = { MtsDialogTitleWithInfo(stringResource(Res.string.preg_no_ema_title), stringResource(Res.string.preg_no_ema_info), subtitle = tournament.name) },
+            title = {
+                ClosableDialogTitle(
+                    stringResource(Res.string.preg_no_ema_title),
+                    onClose = onDismiss,
+                    subtitle = tournament.name,
+                    info = stringResource(Res.string.preg_no_ema_info),
+                    enabled = !busy,
+                )
+            },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -197,7 +203,6 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
                             },
                             modifier = Modifier.testTag("no-ema-submit"),
                         ) { ButtonText(stringResource(Res.string.preg_register)) }
-                        TextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.action_cancel)) }
                     }
                 }
             },

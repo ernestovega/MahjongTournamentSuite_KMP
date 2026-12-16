@@ -74,7 +74,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -97,7 +96,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.reg_add
 import mahjongtournamentsuite.adminapp.generated.resources.reg_add_title
 import mahjongtournamentsuite.adminapp.generated.resources.reg_confirm_remove_message
@@ -517,7 +515,7 @@ fun RegistrationsScreen(
         TrackedDialog("RemoveRegistration") {
             AlertDialog(
                 onDismissRequest = { removing = null },
-                title = { MtsDialogTitle(stringResource(Res.string.reg_confirm_remove_title)) },
+                title = { ClosableDialogTitle(stringResource(Res.string.reg_confirm_remove_title), onClose = { removing = null }) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         MtsDialogText(stringResource(Res.string.reg_confirm_remove_message, registration.name))
@@ -542,7 +540,6 @@ fun RegistrationsScreen(
                             },
                             colors = MtsButtons.destructiveColors(),
                         ) { ButtonText(stringResource(Res.string.reg_remove)) }
-                        FocusedTextButton(onClick = { removing = null }) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 },
             )
@@ -664,7 +661,7 @@ internal fun MakeDrawDialog(
     TrackedDialog("MakeDraw") {
         AlertDialog(
             onDismissRequest = { if (tries == null) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.reg_draw_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.reg_draw_title), onClose = onDismiss, enabled = tries == null) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (tries == null) {
@@ -684,7 +681,6 @@ internal fun MakeDrawDialog(
                     }
                     MtsDialogButtons {
                         FocusedButton(enabled = tries == null, onClick = onConfirm) { ButtonText(stringResource(Res.string.reg_draw_confirm)) }
-                        if (tries == null) FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

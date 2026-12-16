@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -306,7 +307,7 @@ class ErrorsScreenUiTest {
         show(failure = AppError.Network, ready = "Error")
         onNodeWithText("Error").assertExists()
 
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
 
         onAllNodesWithText("Error").assertCountEquals(0)
@@ -390,7 +391,7 @@ class ErrorsScreenUiTest {
         onAllNodesWithText("WebFailure").onFirst().performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Error").fetchSemanticsNodes().isNotEmpty() }
 
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
 
         onAllNodesWithText("Error").assertCountEquals(0)

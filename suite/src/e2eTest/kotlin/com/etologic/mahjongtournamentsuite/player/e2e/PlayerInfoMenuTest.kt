@@ -44,7 +44,7 @@ class PlayerInfoMenuTest : PlayerE2eTest() {
         c.waitForText("Write to us and we will answer you by email.")
         c.clickLastButton("Send")
         c.waitForText("Enter your email, so we can answer you.")
-        c.clickLastButton("OK")
+        c.clickLastButton("Close")
         c.field("Email").performTextInputText(E2eAccounts.PLAYER)
         // The same button: a second press within half a second does nothing.
         E2ePlatform.sleep(700)
@@ -60,7 +60,7 @@ class PlayerInfoMenuTest : PlayerE2eTest() {
         c.field("Message").performTextInputText("E2E support message")
         c.clickLastButton("Send")
         c.waitForText("Message sent. We will answer you by email as soon as we can.")
-        c.clickLastButton("OK")
+        c.clickLastButton("Close")
         c.waitForText("Mine")
         val mail = E2eApi.sentEmails().map { it.toString() }
         assertTrue(mail.any { "E2E support message" in it }, "The support message did not reach the mailbox: $mail")

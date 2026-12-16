@@ -170,7 +170,7 @@ class TournamentJourneyTest : AdminE2eTest() {
     private fun closeTableNotices() {
         c.settle()
         while (c.isOnScreen("Table updated") || c.isOnScreen("Tables updated")) {
-            c.clickButton("OK")
+            c.clickButton("Close")
             c.settle()
         }
     }

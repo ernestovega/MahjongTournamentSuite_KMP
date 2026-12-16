@@ -131,7 +131,7 @@ class PlayerProfileTest : PlayerE2eTest() {
         c.scrollListTo("Delete my account")
         c.clickButton("Delete my account")
         c.waitForText("Delete your account?")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Delete your account?")
         c.waitForText("Alias")
     }

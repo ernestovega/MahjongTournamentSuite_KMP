@@ -53,7 +53,7 @@ class PlayerAssignmentTest : AdminE2eTest() {
         c.waitForText("Clear assignment?")
         c.waitForText("from tournament player 1?", substring = true)
         c.waitForText("Clear assignment")
-        c.waitForText("Cancel")
+        c.waitForText("Close")
     }
 
     @Test
@@ -71,7 +71,7 @@ class PlayerAssignmentTest : AdminE2eTest() {
         val open = slotsWithoutPlayer()
         chooseFromPlayerMenu("Clear")
         c.waitForText("Clear assignment?")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Clear assignment?")
         check(slotsWithoutPlayer() == open) { "Cancel cleared a player" }
     }
@@ -106,7 +106,7 @@ class PlayerAssignmentTest : AdminE2eTest() {
         openPlayers()
         chooseFromPlayerMenu("Substitute")
         c.waitForText("Substitution")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Substitution")
     }
 
@@ -128,7 +128,7 @@ class PlayerAssignmentTest : AdminE2eTest() {
         c.clickButton("Edit")
         c.waitForText("Edit team 1")
         c.field("Team name").performTextReplacementText("Changed name")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Edit team 1")
         c.waitForText("Aces")
     }

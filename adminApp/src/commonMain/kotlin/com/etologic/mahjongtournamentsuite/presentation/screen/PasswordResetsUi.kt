@@ -33,12 +33,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetResult
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.delete_selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.dialog_done_title
 import mahjongtournamentsuite.adminapp.generated.resources.password_resets_confirm_text
@@ -133,12 +131,11 @@ internal fun PasswordResetsConfirmDialog(count: Int, busy: Boolean, onConfirm: (
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!busy) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.password_resets_confirm_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.password_resets_confirm_title), onClose = onDismiss, enabled = !busy) },
             text = { MtsDialogText(pluralStringResource(Res.plurals.password_resets_confirm_text, count, count)) },
             confirmButton = {
                 MtsDialogButtons {
                     Button(enabled = !busy, onClick = onConfirm) { ButtonText(stringResource(Res.string.send_password_reset_count, count)) }
-                    TextButton(enabled = !busy, onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

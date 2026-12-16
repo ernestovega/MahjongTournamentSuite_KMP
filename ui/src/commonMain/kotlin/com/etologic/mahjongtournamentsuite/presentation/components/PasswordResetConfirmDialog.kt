@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.password_reset_confirm
 import mahjongtournamentsuite.ui.generated.resources.password_reset_invalid_email
 import mahjongtournamentsuite.ui.generated.resources.password_reset_message
@@ -20,12 +19,11 @@ fun PasswordResetConfirmDialog(email: String, onConfirm: () -> Unit, onDismiss: 
     TrackedDialog("PasswordResetConfirm") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.password_reset_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.password_reset_title), onClose = onDismiss) },
             text = { MtsDialogText(stringResource(Res.string.password_reset_message, email)) },
             confirmButton = {
                 MtsDialogButtons {
                     DebouncedButton(onClick = onConfirm) { ButtonText(stringResource(Res.string.password_reset_confirm)) }
-                    AppTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.action_cancel)) }
                 }
             },
         )

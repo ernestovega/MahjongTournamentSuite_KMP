@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -159,11 +160,11 @@ class RegistrationsChangesUiTest {
     fun aChangeThatFailsShowsTheErrorAndTheAddDialogCloses() = runDesktopComposeUiTest(1024, 1300) {
         show(ScreenshotRegistrationRepository())
         onNodeWithTag("registration-paid-${people[0].emaId}").performScrollTo().performClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("OK")).fetchSemanticsNodes().isNotEmpty() }
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         click("Add a person")
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Cancel")).fetchSemanticsNodes().isNotEmpty() }
-        click("Cancel", last = true)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
     }
 
     private fun ComposeUiTest.waitForText(text: String) =
@@ -205,7 +206,7 @@ class RegistrationsChangesUiTest {
         show(empty, waitForTheList = false)
         waitForText("Nobody has registered yet")
         click("Add a person")
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Cancel")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -220,7 +221,7 @@ class RegistrationsChangesUiTest {
         }
         click("How does the draw work?")
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("drawExplanationDialog")).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("drawExplanationDialog")).fetchSemanticsNodes().isEmpty() }
         click("Make the draw", last = true)
         waitForText("5 tries")
@@ -259,7 +260,7 @@ class RegistrationsChangesUiTest {
         waitForText("Make the draw?")
         click("Make the draw", last = true)
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Make the draw?").fetchSemanticsNodes().isEmpty() }
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("OK")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -268,8 +269,8 @@ class RegistrationsChangesUiTest {
         if (!java.awt.GraphicsEnvironment.isHeadless()) return@runDesktopComposeUiTest
         show(ScreenshotRegistrationRepository())
         click("Export CSV")
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("OK")).fetchSemanticsNodes().isNotEmpty() }
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
     }
 
     @Test

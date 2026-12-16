@@ -50,7 +50,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
@@ -286,7 +285,7 @@ internal fun ManageRegistrationDialog(
         TrackedDialog("CancelRegistration") {
             AlertDialog(
                 onDismissRequest = { if (!cancelling) confirmCancel = false },
-                title = { MtsDialogTitle(stringResource(Res.string.preg_cancel_title)) },
+                title = { ClosableDialogTitle(stringResource(Res.string.preg_cancel_title), onClose = { confirmCancel = false }, enabled = !cancelling) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (cancelling) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("registration-cancelling"))
@@ -313,7 +312,6 @@ internal fun ManageRegistrationDialog(
                             },
                             modifier = Modifier.testTag("registration-cancel-confirm"),
                         ) { ButtonText(stringResource(Res.string.preg_cancel_confirm)) }
-                        TextButton(onClick = { confirmCancel = false }, enabled = !cancelling) { ButtonText(stringResource(Res.string.action_cancel)) }
                     }
                 },
             )
@@ -442,7 +440,7 @@ internal fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave
     TrackedDialog("OwnEmaNumber") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.preg_ema_number_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.preg_ema_number_title), onClose = onDismiss, enabled = !busy) },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -479,7 +477,6 @@ internal fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave
                             },
                             modifier = Modifier.testTag("registration-ema-number-save"),
                         ) { ButtonText(stringResource(Res.string.preg_save)) }
-                        TextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.action_cancel)) }
                     }
                 }
             },

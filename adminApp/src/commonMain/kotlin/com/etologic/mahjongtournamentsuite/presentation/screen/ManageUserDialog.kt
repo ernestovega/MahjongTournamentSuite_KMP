@@ -61,7 +61,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.PhotoEditor
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
@@ -92,7 +91,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.add_account
 import mahjongtournamentsuite.adminapp.generated.resources.alias
 import mahjongtournamentsuite.adminapp.generated.resources.another_account_already_uses_this_email
 import mahjongtournamentsuite.adminapp.generated.resources.assign_tournaments
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.change
 import mahjongtournamentsuite.adminapp.generated.resources.clear_all
 import mahjongtournamentsuite.adminapp.generated.resources.confirm_email
@@ -715,7 +713,7 @@ internal fun DeleteUserDialog(
         AlertDialog(
             onDismissRequest = { if (!saving) onDismiss() },
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.delete_account)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.delete_account), onClose = onDismiss, enabled = !saving, focusRequester = cancelFocus) },
             text = { MtsDialogText(stringResource(Res.string.delete_user_message, user.email)) },
             confirmButton = {
                 MtsDialogButtons {
@@ -727,12 +725,6 @@ internal fun DeleteUserDialog(
                         colors = MtsButtons.destructiveColors(),
                     ) { ButtonText(stringResource(Res.string.delete)) }
 
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        enabled = !saving,
-                        focusRequester = cancelFocus,
-                        buttonModifier = Modifier.focusLoop(deleteFocus, deleteFocus),
-                    ) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )
@@ -753,7 +745,7 @@ internal fun DisableUserDialog(
         AlertDialog(
             onDismissRequest = { if (!saving) onDismiss() },
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.disable_account)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.disable_account), onClose = onDismiss, enabled = !saving, focusRequester = cancelFocus) },
             text = { MtsDialogText(stringResource(Res.string.disable_user_message, user.email)) },
             confirmButton = {
                 MtsDialogButtons {
@@ -764,12 +756,6 @@ internal fun DisableUserDialog(
                         buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                     ) { ButtonText(stringResource(Res.string.disable)) }
 
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        enabled = !saving,
-                        focusRequester = cancelFocus,
-                        buttonModifier = Modifier.focusLoop(disableFocus, disableFocus),
-                    ) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

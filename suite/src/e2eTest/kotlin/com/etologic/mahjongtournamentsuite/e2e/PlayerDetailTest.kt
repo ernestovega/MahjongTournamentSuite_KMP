@@ -75,7 +75,7 @@ class PlayerDetailTest : AdminE2eTest() {
         c.clickButton("Remind")
         c.waitForText("Send emails")
         c.waitForText("Reminder, they already have an account")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Send emails")
         check(E2eApi.sentEmails().isEmpty()) { "Cancel sent an email" }
     }
@@ -109,7 +109,7 @@ class PlayerDetailTest : AdminE2eTest() {
         openDetailsOf(WITHOUT_EMAIL)
         c.clickButton("Edit email")
         c.field("Email").performTextInputText("never.saved@example.test")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForText("No email yet")
         c.assertNoText("never.saved@example.test")
     }
@@ -124,7 +124,7 @@ class PlayerDetailTest : AdminE2eTest() {
         c.clickButton("Send 1 emails")
         c.waitForText("Not all emails were sent")
         c.waitForText("The email could not be sent. Try again.")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForNoText("Not all emails were sent")
     }
 
@@ -142,7 +142,7 @@ class PlayerDetailTest : AdminE2eTest() {
         c.clickButton("Edit team")
         c.waitForText("Edit team 1")
         c.waitForText("Team name")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Team name")
     }
 
@@ -152,7 +152,7 @@ class PlayerDetailTest : AdminE2eTest() {
         c.clickButton("Substitute")
         c.waitForText("Substitution")
         c.waitForText("First round of the substitute")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForText("Tables by round")
     }
 
@@ -163,7 +163,7 @@ class PlayerDetailTest : AdminE2eTest() {
         c.assertNoText("Substitute")
         c.clickButton("Clear")
         c.waitForText("Clear assignment?")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Clear assignment?")
         c.waitForText("Raul RUIZ")
     }
@@ -185,7 +185,7 @@ class PlayerDetailTest : AdminE2eTest() {
         openDetailsOf("Raul RUIZ", UPCOMING)
         c.clickButton("Change player")
         c.waitForText("ASSIGN EMA PLAYER TO PLAYER 1")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("ASSIGN EMA PLAYER TO PLAYER 1")
         check(slotOne().optString("assignedEmaId") == "10000084") { "Cancel changed the player" }
     }

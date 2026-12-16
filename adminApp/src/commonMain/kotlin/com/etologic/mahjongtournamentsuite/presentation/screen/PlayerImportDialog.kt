@@ -95,7 +95,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.email
 import mahjongtournamentsuite.adminapp.generated.resources.id
 import mahjongtournamentsuite.adminapp.generated.resources.import_apply_count
@@ -256,7 +255,7 @@ fun PlayerImportDialog(
                     ) {
                         // No padding at the bottom: the table and its fading edge reach the bottom edge (Ernesto, 29-nov-2026).
                         Column(Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text(stringResource(Res.string.import_players_title), style = MaterialTheme.typography.headlineSmall)
+                            ClosableDialogTitle(stringResource(Res.string.import_players_title), onClose = onDismiss)
                             // The buttons go at the end of the table, inside its scroll (Ernesto, 29-nov-2026).
                             Box(Modifier.weight(1f)) {
                                 ImportPreviewContent(preview = preview, playerNameOf = playerNameOf) {
@@ -266,7 +265,6 @@ fun PlayerImportDialog(
                                             onClick = { if (preview.existingPlayers > 0) confirming = true else apply(current) },
                                         ) { ButtonText(stringResource(Res.string.import_apply_count, preview.importedPlayers)) }
                                         TextButton(onClick = picker::launch) { ButtonText(stringResource(Res.string.import_choose_other_file)) }
-                                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                                     }
                                 }
                             }
@@ -279,12 +277,11 @@ fun PlayerImportDialog(
                     AlertDialog(
                         onDismissRequest = { confirming = false },
                         modifier = Modifier.appFocusGroup(),
-                        title = { MtsDialogTitle(stringResource(Res.string.import_confirm_title)) },
+                        title = { ClosableDialogTitle(stringResource(Res.string.import_confirm_title), onClose = { confirming = false }) },
                         text = { MtsDialogText(stringResource(Res.string.import_confirm_text, preview.existingPlayers, preview.importedPlayers)) },
                         confirmButton = {
                             MtsDialogButtons {
                                 Button(onClick = { apply(current) }) { ButtonText(stringResource(Res.string.import_confirm_button)) }
-                                TextButton(onClick = { confirming = false }) { ButtonText(stringResource(Res.string.cancel)) }
                             }
                         },
                     )

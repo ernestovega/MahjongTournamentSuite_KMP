@@ -204,9 +204,11 @@ Apply these rules to every new or changed dialog:
 - The text of every `AlertDialog` (ui) scrolls by itself, so large letters or a small phone never cut it. A dialog whose
   text has its own scroll passes `textScrolls = true` (or `confirmButton = ButtonsInContent`); every `ScreenColumn`
   scrolls or holds the list that scrolls. `DefensiveScrollConventionTest` (ui jvmTest) checks both.
-- A dialog has no Close button: a cross in its top right corner closes it (`ClosableDialogTitle`, ui), and a dialog
-  with no other button passes `confirmButton = NoDialogButtons`, so its content scrolls to the bottom edge. Buttons for
-  a real choice (Cancel, Save...) stay. `DialogCloseButtonConventionTest` (ui jvmTest) checks it.
+- A dialog has no Close, OK, Done or Cancel button that only closes it: a cross in its top right corner does
+  (`ClosableDialogTitle`, ui; tests press `DIALOG_CLOSE_TAG`, e2e press "Close"). A dialog with no other button passes
+  `confirmButton = NoDialogButtons`, so its content scrolls to the bottom edge. Buttons that act (Save, Delete...)
+  stay. Pickers (date, time, colour), screens and inline editors keep their OK and Cancel.
+  `DialogCloseButtonConventionTest` (ui jvmTest) checks it.
 - Limit scrollable content height when needed. Do not force the dialog width to fit a list or text field.
 - Use a custom dialog width only when the content needs a large canvas, preview, or data table.
 - Document the reason beside each custom width and keep safe edge padding on small windows.

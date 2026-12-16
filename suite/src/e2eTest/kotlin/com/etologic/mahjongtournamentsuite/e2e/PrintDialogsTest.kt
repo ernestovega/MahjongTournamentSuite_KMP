@@ -41,7 +41,7 @@ class PrintDialogsTest : AdminE2eTest() {
         openMenuItem("Score sheets")
         c.waitForText("Blank")
         c.clickButton("With round and table")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("With round and table")
         c.waitForTournamentScreen()
     }
@@ -53,7 +53,7 @@ class PrintDialogsTest : AdminE2eTest() {
         c.waitForText("Cards per sheet")
         c.waitForText("Size of each card:", substring = true)
         c.waitForText("Create PDF")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Cards per sheet")
     }
 

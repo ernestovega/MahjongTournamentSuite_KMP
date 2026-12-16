@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
@@ -89,7 +90,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.GongIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -110,7 +110,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.decrease_round
 import mahjongtournamentsuite.adminapp.generated.resources.enter_remaining_time_in_minutes
 import mahjongtournamentsuite.adminapp.generated.resources.increase_round
@@ -533,7 +532,7 @@ internal fun TimerContent(
                 AlertDialog(
                     modifier = Modifier.appFocusGroup(),
                     onDismissRequest = { dialog = null },
-                    title = { MtsDialogTitle(stringResource(Res.string.timer_stop_confirm_title)) },
+                    title = { ClosableDialogTitle(stringResource(Res.string.timer_stop_confirm_title), onClose = { dialog = null }) },
                     text = { MtsDialogText(stringResource(Res.string.timer_stop_confirm_message)) },
                     confirmButton = {
                         // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
@@ -547,9 +546,6 @@ internal fun TimerContent(
                                 ButtonText(stringResource(Res.string.timer_stop_confirm))
                             }
 
-                            FocusedTextButton(onClick = { dialog = null }) {
-                                ButtonText(stringResource(Res.string.cancel))
-                            }
                         }
                     },
                 )
@@ -564,7 +560,7 @@ internal fun TimerContent(
                 AlertDialog(
                     modifier = Modifier.appFocusGroup(),
                     onDismissRequest = { controller.dismissResetConfirmation() },
-                    title = { MtsDialogTitle(stringResource(Res.string.timer_reset_confirm_title)) },
+                    title = { ClosableDialogTitle(stringResource(Res.string.timer_reset_confirm_title), onClose = { controller.dismissResetConfirmation() }) },
                     text = { MtsDialogText(stringResource(Res.string.timer_reset_confirm_message)) },
                     confirmButton = {
                         // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
@@ -573,9 +569,6 @@ internal fun TimerContent(
                                 ButtonText(stringResource(Res.string.timer_reset_confirm))
                             }
 
-                            FocusedTextButton(onClick = { controller.dismissResetConfirmation() }) {
-                                ButtonText(stringResource(Res.string.cancel))
-                            }
                         }
                     },
                 )
@@ -985,7 +978,7 @@ internal fun MinutesDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             confirmButton = {
-                // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
+                // The cross of the title closes it, with no Cancel button (Ernesto, 2026-12-15).
                 MtsDialogButtons {
                     Button(
                         focusRequester = setFocusRequester,
@@ -997,20 +990,9 @@ internal fun MinutesDialog(
                     ) {
                         ButtonText(stringResource(Res.string.set))
                     }
-
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        focusRequester = cancelFocusRequester,
-                        buttonModifier = Modifier.focusLoop(
-                            previous = setFocusRequester,
-                            next = timeFieldFocusRequester,
-                        ),
-                    ) {
-                        ButtonText(stringResource(Res.string.cancel))
-                    }
                 }
             },
-            title = { MtsDialogTitle(title) },
+            title = { ClosableDialogTitle(title, onClose = onDismiss, focusRequester = cancelFocusRequester) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(message)

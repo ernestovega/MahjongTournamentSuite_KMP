@@ -33,11 +33,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -47,7 +45,6 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.delete_players_count
 import mahjongtournamentsuite.adminapp.generated.resources.dialog_done_title
 import mahjongtournamentsuite.adminapp.generated.resources.ema_player_delete_failure_not_found
@@ -141,7 +138,7 @@ internal fun EmaPlayerDeletesConfirmDialog(
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!busy) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.ema_players_delete_confirm_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.ema_players_delete_confirm_title), onClose = onDismiss, enabled = !busy, focusRequester = cancelFocus) },
             text = {
                 // The whole text scrolls, with the list of players (its own scroll, of a limited height) and the buttons
                 // inside: with big letters the warning under the list had no room left (UX review 12-dic-2026).
@@ -171,12 +168,6 @@ internal fun EmaPlayerDeletesConfirmDialog(
                             colors = MtsButtons.destructiveColors(),
                         ) { ButtonText(stringResource(Res.string.delete_players_count, count)) }
 
-                        FocusedTextButton(
-                            onClick = onDismiss,
-                            enabled = !busy,
-                            focusRequester = cancelFocus,
-                            buttonModifier = Modifier.focusLoop(deleteFocus, deleteFocus),
-                        ) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

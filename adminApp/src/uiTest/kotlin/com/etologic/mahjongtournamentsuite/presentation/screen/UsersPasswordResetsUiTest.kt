@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -34,6 +35,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
@@ -103,7 +105,7 @@ class UsersPasswordResetsUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Sent").fetchSemanticsNodes().isNotEmpty() }
 
         assertEquals(listOf("reset p1,p2"), admin.calls.filter { it.startsWith("reset") })
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         onNodeWithText("0 selected").assertExists()
     }
 
@@ -114,7 +116,7 @@ class UsersPasswordResetsUiTest {
 
         onNodeWithContentDescription("ann@example.test").performClick()
         onNodeWithText("Send password reset (1)").performClick()
-        onNodeWithText("Cancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
 
         onAllNodesWithText("Send password reset emails?").assertCountEquals(0)
@@ -202,7 +204,7 @@ class UsersPasswordResetsUiTest {
         onNodeWithContentDescription("ann@example.test").performClick()
         onNodeWithText("Send password reset (1)").performClick()
         onAllNodesWithText("Send password reset (1)").onLast().performClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("OK").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithText("Sent").assertCountEquals(0)
     }
 }

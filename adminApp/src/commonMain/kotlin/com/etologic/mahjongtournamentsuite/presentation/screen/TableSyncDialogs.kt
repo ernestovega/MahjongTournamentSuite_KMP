@@ -38,7 +38,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScro
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -51,7 +50,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_mark_and_save
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_text
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_title
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.enter_these_values_again_if_they
 import mahjongtournamentsuite.adminapp.generated.resources.activity_hand
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_save
@@ -73,7 +71,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.tables_updated
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /** Where one notice happened: its round and table. */
 internal fun TableUpdateNotice.where(): UiText = UiText.of(Res.string.table_notice_where, key.roundId, key.tableId)
@@ -172,7 +169,15 @@ internal fun HandsNotDoneDialog(
                 choose(TelemetryDialogChoice.CANCEL)
                 onDismiss()
             },
-            title = { MtsDialogTitle(pluralStringResource(Res.plurals.hands_not_done_title, hands.size)) },
+            title = {
+                ClosableDialogTitle(
+                    pluralStringResource(Res.plurals.hands_not_done_title, hands.size),
+                    onClose = {
+                        choose(TelemetryDialogChoice.CANCEL)
+                        onDismiss()
+                    },
+                )
+            },
             text = {
                 // With a large font the content scrolls, and the buttons go at its end, inside the scroll.
                 Column(
@@ -207,13 +212,6 @@ internal fun HandsNotDoneDialog(
                         ) {
                             ButtonText(stringResource(Res.string.hands_not_done_save), textAlign = TextAlign.Center)
                         }
-                        TextButton(
-                            onClick = {
-                                choose(TelemetryDialogChoice.CANCEL)
-                                onDismiss()
-                            },
-                            modifier = Modifier.testTag("handsNotDoneCancel"),
-                        ) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },
@@ -276,9 +274,11 @@ internal fun ResetTableDialog(
             onDismissRequest = { if (!busy) onDismiss() },
             // A short title fits one line on a phone. The round goes under it.
             title = {
-                MtsDialogTitle(
+                ClosableDialogTitle(
                     stringResource(Res.string.reset_table_confirm_title, tableId),
+                    onClose = onDismiss,
                     subtitle = stringResource(Res.string.round_n, roundId),
+                    enabled = !busy,
                 )
             },
             text = {
@@ -305,7 +305,6 @@ internal fun ResetTableDialog(
                         modifier = Modifier.testTag("resetTableConfirm"),
                         colors = MtsButtons.destructiveColors(),
                     ) { ButtonText(stringResource(Res.string.reset_table)) }
-                    TextButton(enabled = !busy, onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

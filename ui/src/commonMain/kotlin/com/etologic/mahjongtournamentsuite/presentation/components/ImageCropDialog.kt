@@ -42,7 +42,6 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.cropSelectedIma
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.crop_left_right
 import mahjongtournamentsuite.ui.generated.resources.crop_preview
 import mahjongtournamentsuite.ui.generated.resources.crop_up_down
@@ -76,7 +75,7 @@ fun ImageCropDialog(
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!isCropping) onDismiss() },
-            title = { MtsDialogTitle(title) },
+            title = { ClosableDialogTitle(title, onClose = onDismiss, enabled = !isCropping) },
             text = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -145,9 +144,6 @@ fun ImageCropDialog(
                         }
                     }
 
-                    FocusedTextButton(enabled = !isCropping, onClick = onDismiss) {
-                        ButtonText(stringResource(Res.string.action_cancel))
-                    }
                 }
             },
         )

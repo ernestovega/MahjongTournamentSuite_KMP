@@ -79,10 +79,10 @@ class DesktopPlayerImportTest : AdminE2eTest() {
         c.scrollListTo("Import (1)")
         c.clickButton("Import (1)")
         c.waitForText("Replace all players?")
-        c.clickLastButton("Cancel")
+        c.clickLastButton("Close")
         c.waitForNoText("Replace all players?")
         c.scrollListTo("Choose another file")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Import players from a file")
         check(slot(1).optString("assignedEmaId") == "10000084") { "Cancel changed the players" }
     }
@@ -96,7 +96,7 @@ class DesktopPlayerImportTest : AdminE2eTest() {
         c.waitForText("Players: 0 · Changed: 0 · Errors: 1 · Removed: 28")
         c.scrollListTo("Choose another file")
         c.onNode(androidx.compose.ui.test.hasText("Import (0)") and androidx.compose.ui.test.hasClickAction()).assertIsNotEnabled()
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         check(slot(1).optString("assignedEmaId") == "10000084")
     }
 
@@ -106,7 +106,7 @@ class DesktopPlayerImportTest : AdminE2eTest() {
         openPlayers()
         c.clickButton("Import")
         c.waitForText("The first line of the file needs these columns:", substring = true)
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForNoText("The first line of the file needs these columns:", substring = true)
     }
 
@@ -125,7 +125,7 @@ class DesktopPlayerImportTest : AdminE2eTest() {
         openPlayers(LIVE)
         c.clickButton("Import")
         c.waitForText("The tournament has data")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForNoText("The tournament has data")
     }
 

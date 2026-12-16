@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -25,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
@@ -92,7 +94,7 @@ class UsersDeletesUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Deleted").fetchSemanticsNodes().isNotEmpty() }
 
         assertEquals(listOf(listOf("p1", "p2")), admin.deleteRequests)
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         onAllNodesWithText("ann@example.test").assertCountEquals(0)
         onAllNodesWithText("bob@example.test").assertCountEquals(0)
@@ -107,7 +109,7 @@ class UsersDeletesUiTest {
 
         onNodeWithContentDescription("ann@example.test").performClick()
         onNodeWithText("Delete (1)").performClick()
-        onNodeWithText("Cancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
 
         onAllNodesWithText("Delete accounts?").assertCountEquals(0)
@@ -146,7 +148,7 @@ class UsersDeletesUiTest {
 
         onNodeWithText("It is the last enabled admin.").assertExists()
         onNodeWithText("Deleted").assertExists()
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         onAllNodesWithText("ann@example.test").assertCountEquals(0)
         onNodeWithText("bob@example.test").assertExists()
@@ -168,7 +170,7 @@ class UsersDeletesUiTest {
         onNodeWithContentDescription("ann@example.test").performClick()
         onNodeWithText("Delete (1)").performClick()
         onAllNodesWithText("Delete (1)").onLast().performClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("OK").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("ann@example.test").assertExists()
     }
 }

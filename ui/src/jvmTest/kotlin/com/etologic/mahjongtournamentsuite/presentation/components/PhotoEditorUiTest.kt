@@ -4,7 +4,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -67,7 +69,7 @@ class PhotoEditorUiTest {
         onNodeWithText("Edit photo").performClick()
         onNodeWithText("Your photo will be public.").assertExists()
         clock += 1.seconds
-        onAllNodesWithText("Cancel").fetchSemanticsNodes().let { onAllNodesWithText("Cancel")[it.size - 1].performClick() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
 
         clock += 1.seconds
@@ -124,7 +126,7 @@ class PhotoEditorUiTest {
         onNodeWithText("Edit photo").performClick()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Crop photo").fetchSemanticsNodes().isNotEmpty() }
         clock += 1.seconds
-        onAllNodesWithText("Cancel").fetchSemanticsNodes().let { onAllNodesWithText("Cancel")[it.size - 1].performClick() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
 
         clock += 1.seconds

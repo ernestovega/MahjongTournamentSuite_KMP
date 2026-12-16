@@ -14,8 +14,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
@@ -40,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.presentation.components.BackgroundExports
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalBackgroundExports
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerImportPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
@@ -189,7 +193,7 @@ class PlayersScreenFlowsUiTest {
         waitForIdle()
         onNode(hasTestTag("ema-suggestion-${ana.emaId}")).scrollToAndClick()
         awaitText("Error")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(0, count("Error"))
     }
 
@@ -199,7 +203,7 @@ class PlayersScreenFlowsUiTest {
         world.server.failPlayers = true
         show(world, waitForRows = false)
         awaitText("Network request failed.")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(0, count("Network request failed."))
     }
 
@@ -280,7 +284,7 @@ class PlayersScreenFlowsUiTest {
         click("ID cards")
         click("Create PDF")
         onNodeWithText("Assign an EMA player to every tournament slot before creating ID cards.").assertExists()
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         click("ID list")
         onNodeWithText("Assign an EMA player to every tournament slot before creating the ID list.").assertExists()
         assertTrue(world.exports.tasks.isEmpty())
@@ -362,7 +366,7 @@ class PlayersScreenFlowsUiTest {
         click("Invite (1)")
         click("Send 1 emails")
         awaitText("Network request failed.")
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(0, count("Network request failed."))
     }
 

@@ -45,6 +45,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
@@ -53,7 +54,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
@@ -166,7 +166,15 @@ internal fun RegisterDialog(
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
             // How to register is in the info icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
-            title = { MtsDialogTitleWithInfo(stringResource(Res.string.preg_register_title), stringResource(Res.string.preg_register_info), subtitle = tournament.name) },
+            title = {
+                ClosableDialogTitle(
+                    stringResource(Res.string.preg_register_title),
+                    onClose = onDismiss,
+                    subtitle = tournament.name,
+                    info = stringResource(Res.string.preg_register_info),
+                    enabled = !busy,
+                )
+            },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // The first load shows the logo with a progress. A check or a save shows the bar.
@@ -259,7 +267,6 @@ internal fun RegisterDialog(
                                 modifier = Modifier.testTag("registration-submit"),
                             ) { ButtonText(stringResource(if (me != null) Res.string.preg_confirm else Res.string.preg_register)) }
                         }
-                        TextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.action_cancel)) }
                     }
                 }
             },

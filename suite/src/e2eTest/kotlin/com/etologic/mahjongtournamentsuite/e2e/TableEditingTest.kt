@@ -181,7 +181,7 @@ class TableEditingTest : AdminE2eTest() {
         E2eApi.otherEditorFinishesLastHand()
         c.waitForText("Table updated", timeoutMs = 60_000)
         c.waitForText("Another user changed this table.", substring = true)
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForNoText("Table updated")
         c.waitForText("16 of 16 hands done.")
     }
@@ -193,7 +193,7 @@ class TableEditingTest : AdminE2eTest() {
         E2eApi.otherEditorFinishesLastHand()
         c.waitForText("Table updated", timeoutMs = 60_000)
         c.waitForText("Enter these values again if they are still correct:")
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForNoText("Table updated")
     }
 
@@ -204,7 +204,7 @@ class TableEditingTest : AdminE2eTest() {
         E2eApi.otherEditorFinishesLastHand(winner = seats[2], loser = seats[3], score = "12")
         c.clickButton("Save")
         c.waitForText("Table updated", timeoutMs = 60_000)
-        c.clickButton("OK")
+        c.clickButton("Close")
         c.waitForText("16 of 16 hands done.")
     }
 

@@ -36,6 +36,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.domain.usecase.DrawTournamentScheduleUseCase
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.components.SELECT_SEARCH_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
@@ -318,7 +319,7 @@ class CreateTournamentDialogFlowsUiTest {
         fillSchedule()
         create()
         waitUntil(timeoutMillis = 10_000) { count("Network request failed.") > 0 }
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(emptyList(), world.created)
     }
 
@@ -359,7 +360,7 @@ class CreateTournamentDialogFlowsUiTest {
     fun aFailedLoadOfTheCountriesShowsTheError() = runComposeUiTest {
         show(World(countriesFail = true))
         waitUntil(timeoutMillis = 5_000) { count("Network request failed.") > 0 }
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(0, count("Network request failed."))
     }
 
@@ -400,7 +401,7 @@ class CreateTournamentDialogFlowsUiTest {
         onNodeWithText("Unsaved changes").assertExists()
         // The warning offers Create in place of Save.
         onAllNodes(hasClickAction() and hasText("Create") and !hasTestTag(TOURNAMENT_FORM_SAVE_TAG)).assertCountEquals(1)
-        onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(0, world.dismissed)
         // The back arrow ignores a second press within 500 ms.

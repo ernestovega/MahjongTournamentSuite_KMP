@@ -66,7 +66,7 @@ class RolesTest : AdminE2eTest() {
         c.clickButton("New role")
         c.field("Name").performTextReplacementText(ROLE_TWICE)
         c.waitForText("Another role already has this name.")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         // Leaves no role behind.
         c.clickButton(ROLE_TWICE)
         c.clickButton("Delete role")

@@ -35,6 +35,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
@@ -44,7 +45,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
@@ -59,7 +59,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.change
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_found
 import mahjongtournamentsuite.adminapp.generated.resources.reg_already_in_list
@@ -121,7 +120,7 @@ internal fun RegistrationEditDialog(
         FieldTitlesAbove {
             AlertDialog(
                 onDismissRequest = onDismiss,
-                title = { MtsDialogTitle(title) },
+                title = { ClosableDialogTitle(title, onClose = onDismiss) },
                 text = {
                     Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (registration == null) {
@@ -212,7 +211,6 @@ internal fun RegistrationEditDialog(
                                 enabled = person != null,
                                 onClick = { person?.let { onSave(it.emaId, email, team, food, paid, notify, RegistrationExtras.clean(settings.extras, extras)) } },
                             ) { ButtonText(stringResource(Res.string.reg_save)) }
-                            FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                         }
                     }
                 },
@@ -295,7 +293,7 @@ internal fun RegistrationImportDialog(
     TrackedDialog("ImportRegistrations") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDone(null) },
-            title = { MtsDialogTitle(stringResource(Res.string.reg_import_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.reg_import_title), onClose = { onDone(null) }, enabled = !busy) },
             text = {
                 // The rows and the buttons scroll together (Ernesto, 29-nov-2026).
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -348,7 +346,6 @@ internal fun RegistrationImportDialog(
                                 },
                             ) { ButtonText(stringResource(Res.string.reg_import_apply, ready)) }
                         }
-                        FocusedTextButton(enabled = !busy, onClick = { onDone(null) }) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

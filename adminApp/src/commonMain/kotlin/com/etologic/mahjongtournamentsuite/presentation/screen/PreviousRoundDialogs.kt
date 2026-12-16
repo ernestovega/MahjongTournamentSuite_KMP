@@ -6,17 +6,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.round_close_previous_confirm
 import mahjongtournamentsuite.adminapp.generated.resources.round_close_previous_message
 import mahjongtournamentsuite.adminapp.generated.resources.round_close_previous_never_started
@@ -37,7 +35,7 @@ internal fun PreviousRoundDialogs(state: RoundTimerState, controller: RoundTimer
             AlertDialog(
                 modifier = Modifier.appFocusGroup(),
                 onDismissRequest = { controller.dismissClosePrevious() },
-                title = { MtsDialogTitle(stringResource(Res.string.round_close_previous_title, state.roundId)) },
+                title = { ClosableDialogTitle(stringResource(Res.string.round_close_previous_title, state.roundId), onClose = { controller.dismissClosePrevious() }) },
                 text = {
                     MtsDialogText(
                         stringResource(
@@ -54,7 +52,6 @@ internal fun PreviousRoundDialogs(state: RoundTimerState, controller: RoundTimer
                         Button(onClick = { scope.launch { controller.startClosingPrevious() } }, colors = MtsButtons.destructiveColors()) {
                             ButtonText(stringResource(Res.string.round_close_previous_confirm))
                         }
-                        FocusedTextButton(onClick = { controller.dismissClosePrevious() }) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 },
             )

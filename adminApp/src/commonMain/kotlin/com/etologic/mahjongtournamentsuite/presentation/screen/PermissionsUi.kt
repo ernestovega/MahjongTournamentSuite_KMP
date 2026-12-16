@@ -59,8 +59,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.RowOrStack
@@ -89,7 +87,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_o
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_reset
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_role
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_save_as_role
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.perm_accounts_changeEmaId
 import mahjongtournamentsuite.adminapp.generated.resources.perm_accounts_changeEmail
 import mahjongtournamentsuite.adminapp.generated.resources.perm_accounts_createPlayer
@@ -496,11 +493,12 @@ internal fun RoleEditorDialog(
                     }
                     // A standard role is only to read: the cross of its title closes it, with no Close button (Ernesto,
                     // 2026-12-15). A role being edited keeps its Cancel.
-                    if (draft.readOnly) {
-                        ClosableDialogTitle(title, onClose = onDismiss, info = stringResource(Res.string.roles_standard_info), enabled = !saving)
-                    } else {
-                        MtsDialogTitle(title)
-                    }
+                    ClosableDialogTitle(
+                        title,
+                        onClose = onDismiss,
+                        info = if (draft.readOnly) stringResource(Res.string.roles_standard_info) else null,
+                        enabled = !saving,
+                    )
                 },
                 text = {
                     ScrollableColumnWithScrollbar(state = rememberScrollState(), modifier = Modifier.heightIn(max = 560.dp), inDialog = true) {
@@ -558,9 +556,6 @@ internal fun RoleEditorDialog(
                                     ) { ButtonText(stringResource(Res.string.role_delete)) }
                                 }
                             }
-                            if (!draft.readOnly) {
-                                FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
-                            }
                         }
                     }
                 },
@@ -576,7 +571,7 @@ internal fun DeleteRoleDialog(role: CustomRole, saving: Boolean, onDismiss: () -
         AlertDialog(
             onDismissRequest = { if (!saving) onDismiss() },
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.role_delete_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.role_delete_title), onClose = onDismiss, enabled = !saving) },
             text = {
                 MtsDialogText(
                     if (role.accounts == 0) {
@@ -591,7 +586,6 @@ internal fun DeleteRoleDialog(role: CustomRole, saving: Boolean, onDismiss: () -
                     FocusedButton(onClick = onConfirm, enabled = !saving, colors = MtsButtons.destructiveColors()) {
                         ButtonText(stringResource(Res.string.role_delete))
                     }
-                    FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )
@@ -628,10 +622,12 @@ internal fun AccountPermissionsDialog(
             modifier = Modifier.appFocusGroup(),
             // How the permissions work is in the info icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
             title = {
-                MtsDialogTitleWithInfo(
+                ClosableDialogTitle(
                     stringResource(Res.string.account_permissions),
-                    stringResource(if (managesPermissions) Res.string.account_permissions_info else Res.string.account_permissions_only_super_admin),
+                    onClose = onDismiss,
                     subtitle = user.alias.ifBlank { user.email },
+                    info = stringResource(if (managesPermissions) Res.string.account_permissions_info else Res.string.account_permissions_only_super_admin),
+                    enabled = !saving,
                 )
             },
             text = {
@@ -694,7 +690,6 @@ internal fun AccountPermissionsDialog(
                             },
                             enabled = !saving && choosesRole,
                         ) { ButtonText(stringResource(Res.string.save)) }
-                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },
@@ -723,7 +718,7 @@ internal fun NewRoleNameDialog(
             AlertDialog(
                 onDismissRequest = { if (!saving) onDismiss() },
                 modifier = Modifier.appFocusGroup(),
-                title = { MtsDialogTitle(stringResource(Res.string.account_permissions_save_as_role)) },
+                title = { ClosableDialogTitle(stringResource(Res.string.account_permissions_save_as_role), onClose = onDismiss, enabled = !saving) },
                 text = {
                     MtsOutlinedTextField(
                         value = name,
@@ -740,7 +735,6 @@ internal fun NewRoleNameDialog(
                 confirmButton = {
                     MtsDialogButtons {
                         FocusedButton(onClick = { onConfirm(trimmed) }, enabled = !saving && trimmed.isNotEmpty() && !taken) { ButtonText(stringResource(Res.string.save)) }
-                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 },
             )

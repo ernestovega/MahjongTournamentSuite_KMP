@@ -13,7 +13,6 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberDialogChoiceTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.discard
 import mahjongtournamentsuite.adminapp.generated.resources.save
 import mahjongtournamentsuite.adminapp.generated.resources.unsaved_changes
@@ -47,7 +46,17 @@ fun UnsavedChangesDialog(
                     onCancel()
                 }
             },
-            title = { MtsDialogTitle(stringResource(Res.string.unsaved_changes)) },
+            title = {
+                ClosableDialogTitle(
+                    stringResource(Res.string.unsaved_changes),
+                    onClose = {
+                        choose(TelemetryDialogChoice.CANCEL)
+                        onCancel()
+                    },
+                    enabled = !isSaving,
+                    focusRequester = cancelFocusRequester,
+                )
+            },
             text = { MtsDialogText(stringResource(Res.string.you_have_unsaved_changes_save_them)) },
             confirmButton = {
                 MtsDialogButtons {
@@ -75,17 +84,6 @@ fun UnsavedChangesDialog(
                         border = MtsButtons.destructiveBorder(!isSaving),
                     ) {
                         ButtonText(stringResource(Res.string.discard))
-                    }
-                    FocusedTextButton(
-                        enabled = !isSaving,
-                        onClick = {
-                            choose(TelemetryDialogChoice.CANCEL)
-                            onCancel()
-                        },
-                        focusRequester = cancelFocusRequester,
-                        buttonModifier = Modifier.focusLoop(previous = discardFocusRequester, next = saveFocusRequester),
-                    ) {
-                        ButtonText(stringResource(Res.string.cancel))
                     }
                 }
             },

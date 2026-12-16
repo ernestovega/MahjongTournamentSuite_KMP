@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,7 +27,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.dropdown_search
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_change
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_current
@@ -99,9 +99,9 @@ fun ProfileEmaDialog(
         AlertDialog(
             onDismissRequest = { if (!saving) onDismiss() },
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.profile_ema_change)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.profile_ema_change), onClose = onDismiss, enabled = !saving) },
             text = {
-                Column(Modifier.fillMaxWidth().dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().dialogVerticalScroll().padding(bottom = MtsDialogPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val loaded = players
                     if (loaded == null) {
                         AppLoadingCompact()
@@ -133,12 +133,10 @@ fun ProfileEmaDialog(
                     error?.let {
                         Text(it.asString(), Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                     }
-                    MtsDialogScrollButtons {
-                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.action_cancel)) }
-                    }
                 }
             },
-            confirmButton = ButtonsInContent,
+            confirmButton = NoDialogButtons,
+            textScrolls = true,
         )
     }
 }

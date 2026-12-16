@@ -30,12 +30,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -59,7 +59,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.admin_organizations
 import mahjongtournamentsuite.adminapp.generated.resources.admin_organizations_add
 import mahjongtournamentsuite.adminapp.generated.resources.admin_organizations_needed
 import mahjongtournamentsuite.adminapp.generated.resources.admin_organizations_not_yours
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.remove_from_my_organizations
 import mahjongtournamentsuite.adminapp.generated.resources.remove_from_organizations_action
 import mahjongtournamentsuite.adminapp.generated.resources.remove_from_organizations_message
@@ -168,7 +167,7 @@ internal fun RemoveFromOrganizationsDialog(
         AlertDialog(
             onDismissRequest = { if (!saving) onDismiss() },
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.remove_from_my_organizations)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.remove_from_my_organizations), onClose = onDismiss, enabled = !saving, focusRequester = cancelFocus) },
             text = {
                 Column(
                     modifier = Modifier.dialogVerticalScroll(),
@@ -210,12 +209,6 @@ internal fun RemoveFromOrganizationsDialog(
                             buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                             colors = MtsButtons.destructiveColors(),
                         ) { ButtonText(stringResource(Res.string.remove_from_organizations_action)) }
-                        FocusedTextButton(
-                            onClick = onDismiss,
-                            enabled = !saving,
-                            focusRequester = cancelFocus,
-                            buttonModifier = Modifier.focusLoop(confirmFocus, confirmFocus),
-                        ) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

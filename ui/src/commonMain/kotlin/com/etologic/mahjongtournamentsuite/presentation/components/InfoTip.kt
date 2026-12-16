@@ -181,7 +181,9 @@ private class TextWithInfoPolicy(
         if (constraints.hasBoundedWidth && measurables[0].minIntrinsicWidth(Constraints.Infinity) > constraints.maxWidth - side) {
             return stacked(measurables[0], icon, constraints)
         }
-        val textPlaceable = measurables[0].measure(Constraints(maxWidth = (constraints.maxWidth - side).coerceAtLeast(0)))
+        // Without a bound (an intrinsic measure of the title), the text takes its own width.
+        val textMax = if (constraints.hasBoundedWidth) (constraints.maxWidth - side).coerceAtLeast(0) else Constraints.Infinity
+        val textPlaceable = measurables[0].measure(Constraints(maxWidth = textMax))
         val result = layout[0]
         val lineLeft = result?.let { r -> floor((0 until r.lineCount).minOf { r.getLineLeft(it) }).toInt() } ?: 0
         val lineRight = result?.let { r -> ceil((0 until r.lineCount).maxOf { r.getLineRight(it) }).toInt() } ?: textPlaceable.width
@@ -217,7 +219,8 @@ private class TextWithInfoPolicy(
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int {
         val side = measurables[1].maxIntrinsicWidth(Constraints.Infinity) + gapPx
-        return max(measurables[0].maxIntrinsicHeight((width - side).coerceAtLeast(0)), measurables[1].maxIntrinsicHeight(Constraints.Infinity))
+        val textWidth = if (width == Constraints.Infinity) Constraints.Infinity else (width - side).coerceAtLeast(0)
+        return max(measurables[0].maxIntrinsicHeight(textWidth), measurables[1].maxIntrinsicHeight(Constraints.Infinity))
     }
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int = maxIntrinsicHeight(measurables, width)

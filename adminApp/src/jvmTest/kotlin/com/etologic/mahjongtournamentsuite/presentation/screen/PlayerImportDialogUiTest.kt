@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.moveTo
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -32,6 +33,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerExportFile
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerImportPreview
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerImportResult
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerImportRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedSpreadsheet
 import com.etologic.mahjongtournamentsuite.presentation.platform.SpreadsheetPicker
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerImportPresenter
@@ -229,7 +231,7 @@ class PlayerImportDialogUiTest {
         awaitText("Import (1)")
         onNodeWithText("Import (1)").performClick()
         awaitText("Replace all players?")
-        onAllNodesWithText("Cancel").onLast().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
 
         onAllNodesWithText("Replace all players?").assertCountEquals(0)
@@ -407,7 +409,7 @@ class PlayerImportDialogUiTest {
         awaitText("Import (1)")
         onNodeWithText("Import (1)").performClick()
         awaitText("The tournament has table data, so its players cannot change. Use the substitution of a player instead.")
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
 
         onNodeWithText("Import (1)").assertExists()
@@ -422,7 +424,7 @@ class PlayerImportDialogUiTest {
         )
 
         awaitText("Bad file")
-        onNodeWithText("OK").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
 
         assertTrue(dismissed)
     }

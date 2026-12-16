@@ -62,6 +62,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
@@ -79,7 +80,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSe
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -105,7 +105,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.clear_slot
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.edit
@@ -639,7 +638,7 @@ internal fun TeamEditorDialog(
             AlertDialog(
                 onDismissRequest = onDismiss,
                 modifier = Modifier.appFocusGroup(),
-                title = { MtsDialogTitle(stringResource(Res.string.edit_team_n, team.id)) },
+                title = { ClosableDialogTitle(stringResource(Res.string.edit_team_n, team.id), onClose = onDismiss, enabled = !saving) },
                 text = {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -705,7 +704,6 @@ internal fun TeamEditorDialog(
                             enabled = !saving && name.trim().isNotEmpty() && (!assignmentsLocked || !membershipChanged),
                         ) { ButtonText(stringResource(Res.string.save_team)) }
 
-                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 },
             )
@@ -750,7 +748,7 @@ private fun PlayerPickerDialog(
         AlertDialog(
             onDismissRequest = onDismiss,
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.select_player_n, slot.id)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.select_player_n, slot.id), onClose = onDismiss, enabled = !saving) },
             text = {
                 // The buttons go at the end of the list, inside its scroll (Ernesto, 29-nov-2026).
                 val buttons: @Composable () -> Unit = {
@@ -760,7 +758,6 @@ private fun PlayerPickerDialog(
                             enabled = !saving && selectedEmaId != null,
                         ) { ButtonText(stringResource(Res.string.clear_slot)) }
 
-                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
                 Column(

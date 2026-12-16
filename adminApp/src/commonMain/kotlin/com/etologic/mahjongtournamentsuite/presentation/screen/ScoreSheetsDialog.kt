@@ -47,16 +47,15 @@ import com.etologic.mahjongtournamentsuite.domain.model.physicalTableCount
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ExportFile
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.GongIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -68,7 +67,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.create_pdf
 import mahjongtournamentsuite.adminapp.generated.resources.icon_chicken
 import mahjongtournamentsuite.adminapp.generated.resources.icon_wind_east
@@ -147,7 +145,7 @@ internal fun ScoreSheetsDialogContent(
             title = {
                 // What the sheets are and whether they have the chicken column, in the info icon (Ernesto, 14-dic-2026).
                 val chicken = stringResource(if (tournament.countChickenHands) Res.string.score_sheets_chicken_on else Res.string.score_sheets_chicken_off)
-                MtsDialogTitleWithInfo(stringResource(Res.string.score_sheets_title), stringResource(Res.string.score_sheets_info) + "\n\n" + chicken)
+                ClosableDialogTitle(stringResource(Res.string.score_sheets_title), onClose = onDismiss, info = stringResource(Res.string.score_sheets_info) + "\n\n" + chicken)
             },
             text = {
                 Column(
@@ -191,7 +189,6 @@ internal fun ScoreSheetsDialogContent(
                         FocusedButton(onClick = { onDownload(perTable, emaLogo) }, modifier = Modifier.testTag("score_sheets_download")) {
                             ButtonText(stringResource(Res.string.create_pdf))
                         }
-                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

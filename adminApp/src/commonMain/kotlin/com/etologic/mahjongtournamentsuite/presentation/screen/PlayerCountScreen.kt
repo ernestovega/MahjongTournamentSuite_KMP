@@ -72,6 +72,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawBackupRunningNote
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationDialog
@@ -87,7 +88,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
@@ -1347,7 +1347,7 @@ internal fun SureDialog(rounds: IntRange? = null, onConfirm: () -> Unit, onDismi
         AlertDialog(
             modifier = Modifier.appFocusGroup().testTag("playerCountSure"),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.pc_confirm_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.pc_confirm_title), onClose = onDismiss) },
             text = {
                 MtsDialogText(
                     if (rounds == null) stringResource(Res.string.pc_sure_text) else stringResource(Res.string.pc_sure_text_during, roundsText(rounds)),
@@ -1360,7 +1360,6 @@ internal fun SureDialog(rounds: IntRange? = null, onConfirm: () -> Unit, onDismi
                         colors = MtsButtons.destructiveColors(),
                         buttonModifier = Modifier.testTag("playerCountSureButton"),
                     ) { ButtonText(stringResource(Res.string.pc_confirm)) }
-                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

@@ -13,6 +13,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -291,7 +293,7 @@ class RegistrationActionsUiTest {
         click("Save")
         waitForTag(FOOD_SCOPE_TAG)
         onNodeWithTag(FOOD_SCOPE_PROFILE_TAG).performClick()
-        dialogButton("Cancel").performScrollTo().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         onNodeWithTag(FOOD_SCOPE_TAG).assertDoesNotExist()
         assertEquals(emptyList(), repository.calls)
@@ -325,8 +327,8 @@ class RegistrationActionsUiTest {
         waitFor("Create the team")
         field("Team name").performTextInput("Tigers")
         click("Create the team")
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(listOf("create:Tigers"), repository.calls)
     }
 
@@ -430,9 +432,9 @@ class RegistrationActionsUiTest {
         startWithoutEma("Zoe Fern", "france", "France")
         type("no-ema-email", "zoe@x.es")
         onNodeWithTag("no-ema-submit").scrollToAndClick()
-        waitFor("OK")
-        click("OK")
-        click("Cancel", scroll = true)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(1, repository.calls.size)
     }
 
@@ -477,12 +479,12 @@ class RegistrationActionsUiTest {
         waitForTag("ema-suggestion-10990004")
         onNodeWithTag("ema-suggestion-10990004").scrollToAndClick()
         onNodeWithTag("registration-ema-number-save").scrollToAndClick()
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         // Another person can be picked instead, and Cancel closes the dialog.
         onNodeWithTag("registration-ema-number-change").scrollToAndClick()
         waitForTag("registration-ema-number-field")
-        click("Cancel", scroll = true)
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(listOf("ema:10990004"), repository.calls)
     }
 
@@ -633,8 +635,8 @@ class RegistrationActionsUiTest {
         onNodeWithTag("registration-register").scrollToAndClick()
         waitFor("EMA 10990004")
         onNodeWithTag("registration-submit").scrollToAndClick()
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(listOf("account:10990004", "register:10990004:"), repository.calls)
     }
 
@@ -648,16 +650,16 @@ class RegistrationActionsUiTest {
         click("Cancel my registration")
         waitFor("Cancel your registration?")
         click("Cancel registration")
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(listOf("cancel"), repository.calls)
     }
 
     @Test
     fun aListThatDoesNotLoadShowsTheError() = runComposeUiTest {
         show(RecordingRegistrations(list = AppResult.Failure(AppError.Network)))
-        waitFor("OK")
-        click("OK")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
     }
 
     @Test

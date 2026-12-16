@@ -30,7 +30,7 @@ class ToolsDialogsTest : AdminE2eTest() {
         openPlayers()
         c.clickButton("ID cards")
         c.waitForText("Create ID cards")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Create ID cards")
     }
 

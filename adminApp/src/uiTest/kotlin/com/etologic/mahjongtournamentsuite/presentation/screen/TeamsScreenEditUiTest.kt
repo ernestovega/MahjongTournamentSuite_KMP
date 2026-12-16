@@ -12,8 +12,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -39,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerImportReposit
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerImportPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TeamsPresenter
@@ -164,7 +165,7 @@ class TeamsScreenEditUiTest {
         }
         show(server, failingRegistry, waitForTeams = false)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Network request failed.").fetchSemanticsNodes().isNotEmpty() }
-        onAllNodesWithText("OK").onFirst().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
     }
 
@@ -176,10 +177,10 @@ class TeamsScreenEditUiTest {
 
         openEdit()
         save(server)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("OK").fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasClickAction() and hasText("OK")).onLast().performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
-        onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(0, onAllNodesWithText("Save team").fetchSemanticsNodes().size)
     }

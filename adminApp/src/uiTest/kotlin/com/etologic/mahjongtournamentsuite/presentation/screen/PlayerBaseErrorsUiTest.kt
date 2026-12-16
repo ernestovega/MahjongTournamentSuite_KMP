@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -40,6 +41,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerAccountReposi
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalPickedImageForTests
@@ -199,11 +201,15 @@ class PlayerBaseErrorsUiTest {
         onAllNodes(hasText("EMA number") and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun ComposeUiTest.saveAndExpect(message: String) {
+    /** Waits for a dialog that closes with its cross: the error of a save, a load or a delete. */
+    private fun ComposeUiTest.awaitTheError() = waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+
+    /** Saves and waits for the error dialog: with this [message], or any when it is null. Then closes it. */
+    private fun ComposeUiTest.saveAndExpect(message: String?) {
         // The pink Save floats in the corner of the form while it has changes.
         onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).pressAction()
-        awaitText(message)
-        onAllNodes(hasText("OK") and hasClickAction()).onLast().press()
+        if (message == null) awaitTheError() else awaitText(message)
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().press()
         waitForIdle()
     }
 
@@ -221,7 +227,7 @@ class PlayerBaseErrorsUiTest {
         field("EMA number").performTextReplacement("10002")
         saveAndExpect("This EMA number already exists.")
         field("EMA number").performTextReplacement("10001")
-        saveAndExpect("OK")
+        saveAndExpect(null)
         assertEquals(listOf("update:00010001"), registry.calls)
     }
 
@@ -232,11 +238,11 @@ class PlayerBaseErrorsUiTest {
         awaitText("10001")
         onNodeWithTextClick("New player")
         awaitNewPlayerForm()
-        fun add(expected: String) {
+        fun add(expected: String?) {
             // Create floats in the corner once the form has something in it.
             onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).pressAction()
-            awaitText(expected)
-            onAllNodes(hasText("OK") and hasClickAction()).onLast().press()
+            if (expected == null) awaitTheError() else awaitText(expected)
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().press()
             waitForIdle()
         }
         dialogField("First name").performTextReplacement("Grace")
@@ -251,7 +257,7 @@ class PlayerBaseErrorsUiTest {
         awaitText("No country")
         onAllNodesWithText("No country").onFirst().press()
         waitForIdle()
-        add("OK")
+        add(null)
         assertEquals(listOf("create:00099999"), registry.calls)
     }
 
@@ -261,13 +267,13 @@ class PlayerBaseErrorsUiTest {
             override suspend fun listCountries(refreshMode: RefreshMode): AppResult<List<com.etologic.mahjongtournamentsuite.domain.model.Country>> = AppResult.Failure(AppError.Network)
         }
         show(FailingRegistry(listOf(ada)), noCountries)
-        awaitText("OK")
+        awaitTheError()
     }
 
     @Test
     fun aListThatDoesNotLoadShowsTheError() = runComposeUiTest {
         show(FailingRegistry(listOf(ada), loadsBeforeFailing = 0))
-        awaitText("OK")
+        awaitTheError()
     }
 
     private fun ComposeUiTest.pressChip(description: String) {
@@ -342,7 +348,7 @@ class PlayerBaseErrorsUiTest {
         nextImage = SelectedImage("ada.bmp", "image/bmp", ByteArray(16))
         pressChip("Choose photo")
         awaitText("Choose a JPEG, PNG, WebP, or GIF image.")
-        onAllNodes(hasText("OK") and hasClickAction()).onLast().press()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().press()
         waitForIdle()
 
         // A photo that is chosen is saved at once.
@@ -363,8 +369,8 @@ class PlayerBaseErrorsUiTest {
         nextImage = SelectedImage("grace.bmp", "image/bmp", ByteArray(16))
         onNode(hasText("Choose photo") and hasClickAction() and hasAnyAncestor(isDialog())).press()
         awaitText("Choose a JPEG, PNG, WebP, or GIF image.")
-        if (onAllNodes(hasText("OK") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) {
-            onAllNodes(hasText("OK") and hasClickAction()).onLast().press()
+        if (onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty()) {
+            onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().press()
             waitForIdle()
         }
         nextImage = SelectedImage("grace.png", "image/png", ByteArray(16))
@@ -388,7 +394,7 @@ class PlayerBaseErrorsUiTest {
         show(ReloadFailingRegistry(listOf(ada, babbage)))
         editAda()
         field("First name").performTextReplacement("Augusta")
-        saveAndExpect("OK")
+        saveAndExpect(null)
     }
 
     @Test
@@ -398,7 +404,7 @@ class PlayerBaseErrorsUiTest {
         onAllNodes(hasContentDescription("00010001", substring = true) and isToggleable()).onFirst().press()
         waitForIdle()
         onAllNodes(hasText("Delete players (1)") and hasClickAction()).onFirst().press()
-        awaitText("OK")
+        awaitTheError()
     }
 
     @Test
@@ -410,7 +416,7 @@ class PlayerBaseErrorsUiTest {
         onAllNodes(hasText("Delete players (1)") and hasClickAction()).onFirst().press()
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Delete players (1)") and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
         onAllNodes(hasText("Delete players (1)") and hasClickAction() and hasAnyAncestor(isDialog())).onLast().press()
-        awaitText("OK")
+        awaitTheError()
         awaitText("10001")
     }
 

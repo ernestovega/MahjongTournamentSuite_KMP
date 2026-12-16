@@ -64,7 +64,7 @@ class TeamEditTest : AdminE2eTest() {
     fun aTournamentWithResultsLocksTheMembers() = e2e {
         editTeamOne(LIVE)
         c.waitForText("Player assignments are locked because table results have started.")
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Edit team 1")
     }
 
@@ -102,7 +102,7 @@ class TeamEditTest : AdminE2eTest() {
         c.field("Team name").performTextReplacementText("Never saved")
         c.clickButton("1 - RAUL RUIZ")
         clearSlot()
-        c.clickButton("Cancel")
+        c.clickButton("Close")
         c.waitForNoText("Edit team 1")
         check(teams(UPCOMING_ID).first { it.getInt("id") == 1 }.getString("name") == "Team 1") { "Cancel saved the name" }
         check(slot(1).optString("assignedEmaId") == "10000084") { "Cancel changed the slot" }

@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,6 +22,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryQrControlAc
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryTimerAlertKind
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryTimerControlAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryTimerKind
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.UnsavedChangesDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.RecordingTelemetry
@@ -151,7 +154,7 @@ class ControlsAnalyticsUiTest {
         show { UnsavedChangesDialog(isSaving = false, onSave = {}, onDiscard = {}, onCancel = {}) }
         onNodeWithText("Save").performClick()
         onNodeWithText("Discard").performClick()
-        onNodeWithText("Cancel").performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
 
         assertEquals(
             listOf(TelemetryDialogChoice.SAVE, TelemetryDialogChoice.DISCARD, TelemetryDialogChoice.CANCEL).map {
@@ -166,7 +169,7 @@ class ControlsAnalyticsUiTest {
         show { HandsNotDoneDialog(hands = listOf(HandNotDone(1, 1, 1)), onMarkDoneAndSave = {}, onSave = {}, onDismiss = {}) }
         onNodeWithTag("handsNotDoneMarkAndSave").performScrollTo().performClick()
         onNodeWithTag("handsNotDoneSave").performScrollTo().performClick()
-        onNodeWithTag("handsNotDoneCancel").performScrollTo().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
 
         assertEquals(
             listOf(TelemetryDialogChoice.MARK_DONE_AND_SAVE, TelemetryDialogChoice.SAVE, TelemetryDialogChoice.CANCEL),

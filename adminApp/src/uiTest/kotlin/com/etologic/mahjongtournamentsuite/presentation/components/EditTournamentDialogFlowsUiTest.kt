@@ -318,7 +318,7 @@ class EditTournamentDialogFlowsUiTest {
         show(world = world)
         save()
         waitUntil(timeoutMillis = 5_000) { count("Error") > 0 }
-        click("OK")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         assertEquals(0, world.dismissed)
     }
 
@@ -392,7 +392,7 @@ class EditTournamentDialogFlowsUiTest {
         field("Tournament name").performTextReplacement("Open 2026")
         back()
         onNodeWithText("Unsaved changes").assertExists()
-        onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(0, count("Unsaved changes"))
         assertEquals(0, world.dismissed)
@@ -456,7 +456,7 @@ class EditTournamentDialogFlowsUiTest {
     fun aRefusedDeleteShowsTheErrorAndCancelKeepsTheTournament() = runComposeUiTest {
         val world = show()
         click("Delete")
-        onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
         assertEquals(0, count("This will permanently delete \"Open\" (ID: t1).", substring = true))
 
