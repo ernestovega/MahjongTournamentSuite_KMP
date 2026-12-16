@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
@@ -110,6 +111,10 @@ fun Modifier.entrance(): Modifier {
     return graphicsLayer {
         val p = progress.value
         alpha = p
+        // Fades each drawing on its own instead of the whole card in a layer of its size: that layer cut off what sticks
+        // out of the card, such as the ends of the corner ribbon, which vanished and came back each time a tab opened
+        // (Ernesto, 16-dic-2026).
+        compositingStrategy = CompositingStrategy.ModulateAlpha
         translationY = (1f - p) * offset
     }
 }
