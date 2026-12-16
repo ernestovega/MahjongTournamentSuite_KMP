@@ -46,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account
@@ -247,7 +248,7 @@ private fun PersonRow(user: ManagedUser, lines: List<String>, enabled: Boolean, 
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ProfilePhoto(photoUrl = user.photoUrl, name = name, size = 44.dp)
+            ProfilePhoto(photoUrl = user.photoUrl, name = name, size = 44.dp.photoWithTextScale())
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(name, style = MaterialTheme.typography.bodyLarge.emphasized(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val secondary = lines.ifEmpty { listOfNotNull(user.email.takeIf { user.alias.isNotBlank() && !user.emailHidden && it.isNotBlank() }) }

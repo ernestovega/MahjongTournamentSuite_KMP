@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -63,6 +62,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBle
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsLargeTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.alias
 import mahjongtournamentsuite.adminapp.generated.resources.all_tournaments
@@ -149,7 +149,7 @@ internal fun UsersTable(
                             modifier = Modifier.width(UserCheckboxColumnWidth),
                         )
                     }
-                    DataTableHeaderText(stringResource(Res.string.photo), modifier = Modifier.width(PlayerPhotoColumnWidth))
+                    DataTableHeaderText(stringResource(Res.string.photo), modifier = Modifier.width(playerPhotoColumnWidth()))
                     DataTableHeaderText(stringResource(Res.string.country), modifier = Modifier.width(UserCountryColumnWidth))
                     DataTableHeaderText(stringResource(Res.string.alias), modifier = Modifier.weight(0.25f))
                     DataTableHeaderText(stringResource(Res.string.email), modifier = Modifier.weight(0.3f))
@@ -203,19 +203,20 @@ internal fun UsersTable(
                     val roleLabel = user.roles.sorted().map { it.label() }.joinToString(" + ").ifBlank { user.role.label() }
                     val statusLabel = stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active)
                     // The own photo of the account, or the photo of its EMA player.
+                    val photoSize = PlayerPhotoSize.photoWithTextScale()
                     Box(
-                        modifier = Modifier.width(PlayerPhotoColumnWidth).height(PlayerPhotoSize),
+                        modifier = Modifier.width(playerPhotoColumnWidth()).height(photoSize),
                         contentAlignment = Alignment.Center,
                     ) {
                         val photoUrl = user.photoUrl
                         if (photoUrl.isNullOrBlank()) {
-                            PlayerPhotoPlaceholder(PlayerPhotoSize)
+                            PlayerPhotoPlaceholder(photoSize)
                         } else {
                             AsyncImage(
                                 model = photoUrl,
                                 contentDescription = stringResource(Res.string.photo_of, user.alias.ifBlank { user.email }),
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(PlayerPhotoSize),
+                                modifier = Modifier.size(photoSize),
                             )
                         }
                     }
@@ -225,7 +226,7 @@ internal fun UsersTable(
                             Text(
                                 user.alias.ifBlank { emailText },
                                 style = MaterialTheme.typography.bodyLarge,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             if (user.alias.isNotBlank()) {
@@ -237,16 +238,29 @@ internal fun UsersTable(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                if (country.isNotBlank()) CountryFlag(code = country, contentDescription = stringResource(Res.string.country_n, country))
-                                Text(
-                                    listOfNotNull(roleLabel, user.emaId?.let { "EMA $it" }, statusLabel).joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (user.disabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                            // The flag and the EMA number on a line of their own, so the number is never cut.
+                            val emaId = user.emaId
+                            if (country.isNotBlank() || emaId != null) {
+                                // With huge letters the number goes under the flag, whole.
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                                    if (country.isNotBlank()) CountryFlag(code = country, contentDescription = stringResource(Res.string.country_n, country))
+                                    if (emaId != null) {
+                                        Text(
+                                            "EMA $emaId",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
                             }
+                            Text(
+                                listOf(roleLabel, statusLabel).joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (user.disabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     } else {
                         Box(modifier = Modifier.width(UserCountryColumnWidth), contentAlignment = Alignment.Center) {

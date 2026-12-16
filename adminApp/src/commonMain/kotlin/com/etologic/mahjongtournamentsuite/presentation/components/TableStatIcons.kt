@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.icon_chicken
 import org.jetbrains.compose.resources.painterResource
@@ -14,7 +15,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun ChickenIcon(
     contentDescription: String? = null,
-    modifier: Modifier = Modifier.size(22.dp),
+    modifier: Modifier = Modifier.size(22.dp.withTextScale()),
 ) {
     Image(
         painter = painterResource(Res.drawable.icon_chicken),

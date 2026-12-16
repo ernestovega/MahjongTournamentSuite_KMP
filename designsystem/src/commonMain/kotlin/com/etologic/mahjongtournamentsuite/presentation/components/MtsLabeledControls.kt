@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsMaxGrowthScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 
 /*
@@ -51,7 +52,7 @@ private fun touchTargetPadding(size: Dp): Dp = ((LocalMinimumInteractiveComponen
 private val SmallControlSize = 24.dp
 
 /** How much a checkbox or a radio button grows at most with the letters of the user. */
-private const val CONTROL_MAX_TEXT_SCALE = 1.5f
+private const val CONTROL_MAX_TEXT_SCALE = MtsMaxGrowthScale
 
 /**
  * A checkbox or a radio button grows a little with the letters, up to [CONTROL_MAX_TEXT_SCALE], so it does not look

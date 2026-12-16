@@ -134,6 +134,7 @@ import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
@@ -1018,8 +1019,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     // of the tables look alike (Ernesto, 30-nov-2026).
                                     val byTable = grouping == PlayersGrouping.TABLE
                                     val columnCount = 7 + (if (byTable) 1 else 0) + (if (showPayment) 1 else 0)
-                                    val fixedWidth = 24.dp + 40.dp + PlayersIdColumnWidth + (if (byTable) 20.dp else 0.dp) +
-                                        TournamentPlayerCompactLeadingWidth + accountColumnWidth + (if (showPayment) paidColumnWidth else 0.dp) +
+                                    val fixedWidth = 24.dp + 40.dp + PlayersIdColumnWidth.withTextScale() + (if (byTable) 20.dp.withTextScale() else 0.dp) +
+                                        tournamentPlayerLeadingWidth() + accountColumnWidth + (if (showPayment) paidColumnWidth else 0.dp) +
                                         actionColumnWidth + 12.dp * (columnCount - 1)
                                     val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size, fontScale), (maxWidth - fixedWidth) / 2)
                                     // Only the tables on a second line fold: beside the name they take no room of their own.
@@ -1098,9 +1099,9 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 Spacer(Modifier.width(40.dp))
-                                                TournamentPlayerHeader(stringResource(Res.string.id), Modifier.width(PlayersIdColumnWidth))
-                                                if (grouping == PlayersGrouping.TABLE) Spacer(Modifier.width(20.dp))
-                                                Spacer(Modifier.width(TournamentPlayerCompactLeadingWidth))
+                                                TournamentPlayerHeader(stringResource(Res.string.id), Modifier.width(PlayersIdColumnWidth.withTextScale()))
+                                                if (grouping == PlayersGrouping.TABLE) Spacer(Modifier.width(20.dp.withTextScale()))
+                                                Spacer(Modifier.width(tournamentPlayerLeadingWidth()))
                                                 TournamentPlayerHeader(stringResource(Res.string.player), Modifier.weight(1f), TextAlign.Start)
                                                 if (stripBeside) {
                                                     TournamentPlayerHeader(stringResource(Res.string.tables), Modifier.width(tablesColumnWidth), TextAlign.Start)
@@ -1243,7 +1244,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                             if (!compact) {
                                                                 Text(
                                                                     text = slot.id.toString(),
-                                                                    modifier = Modifier.width(PlayersIdColumnWidth),
+                                                                    modifier = Modifier.width(PlayersIdColumnWidth.withTextScale()),
                                                                     textAlign = TextAlign.Center,
                                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                     style = LocalTextStyle.current.emphasized(),
@@ -1255,7 +1256,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                     Image(
                                                                         painter = painterResource(wind),
                                                                         contentDescription = null,
-                                                                        modifier = Modifier.size(20.dp),
+                                                                        modifier = Modifier.size(20.dp.withTextScale()),
                                                                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
                                                                     )
                                                                 }
@@ -1263,7 +1264,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                             TournamentPlayerPhoto(
                                                                 photoUrl = assigned?.publicPhotoUrl,
                                                                 playerName = playerName.orEmpty(),
-                                                                columnWidth = TournamentPlayerCompactLeadingWidth,
+                                                                columnWidth = tournamentPlayerLeadingWidth(),
+                                                                size = TournamentPlayerPhotoSize.photoWithTextScale(),
                                                             )
                                                             // The name, and under it the flag, the EMA number and what else matters.
                                                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1478,6 +1480,8 @@ private val PlayersPanelMinWidth = 900.dp
 private val PlayersDetailBesideMinWidth = 1240.dp
 private val PlayersPanelWidth = 272.dp
 private val PlayersDetailWidth = 440.dp
+
+/** Two digits at the normal letters; grown with them, so a number never breaks (Ernesto, 15-dic-2026). */
 private val PlayersIdColumnWidth = 32.dp
 
 // The row keeps this width for the box, the number, the photo and the name, besides the strip, the icons and the menu;

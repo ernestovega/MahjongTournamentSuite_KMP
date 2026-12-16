@@ -387,7 +387,7 @@ internal fun SeatWindLabel(seat: Int, label: String) {
         Image(
             painter = painterResource(SeatWindIcons[seat]),
             contentDescription = null,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(22.dp.withTextScale()),
             colorFilter = ColorFilter.tint(LocalContentColor.current),
         )
         Text(

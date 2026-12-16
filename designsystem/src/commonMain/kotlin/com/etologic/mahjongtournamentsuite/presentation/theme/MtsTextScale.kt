@@ -27,6 +27,24 @@ fun bigLetters(): Boolean = LocalDensity.current.fontScale >= MtsLargeTextScale
 fun Dp.withTextScale(): Dp = this * LocalDensity.current.fontScale.coerceAtLeast(1f)
 
 /**
+ * The most that a control (checkbox, radio button) or a photo beside a name grows with the letters: 150 %, so it does
+ * not look tiny beside a text at 200 % and the text keeps its room (Ernesto, 14-dic and 15-dic-2026).
+ */
+const val MtsMaxGrowthScale = 1.5f
+
+/**
+ * This size of a photo beside a name (a row of a list) grown with the letters, up to [MtsMaxGrowthScale], so the face is
+ * seen as well as the name (Ernesto, 15-dic-2026). Never below the size given. Big photos (a detail, a form, a
+ * projection) keep their own size.
+ */
+@Composable
+@ReadOnlyComposable
+fun Dp.photoWithTextScale(): Dp = this * photoTextScale(LocalDensity.current.fontScale)
+
+/** How much a photo beside a name grows at [fontScale]: as the letters, up to [MtsMaxGrowthScale], never smaller. */
+internal fun photoTextScale(fontScale: Float): Float = fontScale.coerceIn(1f, MtsMaxGrowthScale)
+
+/**
  * A big number, already at least twice the size of the body text, does not grow with the letters until the body text
  * reaches it: at 200 % it stays as it is (Ernesto, 2026-12-11). A smaller style grows as usual.
  */
