@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -38,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
@@ -180,13 +182,13 @@ private fun OrganizationHeader(organization: Organization, details: String) {
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 20.dp)
-            Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            MtsDotSeparatedText(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         val place = organization.place
         if (!place.isEmpty) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Place, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp.withTextScale()))
-                Text(
+                MtsDotSeparatedText(
                     listOf(place.name, place.address, place.city).filter { it.isNotBlank() }.distinct().joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -226,7 +228,7 @@ internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier)
 @Composable
 private fun OrganizationSection(title: String, count: Int, empty: String, rows: @Composable ColumnScope.() -> Unit) {
     // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
-    MtsTitledDivider("$title ($count)")
+    MtsTitledDivider("$title ($count)", style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
     if (count == 0) {
         Text(empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else {

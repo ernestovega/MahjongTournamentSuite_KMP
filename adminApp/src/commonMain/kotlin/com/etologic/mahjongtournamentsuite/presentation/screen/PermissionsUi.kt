@@ -60,6 +60,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.RowOrStack
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -451,7 +452,7 @@ private fun RoleRow(name: String, details: String, enabled: Boolean, onClick: ()
         ) {
             Column(Modifier.weight(1f)) {
                 Text(name, style = LocalTextStyle.current.emphasized(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                MtsDotSeparatedText(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             androidx.compose.material3.Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }

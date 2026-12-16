@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -251,7 +252,7 @@ private fun TournamentHandsCard(
         // The trend by round goes under the ring, and the averages and the penalties close the card.
         if (trend != null) {
             // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
-            MtsTitledDivider(stringResource(Res.string.rounds_title))
+            MtsTitledDivider(stringResource(Res.string.rounds_title), style = MaterialTheme.typography.titleMedium, color = Color.Unspecified, allCaps = false)
             var selected by remember(trend) { mutableStateOf<Int?>(null) }
             val share = { part: Int, of: Int -> if (of > 0) part * 100.0 / of else null }
             val discard = trend.map { share(it.winsByDiscard, it.handsPlayed) }

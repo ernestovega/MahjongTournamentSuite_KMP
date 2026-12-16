@@ -272,7 +272,13 @@ private fun HandHistory(
 ) {
     // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026); lg above parts
     // the list from the players and the buttons. The details switch goes under it, at the end, clear of the lines.
-    MtsTitledDivider(stringResource(Res.string.stat_hands), Modifier.padding(top = MtsTheme.spacing.lg - MtsTheme.spacing.sm))
+    MtsTitledDivider(
+        stringResource(Res.string.stat_hands),
+        Modifier.padding(top = MtsTheme.spacing.lg - MtsTheme.spacing.sm),
+        style = MaterialTheme.typography.headlineSmall.emphasized().holdingTitle(),
+        color = Color.Unspecified,
+        allCaps = false,
+    )
     MtsSwitchRow(checked = details, onCheckedChange = onDetailsChange, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.End)) {
         Text(stringResource(Res.string.table_details), style = MaterialTheme.typography.labelLarge)
     }

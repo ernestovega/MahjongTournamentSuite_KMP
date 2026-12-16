@@ -116,6 +116,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
@@ -1017,7 +1018,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                     // How many players the list shows, then the selected ones and, at the end of the line, their delete.
                     val selectionBar: @Composable () -> Unit = {
                         if (!canDelete) {
-                            Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            MtsDotSeparatedText(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else {
                             PlayerSelectionBar(
                                 shownCount = filteredPlayers.size,

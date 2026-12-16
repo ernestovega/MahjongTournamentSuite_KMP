@@ -84,7 +84,7 @@ class PlayerResultsTest : PlayerE2eTest() {
         c.openOwnPage()
         // The card "Tables" shows one round at a time, behind its round tabs (2026-12-15).
         c.openTableOfTablesCard("Table 6")
-        c.waitForText("HANDS")
+        c.waitForText("Hands")
         // "Self-draw"
         c.waitForText("Self-draw", substring = true)
         c.clickButton("Details")

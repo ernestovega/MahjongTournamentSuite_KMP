@@ -28,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetResult
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.DotSeparatedBlocks
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
@@ -86,10 +87,8 @@ internal fun PasswordResetBar(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        summary?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        // Each block of the count stays whole and keeps its dot: the line folds between blocks (Ernesto, 16-dic-2026).
+        summary?.let { DotSeparatedBlocks(it, color = MaterialTheme.colorScheme.onSurfaceVariant, trailingDot = true) }
         // The box in the header of the list selects every account that it shows. A phone has no header: the box goes here.
         if (showSelectAll) {
             SelectShownCheckbox(

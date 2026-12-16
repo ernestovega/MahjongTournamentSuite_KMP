@@ -835,7 +835,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         openTheNumberOfPlayers(from)
         // People are marked, also in a team tournament (Ernesto, 24-nov): the empty slots to+1..from. With teams they are
         // the last teams, so no team stays incomplete and the bots of the plan keep their slots.
-        c.waitForText("WHO LEAVES?")
+        c.waitForText("Who leaves?")
         val tags = (to + 1..from).map { "playerCountSlot-$it" }
         tags.forEach { tag ->
             // The list composes only the lines in view: it scrolls to the line first.
@@ -851,7 +851,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
 
     private fun addTables(from: Int, to: Int) {
         openTheNumberOfPlayers(from)
-        c.waitForText("WHO COMES?")
+        c.waitForText("Who comes?")
         repeat((to - from) / 4) { clickTagged("playerCountMore") }
         c.waitForText("Tables added: ${(to - from) / 4}")
         // No registrations here, so no waiting list: the new places stay empty until the import of Players fills them.

@@ -69,6 +69,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotio
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -723,12 +724,10 @@ private fun ColumnScope.ActivityTable(
                                 Text(where, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
                             PlayersLine(entry)
-                            Text(
+                            MtsDotSeparatedText(
                                 listOf(dateTime(entry.at), personLabel(entry), originLabel(originOf(entry))).joinToString(" · "),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
                             )
                             if (entry.isTableSave && entry.changes.isNotEmpty()) {
                                 Text(pluralStringResource(Res.plurals.activity_changes_count, entry.changes.size, entry.changes.size), style = MaterialTheme.typography.bodySmall)
@@ -785,7 +784,7 @@ private fun ColumnScope.ActivityEntryContent(
     SelectionContainer {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(dateTime(entry.at), style = MaterialTheme.typography.bodyMedium)
-            Text(
+            MtsDotSeparatedText(
                 listOf(personLabel(entry), originLabel(originOf(entry))).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium.emphasized(),
             )

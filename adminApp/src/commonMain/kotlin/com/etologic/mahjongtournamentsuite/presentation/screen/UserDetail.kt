@@ -25,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -98,7 +99,7 @@ internal fun ColumnScope.UserDetailContent(
         DetailValue(stringResource(Res.string.ema_id)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 emaPlayer?.country?.takeIf { it.isNotBlank() }?.let { CountryFlag(code = it, width = 20.dp) }
-                Text(listOfNotNull(emaId, emaPlayer?.let { "${it.firstName} ${it.lastName}".trim() }).joinToString(" · "))
+                MtsDotSeparatedText(listOfNotNull(emaId, emaPlayer?.let { "${it.firstName} ${it.lastName}".trim() }).joinToString(" · "))
             }
         }
     }

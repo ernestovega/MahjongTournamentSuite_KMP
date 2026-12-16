@@ -354,7 +354,7 @@ class OrganizationsScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { shown("Paris Club") }
         tap("Paris Club", last = false)
 
-        waitUntil(timeoutMillis = 5_000) { shown("CLUB ADMINS (1)") && shown("EDITORS OF ITS TOURNAMENTS (1)") && shown("TOURNAMENTS (1)") }
+        waitUntil(timeoutMillis = 5_000) { shown("Club admins (1)") && shown("Editors of its tournaments (1)") && shown("Tournaments (1)") }
         assertTrue(shown("Ana Admin"))
         assertTrue(!shown("Fede Admin"))
         assertTrue(!shown("Other Cup"))

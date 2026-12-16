@@ -41,7 +41,7 @@ class PlayerCountTest : AdminE2eTest() {
         openPlayerCount()
         c.waitForText("Who leaves or comes")
         c.waitForText("Mark the people who leave, in groups of 4.")
-        c.waitForText("WHO COMES?")
+        c.waitForText("Who comes?")
     }
 
     @Test
