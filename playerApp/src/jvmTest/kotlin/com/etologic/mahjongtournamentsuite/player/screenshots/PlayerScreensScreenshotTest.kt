@@ -145,6 +145,7 @@ class PlayerScreensScreenshotTest {
     ) {
         MyTableReminderDialog(
             "Madrid Open 2026",
+            "MO 2026",
             roundId = 3,
             tableId = 7,
             moment = RoundMoment.StartedAgo(12 * 60_000L),

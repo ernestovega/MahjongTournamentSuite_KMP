@@ -9,8 +9,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.em
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
+import mahjongtournamentsuite.playerapp.generated.resources.my_table_heading
+import mahjongtournamentsuite.playerapp.generated.resources.my_table_next_round_at
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Schedule
@@ -62,8 +75,6 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateSto
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
-import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedTime
 import kotlinx.coroutines.delay
@@ -288,7 +299,8 @@ internal fun BoxScope.MyTableReminder(navController: NavHostController, sessionS
         LaunchedEffect(shown.key) { track(TelemetryReminderAction.SHOWN) }
         MyTableReminderDialog(
             // The full name: the short one ("TMC 2026") did not say enough on its own (Ernesto, 2026-12-16).
-            tournamentName = shown.tournament.name.ifBlank { shown.tournament.shortName },
+            tournamentName = shown.tournament.name,
+            shortTournamentName = shown.tournament.shortName,
             roundId = shown.roundId,
             startTime = shown.tournament.roundStartClock(shown.roundId),
             tableId = shown.tableId,
@@ -380,6 +392,7 @@ internal fun myTableReminderTime(moment: RoundMoment): String = when (moment) {
 @Composable
 internal fun MyTableReminderDialog(
     tournamentName: String,
+    shortTournamentName: String,
     roundId: Int,
     tableId: Int,
     moment: RoundMoment,
@@ -395,47 +408,56 @@ internal fun MyTableReminderDialog(
             modifier = Modifier.appFocusGroup().testTag(MY_TABLE_REMINDER_TAG),
             onDismissRequest = {},
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-            // The table and round, and the tournament under them.
-            title = {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        stringResource(Res.string.my_table_title, tableId, roundId),
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        tournamentName,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        // A long name takes two lines and ends with an ellipsis, never smaller letters.
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            },
+            title = { MtsDialogTitle(stringResource(Res.string.my_table_heading)) },
             text = {
                 Column(
                     Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
                 ) {
+                    // The tournament first, then the table and the round (Ernesto, 2026-12-16). With very big letters the
+                    // short name, so the long one does not fill the dialog.
+                    val largeText = LocalDensity.current.fontScale >= SHORT_NAME_FONT_SCALE
+                    Text(
+                        if (largeText) shortTournamentName.ifBlank { tournamentName } else tournamentName.ifBlank { shortTournamentName },
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        // A long name takes two lines and ends with an ellipsis, never smaller letters.
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    MtsDotSeparatedText(
+                        stringResource(Res.string.my_table_title, tableId, roundId),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(MtsTheme.spacing.sm))
                     if (startTime != null) {
-                        // The planned start, big and bold above the countdown, at least as big as it (Ernesto, 2026-12-16).
-                        val timeStyle = MaterialTheme.typography.headlineMedium.inTextFont().emphasized().holdingTitle()
-                        Row(
-                            Modifier.testTag(MY_TABLE_REMINDER_START_TAG),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                        ) {
-                            Icon(Icons.Default.Schedule, contentDescription = null, Modifier.size(with(LocalDensity.current) { timeStyle.fontSize.toDp() }))
-                            Text(startTime, style = timeStyle, textAlign = TextAlign.Center)
+                        // "Next round starts at (clock) 16:00", the time in bold, never smaller than the countdown.
+                        val marker = "\uE000"
+                        val sentence = stringResource(Res.string.my_table_next_round_at, marker)
+                        val text = buildAnnotatedString {
+                            append(sentence.substringBefore(marker))
+                            appendInlineContent(CLOCK_ICON_ID, " ")
+                            append("\u00A0")
+                            withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight)) { append(startTime) }
+                            append(sentence.substringAfter(marker, ""))
                         }
+                        val clock = InlineTextContent(Placeholder(1.1.em, 1.1.em, PlaceholderVerticalAlign.TextCenter)) {
+                            Icon(Icons.Default.Schedule, contentDescription = null, Modifier.fillMaxSize())
+                        }
+                        Text(
+                            text,
+                            Modifier.testTag(MY_TABLE_REMINDER_START_TAG),
+                            style = MaterialTheme.typography.titleMedium.inTextFont(),
+                            textAlign = TextAlign.Center,
+                            inlineContent = mapOf(CLOCK_ICON_ID to clock),
+                        )
                     }
                     Text(
                         myTableReminderTime(moment),
-                        // The time is what the player must see first, so it is the biggest text.
-                        style = MaterialTheme.typography.headlineSmall.inTextFont().holdingTitle(),
+                        style = MaterialTheme.typography.titleMedium.inTextFont(),
                         // The accent of the brand, like a table in play.
                         color = MaterialTheme.colorScheme.tertiary,
                         textAlign = TextAlign.Center,
@@ -477,3 +499,8 @@ internal fun MyTableReminderDialog(
 
 internal const val MY_TABLE_REMINDER_TAG = "myTableReminder"
 internal const val MY_TABLE_REMINDER_START_TAG = "myTableReminderStart"
+
+/** From this size of the letters (about 200 %) the dialog shows the short name of the tournament. */
+internal const val SHORT_NAME_FONT_SCALE = 1.75f
+
+private const val CLOCK_ICON_ID = "clock"
