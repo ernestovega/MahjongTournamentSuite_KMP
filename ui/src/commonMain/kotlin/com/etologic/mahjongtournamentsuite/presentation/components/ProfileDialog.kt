@@ -35,8 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
@@ -321,12 +323,10 @@ fun ProfileDialog(
                     MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.lg))
                     // The photo sits beside the EMA number and the alias, centered on them. On a phone it is small. On a bigger
                     // window there is room, so it is as tall as both fields.
+                    // With big letters the fields need the whole width (the EMA number never breaks in two lines, its
+                    // label neither), so the photo goes above them, and the line above keeps the same room on both sides.
                     val compact = MtsTheme.windowWidth == MtsWindowWidth.Compact
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    val photo: @Composable () -> Unit = {
                         PhotoEditor(
                             photoUrl = photoProfile.photoUrl,
                             hasOwnPhoto = photoProfile.hasOwnPhoto,
@@ -340,7 +340,10 @@ fun ProfileDialog(
                             uploadNotice = stringResource(Res.string.photo_public_notice_text) +
                                 if (onSetPublicPhoto != null && profile.emaId != null) "\n\n" + stringResource(Res.string.photo_public_notice_hide) else "",
                         )
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    }
+                    val stacked = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+                    PhotoBesideFields(stacked, if (compact) 12.dp else 16.dp, photo) { fieldsModifier ->
+                        Column(fieldsModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             // Read only: an admin sets the EMA number. Without one, the player app says so faintly.
                             // A super admin gets a pencil that changes it.
                             val emaId = profile.emaId?.trim()?.takeIf { it.isNotEmpty() }
@@ -597,3 +600,19 @@ const val PROFILE_ANALYTICS_TAG = "profile-analytics"
 /** The field of the food restrictions in the profile, and its consent. */
 const val PROFILE_FOOD_TAG = "profile-food"
 const val PROFILE_FOOD_CONSENT_TAG = "profile-food-consent"
+
+/** The photo beside the fields of the profile, centred on them, or above them when [stacked]. */
+@Composable
+private fun PhotoBesideFields(stacked: Boolean, spacing: Dp, photo: @Composable () -> Unit, fields: @Composable (Modifier) -> Unit) {
+    if (stacked) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
+            photo()
+            fields(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing), verticalAlignment = Alignment.CenterVertically) {
+            photo()
+            fields(Modifier.weight(1f))
+        }
+    }
+}

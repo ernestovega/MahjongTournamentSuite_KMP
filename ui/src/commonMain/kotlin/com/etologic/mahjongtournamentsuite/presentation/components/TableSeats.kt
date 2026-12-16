@@ -716,7 +716,15 @@ private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) 
                         // The name above ends close to its letters, the score at the top of the next row keeps room over its
                         // digits: a little more under the line, xs at twice the letters (Ernesto, 14-dic-2026: always symmetric).
                         val lineBottom = if (LocalDensity.current.fontScale >= 1.75f) MtsTheme.spacing.xs else MtsTheme.spacing.xxs
-                        if (index > 0) MtsDivider(Modifier.padding(bottom = lineBottom), color = MaterialTheme.colorScheme.outlineVariant)
+                        // The green border of the own row is drawn out at its edge, closer to the line than the letters of
+                        // the other rows: the line keeps more room on that side, so it stays in the middle.
+                        val ownAbove = index > 0 && placed[ranked[index - 1]].seat.isMine
+                        val ownBelow = placed[seatIndex].seat.isMine
+                        val linePadding = PaddingValues(
+                            top = if (ownAbove) MtsTheme.spacing.md + MtsTheme.spacing.xxs else 0.dp,
+                            bottom = lineBottom + if (ownBelow) MtsTheme.spacing.sm + MtsTheme.spacing.xxs else 0.dp,
+                        )
+                        if (index > 0) MtsDivider(Modifier.padding(linePadding), color = MaterialTheme.colorScheme.outlineVariant)
                         PlaceRow(placed[seatIndex], index + 1, onPlayerClick)
                     }
                 } else {
