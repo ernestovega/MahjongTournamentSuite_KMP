@@ -82,7 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import kotlinx.coroutines.delay
@@ -246,7 +246,7 @@ fun TournamentColorPickerDialog(
                         // Room for "100%" at the size of the text: 40 dp put "69%" on two lines with big letters.
                         FitNumber(
                             "${(brightness * 100).roundToInt()}%",
-                            modifier = Modifier.widthIn(min = 40.dp.withTextScale()).testTag("brightness_value"),
+                            modifier = Modifier.widthIn(min = 40.dp.roomForText()).testTag("brightness_value"),
                             style = MaterialTheme.typography.bodySmall,
                             textAlign = TextAlign.End,
                         )

@@ -43,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsFixedColors
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.level
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.level_description
@@ -228,7 +229,7 @@ fun LevelRibbonBadge(level: PlayerLevel, modifier: Modifier = Modifier, medalSiz
     val levelDescription = stringResource(Res.string.level_description, level.label())
     val colors = level.colors()
     // The tape grows with the letters, so its name never gets cut (UX review, 12-dic-2026).
-    val tapeHeight = 28.dp.withTextScale()
+    val tapeHeight = 28.dp.roomForText()
     val overlap = 14.dp
     val shape = remember {
         GenericShape { size, _ ->

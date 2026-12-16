@@ -49,7 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.chipNumber
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo_of
@@ -155,8 +155,8 @@ private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Bool
         pending = pending,
         // As big as the text needs: the cells grow with the font, never the font shrinks (Ernesto, 2026-12-12).
         modifier = modifier
-            .widthIn(min = RoundCellWidth.withTextScale())
-            .heightIn(min = RoundCellHeight.withTextScale())
+            .widthIn(min = RoundCellWidth.roomForText())
+            .heightIn(min = RoundCellHeight.roomForText())
             .clearAndSetSemantics { contentDescription = description },
     )
 }

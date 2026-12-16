@@ -54,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableCol
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -198,7 +199,7 @@ private fun SharedRankingCard(tournament: String, subtitle: String, lines: List<
                     horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                 ) {
                     val number = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
-                    Text("${line.position}", Modifier.widthIn(min = 28.dp.withTextScale()), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                    Text("${line.position}", Modifier.widthIn(min = 28.dp.roomForText()), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
                     if (line.country != null) PlayerFlag(line.country, width = 20.dp)
                     Text(
                         line.name,
@@ -209,9 +210,9 @@ private fun SharedRankingCard(tournament: String, subtitle: String, lines: List<
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(line.main, Modifier.widthIn(min = 36.dp.withTextScale()), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
+                    Text(line.main, Modifier.widthIn(min = 36.dp.roomForText()), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
                     line.second?.let {
-                        Text(it, Modifier.widthIn(min = 52.dp.withTextScale()), style = number, color = if (it.startsWith("-")) colors.error else colors.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1)
+                        Text(it, Modifier.widthIn(min = 52.dp.roomForText()), style = number, color = if (it.startsWith("-")) colors.error else colors.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1)
                     }
                 }
             }

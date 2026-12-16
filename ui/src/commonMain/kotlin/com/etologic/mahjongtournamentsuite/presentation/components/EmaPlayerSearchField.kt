@@ -39,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEmaPick
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberEmaPickTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.ema_search_more_matches
@@ -204,7 +205,8 @@ fun EmaPlayerSearchField(
                                         Icons.Default.Block,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(with(LocalDensity.current) { MaterialTheme.typography.bodySmall.fontSize.toDp() }),
+                                        // As tall as its small letters, up to the common top of the icons (Ernesto, 16-dic-2026).
+                                        modifier = Modifier.size(12.dp.withTextScale()),
                                     )
                                     Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }

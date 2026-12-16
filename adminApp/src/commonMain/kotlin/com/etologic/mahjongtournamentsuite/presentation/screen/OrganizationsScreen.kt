@@ -136,7 +136,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.Job
@@ -538,7 +538,7 @@ private fun organizationDetails(organization: Organization, country: String? = n
 @Composable
 private fun OrganizationsGrid(organizations: List<Organization>, card: @Composable (Organization) -> Unit) {
     val minColumns = if (bigLetters()) 1 else 2
-    val cardMinWidth = OrganizationCardMinWidth.withTextScale()
+    val cardMinWidth = OrganizationCardMinWidth.roomForText()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = (maxWidth / cardMinWidth).toInt().coerceAtLeast(minColumns)
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

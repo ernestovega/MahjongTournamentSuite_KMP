@@ -20,8 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
@@ -29,6 +27,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.icon_chicken_mono
@@ -201,17 +200,15 @@ private fun StandingAnchor(icon: Painter, rank: Int, title: StringResource, deta
             // The number is at the left, so the icons stay aligned whatever the number of digits.
             val style = MaterialTheme.typography.titleSmall.inTextFont().emphasized()
             Text("$rank", style = style, color = MaterialTheme.colorScheme.onSurface)
-            Icon(icon, contentDescription = name, Modifier.size(standingIconSize(style)), tint = standingColor(rank))
+            Icon(icon, contentDescription = name, Modifier.size(standingIconSize()), tint = standingColor(rank))
         }
     }
 }
 
 /**
- * The icon of a category is as tall as the letters of its number: 20 dp at 100 %, and at big letters just above the
- * size of the font, so the four categories and their separators fit in one line at 200 % (Ernesto, 14-dic-2026).
+ * The icon of a category: 20 dp at 100 %, a little above the letters of its number, and with big letters it grows up to
+ * the common top of the icons, so the four categories and their separators fit in one line at 200 % (Ernesto, 14-dic
+ * and 16-dic-2026).
  */
 @Composable
-private fun standingIconSize(style: TextStyle): Dp = with(LocalDensity.current) { maxOf(20.dp, style.fontSize.toDp() * STANDING_ICON_TO_FONT) }
-
-/** How much taller than the size of its font the icon of a category is. */
-private const val STANDING_ICON_TO_FONT = 1.15f
+private fun standingIconSize(): Dp = 20.dp.withTextScale()

@@ -90,7 +90,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.code
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.localizedDateTimeOrNull
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -339,7 +339,7 @@ private fun ErrorKpis(shown: List<ErrorGroup>, now: Long) {
     // Two tiles per line on a phone, so the numbers do not push the list down. The width grows with the letters: at
     // 200 % two tiles broke "Occurrences" in the middle (13-dic-2026).
     val compact = LocalCompactLayout.current
-    StaggeredColumns(minColumnWidth = (if (compact) 140.dp else 200.dp).withTextScale(), spacing = if (compact) 8.dp else 12.dp) {
+    StaggeredColumns(minColumnWidth = (if (compact) 140.dp else 200.dp).roomForText(), spacing = if (compact) 8.dp else 12.dp) {
         KpiTile(stringResource(Res.string.errors_kpi_problems), shown.size.toString())
         KpiTile(stringResource(Res.string.errors_kpi_occurrences), shown.sumOf { it.count }.toString())
         KpiTile(

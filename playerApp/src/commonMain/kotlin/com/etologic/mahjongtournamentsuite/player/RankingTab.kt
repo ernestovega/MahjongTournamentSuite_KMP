@@ -107,6 +107,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
@@ -642,7 +643,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false) {
         ) {
             if (!tagsAbove) {
                 // The same width on every line, so the photos and the names stand in one column.
-                Box(Modifier.widthIn(min = RANKING_PLACE_WIDTH.withTextScale())) { RankingPlaceTag(row) }
+                Box(Modifier.widthIn(min = RANKING_PLACE_WIDTH.roomForText())) { RankingPlaceTag(row) }
             }
             // A team has no photo and no flag.
             if (row.playerId != null) {

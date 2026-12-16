@@ -67,6 +67,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -396,7 +397,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
                 "R${roundTable.roundId}",
                 style = MaterialTheme.typography.labelLarge.emphasized(),
                 color = textColor,
-                modifier = Modifier.widthIn(min = 32.dp.withTextScale()),
+                modifier = Modifier.widthIn(min = 32.dp.roomForText()),
                 textAlign = TextAlign.Center,
             )
             RoundTableChip(
@@ -405,7 +406,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
                 now = now,
                 pending = pending,
                 onSelection = true,
-                modifier = Modifier.widthIn(min = 56.dp.withTextScale()).heightIn(min = 40.dp.withTextScale()),
+                modifier = Modifier.widthIn(min = 56.dp.roomForText()).heightIn(min = 40.dp.roomForText()),
             )
             if (bigLetters) {
                 Spacer(Modifier.weight(1f))

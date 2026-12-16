@@ -58,6 +58,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.level_info
@@ -733,7 +734,7 @@ internal fun PlaceSectors(statistics: PlayerStatistics, size: Dp, modifier: Modi
                     Box(Modifier.size(12.dp.withTextScale()).background(positionColor(index + 1), CircleShape))
                     if (index < 3) PositionTrophy(index + 1, size = 22.dp.withTextScale()) else LastPlaceIcon(size = 22.dp.withTextScale())
                     // A width that grows with the letters: a fixed 30 dp broke "2nd" in two lines with big letters.
-                    Text(placeNames[index], Modifier.widthIn(min = 30.dp.withTextScale()), style = MaterialTheme.typography.bodyMedium, softWrap = false)
+                    Text(placeNames[index], Modifier.widthIn(min = 30.dp.roomForText()), style = MaterialTheme.typography.bodyMedium, softWrap = false)
                     Text(
                         "$value (${if (tables == 0) 0 else (value * 100.0 / tables).roundToInt()}%)",
                         style = MaterialTheme.typography.bodyMedium.emphasized(),

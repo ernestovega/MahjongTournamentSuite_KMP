@@ -18,17 +18,31 @@ const val MtsLargeTextScale = 1.3f
 fun bigLetters(): Boolean = LocalDensity.current.fontScale >= MtsLargeTextScale
 
 /**
- * This size grown with the text: an icon, a wind or a flag beside a text is drawn [Dp] × the user's font scale, so it
- * looks as big next to the text at 200 % as at 100 % (Ernesto, 2026-12-06). Never below the size given: a smaller
- * font scale keeps the icon readable. Big standalone pictures (logos, empty states) keep their own size.
+ * This size of an icon, a wind, a flag or a trophy beside a text grown with the letters, up to [MtsMaxGrowthScale]: it
+ * looks as big next to the text at 150 % as at 100 % (Ernesto, 2026-12-06), and from there it stops, so at 200 % it does
+ * not look bigger than the text it goes with (Ernesto, 16-dic-2026: "estos iconos son demasiado grandes"). Never below
+ * the size given. Big standalone pictures (logos, empty states) keep their own size. A room that holds a text (the width
+ * of a column, a cell, a tape with a word) uses [roomForText] instead: it grows as much as the letters.
  */
 @Composable
 @ReadOnlyComposable
-fun Dp.withTextScale(): Dp = this * LocalDensity.current.fontScale.coerceAtLeast(1f)
+fun Dp.withTextScale(): Dp = this * iconTextScale(LocalDensity.current.fontScale)
+
+/** How much an icon beside a text grows at [fontScale]: as the letters, up to [MtsMaxGrowthScale], never smaller. */
+internal fun iconTextScale(fontScale: Float): Float = fontScale.coerceIn(1f, MtsMaxGrowthScale)
 
 /**
- * The most that a control (checkbox, radio button) or a photo beside a name grows with the letters: 150 %, so it does
- * not look tiny beside a text at 200 % and the text keeps its room (Ernesto, 14-dic and 15-dic-2026).
+ * This room for a text (the width of a column or a cell, the height of a tape with a word) grown as much as the
+ * letters, so its text is never cut. Never below the size given. Not for icons: those use [withTextScale].
+ */
+@Composable
+@ReadOnlyComposable
+fun Dp.roomForText(): Dp = this * LocalDensity.current.fontScale.coerceAtLeast(1f)
+
+/**
+ * The most that a control (checkbox, radio button), a photo beside a name or an icon beside a text grows with the
+ * letters: 150 %, so it does not look tiny beside a text at 200 % and the text keeps its room (Ernesto, 14-dic, 15-dic
+ * and 16-dic-2026).
  */
 const val MtsMaxGrowthScale = 1.5f
 
@@ -42,7 +56,7 @@ const val MtsMaxGrowthScale = 1.5f
 fun Dp.photoWithTextScale(): Dp = this * photoTextScale(LocalDensity.current.fontScale)
 
 /** How much a photo beside a name grows at [fontScale]: as the letters, up to [MtsMaxGrowthScale], never smaller. */
-internal fun photoTextScale(fontScale: Float): Float = fontScale.coerceIn(1f, MtsMaxGrowthScale)
+internal fun photoTextScale(fontScale: Float): Float = iconTextScale(fontScale)
 
 /**
  * A big number, already at least twice the size of the body text, does not grow with the letters until the body text

@@ -6,7 +6,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import kotlin.math.max
 import kotlin.math.min
 
@@ -25,8 +25,8 @@ fun StatGrid(
     gap: Dp = 12.dp,
     content: @Composable () -> Unit,
 ) {
-    val minCell = minCellWidth.withTextScale()
-    val maxCell = maxCellWidth.withTextScale()
+    val minCell = minCellWidth.roomForText()
+    val maxCell = maxCellWidth.roomForText()
     Layout(content, modifier) { measurables, constraints ->
         val count = measurables.size
         if (count == 0) return@Layout layout(0, 0) {}

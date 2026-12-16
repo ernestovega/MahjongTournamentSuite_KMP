@@ -55,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScr
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import kotlinx.coroutines.launch
@@ -167,7 +168,7 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
         AlertDialog(
             // A custom width: the dialog is a preview of the image, which needs room for its eight columns. A phone keeps
             // 8 dp on each side, so the card fits whole at its smallest width; with big letters it scrolls sideways.
-            modifier = Modifier.appFocusGroup().padding(horizontal = 8.dp, vertical = 16.dp).widthIn(max = ResultsSummaryMaxWidth.withTextScale() + 72.dp)
+            modifier = Modifier.appFocusGroup().padding(horizontal = 8.dp, vertical = 16.dp).widthIn(max = ResultsSummaryMaxWidth.roomForText() + 72.dp)
                 .fillMaxWidth().testTag(RESULTS_SHARE_DIALOG_TAG),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = onDismiss,
@@ -179,7 +180,7 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
                         // The smallest width grows with the letters, so big letters scroll sideways instead of cutting
                         // the numbers.
                         val cardWidth = (maxWidth - ImageMargin * 2)
-                            .coerceIn(ResultsSummaryMinWidth.withTextScale(), ResultsSummaryMaxWidth.withTextScale())
+                            .coerceIn(ResultsSummaryMinWidth.roomForText(), ResultsSummaryMaxWidth.roomForText())
                         Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
                             Box(
                                 Modifier

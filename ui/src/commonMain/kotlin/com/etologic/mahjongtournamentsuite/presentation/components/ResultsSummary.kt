@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.summary_col_place
@@ -297,8 +297,8 @@ internal fun PlaceChart(
     // (Ernesto, 2026-12-07: "what is this lone 1?").
     val roundNames = rows.indices.map { stringResource(Res.string.summary_round_short, it + 1) }
     // The axis and the room for the rounds grow with the text, so their numbers are never cut.
-    val axisWidth = 28.dp.withTextScale()
-    val roundsRoom = 16.dp.withTextScale()
+    val axisWidth = 28.dp.roomForText()
+    val roundsRoom = 16.dp.roomForText()
     Column(modifier.testTag(RESULTS_PLACE_CHART_TAG), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
         Text(title, style = MaterialTheme.typography.labelMedium.emphasized(), color = colors.onSurfaceVariant)
         Canvas(Modifier.fillMaxWidth().height(PlaceChartHeight + if (roundLabels) roundsRoom else 0.dp)) {

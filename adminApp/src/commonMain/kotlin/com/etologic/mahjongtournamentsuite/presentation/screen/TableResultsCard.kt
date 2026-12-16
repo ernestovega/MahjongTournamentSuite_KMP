@@ -48,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
+import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -340,7 +341,7 @@ internal fun TableResultsCard(
             // With big letters, or when the titles of the numbers leave the names too little room ("JONAS" broke in
             // German, 13-dic-2026), each seat is a row with the player on top and its numbers under it.
             val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
-            val minNameWidth = CompactMinNameWidth.withTextScale()
+            val minNameWidth = CompactMinNameWidth.roomForText()
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 if (bigLetters || maxWidth - CompactSeatColumnWidth - scoreWidth - pointsWidth < minNameWidth) stackedTable() else columnsTable()
             }
