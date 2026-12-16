@@ -33,6 +33,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
@@ -292,5 +294,42 @@ class RegistrationsChangesUiTest {
 
         waitUntil(timeoutMillis = 5_000) { registrations.calls.isNotEmpty() }
         assertEquals(true, registrations.calls.single().endsWith(":CONFIRMED"), registrations.calls.toString())
+    }
+
+    @Test
+    fun theExtraOptionsAreMovedChangedAndRemovedAndTheEmailsAreCounted() = runDesktopComposeUiTest(1024, 1300) {
+        val saved = mutableListOf<List<String>>()
+        val registrations = object : ScreenshotRegistrationRepository() {
+            override suspend fun updateOptions(tournamentId: String, options: RegistrationOptions): AppResult<RegistrationOptionsResult> {
+                saved += options.extras.map { it.id }
+                val settings = (loadAdminList(tournamentId) as AppResult.Success).value.settings
+                return AppResult.Success(RegistrationOptionsResult(settings, notified = 2))
+            }
+        }
+        show(registrations)
+        fun menuOfLunch() {
+            clock += 1.seconds
+            onNodeWithTag("registration-extra-menu-lunch").performScrollTo().performClick()
+            waitForIdle()
+        }
+        menuOfLunch()
+        click("Move down", last = true)
+        waitUntil(timeoutMillis = 5_000) { saved.size == 1 }
+        assertEquals(listOf("dinner", "lunch"), saved[0].take(2))
+        waitForText("Emails about the new options: 2")
+
+        menuOfLunch()
+        click("Change", last = true)
+        click("Save", last = true)
+        waitUntil(timeoutMillis = 5_000) { saved.size == 2 }
+
+        menuOfLunch()
+        clock += 1.seconds
+        onNodeWithTag("registration-extra-remove-lunch").performClick()
+        waitForIdle()
+        clock += 1.seconds
+        onNodeWithTag("registration-extra-remove-confirm").performClick()
+        waitUntil(timeoutMillis = 5_000) { saved.size == 3 }
+        assertEquals(false, "lunch" in saved[2])
     }
 }

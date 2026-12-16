@@ -33,6 +33,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import co.touchlab.kermit.Logger
@@ -364,5 +365,39 @@ class ActivityScreenUiTest {
         show(entries = listOf(entry("a", "table.save", "u2", "Player 123", isTableSave = true)))
         onAllNodesWithText("Table saved").onFirst().performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("No values changed", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun theFiltersPageOfAMiddleWindowShowsTheChipsInTwoColumns() = runDesktopComposeUiTest(700, 900) {
+        val admin = show(widthDp = 700)
+        openFilters()
+        tap("Table saves")
+        waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.source == ActivitySource.TABLES }
+        tap("Player app")
+        waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.origin == ActivityOrigin.PLAYER_APP }
+        tap("All origins")
+        waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.origin == null }
+    }
+
+    @Test
+    fun theFiltersPageOfAPhoneChoosesTheTypeAndTheOriginInMenus() = runDesktopComposeUiTest(400, 800) {
+        val admin = show(widthDp = 400)
+        openFilters()
+        tap("Everything")
+        tap("Table saves")
+        waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.source == ActivitySource.TABLES }
+        tap("All origins")
+        tap("Player app")
+        waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.origin == ActivityOrigin.PLAYER_APP }
+    }
+
+    @Test
+    fun aWideWindowShowsTheOpenEntryBesideTheListUntilItsCross() = runDesktopComposeUiTest(1400, 900) {
+        show()
+        onAllNodesWithText("Table saved").onFirst().performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(SIDE_DETAIL_PANEL_TAG).fetchSemanticsNodes().isNotEmpty() }
+        clock += 1.seconds
+        onAllNodes(hasContentDescription("Close") and hasClickAction() and hasAnyAncestor(hasTestTag(SIDE_DETAIL_PANEL_TAG))).onLast().performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(SIDE_DETAIL_PANEL_TAG).fetchSemanticsNodes().isEmpty() }
     }
 }

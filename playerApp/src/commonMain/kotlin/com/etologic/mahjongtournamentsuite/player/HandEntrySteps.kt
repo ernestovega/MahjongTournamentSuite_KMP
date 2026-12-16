@@ -176,7 +176,7 @@ internal fun StepQuestion(text: String) {
 /** What the steps before chose, in the boxes of the review of the hand: who wins, and on the score step who pays. */
 @Composable
 internal fun WinSoFar(view: PlayerTournamentView, winner: Int?, loser: Int? = null, selfDraw: Boolean = false) {
-    WinnerPayerBoxes(view, winner, loser, selfDraw, score = null)
+    WinnerPayerBoxes(view, winner, loser, selfDraw)
 }
 
 /**

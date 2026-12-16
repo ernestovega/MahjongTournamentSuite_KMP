@@ -363,6 +363,23 @@ class TournamentsScreenFlowsUiTest {
     }
 
     @Test
+    fun onAPhoneTheFiltersPageFiltersByStatus() = runComposeUiTest {
+        show(World(listOf(open, open.copy(id = "t2", name = "Done Valencia", isCompleted = true))), compact = true)
+        awaitText("Done Valencia")
+        pressClock += 1.seconds
+        onNodeWithTag(FILTERS_BUTTON_TAG).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        pressClock += 1.seconds
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasClickAction() and hasText("Finished") and !hasText("Done Valencia", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasClickAction() and hasText("Finished") and !hasText("Done Valencia", substring = true))[0].performSemanticsAction(SemanticsActions.OnClick)
+        pressClock += 1.seconds
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasClickAction() and hasText("Show 1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasClickAction() and hasText("Show 1", substring = true))[0].performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = 5_000) { count("Open Madrid") == 0 }
+        awaitText("Done Valencia")
+    }
+
+    @Test
     fun aFailedProfileShowsTheErrorOfTheProfileFirst() = runComposeUiTest {
         show(World(listOf(open), failing = setOf("profile", "admin", "tournaments")))
         awaitText("Network request failed.")

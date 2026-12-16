@@ -2,8 +2,6 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -43,7 +40,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -60,23 +55,19 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalMtsCardColor
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
-import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhotoPlaceholder
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
-import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -94,12 +85,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.edit
 import mahjongtournamentsuite.adminapp.generated.resources.ema_number
 import mahjongtournamentsuite.adminapp.generated.resources.name
 import mahjongtournamentsuite.adminapp.generated.resources.only_admins_can_edit_the_player
-import mahjongtournamentsuite.adminapp.generated.resources.photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo_choose
 import mahjongtournamentsuite.adminapp.generated.resources.photo_choose_new
 import mahjongtournamentsuite.adminapp.generated.resources.photo_error_size
 import mahjongtournamentsuite.adminapp.generated.resources.photo_error_type
-import mahjongtournamentsuite.adminapp.generated.resources.photo_of
 import mahjongtournamentsuite.adminapp.generated.resources.player
 import mahjongtournamentsuite.adminapp.generated.resources.player_active
 import mahjongtournamentsuite.adminapp.generated.resources.player_disabled
@@ -490,77 +479,6 @@ private val PlayerEmaColumnWidth = 96.dp
 private const val MaxPlayerPhotoBytes = 5 * 1024 * 1024
 
 private val SupportedPlayerPhotoTypes = setOf("image/jpeg", "image/png", "image/webp", "image/gif")
-
-@Composable
-private fun PlayerPhotoPreview(
-    model: Any?,
-    playerName: String,
-    maxWidth: androidx.compose.ui.unit.Dp,
-    maxHeight: androidx.compose.ui.unit.Dp,
-    enabled: Boolean = false,
-    onClick: (() -> Unit)? = null,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val photo: @Composable () -> Unit = {
-        if (model == null) {
-            PlayerPhotoPlaceholder(160.dp)
-        } else {
-            AsyncImage(
-                model = model,
-                contentDescription = stringResource(Res.string.photo_of, playerName),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.sizeIn(
-                    minWidth = 120.dp,
-                    minHeight = 120.dp,
-                    maxWidth = maxWidth,
-                    maxHeight = maxHeight,
-                ),
-            )
-        }
-    }
-
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (onClick == null) {
-            photo()
-        } else {
-            FocusHighlightContainer(
-                modifier = Modifier,
-                interactionSource = interactionSource,
-                lightsUpContent = true,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            enabled = enabled,
-                            interactionSource = interactionSource,
-                            indication = null,
-                            onClick = onClick,
-                        )
-                        .activateOnEnter(enabled = enabled, onClick = onClick),
-                ) {
-                    photo()
-                    if (enabled) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = stringResource(Res.string.photo_choose_new),
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(4.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
-                                .padding(8.dp)
-                                .size(20.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 internal fun validatePlayerPhoto(image: SelectedImage): UiText? = when {
     image.contentType !in SupportedPlayerPhotoTypes -> UiText.of(Res.string.photo_error_type)

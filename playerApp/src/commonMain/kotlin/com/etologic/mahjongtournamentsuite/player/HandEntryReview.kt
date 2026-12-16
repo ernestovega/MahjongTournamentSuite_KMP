@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +15,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,17 +27,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,7 +59,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
-import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.signedColor
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
@@ -91,7 +83,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.changed_saved_hands
 import mahjongtournamentsuite.playerapp.generated.resources.changed_table_now
 import mahjongtournamentsuite.playerapp.generated.resources.changed_title
 import mahjongtournamentsuite.playerapp.generated.resources.changed_your_hand
-import mahjongtournamentsuite.playerapp.generated.resources.chicken_hand
 import mahjongtournamentsuite.playerapp.generated.resources.details_col_hand
 import mahjongtournamentsuite.playerapp.generated.resources.entry_penalized_short
 import mahjongtournamentsuite.playerapp.generated.resources.entry_points
@@ -108,17 +99,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 
 /**
  * Who wins and who pays, side by side: a green box "Wins" on the left and a red box "Pays" on the right (or a
- * self-draw, with its mushroom cloud). With [score], the score goes in a circle between them, as in the review of a
- * hand; the steps of a win show the boxes without it (Ernesto, 2026-11-25). No step shows a box with nothing chosen.
+ * self-draw, with its mushroom cloud). The score goes on its own card under them. No step shows a box with nothing chosen.
  */
 @Composable
-internal fun WinnerPayerBoxes(view: PlayerTournamentView, winner: Int?, loser: Int?, selfDraw: Boolean, score: Int?, chicken: Boolean = false) {
+internal fun WinnerPayerBoxes(view: PlayerTournamentView, winner: Int?, loser: Int?, selfDraw: Boolean) {
     val winnerSlot = winner ?: return
-    val hasSecond = selfDraw || loser != null
-    // The boxes keep room for the circle in their inner side.
-    val circleRoom = if (score != null) CircleRoom else 0.dp
-    // With a big text and no circle between them, the boxes go one under the other, so each name has the whole width.
-    if (score == null && LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+    // With a big text the boxes go one under the other, so each name has the whole width.
+    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MtsTheme.colors.gain, word = stringResource(Res.string.entry_review_wins)) {
                 SmallFlagAndNumber(view.players[winnerSlot]?.country, winnerSlot)
@@ -135,42 +122,32 @@ internal fun WinnerPayerBoxes(view: PlayerTournamentView, winner: Int?, loser: I
         }
         return
     }
-    Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        Row(Modifier.fillMaxWidth().fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+        ReviewSideBox(
+            Modifier.weight(1f).fillMaxHeight(),
+            color = MtsTheme.colors.gain,
+            word = stringResource(Res.string.entry_review_wins),
+        ) {
+            SmallFlagAndNumber(view.players[winnerSlot]?.country, winnerSlot)
+            ReviewSideName(view.nameOf(winnerSlot))
+        }
+        if (selfDraw) {
             ReviewSideBox(
                 Modifier.weight(1f).fillMaxHeight(),
-                color = MtsTheme.colors.gain,
-                word = stringResource(Res.string.entry_review_wins),
-                endRoom = if (hasSecond) circleRoom else 0.dp,
+                // Red as the box of who pays: the other three pay (Ernesto, 2026-11-25).
+                color = MaterialTheme.colorScheme.error,
+                word = stringResource(Res.string.entry_self_draw),
+                icon = { SelfDrawIcon(28.dp) },
+            ) {}
+        } else if (loser != null) {
+            ReviewSideBox(
+                Modifier.weight(1f).fillMaxHeight(),
+                color = MaterialTheme.colorScheme.error,
+                word = stringResource(Res.string.entry_review_pays),
             ) {
-                SmallFlagAndNumber(view.players[winnerSlot]?.country, winnerSlot)
-                ReviewSideName(view.nameOf(winnerSlot), small = score != null)
+                SmallFlagAndNumber(view.players[loser]?.country, loser)
+                ReviewSideName(view.nameOf(loser))
             }
-            if (selfDraw) {
-                ReviewSideBox(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    // Red as the box of who pays: the other three pay (Ernesto, 2026-11-25).
-                    color = MaterialTheme.colorScheme.error,
-                    word = stringResource(Res.string.entry_self_draw),
-                    startRoom = circleRoom,
-                    icon = { SelfDrawIcon(28.dp) },
-                ) {}
-            } else if (loser != null) {
-                ReviewSideBox(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    color = MaterialTheme.colorScheme.error,
-                    word = stringResource(Res.string.entry_review_pays),
-                    startRoom = circleRoom,
-                ) {
-                    SmallFlagAndNumber(view.players[loser]?.country, loser)
-                    ReviewSideName(view.nameOf(loser), small = score != null)
-                }
-            }
-        }
-        if (score != null && hasSecond) {
-            ScoreCircle("$score", Modifier.align(Alignment.Center))
-            // A chicken hand adds a small circle with the chicken under the score (Ernesto, 2026-11-25).
-            if (chicken) ChickenCircle(Modifier.align(Alignment.Center).offset(y = CircleSize / 2 + ChickenCircleSize / 2 - 6.dp))
         }
     }
 }
@@ -181,15 +158,11 @@ internal fun ReviewSideBox(
     modifier: Modifier,
     color: Color,
     word: String,
-    startRoom: Dp = 0.dp,
-    endRoom: Dp = 0.dp,
     icon: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     MtsCard(modifier, style = MtsCardStyle.Flat, containerColor = color.copy(alpha = 0.12f), border = MtsCardDefaults.accentBorder(color.copy(alpha = 0.5f))) {
-        // The same room on both sides, so the text is centered in its box; the circle of the points simply goes on
-        // top (Ernesto, 2026-11-25).
-        val side = 8.dp + maxOf(startRoom, endRoom) * 0.75f
+        val side = 8.dp
         // The word at the top of every box, so the words of the two boxes line up; below it, the icon and the
         // content in the middle of the room that is left (Ernesto, 2026-11-25).
         Column(
@@ -212,10 +185,10 @@ internal fun ReviewSideBox(
 
 /** The name of a player in a box of [WinnerPayerBoxes]: the common [NameText], two lines and no word cut. */
 @Composable
-internal fun ReviewSideName(name: String, small: Boolean = false) {
+internal fun ReviewSideName(name: String) {
     NameText(
         name,
-        style = (if (small) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium).inTextFont(),
+        style = MaterialTheme.typography.titleMedium.inTextFont(),
         textAlign = TextAlign.Center,
     )
 }
@@ -285,7 +258,7 @@ internal fun ReviewHand(
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             // The score on its own line under the boxes, big: a circle between them covered the names and was cut with a
             // big system text ("24" read "2") (UX review for older players, 5-dic-2026).
-            WinnerPayerBoxes(view, winner, loser, selfDraw, score = null)
+            WinnerPayerBoxes(view, winner, loser, selfDraw)
             HandScoreLine(score, chicken)
         }
     }
@@ -444,59 +417,8 @@ internal fun ReviewPenalty(penalties: List<PenaltyEntry>, view: PlayerTournament
     )
 }
 
-/** The size of [ScoreCircle], and the room each box leaves for it on its inner side. */
+/** The width of the field of the points of a hand. */
 internal val ScoreFieldWidth = 180.dp
-
-private val CircleSize = 60.dp
-
-private val CircleRoom = 22.dp
-
-/** The chicken of a chicken hand in a small circle, under the circle of the points. */
-@Composable
-private fun ChickenCircle(modifier: Modifier) {
-    val label = stringResource(Res.string.chicken_hand)
-    Surface(
-        modifier.size(ChickenCircleSize).semantics { contentDescription = label },
-        shape = CircleShape,
-        // A light warm background, so the chicken does not get lost on the grey of the screen (Ernesto, 2026-11-25).
-        color = MtsTheme.colors.warning.copy(alpha = 0.16f).compositeOver(MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MtsTheme.colors.warning),
-        shadowElevation = 2.dp,
-    ) {
-        Box(contentAlignment = Alignment.Center) { ChickenIcon(20.dp) }
-    }
-}
-
-private val ChickenCircleSize = 30.dp
-
-/** The points in a circle between the two boxes, with the short word for points below them (Ernesto, 2026-11-25). */
-@Composable
-private fun ScoreCircle(score: String, modifier: Modifier) {
-    Surface(
-        modifier.size(CircleSize),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shadowElevation = 2.dp,
-    ) {
-        // A little overlap of the two lines: "pts" sits close under the number (Ernesto, 2026-11-25).
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((-3).dp, Alignment.CenterVertically)) {
-            // The lines are trimmed to their letters, so "pts" sits right under the number (Ernesto, 2026-11-25).
-            // The number shrinks to fit the circle whole, also with a big text (UX review for older players, 5-dic-2026).
-            FitNumber(
-                score,
-                Modifier.padding(horizontal = MtsTheme.spacing.xs),
-                style = MaterialTheme.typography.headlineSmall.inTextFont().tight().emphasized().holdingTitle(),
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                stringResource(Res.string.entry_points_abbr),
-                style = MaterialTheme.typography.labelMedium.inTextFont().tight(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
 
 @Composable
 private fun HeaderText(text: String, modifier: Modifier) {
@@ -686,12 +608,6 @@ internal fun RoundNotStartedNote(text: String) {
         }
     }
 }
-
-/** A style whose line is as tall as its letters, without the room above and below. */
-private fun TextStyle.tight(): TextStyle = copy(
-    lineHeight = fontSize,
-    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-)
 
 /** Shows a minus before a number that is typed, so a penalty reads as "-30" in the middle of its field. */
 internal val MinusPrefix = VisualTransformation { text ->

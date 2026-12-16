@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -22,12 +23,15 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import co.touchlab.kermit.Logger
+import com.etologic.mahjongtournamentsuite.domain.model.AppError
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
@@ -57,6 +61,24 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
+
+/** The tournament that the control screen changes: what it hides from the players and whether it revealed it. */
+class PlayersAppWorld(var tournament: Tournament, private val failing: Boolean = false) {
+    val calls = mutableListOf<String>()
+
+    fun hide(round: Int): AppResult<Unit> {
+        calls += "hide:$round"
+        if (failing) return AppResult.Failure(AppError.Network)
+        tournament = tournament.copy(hideResultsFromRound = round.takeIf { it > 0 })
+        return AppResult.Success(Unit)
+    }
+
+    fun reveal(revealed: Boolean): AppResult<Unit> {
+        calls += "reveal:$revealed"
+        tournament = tournament.copy(resultsRevealed = revealed)
+        return AppResult.Success(Unit)
+    }
+}
 
 /** The ranking screen stays still while it is open. It loads once and asks the server nothing more. */
 @OptIn(ExperimentalTestApi::class)
@@ -121,6 +143,8 @@ class RankingScreenUiTest {
         withControl: Boolean = false,
         /** The control screen alone, with no projected ranking open. */
         controlOnly: Boolean = false,
+        /** The tournament of the control screen, with its results hidden in the player app or not. */
+        playersApp: PlayersAppWorld? = null,
     ) {
         setContent {
             val themeController = ThemeController(ThemePreference.Light, false, {})
@@ -145,7 +169,18 @@ class RankingScreenUiTest {
                     LocalTelemetry provides telemetry,
                 ) {
                     if (controlOnly) {
-                        RankingControlScreen(tournamentId = "t1", onOpenProjection = {}, onBack = {})
+                        if (playersApp == null) {
+                            RankingControlScreen(tournamentId = "t1", onOpenProjection = {}, onBack = {})
+                        } else {
+                            RankingControlScreen(
+                                tournamentId = "t1",
+                                onOpenProjection = {},
+                                onBack = {},
+                                loadTournament = { playersApp.tournament },
+                                setHideResultsFromRound = playersApp::hide,
+                                setResultsRevealed = playersApp::reveal,
+                            )
+                        }
                     } else if (withControl) {
                         Row {
                             Box(Modifier.weight(1f)) { ProvideProjectionLanguage(Projection.RANKING) { RankingStandaloneScreen(tournamentId = "t1", separateControls = true) } }
@@ -514,5 +549,41 @@ class RankingScreenUiTest {
         show(playedToday(), controlOnly = true)
 
         onNodeWithTag("ranking_control_not_open").assertExists()
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.pressTag(tag: String) {
+        pressClock += 1.seconds
+        onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+    }
+
+    @Test
+    fun theControlHidesTheLastRoundFromThePlayersAndRevealsItAtThePrizeGiving() = runComposeUiTest {
+        RankingDisplayLink.reset()
+        val world = PlayersAppWorld(Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 4, numRounds = 2))
+        show(server(), controlOnly = true, playersApp = world)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("ranking_control_hide_last_round").fetchSemanticsNodes().isNotEmpty() }
+        pressTag("ranking_control_hide_last_round")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("ranking_control_reveal_results", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        pressTag("ranking_control_reveal_results")
+        pressClock += 1.seconds
+        onAllNodes(hasText("Reveal results") and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("ranking_control_hide_again", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        pressTag("ranking_control_hide_again")
+        pressClock += 1.seconds
+        onAllNodes(hasText("Hide again") and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("ranking_control_reveal_results", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf("hide:2", "reveal:true", "reveal:false"), world.calls)
+    }
+
+    @Test
+    fun aChangeOfThePlayersAppThatFailsSaysSo() = runComposeUiTest {
+        RankingDisplayLink.reset()
+        val world = PlayersAppWorld(Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 4, numRounds = 2), failing = true)
+        show(server(), controlOnly = true, playersApp = world)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("ranking_control_hide_last_round").fetchSemanticsNodes().isNotEmpty() }
+        pressTag("ranking_control_hide_last_round")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf("hide:2"), world.calls)
     }
 }

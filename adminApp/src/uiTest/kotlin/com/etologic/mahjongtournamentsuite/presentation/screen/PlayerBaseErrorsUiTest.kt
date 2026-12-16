@@ -1,7 +1,12 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -26,6 +31,8 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
@@ -147,7 +154,7 @@ class PlayerBaseErrorsUiTest {
     /** What the photo picker of the screen returns next, in place of the file chooser. */
     private var nextImage = SelectedImage("ada.png", "image/png", ByteArray(16))
 
-    private fun ComposeUiTest.show(registry: PlayerRepository, tournaments: TournamentRepository = FakeTournamentRepository()) {
+    private fun ComposeUiTest.show(registry: PlayerRepository, tournaments: TournamentRepository = FakeTournamentRepository(), width: Dp = Dp.Unspecified) {
         setContent {
             val store = remember { AppMemoryStore().also { it.adminStatus.value = AdminStatus("me", GlobalUserRole.SUPER_ADMIN) } }
             val koin = remember {
@@ -170,7 +177,9 @@ class PlayerBaseErrorsUiTest {
             }
             KoinContext(koin) {
                 CompositionLocalProvider(LocalThemeController provides ThemeController(ThemePreference.Light, false, {}), LocalPressTimeSource provides clock, LocalPickedImageForTests provides { nextImage }) {
-                    MtsTheme(useDarkTheme = false) { PlayerBaseScreen(rememberNavController()) }
+                    MtsTheme(useDarkTheme = false) {
+                        Box(if (width == Dp.Unspecified) Modifier.fillMaxSize() else Modifier.width(width).fillMaxHeight()) { PlayerBaseScreen(rememberNavController()) }
+                    }
                 }
             }
         }
@@ -474,5 +483,46 @@ class PlayerBaseErrorsUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("10001", substring = true).fetchSemanticsNodes().isEmpty() }
         awaitText("10002")
         assertTrue(onAllNodesWithText("20001", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun aDeactivatedPlayerIsReactivatedFromItsDetailsAndItsFormShowsTheStatus() = runComposeUiTest {
+        val gone = babbage.copy(disabled = true)
+        val registry = KeepingRegistry(listOf(ada, gone))
+        show(registry)
+        awaitText("10002")
+        onAllNodes(hasText("10002", substring = true) and !hasSetTextAction()).onFirst().press()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Edit") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        // The form of a deactivated player has its status, which a switch turns off.
+        onAllNodes(hasText("Edit") and hasClickAction()).onFirst().pressAction()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(isToggleable() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().pressAction()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Reactivate") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Reactivate") and hasClickAction()).onFirst().pressAction()
+        waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
+        assertEquals(listOf(false), registry.saved.map { it.disabled })
+    }
+
+    @Test
+    fun aNarrowWindowFiltersInADialogAndShowsTheDetailsInPlaceOfTheList() = runComposeUiTest {
+        val curie = Player(emaId = "00020001", firstName = "Marie", lastName = "Curie", country = "FRA")
+        show(KeepingRegistry(listOf(ada, babbage, curie)), width = 600.dp)
+        awaitText("10001")
+        onAllNodes(hasText("All countries", substring = true) and hasClickAction()).onFirst().press()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Filters") and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        pressChip("Filter by France")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().press()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("10001", substring = true).fetchSemanticsNodes().isEmpty() }
+        // Clear in the dialog drops every filter.
+        onAllNodes(hasText("France", substring = true) and hasClickAction()).onFirst().press()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Clear") and hasClickAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Clear") and hasClickAction() and hasAnyAncestor(isDialog())).onFirst().pressAction()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().press()
+        awaitText("10001")
+        // A player takes the place of the list, and its cross brings the list back.
+        selectAda()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("20001", substring = true).fetchSemanticsNodes().isEmpty() }
+        onAllNodes(hasContentDescription("Close") and hasClickAction()).onFirst().pressAction()
+        awaitText("20001")
     }
 }

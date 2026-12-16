@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
@@ -159,6 +161,40 @@ class WebAppsUiTest {
         // The Intel Mac is a disabled big "Coming soon"; the iPhone only has its button disabled.
         onAllNodesWithText("Coming soon").assertCountEquals(1)
         onNodeWithText("iOS").assertIsNotEnabled()
+    }
+
+    private fun ComposeUiTest.showNotice(versions: Map<AppPlatform, String>) {
+        val web = WebApps(AppPlatform.MACOS, { false }, {}, loadVersions = { versions })
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                CompositionLocalProvider(LocalWebApps provides web) { AppsNotice() }
+            }
+        }
+    }
+
+    @Test
+    fun theNoticeOfAMacShowsBothDownloadsSideBySideAndOneVersionUnderTheTitle() = runDesktopComposeUiTest(1280, 1000) {
+        showNotice(mapOf(AppPlatform.ANDROID to "1.0.540", AppPlatform.MACOS to "1.0.540", AppPlatform.WINDOWS to "1.0.540"))
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("version 1.0.540").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Apple Silicon").assertExists()
+        onNodeWithText("Intel").assertExists()
+        onAllNodesWithText("Download").assertCountEquals(2)
+    }
+
+    @Test
+    fun theNoticeWithDifferentVersionsShowsEachUnderTheNameOfItsApp() = runDesktopComposeUiTest(1280, 1000) {
+        showNotice(mapOf(AppPlatform.ANDROID to "1.0.541", AppPlatform.MACOS to "1.0.540", AppPlatform.WINDOWS to "1.0.540"))
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("v1.0.541").fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText("v1.0.540").fetchSemanticsNodes().isNotEmpty().let(::assertTrue)
+        onAllNodesWithText("version 1.0.540").assertCountEquals(0)
+    }
+
+    @Test
+    fun theDownloadsOfAMacGoOneUnderTheOtherWhenTheirTextsDoNotFitSideBySide() = runDesktopComposeUiTest(330, 900) {
+        Locale.setDefault(Locale.GERMAN)
+        showNotice(emptyMap())
+        waitForIdle()
+        onAllNodesWithText("Intel").fetchSemanticsNodes().isNotEmpty().let(::assertTrue)
     }
 
     @Test
