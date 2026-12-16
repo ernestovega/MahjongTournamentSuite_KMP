@@ -455,6 +455,8 @@ internal fun MyTableReminderDialog(
                             )
                         }
                     }
+                    // As much room above the countdown as below it, before the buttons (Ernesto, 2026-12-16).
+                    Spacer(Modifier.height(MtsTheme.spacing.lg))
                     Text(
                         myTableReminderTime(moment),
                         style = MaterialTheme.typography.titleMedium.inTextFont(),
