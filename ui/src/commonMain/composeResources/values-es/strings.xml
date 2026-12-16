@@ -225,10 +225,6 @@
     <string name="stat_penalties_info">Este es el número de penalizaciones.\nEl número entre paréntesis es el total de puntos perdidos.</string>
     <string name="round_n">Ronda %1$d</string>
     <string name="table_n">Mesa %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Puesto en la última mesa</item>
-        <item quantity="other">Puesto en las últimas %1$d mesas</item>
-    </plurals>
     <string name="leader_best_hand_value">Mejor valor medio de mano</string>
     <string name="leader_best_win_rate">Mejor tasa de victorias</string>
     <string name="leader_lowest_deal_in">Menor tasa de derrotas por descarte</string>

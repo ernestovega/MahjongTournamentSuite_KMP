@@ -225,10 +225,6 @@
     <string name="stat_penalties_info">This is the number of penalties.\nThe number in brackets is the total of points lost.</string>
     <string name="round_n">Round %1$d</string>
     <string name="table_n">Table %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Place in the last table</item>
-        <item quantity="other">Place in the last %1$d tables</item>
-    </plurals>
     <string name="leader_best_hand_value">Best hand avg. value</string>
     <string name="leader_best_win_rate">Best win rate</string>
     <string name="leader_lowest_deal_in">Lowest deal-in rate</string>

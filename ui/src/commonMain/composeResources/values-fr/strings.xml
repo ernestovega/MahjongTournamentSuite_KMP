@@ -225,10 +225,6 @@
     <string name="stat_penalties_info">Ceci est le nombre de pénalités.\nLe nombre entre parenthèses est le total des points perdus.</string>
     <string name="round_n">Tour %1$d</string>
     <string name="table_n">Table %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Place sur la dernière table</item>
-        <item quantity="other">Place sur les %1$d dernières tables</item>
-    </plurals>
     <string name="leader_best_hand_value">Meilleure valeur moyenne de main</string>
     <string name="leader_best_win_rate">Meilleur taux de victoire</string>
     <string name="leader_lowest_deal_in">Plus faible taux de défaites sur défausse</string>

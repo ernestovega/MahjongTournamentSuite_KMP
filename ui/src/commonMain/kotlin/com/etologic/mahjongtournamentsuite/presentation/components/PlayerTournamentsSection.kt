@@ -62,7 +62,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.column_points
 import mahjongtournamentsuite.ui.generated.resources.column_score
-import mahjongtournamentsuite.ui.generated.resources.places_history_title
 import mahjongtournamentsuite.ui.generated.resources.rank_of
 import mahjongtournamentsuite.ui.generated.resources.round_n
 import mahjongtournamentsuite.ui.generated.resources.stat_best_hand
@@ -75,7 +74,6 @@ import mahjongtournamentsuite.ui.generated.resources.stat_rank
 import mahjongtournamentsuite.ui.generated.resources.stats_places
 import mahjongtournamentsuite.ui.generated.resources.stats_skills
 import mahjongtournamentsuite.ui.generated.resources.table_n
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -204,7 +202,7 @@ fun PlayerTournamentsSection(
                         // It has no title: the title of the places block gives the context.
                         if (stats.results.size > 1) {
                             add { m ->
-                                Column(m) { PlaceHistory(stats.results, listOf(tournament), showTitle = false) }
+                                Column(m) { PlaceHistory(stats.results, listOf(tournament)) }
                             }
                         }
                     }
@@ -340,12 +338,11 @@ internal fun tournamentRuns(results: List<TableResult>): List<TournamentRun> {
 }
 
 @Composable
-internal fun PlaceHistory(results: List<TableResult>, tournaments: List<Tournament>, showTitle: Boolean = true) {
+internal fun PlaceHistory(results: List<TableResult>, tournaments: List<Tournament>, modifier: Modifier = Modifier) {
     val places = results.map { it.position }
     val placeNames = placeNames()
     val times = results.map { tableTime(it, tournaments) }
     val tips = results.mapIndexed { index, result -> tableLabel(result, tournaments) + "\n" + times[index].replace('\n', ' ') }
-    if (showTitle) Text(pluralStringResource(Res.plurals.places_history_title, places.size, places.size), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleSmall)
     val pointColors = (1..4).map { positionColor(it) }
     // The tables of one tournament follow each other. Each run of tables gets a band of its own color behind it,
     // with the short name of the tournament on top, so the chart shows where each tournament starts and ends.
@@ -366,7 +363,7 @@ internal fun PlaceHistory(results: List<TableResult>, tournaments: List<Tourname
         textAlign = TextAlign.Center,
     )
     val topPad = if (grouped) PlaceHistoryGroupedTop else PlaceHistoryTop
-    BoxWithConstraints(Modifier.fillMaxWidth().height(230.dp + topPad - PlaceHistoryTop)) {
+    BoxWithConstraints(modifier.fillMaxWidth().height(230.dp + topPad - PlaceHistoryTop)) {
         Canvas(Modifier.fillMaxSize()) {
             val left = 36.dp.toPx()
             val pad = 12.dp.toPx()
