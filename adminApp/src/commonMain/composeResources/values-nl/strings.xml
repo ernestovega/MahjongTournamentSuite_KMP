@@ -48,7 +48,6 @@
     <string name="tournament_color">Kleur</string>
     <string name="ok">OK</string>
     <string name="color_wheel_use_arrows_or_select">Kleurenwiel. Gebruik de pijltjes of kies een punt.</string>
-    <string name="tournament_logo_preview">Voorbeeld van het logo</string>
     <string name="crop_tournament_logo">Logo bijsnijden</string>
     <string name="drag_the_image_or_use_the">Sleep de afbeelding of gebruik de knoppen. De cirkel toont het logogebied van de ID-kaart.</string>
     <string name="select_time">Kies de tijd</string>
@@ -131,7 +130,6 @@
     <string name="tournament_assignments">Toernooitoewijzingen</string>
     <string name="no_tournaments_are_available">Er zijn geen toernooien.</string>
     <string name="change">Wijzigen</string>
-    <string name="save_and_send_password_reset">Opslaan en e-mail voor nieuw wachtwoord sturen</string>
     <string name="account_new_reset_info">Bij het aanmaken krijgt het account een e-mail om een wachtwoord te kiezen.</string>
     <string name="send_password_reset_email">E-mail voor nieuw wachtwoord sturen</string>
     <string name="global_role">Algemene rol</string>
@@ -147,7 +145,6 @@
     <string name="ema_number">EMA-nummer</string>
     <string name="first_name">Voornaam</string>
     <string name="last_name">Achternaam</string>
-    <string name="add_player">Speler toevoegen</string>
     <string name="clear_search">Zoekopdracht wissen</string>
     <string name="no_player_selected">Geen speler gekozen</string>
     <string name="choose_a_player_in_the_list">Kies een speler in de lijst om de gegevens te zien.</string>
@@ -355,7 +352,6 @@
     <string name="create_required_note">Velden met * zijn verplicht.</string>
     <string name="create_teams_info">Deel de spelers in teams van vier in.\nTeamleden spelen niet tegen elkaar.</string>
     <string name="create_heavy_info">Gebruik meer CPU om de partijindeling sneller te berekenen.</string>
-    <string name="logo_none">Geen logo</string>
     <string name="logo_choose">Logo kiezen</string>
     <string name="create_saving">Toernooi opslaan…</string>
     <string name="create_calculating">Partijindeling berekenen…</string>
@@ -389,8 +385,6 @@
     <string name="place_field_address">adres</string>
     <string name="place_field_country">land</string>
     <string name="place_field_city">stad</string>
-    <string name="logo_unknown_dimensions">Onbekende afmetingen</string>
-    <string name="logo_decoded">%1$s gedecodeerd</string>
     <string name="time_zone_hint">Tijdzone van de locatie, bijvoorbeeld Europe/Amsterdam. De rondetijden gebruiken deze.</string>
     <string name="match_duration_minutes">Speelduur (minuten)</string>
     <string name="match_duration_hint">Van 1 tot 600 minuten, meestal 90 tot 120.\nEen tafel eindigt zo lang na de start van zijn ronde.</string>
@@ -1389,7 +1383,6 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="players_count_shown">%1$d spelers</string>
     <string name="players_select_player">%1$s selecteren</string>
     <string name="players_mark_paid">Markeren als betaald</string>
-    <string name="players_clear_selection">Selectie wissen</string>
     <string name="players_send_title">E-mails versturen</string>
     <string name="players_send_invitations">Uitnodiging om het account te maken</string>
     <string name="players_send_reminders">Herinnering, ze hebben al een account</string>

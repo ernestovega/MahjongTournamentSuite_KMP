@@ -66,7 +66,7 @@ describe("Player web: every screen", () => {
     await tap(table);
     // The tables open at the round in play, so the table is not always the same: check what every table shows.
     await button(page, "Details").waitFor();
-    await seeText(page, "HANDS");
+    await seeText(page, "Hands");
     await tapButton(page, "Position 1");
     await page.waitForTimeout(2000);
     // The page of a player is one page: summary, statistics and tables (2026-12-09).

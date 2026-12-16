@@ -48,7 +48,6 @@
     <string name="tournament_color">Colore</string>
     <string name="ok">OK</string>
     <string name="color_wheel_use_arrows_or_select">Ruota dei colori. Usa le frecce o seleziona un punto.</string>
-    <string name="tournament_logo_preview">Anteprima del logo</string>
     <string name="crop_tournament_logo">Ritaglia il logo</string>
     <string name="drag_the_image_or_use_the">Trascina l'immagine o usa i controlli. Il cerchio mostra l'area del logo sul cartellino.</string>
     <string name="select_time">Seleziona l'ora</string>
@@ -131,7 +130,6 @@
     <string name="tournament_assignments">Tornei assegnati</string>
     <string name="no_tournaments_are_available">Non ci sono tornei disponibili.</string>
     <string name="change">Cambia</string>
-    <string name="save_and_send_password_reset">Salva e invia l'email di reimpostazione della password</string>
     <string name="account_new_reset_info">Alla creazione, l'account riceve un'email per scegliere la password.</string>
     <string name="send_password_reset_email">Invia l'email di reimpostazione della password</string>
     <string name="global_role">Ruolo globale</string>
@@ -147,7 +145,6 @@
     <string name="ema_number">Numero EMA</string>
     <string name="first_name">Nome</string>
     <string name="last_name">Cognome</string>
-    <string name="add_player">Aggiungi giocatore</string>
     <string name="clear_search">Cancella la ricerca</string>
     <string name="no_player_selected">Nessun giocatore selezionato</string>
     <string name="choose_a_player_in_the_list">Scegli un giocatore nell'elenco per vedere i dettagli.</string>
@@ -355,7 +352,6 @@
     <string name="create_required_note">I campi contrassegnati con * sono obbligatori.</string>
     <string name="create_teams_info">Raggruppa i giocatori in squadre di quattro.\nI membri di una squadra non giocheranno insieme.</string>
     <string name="create_heavy_info">Usa più CPU per calcolare gli abbinamenti più in fretta.</string>
-    <string name="logo_none">Nessun logo</string>
     <string name="logo_choose">Scegli il logo</string>
     <string name="create_saving">Salvataggio del torneo…</string>
     <string name="create_calculating">Calcolo degli abbinamenti…</string>
@@ -389,8 +385,6 @@
     <string name="place_field_address">l'indirizzo</string>
     <string name="place_field_country">il paese</string>
     <string name="place_field_city">la città</string>
-    <string name="logo_unknown_dimensions">Dimensioni sconosciute</string>
-    <string name="logo_decoded">%1$s decodificato</string>
     <string name="time_zone_hint">Fuso orario della sede, per esempio Europe/Madrid. Gli orari dei turni lo usano.</string>
     <string name="match_duration_minutes">Durata della partita (minuti)</string>
     <string name="match_duration_hint">Da 1 a 600 minuti, di solito da 90 a 120.\nUn tavolo termina dopo questo tempo dall’inizio del suo turno.</string>
@@ -1389,7 +1383,6 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="players_count_shown">%1$d giocatori</string>
     <string name="players_select_player">Seleziona %1$s</string>
     <string name="players_mark_paid">Segna pagato</string>
-    <string name="players_clear_selection">Deseleziona</string>
     <string name="players_send_title">Invia email</string>
     <string name="players_send_invitations">Invito a creare l'account</string>
     <string name="players_send_reminders">Promemoria, hanno già un account</string>

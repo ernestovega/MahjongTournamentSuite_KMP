@@ -73,14 +73,9 @@
     <string name="standing_hand_value">• Valore: %1$d punti</string>
     <string name="standing_chicken_hands">• Mani pollo: %1$d</string>
     <string name="standing_show_details">Mostra i dettagli</string>
-    <string name="contact_send_email">Invia un'email agli organizzatori</string>
-    <string name="schedule_hide">Nascondi il programma</string>
-    <string name="action_open">Apri</string>
     <string name="tab_tables">Tavoli</string>
     <string name="tab_ranking">Ranking</string>
     <string name="tab_info">Info</string>
-    <string name="tables_not_linked">Il tuo account non è collegato a un giocatore di questo torneo. Chiedi agli organizzatori di aggiungerti. Tutti i tavoli sono nella scheda Tutti.</string>
-    <string name="tables_mine_empty">I tavoli del giocatore compaiono qui quando gli organizzatori sorteggiano il turno.</string>
     <string name="tables_all_empty">I tavoli compaiono qui quando gli organizzatori sorteggiano il primo turno.</string>
     <string name="tables_empty_title">Ancora nessun tavolo</string>
     <string name="table_n">Tavolo %1$d</string>
@@ -99,8 +94,6 @@
     <string name="ranking_best_hand_scores">Incassi più alti</string>
     <string name="ranking_hand_score_short">Incasso</string>
     <string name="field_search">Cerca</string>
-    <string name="team_hide_players">Nascondi i giocatori</string>
-    <string name="team_show_players">Mostra i giocatori</string>
     <string name="table_hand_progress">Mano\n%1$d/%2$d</string>
     <string name="stat_hands">Mani</string>
     <string name="table_details">Dettagli</string>
@@ -112,8 +105,6 @@
     <string name="players_search_empty">Nessun giocatore corrisponde alla ricerca.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Membri</string>
-    <string name="teams_search_hint">Squadra o giocatore</string>
-    <string name="teams_search_empty">Nessuna squadra corrisponde alla ricerca.</string>
     <string name="team_statistics_note">Le statistiche sommano i tavoli di tutti i giocatori della squadra.</string>
     <string name="team_statistics_empty">Le statistiche compaiono quando si completa un tavolo di questa squadra.</string>
     <string name="team_member_win_rate">Percentuale di vittorie</string>
@@ -173,16 +164,11 @@
     <string name="changed_already">Se la mano è già nel tavolo, non inserirla di nuovo.</string>
     <string name="changed_call_staff">Puoi chiamare un membro dello staff per controllare il tavolo, oppure chiudere questa finestra e continuare.</string>
     <string name="changed_close">Chiudi e continua</string>
-    <string name="tab_tables_me">Io</string>
-    <string name="tab_tables_team">La mia squadra</string>
-    <string name="tab_tables_all">Tutti</string>
-    <string name="player_tournaments_all">Tutti</string>
     <string name="tables_team_empty">I tavoli dei membri della tua squadra compaiono qui quando gli organizzatori sorteggiano il turno.</string>
     <string name="progress_title">Avanzamento</string>
     <string name="progress_rounds_label">Turni</string>
     <string name="progress_tables_label">Tavoli</string>
     <string name="progress_ongoing_label">In corso</string>
-    <string name="tab_stats">Stats</string>
     <string name="menu_sign_in">Accedi</string>
     <string name="menu_contact">Assistenza</string>
     <string name="menu_privacy">Privacy</string>
@@ -210,9 +196,6 @@
     <string name="filter_chip_remove">Rimuovi il filtro %1$s</string>
     <string name="filter_status">Stato</string>
     <string name="filter_all_statuses">Tutti</string>
-    <string name="sign_in_needed_title">Accedi per vedere i tuoi</string>
-    <string name="tables_me_sign_in">Accedi per vedere i tuoi tavoli in questo torneo. Tutti i tavoli sono nella scheda Tutti.</string>
-    <string name="tables_team_sign_in">Accedi per vedere i tavoli della tua squadra. Tutti i tavoli sono nella scheda Tutti.</string>
     <string name="seats_assign">Assegna i posti</string>
     <string name="seats_change">Cambia i posti</string>
     <string name="seats_title">Posti del tavolo</string>
@@ -228,8 +211,6 @@
     <string name="table_hand_announce_deleted">Mano %1$d eliminata</string>
     <string name="round_clock_paused">In pausa · Tempo rimasto: %1$s</string>
     <string name="round_clock_over">Il tempo di gioco è finito.</string>
-    <string name="filter_round">Turno</string>
-    <string name="filter_all_rounds">Tutti</string>
     <string name="table_filter_all_rounds">Tutti i turni</string>
     <string name="table_filter_all_statuses">Tutti gli stati</string>
     <string name="table_status_not_started">Non iniziato</string>
@@ -326,8 +307,6 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="preg_no_ema_info">Ti iscrivi come tutti, con il tuo numero EMA in attesa: il tuo posto è garantito.\nRiceverai un'email con il link per confermare l'iscrizione.</string>
     <string name="preg_name">Nome e cognome</string>
     <string name="preg_no_ema_country">Paese</string>
-    <string name="tab_results">Risultati</string>
-    <string name="tab_my_results">I miei risultati</string>
     <string name="summary_share">Condividi</string>
     <string name="summary_share_mine">Condividi i miei risultati</string>
     <string name="summary_share_results">Condividi i risultati</string>
@@ -381,8 +360,6 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="me_team">La tua squadra</string>
     <string name="me_tables_and_stats">Vedi tutte le tue statistiche</string>
     <string name="me_not_drawn">Qui vedrai il tuo tavolo quando i tavoli del turno saranno sorteggiati.</string>
-    <string name="ranking_kind_label">Classifica</string>
-    <string name="ranking_search">Cerca giocatore</string>
     <string name="ranking_before_start">La classifica inizia con la prima mano. Intanto, questi sono i giocatori.</string>
     <string name="info_tournament_stats">Statistiche del torneo</string>
     <string name="team_see">Vedi squadra</string>

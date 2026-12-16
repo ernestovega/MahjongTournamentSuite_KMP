@@ -73,14 +73,9 @@
     <string name="standing_hand_value">• Value: %1$d points</string>
     <string name="standing_chicken_hands">• Chicken hands: %1$d</string>
     <string name="standing_show_details">Show the details</string>
-    <string name="contact_send_email">Send an email to the organizers</string>
-    <string name="schedule_hide">Hide schedule</string>
-    <string name="action_open">Open</string>
     <string name="tab_tables">Tables</string>
     <string name="tab_ranking">Ranking</string>
     <string name="tab_info">Info</string>
-    <string name="tables_not_linked">Your account is not linked to a player of this tournament. Ask the organizers to add you. All tables are in the All tab.</string>
-    <string name="tables_mine_empty">The tables of the player show here when the organizers draw the round.</string>
     <string name="tables_all_empty">The tables show here when the organizers draw the first round.</string>
     <string name="tables_empty_title">No tables yet</string>
     <string name="table_n">Table %1$d</string>
@@ -99,8 +94,6 @@
     <string name="ranking_best_hand_scores">Biggest payouts</string>
     <string name="ranking_hand_score_short">Payout</string>
     <string name="field_search">Search</string>
-    <string name="team_hide_players">Hide players</string>
-    <string name="team_show_players">Show players</string>
     <string name="table_hand_progress">Hand\n%1$d/%2$d</string>
     <string name="stat_hands">Hands</string>
     <string name="table_details">Details</string>
@@ -112,8 +105,6 @@
     <string name="players_search_empty">No player matches the search.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Members</string>
-    <string name="teams_search_hint">Team or player</string>
-    <string name="teams_search_empty">No team matches the search.</string>
     <string name="team_statistics_note">The statistics add up the tables of every player of the team.</string>
     <string name="team_statistics_empty">The statistics show when a table of this team is completed.</string>
     <string name="team_member_win_rate">Win rate</string>
@@ -173,16 +164,11 @@
     <string name="changed_already">If the hand is already in the table, do not enter it again.</string>
     <string name="changed_call_staff">You can call a staff member to check the table, or close this window and go on.</string>
     <string name="changed_close">Close and continue</string>
-    <string name="tab_tables_me">Me</string>
-    <string name="tab_tables_team">My team</string>
-    <string name="tab_tables_all">All</string>
-    <string name="player_tournaments_all">All</string>
     <string name="tables_team_empty">The tables of the members of your team show here when the organizers draw the round.</string>
     <string name="progress_title">Progress</string>
     <string name="progress_rounds_label">Rounds</string>
     <string name="progress_tables_label">Tables</string>
     <string name="progress_ongoing_label">Ongoing</string>
-    <string name="tab_stats">Stats</string>
     <string name="menu_sign_in">Sign in</string>
     <string name="menu_contact">Support</string>
     <string name="menu_privacy">Privacy</string>
@@ -210,9 +196,6 @@
     <string name="filter_chip_remove">Remove the filter %1$s</string>
     <string name="filter_status">Status</string>
     <string name="filter_all_statuses">All</string>
-    <string name="sign_in_needed_title">Sign in to see yours</string>
-    <string name="tables_me_sign_in">Sign in to see your tables in this tournament. All the tables are in the All tab.</string>
-    <string name="tables_team_sign_in">Sign in to see the tables of your team. All the tables are in the All tab.</string>
     <string name="seats_assign">Set the seats</string>
     <string name="seats_change">Change the seats</string>
     <string name="seats_title">Seats of the table</string>
@@ -228,8 +211,6 @@
     <string name="table_hand_announce_deleted">Hand %1$d deleted</string>
     <string name="round_clock_paused">Paused · Time left: %1$s</string>
     <string name="round_clock_over">The match time is over.</string>
-    <string name="filter_round">Round</string>
-    <string name="filter_all_rounds">All</string>
     <string name="table_filter_all_rounds">All rounds</string>
     <string name="table_filter_all_statuses">All statuses</string>
     <string name="table_status_not_started">Not started</string>
@@ -326,8 +307,6 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="preg_no_ema_info">You register like everyone else, with your EMA number pending: your place is kept.\nYou will get an email with the link to confirm the registration.</string>
     <string name="preg_name">Name and surname</string>
     <string name="preg_no_ema_country">Country</string>
-    <string name="tab_results">Results</string>
-    <string name="tab_my_results">My results</string>
     <string name="summary_share">Share</string>
     <string name="summary_share_mine">Share my results</string>
     <string name="summary_share_results">Share results</string>
@@ -381,8 +360,6 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="me_team">Your team</string>
     <string name="me_tables_and_stats">See all your stats</string>
     <string name="me_not_drawn">You will see your table here when the tables of the round are drawn.</string>
-    <string name="ranking_kind_label">Ranking</string>
-    <string name="ranking_search">Find a player</string>
     <string name="ranking_before_start">The ranking starts with the first hand. Meanwhile, these are the players.</string>
     <string name="info_tournament_stats">Tournament statistics</string>
     <string name="team_see">See team</string>

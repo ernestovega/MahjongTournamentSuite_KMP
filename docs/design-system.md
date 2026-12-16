@@ -77,9 +77,18 @@ In `designsystem/.../presentation/components`:
 | `MtsSectionDivider` | The divider between sections, where it is decoration: a fine line that fades toward its ends, with a small green diamond and two dots in the middle. Never between the items of a list (Ernesto, 2026-12-12). |
 | `MtsCornerRibbon`, `mtsCornerRibbonSize` | A ribbon across the top right corner of a card (the mark of an own tournament): folds, soft shadow, two fine white lines. |
 | `Modifier.tileEdge` | The edge of a mahjong tile under a `Raised` card: ivory body (the card color in dark mode) and the green back, no shadow. |
+| `MtsTitledDivider` | The titled divider: a title centred on a fine line, with the same space above and below. It heads a part of a card, a screen or a dialog in place of a diamond divider followed by a title (Ernesto, 2026-12-15). |
+| `MtsDividedColumn` | A column whose children are parted by the line of `MtsDivider`: the questions of a form (Ernesto, 2026-12-14). |
+| `MtsDialogTitle`, `MtsDialogText` | The centered title (with an optional short subtitle) and the centered paragraphs of a dialog. |
+| `MtsDotSeparatedText` | A text of blocks separated by " · " that folds between whole blocks, each line but the last ending with its dot (Ernesto, 2026-12-16). |
+| `MtsTableCard` | A mahjong table seen from above (felt, wooden rim, legs) with its players as small tiles (Ernesto, 2026-12-12). |
+| `MtsTextTab` | A Material tab with a text and the pink focus ring inside its edges. |
 
 In `ui`: `MtsSearchBox` is the one search field of both apps (Player lists, `AdminSearchField`): open while it fits beside
-its buttons (FILTERS), folded into a magnifier button at the right when it does not.
+its buttons (FILTERS), folded into a magnifier button at the right when it does not. `MtsDropdownMenu` is the menu of
+every button and field, walked with the arrows (never the Material `DropdownMenu`: `MenuArrowKeysConventionTest`).
+`MtsRoundTabs` is the round selector of the control screens, the tables and the rankings: tabs, never chips (Ernesto,
+2026-12-14).
 
 `MtsCatalog` (same folder as the tokens) shows them all. Open its previews in the IDE, or in the admin app: an administrator opens
 **DEV > Design system** in the top bar of the tournament list (`DesignSystemRoute`).

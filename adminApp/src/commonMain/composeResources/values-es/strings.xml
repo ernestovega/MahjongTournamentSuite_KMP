@@ -48,7 +48,6 @@
     <string name="tournament_color">Color</string>
     <string name="ok">Aceptar</string>
     <string name="color_wheel_use_arrows_or_select">Rueda de color. Usa las flechas o elige un punto.</string>
-    <string name="tournament_logo_preview">Vista previa del logo</string>
     <string name="crop_tournament_logo">Recortar el logo</string>
     <string name="drag_the_image_or_use_the">Arrastra la imagen o usa los controles. El círculo muestra el área del logotipo en la tarjeta de identificación.</string>
     <string name="select_time">Elegir la hora</string>
@@ -131,7 +130,6 @@
     <string name="tournament_assignments">Torneos asignados</string>
     <string name="no_tournaments_are_available">No hay torneos disponibles.</string>
     <string name="change">Cambiar</string>
-    <string name="save_and_send_password_reset">Guardar y enviar correo para restablecer la contraseña</string>
     <string name="account_new_reset_info">Al crear la cuenta, le llega un correo para elegir su contraseña.</string>
     <string name="send_password_reset_email">Enviar correo para restablecer la contraseña</string>
     <string name="global_role">Rol global</string>
@@ -147,7 +145,6 @@
     <string name="ema_number">Número EMA</string>
     <string name="first_name">Nombre</string>
     <string name="last_name">Apellidos</string>
-    <string name="add_player">Añadir jugador</string>
     <string name="clear_search">Borrar la búsqueda</string>
     <string name="no_player_selected">Ningún jugador seleccionado</string>
     <string name="choose_a_player_in_the_list">Elige un jugador de la lista para ver sus datos.</string>
@@ -355,7 +352,6 @@
     <string name="create_required_note">Los campos marcados con * son obligatorios.</string>
     <string name="create_teams_info">Agrupa a los jugadores en equipos de cuatro.\nLos miembros de un equipo no juegan juntos.</string>
     <string name="create_heavy_info">Usa más CPU para calcular los enfrentamientos más rápido.</string>
-    <string name="logo_none">Sin logotipo</string>
     <string name="logo_choose">Elegir logotipo</string>
     <string name="create_saving">Guardando el torneo…</string>
     <string name="create_calculating">Calculando enfrentamientos…</string>
@@ -389,8 +385,6 @@
     <string name="place_field_address">la dirección</string>
     <string name="place_field_country">el país</string>
     <string name="place_field_city">la ciudad</string>
-    <string name="logo_unknown_dimensions">Dimensiones desconocidas</string>
-    <string name="logo_decoded">%1$s descodificados</string>
     <string name="time_zone_hint">Zona horaria de la sede, por ejemplo Europe/Madrid. Los horarios de las rondas la usan.</string>
     <string name="match_duration_minutes">Duración de la partida (minutos)</string>
     <string name="match_duration_hint">De 1 a 600 minutos, normalmente de 90 a 120.\nUna mesa termina tanto tiempo después de que empiece su ronda.</string>
@@ -1389,7 +1383,6 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="players_count_shown">%1$d jugadores</string>
     <string name="players_select_player">Seleccionar a %1$s</string>
     <string name="players_mark_paid">Marcar pagado</string>
-    <string name="players_clear_selection">Quitar selección</string>
     <string name="players_send_title">Enviar correos</string>
     <string name="players_send_invitations">Invitación para crear la cuenta</string>
     <string name="players_send_reminders">Recordatorio, ya tienen cuenta</string>

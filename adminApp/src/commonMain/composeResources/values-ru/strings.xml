@@ -48,7 +48,6 @@
     <string name="tournament_color">Цвет</string>
     <string name="ok">OK</string>
     <string name="color_wheel_use_arrows_or_select">Цветовой круг. Используйте стрелки или выберите точку.</string>
-    <string name="tournament_logo_preview">Предпросмотр логотипа</string>
     <string name="crop_tournament_logo">Обрезать логотип</string>
     <string name="drag_the_image_or_use_the">Перетащите изображение или используйте кнопки. Круг показывает область логотипа на бейдже.</string>
     <string name="select_time">Выберите время</string>
@@ -131,7 +130,6 @@
     <string name="tournament_assignments">Назначенные турниры</string>
     <string name="no_tournaments_are_available">Нет доступных турниров.</string>
     <string name="change">Изменить</string>
-    <string name="save_and_send_password_reset">Сохранить и отправить письмо для сброса пароля</string>
     <string name="account_new_reset_info">После создания на почту аккаунта придёт письмо, чтобы выбрать пароль.</string>
     <string name="send_password_reset_email">Отправить письмо для сброса пароля</string>
     <string name="global_role">Общая роль</string>
@@ -147,7 +145,6 @@
     <string name="ema_number">Номер EMA</string>
     <string name="first_name">Имя</string>
     <string name="last_name">Фамилия</string>
-    <string name="add_player">Добавить игрока</string>
     <string name="clear_search">Очистить поиск</string>
     <string name="no_player_selected">Игрок не выбран</string>
     <string name="choose_a_player_in_the_list">Выберите игрока в списке, чтобы увидеть данные.</string>
@@ -361,7 +358,6 @@
     <string name="create_required_note">Поля, отмеченные *, обязательны.</string>
     <string name="create_teams_info">Разделить игроков на команды по четыре.\nЧлены команды не будут играть друг против друга.</string>
     <string name="create_heavy_info">Использовать больше ресурсов процессора, чтобы быстрее рассчитать встречи игроков.</string>
-    <string name="logo_none">Без логотипа</string>
     <string name="logo_choose">Выбрать логотип</string>
     <string name="create_saving">Сохранение турнира…</string>
     <string name="create_calculating">Расчёт встреч игроков…</string>
@@ -395,8 +391,6 @@
     <string name="place_field_address">адрес</string>
     <string name="place_field_country">страна</string>
     <string name="place_field_city">город</string>
-    <string name="logo_unknown_dimensions">Размеры неизвестны</string>
-    <string name="logo_decoded">%1$s декодировано</string>
     <string name="time_zone_hint">Часовой пояс места проведения, например Europe/Moscow. По нему задаётся время раундов.</string>
     <string name="match_duration_minutes">Длительность игры (минуты)</string>
     <string name="match_duration_hint">От 1 до 600 минут, обычно от 90 до 120.\nСтол заканчивает игру через это время после начала своего раунда.</string>
@@ -1447,7 +1441,6 @@
     <string name="players_count_shown">Игроков: %1$d</string>
     <string name="players_select_player">Выбрать: %1$s</string>
     <string name="players_mark_paid">Отметить оплату</string>
-    <string name="players_clear_selection">Снять выбор</string>
     <string name="players_send_title">Отправить письма</string>
     <string name="players_send_invitations">Приглашение создать аккаунт</string>
     <string name="players_send_reminders">Напоминание, аккаунт уже есть</string>

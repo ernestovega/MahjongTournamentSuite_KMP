@@ -73,14 +73,9 @@
     <string name="standing_hand_value">• Värde: %1$d poäng</string>
     <string name="standing_chicken_hands">• Kycklinghänder: %1$d</string>
     <string name="standing_show_details">Visa detaljerna</string>
-    <string name="contact_send_email">Skicka e-post till arrangörerna</string>
-    <string name="schedule_hide">Dölj schemat</string>
-    <string name="action_open">Öppna</string>
     <string name="tab_tables">Bord</string>
     <string name="tab_ranking">Ranking</string>
     <string name="tab_info">Info</string>
-    <string name="tables_not_linked">Ditt konto är inte kopplat till någon spelare i den här turneringen. Be arrangörerna att lägga till dig. Alla bord finns under fliken Alla.</string>
-    <string name="tables_mine_empty">Spelarens bord visas här när arrangörerna lottar omgången.</string>
     <string name="tables_all_empty">Borden visas här när arrangörerna lottar första omgången.</string>
     <string name="tables_empty_title">Inga bord än</string>
     <string name="table_n">Bord %1$d</string>
@@ -99,8 +94,6 @@
     <string name="ranking_best_hand_scores">Största utbetalningar</string>
     <string name="ranking_hand_score_short">Utbetalning</string>
     <string name="field_search">Sök</string>
-    <string name="team_hide_players">Dölj spelare</string>
-    <string name="team_show_players">Visa spelare</string>
     <string name="table_hand_progress">Hand\n%1$d/%2$d</string>
     <string name="stat_hands">Händer</string>
     <string name="table_details">Detaljer</string>
@@ -112,8 +105,6 @@
     <string name="players_search_empty">Ingen spelare matchar sökningen.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Medlemmar</string>
-    <string name="teams_search_hint">Lag eller spelare</string>
-    <string name="teams_search_empty">Inget lag matchar sökningen.</string>
     <string name="team_statistics_note">Statistiken räknar ihop borden för alla spelare i laget.</string>
     <string name="team_statistics_empty">Statistiken visas när ett bord för det här laget är klart.</string>
     <string name="team_member_win_rate">Vinstandel</string>
@@ -173,16 +164,11 @@
     <string name="changed_already">Om handen redan finns i bordet, mata inte in den igen.</string>
     <string name="changed_call_staff">Du kan kalla på en funktionär för att kontrollera bordet, eller stänga fönstret och fortsätta.</string>
     <string name="changed_close">Stäng och fortsätt</string>
-    <string name="tab_tables_me">Jag</string>
-    <string name="tab_tables_team">Mitt lag</string>
-    <string name="tab_tables_all">Alla</string>
-    <string name="player_tournaments_all">Alla</string>
     <string name="tables_team_empty">Borden för medlemmarna i ditt lag visas här när arrangörerna lottar omgången.</string>
     <string name="progress_title">Framsteg</string>
     <string name="progress_rounds_label">Omgångar</string>
     <string name="progress_tables_label">Bord</string>
     <string name="progress_ongoing_label">Pågående</string>
-    <string name="tab_stats">Stats</string>
     <string name="menu_sign_in">Logga in</string>
     <string name="menu_contact">Support</string>
     <string name="menu_privacy">Integritet</string>
@@ -210,9 +196,6 @@
     <string name="filter_chip_remove">Ta bort filtret %1$s</string>
     <string name="filter_status">Status</string>
     <string name="filter_all_statuses">Alla</string>
-    <string name="sign_in_needed_title">Logga in för att se dina</string>
-    <string name="tables_me_sign_in">Logga in för att se dina bord i den här turneringen. Alla bord finns under fliken Alla.</string>
-    <string name="tables_team_sign_in">Logga in för att se ditt lags bord. Alla bord finns under fliken Alla.</string>
     <string name="seats_assign">Bestäm platserna</string>
     <string name="seats_change">Ändra platserna</string>
     <string name="seats_title">Bordets platser</string>
@@ -228,8 +211,6 @@
     <string name="table_hand_announce_deleted">Hand %1$d raderad</string>
     <string name="round_clock_paused">Pausad · Tid kvar: %1$s</string>
     <string name="round_clock_over">Matchtiden är slut.</string>
-    <string name="filter_round">Omgång</string>
-    <string name="filter_all_rounds">Alla</string>
     <string name="table_filter_all_rounds">Alla omgångar</string>
     <string name="table_filter_all_statuses">Alla statusar</string>
     <string name="table_status_not_started">Inte startat</string>
@@ -326,8 +307,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="preg_no_ema_info">Du anmäler dig som alla andra, med ditt EMA-nummer på väg: din plats är säkrad.\nDu får ett mejl med länken för att bekräfta anmälan.</string>
     <string name="preg_name">För- och efternamn</string>
     <string name="preg_no_ema_country">Land</string>
-    <string name="tab_results">Resultat</string>
-    <string name="tab_my_results">Mina resultat</string>
     <string name="summary_share">Dela</string>
     <string name="summary_share_mine">Dela mina resultat</string>
     <string name="summary_share_results">Dela resultat</string>
@@ -381,8 +360,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="me_team">Ditt lag</string>
     <string name="me_tables_and_stats">Se all din statistik</string>
     <string name="me_not_drawn">Här ser du ditt bord när omgångens bord har lottats.</string>
-    <string name="ranking_kind_label">Ranking</string>
-    <string name="ranking_search">Sök spelare</string>
     <string name="ranking_before_start">Rankingen börjar med första handen. Under tiden är det här spelarna.</string>
     <string name="info_tournament_stats">Turneringsstatistik</string>
     <string name="team_see">Visa lag</string>

@@ -64,7 +64,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -76,7 +75,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentDateRangeValidator
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
@@ -84,7 +82,6 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.roomForText
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
-import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -102,9 +99,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.drag_the_image_or_use
 import mahjongtournamentsuite.adminapp.generated.resources.extra_time_hint
 import mahjongtournamentsuite.adminapp.generated.resources.extra_time_minutes
 import mahjongtournamentsuite.adminapp.generated.resources.finish_the_hand_in_play
-import mahjongtournamentsuite.adminapp.generated.resources.logo_decoded
-import mahjongtournamentsuite.adminapp.generated.resources.logo_none
-import mahjongtournamentsuite.adminapp.generated.resources.logo_unknown_dimensions
 import mahjongtournamentsuite.adminapp.generated.resources.match_duration_hint
 import mahjongtournamentsuite.adminapp.generated.resources.match_duration_minutes
 import mahjongtournamentsuite.adminapp.generated.resources.ok
@@ -112,7 +106,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.rrggbb
 import mahjongtournamentsuite.adminapp.generated.resources.select_time
 import mahjongtournamentsuite.adminapp.generated.resources.time_zone_hint
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_color
-import mahjongtournamentsuite.adminapp.generated.resources.tournament_logo_preview
 import mahjongtournamentsuite.adminapp.generated.resources.when_the_time_is_off
 import mahjongtournamentsuite.adminapp.generated.resources.when_the_time_is_over_the
 import org.jetbrains.compose.resources.stringResource
@@ -406,46 +399,6 @@ private fun VisualColorWheel(
             )
             drawCircle(Color.White, radius = 9.dp.toPx(), center = markerCenter)
             drawCircle(Color.Black, radius = 7.dp.toPx(), center = markerCenter, style = Stroke(2.dp.toPx()))
-        }
-    }
-}
-
-@Composable
-fun TournamentLogoPreview(
-    model: Any?,
-    onImageInfo: (String) -> Unit,
-    modifier: Modifier = Modifier.fillMaxWidth().height(160.dp),
-) {
-    val unknownDimensions = stringResource(Res.string.logo_unknown_dimensions)
-    val decoded = rememberTemplate(Res.string.logo_decoded)
-    Box(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (model == null) {
-            Text(
-                stringResource(Res.string.logo_none),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        } else {
-            AsyncImage(
-                model = model,
-                contentDescription = stringResource(Res.string.tournament_logo_preview),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(8.dp),
-                onSuccess = { state ->
-                    val image = state.result.image
-                    val dimensions = if (image.width > 0 && image.height > 0) {
-                        "${image.width} × ${image.height} px"
-                    } else {
-                        unknownDimensions
-                    }
-                    onImageInfo("$dimensions · " + decoded(formatByteSize(image.size)))
-                },
-            )
         }
     }
 }

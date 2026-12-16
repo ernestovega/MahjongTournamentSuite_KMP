@@ -73,14 +73,9 @@
     <string name="standing_hand_value">• Waarde: %1$d punten</string>
     <string name="standing_chicken_hands">• Kippenhanden: %1$d</string>
     <string name="standing_show_details">Details tonen</string>
-    <string name="contact_send_email">Stuur een e-mail naar de organisatoren</string>
-    <string name="schedule_hide">Schema verbergen</string>
-    <string name="action_open">Openen</string>
     <string name="tab_tables">Tafels</string>
     <string name="tab_ranking">Ranking</string>
     <string name="tab_info">Info</string>
-    <string name="tables_not_linked">Je account is niet gekoppeld aan een speler van dit toernooi. Vraag de organisatoren om je toe te voegen. Alle tafels staan op het tabblad Alle.</string>
-    <string name="tables_mine_empty">De tafels van de speler verschijnen hier zodra de organisatoren de ronde loten.</string>
     <string name="tables_all_empty">De tafels verschijnen hier zodra de organisatoren de eerste ronde loten.</string>
     <string name="tables_empty_title">Nog geen tafels</string>
     <string name="table_n">Tafel %1$d</string>
@@ -99,8 +94,6 @@
     <string name="ranking_best_hand_scores">Hoogste uitbetalingen</string>
     <string name="ranking_hand_score_short">Uitbetaling</string>
     <string name="field_search">Zoeken</string>
-    <string name="team_hide_players">Spelers verbergen</string>
-    <string name="team_show_players">Spelers tonen</string>
     <string name="table_hand_progress">Hand\n%1$d/%2$d</string>
     <string name="stat_hands">Handen</string>
     <string name="table_details">Details</string>
@@ -112,8 +105,6 @@
     <string name="players_search_empty">Geen speler past bij de zoekopdracht.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Leden</string>
-    <string name="teams_search_hint">Team of speler</string>
-    <string name="teams_search_empty">Geen team past bij de zoekopdracht.</string>
     <string name="team_statistics_note">De statistieken tellen de tafels van alle spelers van het team op.</string>
     <string name="team_statistics_empty">De statistieken verschijnen zodra een tafel van dit team klaar is.</string>
     <string name="team_member_win_rate">Winstpercentage</string>
@@ -173,16 +164,11 @@
     <string name="changed_already">Als de hand al in de tafel staat, voer hem dan niet opnieuw in.</string>
     <string name="changed_call_staff">Je kunt een medewerker roepen om de tafel te controleren, of dit venster sluiten en verdergaan.</string>
     <string name="changed_close">Sluiten en verdergaan</string>
-    <string name="tab_tables_me">Ik</string>
-    <string name="tab_tables_team">Mijn team</string>
-    <string name="tab_tables_all">Alle</string>
-    <string name="player_tournaments_all">Alle</string>
     <string name="tables_team_empty">De tafels van je teamleden verschijnen hier zodra de organisatoren de ronde loten.</string>
     <string name="progress_title">Voortgang</string>
     <string name="progress_rounds_label">Rondes</string>
     <string name="progress_tables_label">Tafels</string>
     <string name="progress_ongoing_label">Bezig</string>
-    <string name="tab_stats">Stats</string>
     <string name="menu_sign_in">Inloggen</string>
     <string name="menu_contact">Ondersteuning</string>
     <string name="menu_privacy">Privacy</string>
@@ -210,9 +196,6 @@
     <string name="filter_chip_remove">Filter %1$s verwijderen</string>
     <string name="filter_status">Status</string>
     <string name="filter_all_statuses">Alle</string>
-    <string name="sign_in_needed_title">Log in om de jouwe te zien</string>
-    <string name="tables_me_sign_in">Log in om je tafels in dit toernooi te zien. Alle tafels staan op het tabblad Alle.</string>
-    <string name="tables_team_sign_in">Log in om de tafels van je team te zien. Alle tafels staan op het tabblad Alle.</string>
     <string name="seats_assign">Plaatsen vastleggen</string>
     <string name="seats_change">Plaatsen wijzigen</string>
     <string name="seats_title">Plaatsen aan tafel</string>
@@ -228,8 +211,6 @@
     <string name="table_hand_announce_deleted">Hand %1$d verwijderd</string>
     <string name="round_clock_paused">Gepauzeerd · Resterende tijd: %1$s</string>
     <string name="round_clock_over">De speeltijd is om.</string>
-    <string name="filter_round">Ronde</string>
-    <string name="filter_all_rounds">Alle</string>
     <string name="table_filter_all_rounds">Alle rondes</string>
     <string name="table_filter_all_statuses">Alle statussen</string>
     <string name="table_status_not_started">Niet begonnen</string>
@@ -326,8 +307,6 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="preg_no_ema_info">Je schrijft je in zoals iedereen, met je EMA-nummer nog onderweg: je plek is gegarandeerd.\nJe krijgt een e-mail met de link om de inschrijving te bevestigen.</string>
     <string name="preg_name">Voor- en achternaam</string>
     <string name="preg_no_ema_country">Land</string>
-    <string name="tab_results">Resultaten</string>
-    <string name="tab_my_results">Mijn resultaten</string>
     <string name="summary_share">Delen</string>
     <string name="summary_share_mine">Mijn resultaten delen</string>
     <string name="summary_share_results">Resultaten delen</string>
@@ -381,8 +360,6 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="me_team">Jouw team</string>
     <string name="me_tables_and_stats">Bekijk al je statistieken</string>
     <string name="me_not_drawn">Hier zie je jouw tafel zodra de tafels van de ronde zijn geloot.</string>
-    <string name="ranking_kind_label">Ranking</string>
-    <string name="ranking_search">Speler zoeken</string>
     <string name="ranking_before_start">Het ranking begint met de eerste hand. Intussen zijn dit de spelers.</string>
     <string name="info_tournament_stats">Toernooistatistieken</string>
     <string name="team_see">Bekijk team</string>

@@ -79,14 +79,9 @@
     <string name="standing_hand_value">• Стоимость: %1$d очков</string>
     <string name="standing_chicken_hands">• Курицы: %1$d</string>
     <string name="standing_show_details">Показать подробности</string>
-    <string name="contact_send_email">Написать организаторам</string>
-    <string name="schedule_hide">Скрыть расписание</string>
-    <string name="action_open">Открыть</string>
     <string name="tab_tables">Столы</string>
     <string name="tab_ranking">Рейтинг</string>
     <string name="tab_info">Инфо</string>
-    <string name="tables_not_linked">Ваша учётная запись не связана ни с одним игроком этого турнира. Попросите организаторов добавить вас. Все столы есть на вкладке «Все».</string>
-    <string name="tables_mine_empty">Столы игрока появятся здесь, когда организаторы проведут жеребьёвку раунда.</string>
     <string name="tables_all_empty">Столы появятся здесь, когда организаторы проведут жеребьёвку первого раунда.</string>
     <string name="tables_empty_title">Столов пока нет</string>
     <string name="table_n">Стол %1$d</string>
@@ -105,8 +100,6 @@
     <string name="ranking_best_hand_scores">Самые крупные выигрыши</string>
     <string name="ranking_hand_score_short">Выигрыш</string>
     <string name="field_search">Поиск</string>
-    <string name="team_hide_players">Скрыть игроков</string>
-    <string name="team_show_players">Показать игроков</string>
     <string name="table_hand_progress">Раздача\n%1$d/%2$d</string>
     <string name="stat_hands">Раздачи</string>
     <string name="table_details">Подробно</string>
@@ -118,8 +111,6 @@
     <string name="players_search_empty">Нет игроков по этому запросу.</string>
     <string name="player_position">№%1$d</string>
     <string name="team_members">Участники</string>
-    <string name="teams_search_hint">Команда или игрок</string>
-    <string name="teams_search_empty">Нет команд по этому запросу.</string>
     <string name="team_statistics_note">Статистика суммирует столы всех игроков команды.</string>
     <string name="team_statistics_empty">Статистика появится, когда будет завершён стол этой команды.</string>
     <string name="team_member_win_rate">Доля побед</string>
@@ -179,16 +170,11 @@
     <string name="changed_already">Если раздача уже есть в столе, не вводите её снова.</string>
     <string name="changed_call_staff">Можно позвать сотрудника, чтобы проверить стол, или закрыть это окно и продолжить.</string>
     <string name="changed_close">Закрыть и продолжить</string>
-    <string name="tab_tables_me">Я</string>
-    <string name="tab_tables_team">Моя команда</string>
-    <string name="tab_tables_all">Все</string>
-    <string name="player_tournaments_all">Все</string>
     <string name="tables_team_empty">Столы участников вашей команды появятся здесь, когда организаторы проведут жеребьёвку раунда.</string>
     <string name="progress_title">Ход турнира</string>
     <string name="progress_rounds_label">Раунды</string>
     <string name="progress_tables_label">Столы</string>
     <string name="progress_ongoing_label">Идут</string>
-    <string name="tab_stats">Статы</string>
     <string name="menu_sign_in">Войти</string>
     <string name="menu_contact">Поддержка</string>
     <string name="menu_privacy">Конфиденциальность</string>
@@ -216,9 +202,6 @@
     <string name="filter_chip_remove">Убрать фильтр %1$s</string>
     <string name="filter_status">Статус</string>
     <string name="filter_all_statuses">Все</string>
-    <string name="sign_in_needed_title">Войдите, чтобы увидеть свои</string>
-    <string name="tables_me_sign_in">Войдите, чтобы увидеть свои столы в этом турнире. Все столы есть на вкладке «Все».</string>
-    <string name="tables_team_sign_in">Войдите, чтобы увидеть столы своей команды. Все столы есть на вкладке «Все».</string>
     <string name="seats_assign">Распределить места</string>
     <string name="seats_change">Изменить места</string>
     <string name="seats_title">Места за столом</string>
@@ -234,8 +217,6 @@
     <string name="table_hand_announce_deleted">Раздача %1$d удалена</string>
     <string name="round_clock_paused">Пауза · Осталось: %1$s</string>
     <string name="round_clock_over">Время игры вышло.</string>
-    <string name="filter_round">Раунд</string>
-    <string name="filter_all_rounds">Все</string>
     <string name="table_filter_all_rounds">Все раунды</string>
     <string name="table_filter_all_statuses">Все статусы</string>
     <string name="table_status_not_started">Не начат</string>
@@ -334,8 +315,6 @@
     <string name="preg_no_ema_info">Вы регистрируетесь как все, с ожидаемым номером EMA: место за вами закреплено.\nВам придёт письмо со ссылкой для подтверждения регистрации.</string>
     <string name="preg_name">Имя и фамилия</string>
     <string name="preg_no_ema_country">Страна</string>
-    <string name="tab_results">Результаты</string>
-    <string name="tab_my_results">Мои результаты</string>
     <string name="summary_share">Поделиться</string>
     <string name="summary_share_mine">Поделиться моими результатами</string>
     <string name="summary_share_results">Поделиться результатами</string>
@@ -389,8 +368,6 @@
     <string name="me_team">Ваша команда</string>
     <string name="me_tables_and_stats">Вся ваша статистика</string>
     <string name="me_not_drawn">Здесь появится ваш стол, когда столы раунда будут распределены.</string>
-    <string name="ranking_kind_label">Рейтинг</string>
-    <string name="ranking_search">Найти игрока</string>
     <string name="ranking_before_start">Рейтинг начнётся с первой руки. А пока вот игроки.</string>
     <string name="info_tournament_stats">Статистика турнира</string>
     <string name="team_see">Открыть команду</string>

@@ -48,7 +48,6 @@
     <string name="tournament_color">Color</string>
     <string name="ok">OK</string>
     <string name="color_wheel_use_arrows_or_select">Color wheel. Use arrows or select a point.</string>
-    <string name="tournament_logo_preview">Logo preview</string>
     <string name="crop_tournament_logo">Crop the logo</string>
     <string name="drag_the_image_or_use_the">Drag the image or use the controls. The circle shows the ID card logo area.</string>
     <string name="select_time">Select time</string>
@@ -131,7 +130,6 @@
     <string name="tournament_assignments">Tournament assignments</string>
     <string name="no_tournaments_are_available">No tournaments are available.</string>
     <string name="change">Change</string>
-    <string name="save_and_send_password_reset">Save and Send password-reset email</string>
     <string name="account_new_reset_info">When you create the account, it gets an email to choose its password.</string>
     <string name="send_password_reset_email">Send password-reset email</string>
     <string name="global_role">Global role</string>
@@ -147,7 +145,6 @@
     <string name="ema_number">EMA number</string>
     <string name="first_name">First name</string>
     <string name="last_name">Last name</string>
-    <string name="add_player">Add player</string>
     <string name="clear_search">Clear search</string>
     <string name="no_player_selected">No player selected</string>
     <string name="choose_a_player_in_the_list">Choose a player in the list to see the details.</string>
@@ -355,7 +352,6 @@
     <string name="create_required_note">Fields marked with * are required.</string>
     <string name="create_teams_info">Group players into teams of four.\nTeam members will not play together.</string>
     <string name="create_heavy_info">Use more CPU to calculate the matchups faster.</string>
-    <string name="logo_none">No logo</string>
     <string name="logo_choose">Choose logo</string>
     <string name="create_saving">Saving tournament…</string>
     <string name="create_calculating">Calculating matchups…</string>
@@ -389,8 +385,6 @@
     <string name="place_field_address">address</string>
     <string name="place_field_country">country</string>
     <string name="place_field_city">city</string>
-    <string name="logo_unknown_dimensions">Unknown dimensions</string>
-    <string name="logo_decoded">%1$s decoded</string>
     <string name="time_zone_hint">Time zone of the venue, for example Europe/Madrid. The round times use it.</string>
     <string name="match_duration_minutes">Match duration (minutes)</string>
     <string name="match_duration_hint">From 1 to 600 minutes, normally 90 to 120.\nA table ends this long after its round starts.</string>
@@ -1389,7 +1383,6 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="players_count_shown">%1$d players</string>
     <string name="players_select_player">Select %1$s</string>
     <string name="players_mark_paid">Mark as paid</string>
-    <string name="players_clear_selection">Clear selection</string>
     <string name="players_send_title">Send emails</string>
     <string name="players_send_invitations">Invitation to create the account</string>
     <string name="players_send_reminders">Reminder, they already have an account</string>

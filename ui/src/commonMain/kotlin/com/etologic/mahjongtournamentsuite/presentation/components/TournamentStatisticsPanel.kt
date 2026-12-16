@@ -2,18 +2,13 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.GroupRecords
@@ -344,28 +338,6 @@ private fun TournamentRecordsCard(statistics: TournamentStatistics, playersAreSu
                 BigNumber(stringResource(Res.string.stat_hands_without_dealin), streaks.mapNotNull { it.handsWithoutDealIn }.maxOrNull().text())
             }
         }
-    }
-}
-
-/**
- * The chips of the totals and the rounds, in one row. The row reaches [bleed] further on each side than its place,
- * and scrolls sideways when the chips do not fit. When they fit, they sit in the middle.
- */
-@Composable
-internal fun RoundChipsRow(modifier: Modifier, bleed: Dp, content: @Composable RowScope.() -> Unit) {
-    BoxWithConstraints(
-        modifier.layout { measurable, constraints ->
-            val extra = (bleed * 2).roundToPx()
-            val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra))
-            layout(placeable.width - extra, placeable.height) { placeable.place(-extra / 2, 0) }
-        }.fillMaxWidth(),
-    ) {
-        Row(
-            Modifier.horizontalScrollWithIndicators(rememberScrollState()).widthIn(min = maxWidth).padding(horizontal = bleed),
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
     }
 }
 

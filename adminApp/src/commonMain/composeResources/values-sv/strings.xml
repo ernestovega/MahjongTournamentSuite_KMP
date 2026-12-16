@@ -48,7 +48,6 @@
     <string name="tournament_color">Färg</string>
     <string name="ok">OK</string>
     <string name="color_wheel_use_arrows_or_select">Färghjul. Använd piltangenterna eller välj en punkt.</string>
-    <string name="tournament_logo_preview">Förhandsvisning av logotypen</string>
     <string name="crop_tournament_logo">Beskär logotypen</string>
     <string name="drag_the_image_or_use_the">Dra bilden eller använd reglagen. Cirkeln visar logotypens område på ID-kortet.</string>
     <string name="select_time">Välj tid</string>
@@ -131,7 +130,6 @@
     <string name="tournament_assignments">Turneringstilldelningar</string>
     <string name="no_tournaments_are_available">Det finns inga turneringar.</string>
     <string name="change">Ändra</string>
-    <string name="save_and_send_password_reset">Spara och skicka e-post för att återställa lösenordet</string>
     <string name="account_new_reset_info">När kontot skapas får det ett e-postmeddelande för att välja lösenord.</string>
     <string name="send_password_reset_email">Skicka e-post för att återställa lösenordet</string>
     <string name="global_role">Global roll</string>
@@ -147,7 +145,6 @@
     <string name="ema_number">EMA-nummer</string>
     <string name="first_name">Förnamn</string>
     <string name="last_name">Efternamn</string>
-    <string name="add_player">Lägg till spelare</string>
     <string name="clear_search">Rensa sökningen</string>
     <string name="no_player_selected">Ingen spelare vald</string>
     <string name="choose_a_player_in_the_list">Välj en spelare i listan för att se detaljerna.</string>
@@ -355,7 +352,6 @@
     <string name="create_required_note">Fält markerade med * krävs.</string>
     <string name="create_teams_info">Dela in spelarna i lag om fyra.\nLagmedlemmar spelar inte mot varandra.</string>
     <string name="create_heavy_info">Använd mer CPU för att beräkna mötena snabbare.</string>
-    <string name="logo_none">Ingen logotyp</string>
     <string name="logo_choose">Välj logotyp</string>
     <string name="create_saving">Sparar turneringen…</string>
     <string name="create_calculating">Beräknar mötena…</string>
@@ -389,8 +385,6 @@
     <string name="place_field_address">adress</string>
     <string name="place_field_country">land</string>
     <string name="place_field_city">stad</string>
-    <string name="logo_unknown_dimensions">Okända mått</string>
-    <string name="logo_decoded">%1$s avkodad</string>
     <string name="time_zone_hint">Spelplatsens tidszon, till exempel Europe/Madrid. Omgångarnas tider använder den.</string>
     <string name="match_duration_minutes">Matchtid (minuter)</string>
     <string name="match_duration_hint">Från 1 till 600 minuter, normalt 90 till 120.\nEtt bord slutar så lång tid efter att dess rond börjar.</string>
@@ -1389,7 +1383,6 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="players_count_shown">%1$d spelare</string>
     <string name="players_select_player">Välj %1$s</string>
     <string name="players_mark_paid">Markera betald</string>
-    <string name="players_clear_selection">Avmarkera</string>
     <string name="players_send_title">Skicka e-post</string>
     <string name="players_send_invitations">Inbjudan att skapa kontot</string>
     <string name="players_send_reminders">Påminnelse, de har redan ett konto</string>
