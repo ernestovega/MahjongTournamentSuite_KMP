@@ -92,7 +92,7 @@ const val MAX_ALIAS_LENGTH = 60
  * [onSavePhoto] and [onRemovePhoto] save the own photo. After a save, [onSaved] gets the new profile and the dialog stays open.
  * [onSaveFood] saves the private food restrictions, with Save, together with the alias.
  * The title is centered. The app version from [LocalAppVersion] sits faint in the top left corner.
- * The account actions (logout, delete the account under it, the anonymous analytics) are red buttons under the form.
+ * The account actions (the anonymous analytics, logout, delete the account under it) are red buttons under the form.
  * "Anonymous analytics" shows again the screen of the first start, when the app asks for them ([LocalAnalyticsConsent]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -463,27 +463,29 @@ fun ProfileDialog(
                         // The same room above and below the line, more than between the fields (Ernesto, 14-dic-2026:
                         // always symmetric, as the eye sees it). A text button keeps an empty band above its text, so
                         // the line gets as much more room above when one comes first; the filled Logout alone does not.
-                        val textButtonFirst = onSignOut == null
+                        val textButtonFirst = analyticsConsent != null || onSignOut == null
                         MtsSectionDivider(
                             Modifier.padding(top = MtsTheme.spacing.sm + if (textButtonFirst) TextButtonEmptyBand else 0.dp, bottom = MtsTheme.spacing.sm),
                         )
                         AccountActions {
-                            // Logout first, red and filled; Delete my account right under it (Ernesto, 16-dic-2026); then
-                            // the anonymous analytics. The special cases, rarely used, as red text without a border.
-                            onSignOut?.let { DestructiveButton(Res.string.action_logout, !saving, filled = true, onClick = it) }
-                            if (onDeleteAccount != null) {
-                                // A text button looks shorter than its height, so the filled one needs more room to look evenly spaced.
-                                if (onSignOut != null) Spacer(Modifier.height(MtsTheme.spacing.sm))
-                                DestructiveButton(Res.string.profile_delete_account, !saving, filled = false) { confirmingDelete = true }
-                            }
+                            // The anonymous analytics first, as red text without a border; then Logout, red and filled; and
+                            // Delete my account right under Logout, as red text (Ernesto, 16-dic-2026).
                             if (analyticsConsent != null) {
-                                if (onSignOut != null && onDeleteAccount == null) Spacer(Modifier.height(MtsTheme.spacing.sm))
                                 DestructiveButton(
                                     Res.string.consent_title,
                                     !saving,
                                     filled = false,
                                     modifier = Modifier.testTag(PROFILE_ANALYTICS_TAG),
                                 ) { askingAnalytics = true }
+                            }
+                            onSignOut?.let {
+                                // A text button looks shorter than its height, so the filled one needs more room to look evenly spaced.
+                                if (analyticsConsent != null) Spacer(Modifier.height(MtsTheme.spacing.sm))
+                                DestructiveButton(Res.string.action_logout, !saving, filled = true, onClick = it)
+                            }
+                            if (onDeleteAccount != null) {
+                                if (onSignOut != null) Spacer(Modifier.height(MtsTheme.spacing.sm))
+                                DestructiveButton(Res.string.profile_delete_account, !saving, filled = false) { confirmingDelete = true }
                             }
                         }
                     }
@@ -496,8 +498,11 @@ fun ProfileDialog(
     }
 }
 
-/** The empty band a text button keeps between its edge and its text: (48 dp of touch target - 20 dp of text) / 2. */
-private val TextButtonEmptyBand = 14.dp
+/** The empty band a text button keeps between its edge and its text: (48 dp of touch target - 20 dp of text) / 2, minus 1 dp so a first line with accented capitals (Í) still looks centred. */
+private val TextButtonEmptyBand = 13.dp
+
+/** The room above and below the text inside a text button of the account. */
+private val TextButtonPadding = 8.dp
 
 /** An info icon that shows [text] in a tooltip. The text is also what a screen reader says. */
 @Composable
@@ -541,7 +546,9 @@ private fun DestructiveButton(
             onClick = onClick,
             modifier = Modifier.fillMaxWidth(),
             buttonModifier = modifier.fillMaxWidth().heightIn(min = 32.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp),
+            // Some room above and below the text too: a text in two lines (big letters) still keeps a band around it,
+            // so the separator above the first one stays centred.
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = TextButtonPadding),
             colors = MtsButtons.destructiveTextColors(),
         ) { ButtonText(stringResource(text), textAlign = TextAlign.Center) }
     }

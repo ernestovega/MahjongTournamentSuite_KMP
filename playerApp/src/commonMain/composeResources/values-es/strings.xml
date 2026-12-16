@@ -236,9 +236,8 @@
     <string name="table_status_playing">En juego</string>
     <string name="tables_no_match">Ninguna mesa coincide con los filtros</string>
     <string name="filter_search_label">Buscar</string>
-    <string name="my_table_title">Mesa %1$d · Ronda %2$d</string>
     <string name="my_table_heading">Tu mesa está a punto de empezar</string>
-    <string name="my_table_next_round_at">La siguiente ronda empieza a las %1$s</string>
+    <string name="my_table_starts_at">Empieza a las %1$s</string>
     <string name="my_table_starts_in">Empieza en %1$s</string>
     <string name="my_table_awaiting_gong">Esperando el gong inicial</string>
     <string name="my_table_started">Empezó hace %1$s</string>

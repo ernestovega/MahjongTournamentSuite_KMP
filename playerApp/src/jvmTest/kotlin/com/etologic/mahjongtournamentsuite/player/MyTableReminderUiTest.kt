@@ -118,7 +118,7 @@ class MyTableReminderUiTest {
         show(storage)
 
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag(MY_TABLE_REMINDER_TAG).assertExists() }.isSuccess }
-        onNodeWithText("Table 2 · Round 2").assertExists()
+        onNodeWithText("Table 2").assertExists()
         onNodeWithText("Started 20 minutes ago").assertExists()
         // The full name of the tournament, not the short one.
         onNodeWithText("Madrid Open").assertExists()
@@ -194,7 +194,7 @@ class MyTableReminderUiTest {
         show(MemoryStorage(), start = TableRoute("t", 2, 1))
 
         waitForTheDialog()
-        onNodeWithText("Table 2 · Round 2").assertExists()
+        onNodeWithText("Table 2").assertExists()
         onNodeWithText("Later").performClick()
         waitForIdle()
         // The button to the own table stays on the table of the other player.
@@ -234,7 +234,7 @@ class MyTableReminderUiTest {
 
         toBackgroundAndBack()
         waitForTheDialog()
-        onNodeWithText("Table 2 · Round 2").assertExists()
+        onNodeWithText("Table 2").assertExists()
     }
 
     @Test
@@ -292,12 +292,14 @@ class MyTableReminderUiTest {
 
         onNodeWithText("Your table is about to start").assertExists()
         val tournament = onNodeWithText("Madrid Open", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        val table = onNodeWithText("Table 3 · Round 2", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val round = onNodeWithText("Round 2", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val table = onNodeWithText("Table 3", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         val time = onNodeWithTag(MY_TABLE_REMINDER_START_TAG, useUnmergedTree = true).fetchSemanticsNode()
         val countdown = onNodeWithText("Waiting for the starting gong", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        kotlin.test.assertTrue(tournament.bottom <= table.top, "The tournament goes first")
+        kotlin.test.assertTrue(tournament.bottom <= round.top, "The tournament goes first")
+        kotlin.test.assertTrue(round.bottom <= table.top, "The round goes above the table")
         kotlin.test.assertTrue(time.boundsInRoot.bottom <= countdown.top, "The start time goes above the countdown")
-        onNodeWithText("Next round starts at", substring = true, useUnmergedTree = true).assertExists()
+        onNodeWithText("Starts at", substring = true, useUnmergedTree = true).assertExists()
         onNodeWithText("16:00", substring = true, useUnmergedTree = true).assertExists()
     }
 
