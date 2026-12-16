@@ -646,7 +646,9 @@ internal fun AccountPermissionsDialog(
                             }
                             // The field under the line puts its label inside its border, lower than its top; the line gets
                             // as much more room below (Ernesto, 14-dic-2026: always symmetric).
-                            MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs, bottom = MtsTheme.spacing.lg))
+                            // At twice the letters the label inside the border sits lower still: xs + xxs more below.
+                            val bottomOfLine = if (LocalDensity.current.fontScale >= HUGE_LETTERS) MtsTheme.spacing.lg + MtsTheme.spacing.xs + MtsTheme.spacing.xxs else MtsTheme.spacing.lg
+                            MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs, bottom = bottomOfLine))
                             SelectField(
                                 label = stringResource(Res.string.account_permissions_role, level.label()),
                                 options = listOf(SelectOption<String?>(null, stringResource(Res.string.role_standard_option, level.label()))) +

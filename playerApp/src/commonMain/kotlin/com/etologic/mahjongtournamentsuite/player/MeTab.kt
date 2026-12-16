@@ -22,12 +22,15 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
+import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -80,7 +83,7 @@ internal fun MeTab(
                 // "Now" once a hand of the round is played; before, it is the next table.
                 val playing = view.tables.any { it.roundId == current.roundId && it.doneHands > 0 }
                 SectionTitle(stringResource(if (playing) Res.string.me_table_now else Res.string.me_table_next))
-                TableSummaryCard(view, current, highlightSlot = slot, showRound = true) { onOpenTable(current) }
+                TableSummaryCard(view, current, highlightSlot = slot, showRound = true, onClick = onOpenTable.forItem(current))
             }
         } else if (myTables.isEmpty()) {
             Text(
@@ -97,15 +100,15 @@ internal fun MeTab(
             }
         }
         // All the own statistics, right under the place (Ernesto, 15-dic-2026: in place of "See ranking").
-        SeeAllStatsButton(pad) { onOpenPlayer(slot) }
-        teamId?.let { TeamCard(view, it) { onOpenTeam(it) } }
+        SeeAllStatsButton(pad, onOpenPlayer.forItem(slot))
+        teamId?.let { TeamCard(view, it, onOpenTeam.forItem(it)) }
     }
 }
 
 /** The button that opens the page of the own statistics and tables in the tournament. */
 @Composable
 private fun SeeAllStatsButton(modifier: Modifier, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(ME_PLAYER_BUTTON_TAG)) {
+    OutlinedButton(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(ME_PLAYER_BUTTON_TAG).opensInNewTab(onClick.screenRoute)) {
         ButtonText(stringResource(Res.string.me_tables_and_stats))
     }
 }
@@ -116,7 +119,8 @@ private fun SectionTitle(text: String) {
     Text(
         text,
         Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.headlineMedium,
+        // Like the titles of the cards, it grows with the letters only a little (Ernesto, 15-dic-2026).
+        style = MaterialTheme.typography.headlineMedium.holdingTitle(),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
     )
@@ -126,7 +130,7 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun TeamCard(view: PlayerTournamentView, teamId: Int, onOpen: () -> Unit) {
     val row = view.rankings.teams.firstOrNull { it.teamId == teamId }
-    MtsCard(onClick = onOpen, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(), border = MtsCardDefaults.ownBorder()) {
+    MtsCard(onClick = onOpen, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Text(stringResource(Res.string.me_team), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

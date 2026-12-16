@@ -85,7 +85,9 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -429,8 +431,9 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                 }
                 if (settings != null) {
                     // A small detail ends the row above and a big text starts the next one, which keeps more room over its
-                    // letters: xs more above keeps the line in the middle (Ernesto, 14-dic-2026).
-                    MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs))
+                    // letters: xxs more above keeps the line in the middle (Ernesto, 14-dic-2026), with or without letters
+                    // that go under the line of the detail (xs was right in English and 4 dp off in German).
+                    MtsDivider(Modifier.padding(top = MtsTheme.spacing.xxs))
                     SummaryRow(stringResource(Res.string.preg_places_label), compact) {
                         val max = settings.maxPlayers
                         Text(
@@ -446,7 +449,7 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                         )
                     }
                     settings.closesOn?.let { closesOn ->
-                        MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs))
+                        MtsDivider(Modifier.padding(top = MtsTheme.spacing.xxs))
                         SummaryRow(stringResource(Res.string.preg_closes_label), compact) {
                             Text(stringResource(Res.string.preg_closes_until, formatLocalizedDate(closesOn)), style = MaterialTheme.typography.bodyLarge)
                         }
@@ -595,7 +598,7 @@ private fun TeamMissingCard(onSetUp: () -> Unit) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Icon(Icons.Default.Warning, contentDescription = null, tint = MtsTheme.colors.onWarningContainer, modifier = Modifier.size(32.dp.withTextScale()))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                Text(stringResource(Res.string.preg_team_missing_title), style = MaterialTheme.typography.titleLarge.emphasized())
+                Text(stringResource(Res.string.preg_team_missing_title), style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle())
                 Text(stringResource(Res.string.preg_team_missing_detail), style = MaterialTheme.typography.bodyLarge)
                 Button(
                     onClick = onSetUp,
@@ -638,7 +641,7 @@ private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = MtsTheme.spacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(row.position.toString(), style = MaterialTheme.typography.titleMedium.inTextFont(), textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 24.dp))
-            PlayerPhoto(photoUrl = row.photoUrl, name = row.name, size = RegistrationPhotoSize)
+            PlayerPhoto(photoUrl = row.photoUrl, name = row.name, size = RegistrationPhotoSize.photoWithTextScale())
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CountryFlag(code = row.country, width = 20.dp)

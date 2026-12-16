@@ -48,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.chipCaption
 import com.etologic.mahjongtournamentsuite.presentation.theme.chipNumber
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_photo
@@ -66,6 +67,10 @@ internal val TournamentPlayerPhotoSize = 40.dp
 
 // The photo column of a phone. The tables title below it takes the same width.
 internal val TournamentPlayerCompactLeadingWidth = 44.dp
+
+/** [TournamentPlayerCompactLeadingWidth] with room for the photo grown with the letters. */
+@Composable
+internal fun tournamentPlayerLeadingWidth(): Dp = TournamentPlayerCompactLeadingWidth + TournamentPlayerPhotoSize.photoWithTextScale() - TournamentPlayerPhotoSize
 
 /** How far a table of a round has gone. */
 internal enum class RoundTableState { DONE, IN_PLAY, PENDING }

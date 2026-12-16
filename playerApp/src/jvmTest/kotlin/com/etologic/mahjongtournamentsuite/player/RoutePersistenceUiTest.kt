@@ -74,6 +74,27 @@ class RoutePersistenceUiTest {
     }
 
     @Test
+    fun aNewTabOfTheBrowserOpensTheSameScreensWithTheNewOneOnTop() = graph { controller ->
+        val persistence = RoutePersistence(MemoryStorage())
+        controller.navigate(TournamentsRoute)
+        controller.navigate(TournamentRoute("t1"))
+
+        val text = persistence.textWith(controller.currentBackStack.value, TableRoute("t1", roundId = 2, tableId = 7))
+        assertTrue(persistence.load().isEmpty(), "this tab saves nothing")
+
+        // The new tab finds the text where a page refresh finds its screens.
+        val tab = MemoryStorage().apply { values["routes"] = text!! }
+        assertEquals(listOf(TournamentsRoute, TournamentRoute("t1"), TableRoute("t1", 2, 7)), RoutePersistence(tab).load())
+        assertEquals(listOf(TournamentsRoute, TournamentRoute("t1")), controller.openRoutes(), "this tab stays where it was")
+    }
+
+    @Test
+    fun aScreenThatARefreshDoesNotKeepDoesNotOpenInANewTab() = graph { controller ->
+        controller.navigate(TournamentsRoute)
+        assertEquals(null, RoutePersistence(MemoryStorage()).textWith(controller.currentBackStack.value, SupportRoute()))
+    }
+
+    @Test
     fun unknownOrBrokenLinesAreSkipped() {
         val storage = MemoryStorage()
         storage.values["routes"] = listOf(

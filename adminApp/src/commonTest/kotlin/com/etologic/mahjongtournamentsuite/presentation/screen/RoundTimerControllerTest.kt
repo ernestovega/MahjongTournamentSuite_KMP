@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.ConflictCode
 import com.etologic.mahjongtournamentsuite.domain.model.ControlMode
 import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.ROUND_HAS_HANDS
@@ -9,10 +10,13 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundClock
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControl
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
+import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.RecordingTelemetry
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,6 +144,149 @@ class RoundTimerControllerTest {
         controller.dismissRefusal()
         assertNull(controller.state.value.closePrevious)
         assertNull(controller.state.value.refusal)
+    }
+
+    /** Round 1 over with open tables: the Play of round 2 asks to close them first. */
+    private suspend fun askToClosePrevious(): Pair<FakeTournamentRepository, RoundTimerController> {
+        val (repository, controller) = setup(initialRound = 2)
+        repository.roundClocks = listOf(RoundClock(roundId = 1, startedAtMs = repository.serverNowMs - 200 * minute))
+        repository.startRefusal = { _, action ->
+            if (action.closePrevious) null else AppError.Conflict("open", code = ConflictCode.PREVIOUS_ROUND_OPEN_TABLES, args = listOf("1", "3", "true"))
+        }
+        controller.refresh()
+        controller.selectRound(2)
+        controller.play()
+        assertEquals(1, controller.state.value.closePrevious?.roundId)
+        return repository to controller
+    }
+
+    @Test
+    fun closeThemAndStartKeepsItsQuestionOpenUntilTheServerAnswers() = runTest {
+        val (repository, controller) = askToClosePrevious()
+        val gate = CompletableDeferred<Unit>()
+        repository.clockGate = gate
+
+        val press = launch { controller.startClosingPrevious() }
+        testScheduler.runCurrent()
+        assertEquals(true, controller.state.value.closePrevious?.closing)
+        // A second press and Cancel do nothing while the request is on its way.
+        val second = launch { controller.startClosingPrevious() }
+        controller.dismissClosePrevious()
+        testScheduler.runCurrent()
+        assertEquals(true, controller.state.value.closePrevious?.closing)
+
+        gate.complete(Unit)
+        press.join()
+        second.join()
+        assertNull(controller.state.value.closePrevious)
+        assertEquals(listOf(2 to (RoundClockAction.Start(closePrevious = true) as RoundClockAction)), repository.clockActions)
+        assertTrue(controller.state.value.isRunning)
+    }
+
+    @Test
+    fun aFailedCloseThemAndStartStaysInItsQuestionWithTheError() = runTest {
+        val (repository, controller) = askToClosePrevious()
+        repository.clockError = AppError.Network
+
+        controller.startClosingPrevious()
+
+        val ask = controller.state.value.closePrevious
+        assertEquals(false, ask?.closing)
+        assertEquals(AppError.Network, ask?.failure)
+        // Never sent again in the background: the organizer presses again or cancels.
+        assertFalse(controller.state.value.isOffline)
+        assertFalse(controller.state.value.isStarted)
+
+        repository.clockError = null
+        controller.startClosingPrevious()
+        assertNull(controller.state.value.closePrevious)
+        assertTrue(controller.state.value.isRunning)
+    }
+
+    @Test
+    fun theConfirmedResetKeepsItsQuestionUntilTheServerAnswers() = runTest {
+        val (repository, controller) = setup()
+        controller.refresh()
+        controller.play()
+        repository.roundsWithHands = setOf(1)
+        controller.reset()
+        val gate = CompletableDeferred<Unit>()
+        repository.clockGate = gate
+
+        val press = launch { controller.reset(force = true) }
+        testScheduler.runCurrent()
+        assertTrue(controller.state.value.confirmReset)
+
+        gate.complete(Unit)
+        press.join()
+        assertFalse(controller.state.value.confirmReset)
+        assertNull(controller.state.value.clock)
+    }
+
+    @Test
+    fun openTablesOfTheRoundBeforeBlockTheStartUntilTheyAreClosed() = runTest {
+        val (repository, controller) = setup(initialRound = 2)
+        repository.roundClocks = listOf(RoundClock(roundId = 1, startedAtMs = repository.serverNowMs - 200 * minute))
+        repository.seed(syncTable(roundId = 1, tableId = 1, isCompleted = true))
+        repository.seed(syncTable(roundId = 1, tableId = 3))
+        repository.seed(syncTable(roundId = 1, tableId = 5))
+        // Before the tables are read, the start is not known yet: the gong waits.
+        assertFalse(controller.state.value.startChecked)
+        controller.refresh()
+        controller.selectRound(2)
+
+        assertTrue(controller.state.value.startChecked)
+        assertEquals(StartBlock.OpenTables(1, listOf(3, 5), started = true), controller.state.value.startBlock(deviceNow))
+
+        controller.closePreviousTables()
+        assertEquals(listOf(listOf(TableKey(1, 3), TableKey(1, 5))), repository.completedTableRequests.toList())
+        assertNull(controller.state.value.startBlock(deviceNow))
+        assertFalse(controller.state.value.closingPreviousTables)
+    }
+
+    @Test
+    fun aRoundBeforeStillInPlayBlocksTheStart() = runTest {
+        val (repository, controller) = setup(initialRound = 3)
+        repository.roundClocks = listOf(
+            RoundClock(roundId = 1, startedAtMs = repository.serverNowMs - 300 * minute),
+            RoundClock(roundId = 2, startedAtMs = repository.serverNowMs - 30 * minute),
+        )
+        repository.seed(syncTable(roundId = 2, tableId = 1))
+        controller.refresh()
+        controller.selectRound(3)
+        controller.refreshPreviousTables()
+
+        assertEquals(StartBlock.InPlay(2), controller.state.value.startBlock(deviceNow))
+        // Nothing to close: Stop ends the round before.
+        controller.closePreviousTables()
+        assertEquals(emptyList(), repository.completedTableRequests.toList())
+    }
+
+    @Test
+    fun aRoundBeforeNeverStartedBlocksTooAndAFailedCloseKeepsItsError() = runTest {
+        val (repository, controller) = setup(initialRound = 2)
+        repository.seed(syncTable(roundId = 1, tableId = 2))
+        controller.refresh()
+        controller.selectRound(2)
+        controller.refreshPreviousTables()
+        assertEquals(StartBlock.OpenTables(1, listOf(2), started = false), controller.state.value.startBlock(deviceNow))
+
+        repository.clockError = AppError.Network
+        controller.closePreviousTables()
+        assertEquals(AppError.Network, controller.state.value.closePreviousTablesFailure)
+        assertEquals(StartBlock.OpenTables(1, listOf(2), started = false), controller.state.value.startBlock(deviceNow))
+        // Another round forgets the error.
+        controller.selectRound(1)
+        assertNull(controller.state.value.closePreviousTablesFailure)
+    }
+
+    @Test
+    fun roundOneAndATimerWithoutTournamentNeverWait() = runTest {
+        val (_, controller) = setup()
+        assertTrue(controller.state.value.startChecked)
+        assertNull(controller.state.value.startBlock(deviceNow))
+        val independent = RoundTimerController(FakeTournamentRepository(), null, 4) { deviceNow }
+        assertTrue(independent.state.value.startChecked)
     }
 
     @Test

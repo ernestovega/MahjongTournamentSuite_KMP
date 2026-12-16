@@ -1,16 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.material3.AlertDialogDefaults
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
-import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
-import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -40,6 +29,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,15 +55,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
-import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
+import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
@@ -81,6 +81,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.allStringResources
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_credits
@@ -476,7 +477,7 @@ private fun PointsHeader(points: Int, modifier: Modifier = Modifier) {
         Text(
             pluralStringResource(Res.plurals.combinations_points, points, points),
             Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
             color = colors.onSurface,
         )
     }
@@ -505,7 +506,8 @@ private fun CombinationRow(
                     Text(
                         name,
                         Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium.emphasized(),
+                        // Smaller than the header of its points also with big letters, when that one holds as a title.
+                        style = MaterialTheme.typography.titleMedium.emphasized().holdingTitle(alongWith = MaterialTheme.typography.titleLarge),
                     )
                     if (miniTiles) {
                         TileGroupsRow(
@@ -583,7 +585,8 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                         Text(
                             stringResource(combination.name),
                             Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.headlineSmall,
+                            // Like every title, it grows with the letters only a little (Ernesto, 15-dic-2026).
+                            style = MaterialTheme.typography.headlineSmall.holdingTitle(),
                             textAlign = TextAlign.Center,
                         )
                     }
@@ -594,7 +597,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                         Text(
                             pluralStringResource(Res.plurals.combinations_points, combination.points, combination.points),
                             Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.titleLarge.emphasized(),
+                            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
                             color = MtsTheme.colors.link,
                             textAlign = TextAlign.Center,
                         )
@@ -616,13 +619,8 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             )
                         }
                         if (combination.examples.isNotEmpty()) {
-                            MtsSectionDivider()
-                            Text(
-                                stringResource(Res.string.combinations_examples),
-                                Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.titleMedium.emphasized(),
-                                textAlign = TextAlign.Center,
-                            )
+                            // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
+                            MtsTitledDivider(stringResource(Res.string.combinations_examples))
                             combination.examples.forEach { example -> CombinationExampleView(example) }
                         }
                     }

@@ -109,12 +109,12 @@ class CreateTournamentDialogUiTest {
         showForm()
         onNodeWithTag("drawExplanationButton").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("First way: seat by seat").assertExists()
+        onNodeWithText("FIRST WAY: SEAT BY SEAT").assertExists()
         onNodeWithContentDescription("Flowchart of the draw").assertExists()
-        onNodeWithTag("drawBackupTitle").performScrollTo().assertIsDisplayed().assertTextEquals("Second way: by swaps")
+        onNodeWithTag("drawBackupTitle").performScrollTo().assertIsDisplayed().assertTextEquals("SECOND WAY: BY SWAPS")
         onNodeWithContentDescription("Flowchart of the second way to draw").performScrollTo().assertIsDisplayed()
         onNodeWithText("How long each way waits").performScrollTo().assertIsDisplayed()
-        val first = onNodeWithText("First way: seat by seat").fetchSemanticsNode().positionInRoot.y
+        val first = onNodeWithText("FIRST WAY: SEAT BY SEAT").fetchSemanticsNode().positionInRoot.y
         val second = onNodeWithTag("drawBackupTitle").fetchSemanticsNode().positionInRoot.y
         assertTrue(second > first, "The second way comes after the first")
     }
@@ -126,7 +126,7 @@ class CreateTournamentDialogUiTest {
         onNodeWithTag("drawExplanationButton").scrollToAndClick()
         waitForIdle()
         onNodeWithTag("drawBlocksTitle").performScrollTo().assertIsDisplayed()
-            .assertTextEquals("Third case: more rounds than fit without repeats")
+            .assertTextEquals("THIRD CASE: MORE ROUNDS THAN FIT WITHOUT REPEATS")
         onNodeWithContentDescription("Flowchart of the draw in blocks").performScrollTo().assertIsDisplayed()
         val second = onNodeWithTag("drawBackupTitle").fetchSemanticsNode().positionInRoot.y
         val third = onNodeWithTag("drawBlocksTitle").fetchSemanticsNode().positionInRoot.y

@@ -490,6 +490,7 @@
     <string name="status_empty">Leer</string>
     <string name="status_incomplete">Unvollständig</string>
     <string name="status_partial">Teilweise abgeschlossen</string>
+    <string name="status_closed_incomplete">Geschlossen, unvollständig</string>
     <string name="timer_pause">Timer pausieren</string>
     <string name="timer_start">Timer starten</string>
     <string name="timer_gong_start">Start</string>
@@ -733,6 +734,7 @@
     <string name="round_close_previous_message">Runde %1$s hat noch offene Tische: %2$s.\nSie werden mit ihren Händen geschlossen. Du kannst sie später im Tisch-Editor korrigieren.</string>
     <string name="round_close_previous_never_started">Runde %1$s wurde nie gestartet. Ihre Tische %2$s werden ohne Ergebnisse geschlossen.</string>
     <string name="round_close_previous_confirm">Schließen und starten</string>
+    <string name="round_close_previous_tables">Schließen</string>
     <string name="timer_tournament_completed">Das Turnier ist abgeschlossen. Seine Uhren können sich nicht ändern.</string>
     <string name="timer_late_start">Die Runde sollte um %1$s beginnen.\nDrücke Start, wenn der Gong ertönt. Bis dahin können die Spieler keine Hände eintragen.</string>
     <string name="timer_stop">Runde beenden</string>

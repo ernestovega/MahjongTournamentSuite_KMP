@@ -47,6 +47,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.dataTableWord
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -113,7 +114,7 @@ internal fun TableResultsCard(
         title = title ?: stringResource(Res.string.players_results),
         header = header,
         titleEnd = titleEnd,
-        titleStyle = MaterialTheme.typography.headlineSmall.emphasized(),
+        titleStyle = MaterialTheme.typography.headlineSmall.emphasized().holdingTitle(),
         subtitle = if (!editor.hasCompleteSeatPositions) stringResource(Res.string.seat_positions_first) else null,
         verticalSpacing = MtsTheme.spacing.md,
         centerTitle = true,
@@ -386,7 +387,7 @@ internal fun SeatWindLabel(seat: Int, label: String) {
         Image(
             painter = painterResource(SeatWindIcons[seat]),
             contentDescription = null,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(22.dp.withTextScale()),
             colorFilter = ColorFilter.tint(LocalContentColor.current),
         )
         Text(

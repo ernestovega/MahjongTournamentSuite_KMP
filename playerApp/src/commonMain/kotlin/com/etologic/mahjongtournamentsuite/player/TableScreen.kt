@@ -13,16 +13,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Edit
@@ -67,13 +68,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenHandMark
 import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PalmUpHand
 import com.etologic.mahjongtournamentsuite.presentation.components.PalmUpHandColor
@@ -83,8 +85,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsView
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.prevalentWind
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduceMotion
+import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenItemScreen
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -97,8 +102,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_message
 import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_title
 import mahjongtournamentsuite.playerapp.generated.resources.entry_points_abbr
-import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
 import mahjongtournamentsuite.playerapp.generated.resources.hand_discard
+import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
 import mahjongtournamentsuite.playerapp.generated.resources.hand_paid_by
 import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
 import mahjongtournamentsuite.playerapp.generated.resources.hand_self_pick
@@ -179,7 +184,7 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
         ) {
             ScreenColumn(
                 maxWidth = 720.dp,
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 scrollable = true,
             ) {
@@ -204,9 +209,13 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
                         centerLabel = when {
                             complete -> ""
                             view.matchPhaseOf(roundId, now) == MatchPhase.NOT_STARTED -> ""
-                            else -> stringResource(Res.string.table_hand_progress, handNumber, table.hands.size)
+                            // Only the numbers: the word "Hand" is for the screen reader (Ernesto, 2026-12-15).
+                            else -> "$handNumber/${table.hands.size}"
                         },
+                        centerDescription = stringResource(Res.string.table_hand_progress, handNumber, table.hands.size),
                         showPoints = complete,
+                        // The prevalent wind of the hand in play, under its number in the circle (Ernesto, 2026-12-15).
+                        centerWind = prevalentWind(handNumber),
                         windsKnown = table.seatsAssigned,
                         // The switch shows only while the table is in play: not before the gong, and not on a finished table
                         // (Ernesto, 2026-11-25).
@@ -218,7 +227,10 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
                         animateScoreChanges = change != null,
                         asList = !complete && view.matchPhaseOf(roundId, now) == MatchPhase.NOT_STARTED,
                         // On a table that takes hands, a tap on a player starts a hand won by that player.
-                        onPlayerClick = { slot ->
+                        // Otherwise it opens the player, also in a new tab of the browser with the wheel or Ctrl+click.
+                        onPlayerClick = OpenItemScreen(
+                            routeOf = { slot: Int -> if (view.canAddHands(table, now)) null else TournamentPlayerRoute(tournamentId, slot) },
+                        ) { slot ->
                             if (view.canAddHands(table, now)) {
                                 preselectWinner = slot
                             } else {
@@ -258,34 +270,11 @@ private fun HandHistory(
     change: HandListChange?,
     onDetailsChange: (Boolean) -> Unit,
 ) {
-    // A divider and extra space separate the list from the players and the buttons above. The title under it has no
-    // fill around its letters while the button or the card above ends with its own, so it gets room below as well: the
-    // space looks the same on both sides (Ernesto, 14-dic-2026).
-    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.sm + MtsTheme.spacing.xxs))
-    val title: @Composable () -> Unit = {
-        Text(
-            stringResource(Res.string.stat_hands),
-            style = MaterialTheme.typography.headlineSmall.emphasized(),
-            textAlign = TextAlign.Center,
-        )
-    }
-    val detailsSwitch: @Composable (Modifier) -> Unit = { modifier ->
-        MtsSwitchRow(checked = details, onCheckedChange = onDetailsChange, modifier = modifier) {
-            Text(stringResource(Res.string.table_details), style = MaterialTheme.typography.labelLarge)
-        }
-    }
-    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
-        // With a big system text the title and the switch do not fit in one line and overlapped: the switch goes under
-        // the title (UX review, 5-dic-2026).
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            title()
-            detailsSwitch(Modifier.align(Alignment.End))
-        }
-    } else {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            title()
-            detailsSwitch(Modifier.align(Alignment.CenterEnd))
-        }
+    // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026); lg above parts
+    // the list from the players and the buttons. The details switch goes under it, at the end, clear of the lines.
+    MtsTitledDivider(stringResource(Res.string.stat_hands), Modifier.padding(top = MtsTheme.spacing.lg - MtsTheme.spacing.sm))
+    MtsSwitchRow(checked = details, onCheckedChange = onDetailsChange, modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.End)) {
+        Text(stringResource(Res.string.table_details), style = MaterialTheme.typography.labelLarge)
     }
     if (details) {
         HandDetailsTable(table, change) { seat -> SeatWind.entries.getOrNull(seat) }
@@ -524,7 +513,7 @@ private fun ScoreValue(text: String, color: Color, small: Boolean = false, withP
     ) {
         FitNumber(
             text,
-            style = ((if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).inTextFont().tight()).emphasized(),
+            style = ((if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).inTextFont().tight()).emphasized().holdingTitle(),
             color = color,
         )
         if (withPoints) {
@@ -625,7 +614,7 @@ private fun RoundClockLine(tournament: Tournament, roundId: Int) {
             Text(
                 text,
                 Modifier.testTag("round-clock").semantics { contentDescription = description },
-                style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
+                style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized().holdingTitle(),
                 color = color,
             )
         }

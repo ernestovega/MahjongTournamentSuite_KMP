@@ -43,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TableStatistics
 import com.etologic.mahjongtournamentsuite.domain.usecase.PlayerProfile
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.PlaceholderNames
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
@@ -123,7 +124,7 @@ fun AppEmptyState(icon: ImageVector, title: String, message: String, modifier: M
             modifier = Modifier.size(if (compact) 48.dp else 72.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         )
-        Text(title, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(title, style = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall).holdingTitle(), textAlign = TextAlign.Center)
         if (message.isNotBlank()) {
             Text(
                 message,
@@ -310,7 +311,7 @@ fun PlayerStatisticsHeader(profile: PlayerProfile, modifier: Modifier = Modifier
     val photo: @Composable () -> Unit = { PlayerPhoto(profile.photoUrl, profile.name) }
     val texts: @Composable (Alignment.Horizontal) -> Unit = { alignment ->
         Column(horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(profile.name, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
+            Text(profile.name, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle())
             Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg), verticalAlignment = Alignment.CenterVertically) {
                 if (profile.country.isNotBlank() || profile.emaId.isNotBlank()) { // No country: the globe of a guest.
                     CountryFlag(profile.country, width = 24.dp)

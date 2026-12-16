@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Business
@@ -91,8 +91,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
-import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
@@ -124,6 +124,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberTourn
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
+import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenItemScreen
+import com.etologic.mahjongtournamentsuite.presentation.navigation.openingEach
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRouteFor
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.platform.rememberImagePicker
 import com.etologic.mahjongtournamentsuite.presentation.presenter.OrganizationsPresenter
@@ -172,11 +175,11 @@ import mahjongtournamentsuite.adminapp.generated.resources.organization_place_in
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_link_hint
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_name
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_needed
-import mahjongtournamentsuite.adminapp.generated.resources.organization_website
-import mahjongtournamentsuite.adminapp.generated.resources.organization_website_invalid
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type_club
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type_federation
+import mahjongtournamentsuite.adminapp.generated.resources.organization_website
+import mahjongtournamentsuite.adminapp.generated.resources.organization_website_invalid
 import mahjongtournamentsuite.adminapp.generated.resources.organizations_empty
 import mahjongtournamentsuite.adminapp.generated.resources.organizations_none_match
 import mahjongtournamentsuite.adminapp.generated.resources.organizations_title
@@ -226,9 +229,10 @@ fun OrganizationsScreen(navController: NavHostController) {
         onBack = { navController.popBackStack() },
         // A person opens its details in the accounts screen; a tournament opens as from the tournament list: before its
         // draw a tournament with registrations opens on its registrations.
-        onOpenUser = { uid -> navController.navigate(UsersRoute(openUid = uid)) },
-        onOpenTournament = { tournament ->
-            navController.navigate(if (tournament.drawPending) RegistrationsRoute(tournament.id) else TournamentRoute(tournament.id))
+        // On the web the wheel or Ctrl+click opens them in a new tab of the browser.
+        onOpenUser = navController.openingEach { uid: String -> UsersRoute(openUid = uid) },
+        onOpenTournament = navController.openingEach { tournament: Tournament ->
+            if (tournament.drawPending) RegistrationsRoute(tournament.id) else TournamentRoute(tournament.id)
         },
     )
 }
@@ -490,7 +494,7 @@ internal fun OrganizationsContent(
             tournaments = tournaments?.let { organizationTournaments(organization.id, it) },
             enabled = !saving,
             onEdit = if (organization.canEdit) ({ editing = OrganizationEditing(organization.id, organization) }) else null,
-            onOpenUser = onOpenUser?.let { open -> { user -> open(user.uid) } },
+            onOpenUser = onOpenUser?.let { open -> OpenItemScreen({ user: ManagedUser -> open.screenRouteFor(user.uid) }) { user -> open(user.uid) } },
             onOpenTournament = onOpenTournament,
             onClose = { openId = null },
         )

@@ -92,8 +92,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -113,6 +113,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
@@ -643,10 +644,8 @@ internal fun ColumnScope.ChooseContent(
         if (!during) {
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    // The item above ends close to its letters, the title under the line keeps room over its own: xs more
-                    // above keeps the line in the middle (Ernesto, 14-dic-2026: always symmetric).
-                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.xs))
-                    SectionTitle(stringResource(Res.string.pc_come_title))
+                    // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
+                    MtsTitledDivider(stringResource(Res.string.pc_come_title))
                     AddTables(
                         added = form.addedTables,
                         canAdd = form.chosen.isEmpty() && PlayerCountRules.canAddTable(current, form.addedTables),
@@ -696,11 +695,7 @@ internal fun ColumnScope.ChooseContent(
         }
         item(key = "leave") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                // As over the people who come: sm more above keeps the line in the middle. Under the waiting list
-                // the last row already ends in the empty band of its box.
-                val afterWaitingList = adding && tournament.registration != null
-                MtsSectionDivider(Modifier.padding(top = if (afterWaitingList) 0.dp else MtsTheme.spacing.sm))
-                SectionTitle(stringResource(Res.string.pc_leave_people))
+                MtsTitledDivider(stringResource(Res.string.pc_leave_people))
                 MarkedStatus(current, form.chosen.size)
                 if (isTeams) Hint(stringResource(Res.string.pc_leave_people_teams))
                 when {
@@ -1147,7 +1142,7 @@ internal fun ColumnScope.ReviewContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized())
+            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle())
             Text(
                 stringResource(Res.string.pc_from_to, summary.from, summary.to),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1240,7 +1235,7 @@ private fun ColumnScope.DuringReviewContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized())
+            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle())
             Text(
                 stringResource(Res.string.pc_from_to, summary.from, summary.to),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1432,7 +1427,7 @@ internal fun ColumnScope.DoneContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_done_title), style = MaterialTheme.typography.titleLarge.emphasized())
+            Text(stringResource(Res.string.pc_done_title), style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle())
             Text(
                 stringResource(Res.string.pc_from_to, previous, now),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1469,7 +1464,7 @@ internal fun ColumnScope.LockedContent(blocker: PlayerCountBlocker, onClose: () 
     ) {
         Text(
             stringResource(Res.string.pc_locked_title),
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
             textAlign = TextAlign.Center,
         )
         Text(

@@ -46,7 +46,7 @@ class DrawExplanationUiTest {
         onNodeWithTag("drawExplanationButton").performClick()
         waitForIdle()
         onNodeWithText("How the draw works").assertExists()
-        onNodeWithText("First way: seat by seat").assertExists()
+        onNodeWithText("FIRST WAY: SEAT BY SEAT").assertExists()
         onNodeWithTag("drawBackupTitle").performScrollTo()
         onNodeWithTag("drawBlocksTitle").performScrollTo()
         onNodeWithTag("drawExplanationEnd").performScrollTo()

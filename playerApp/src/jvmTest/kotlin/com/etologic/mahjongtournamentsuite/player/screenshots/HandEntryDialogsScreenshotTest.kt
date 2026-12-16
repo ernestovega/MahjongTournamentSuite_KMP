@@ -215,10 +215,18 @@ class HandEntryDialogsScreenshotTest {
         waitForText(playerText("entry_confirm_save"))
     }
 
+    // A penalty in two steps, like a win: who, then the points and the share (Ernesto, 2026-12-15).
+    @Test
+    fun penaltyPlayer() = shot("entry-penalty-player") {
+        tap("entry_add_penalty")
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(PLAYER_CHOICE_TAG).fetchSemanticsNodes().size == 4 }
+    }
+
     @Test
     fun penalty() = shot("entry-penalty") {
         tap("entry_add_penalty")
         choose(3)
+        waitForText(playerText("entry_points"))
         onAllNodes(hasSetTextAction()).onFirst().performTextInput("30")
         tap("entry_share_short")
     }
@@ -227,6 +235,7 @@ class HandEntryDialogsScreenshotTest {
     fun checkPenalty() = shot("entry-check-penalty") {
         tap("entry_add_penalty")
         choose(3)
+        waitForText(playerText("entry_points"))
         onAllNodes(hasSetTextAction()).onFirst().performTextInput("30")
         tap("entry_share_short")
         tap("entry_review")

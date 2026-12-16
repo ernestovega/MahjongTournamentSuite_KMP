@@ -2,12 +2,16 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performSemanticsAction
+import com.etologic.mahjongtournamentsuite.player.PLAYER_CHOICE_TAG
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -41,7 +45,7 @@ class PlayerHandEntryTest : PlayerE2eTest() {
         openActivePlayerTable()
         c.waitForText("Round 4 - Table 5")
         c.waitForText("12/16", substring = true)
-        listOf("East", "South", "West", "North", "Add draw", "Add win", "Add penalty", "Hands").forEach { c.waitForText(it) }
+        listOf("East", "South", "West", "North", "Add draw", "Add win", "Add penalty", "HANDS").forEach { c.waitForText(it) }
     }
 
     @Test
@@ -144,7 +148,11 @@ class PlayerHandEntryTest : PlayerE2eTest() {
     fun penaltyDialogShowsPlayerAndPoints() = e2e {
         openActivePlayerTable()
         c.clickButton("Add penalty")
-        listOf("Penalized player", "Points", "Paid to the others").forEach { c.waitForText(it) }
+        // First who is penalized; a tap on a player opens the points and the share (Ernesto, 2026-12-15).
+        c.waitForText("Penalized player")
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(PLAYER_CHOICE_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(hasTestTag(PLAYER_CHOICE_TAG)).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        listOf("Points", "Paid to the others").forEach { c.waitForText(it) }
     }
 
     @Test

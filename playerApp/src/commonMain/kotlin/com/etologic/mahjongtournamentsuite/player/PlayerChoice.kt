@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
@@ -21,6 +22,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
+import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -56,6 +58,52 @@ internal fun PlayerChoiceButton(
     ) { topInset ->
         ChoiceSurface(selected, Modifier, onClick, topInset = topInset) { ink ->
             NameText(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.inTextFont(), color = ink)
+        }
+    }
+}
+
+/** The test tag of the seat cards of the seats dialog, `seat-card-<index of the wind>`. */
+const val SEAT_CARD_TAG = "seat-card"
+
+/**
+ * A seat already set in the seats dialog, below the players to choose: the same card as [PlayerChoiceButton], with the
+ * number and the flag on its top edge, but it is no button: no border, a soft grey face, a muted tag, the wind in green
+ * before the name and a smaller name, so it is clear at a glance which players are still to choose (Ernesto, 2026-12-15).
+ */
+@Composable
+internal fun SeatedPlayerCard(
+    wind: SeatWind,
+    slot: Int,
+    name: String,
+    country: String?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    EdgeTagged(
+        modifier = modifier.fillMaxWidth().testTag("$SEAT_CARD_TAG-${wind.ordinal}"),
+        startTags = { NumberAndFlagEdgeTag(slot, country, muted = true) },
+    ) { topInset ->
+        MtsCard(modifier = Modifier.fillMaxWidth(), style = MtsCardStyle.Tile) {
+            Row(
+                Modifier.padding(
+                    start = MtsTheme.spacing.lg,
+                    end = MtsTheme.spacing.lg,
+                    top = MtsTheme.spacing.sm + topInset,
+                    bottom = MtsTheme.spacing.sm,
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            ) {
+                // The wind scales with the font (WindIcon), so it keeps its place next to a big name.
+                WindIcon(wind, size = 24.dp, tint = colors.primary)
+                NameText(
+                    name,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge.inTextFont(),
+                    color = colors.onSurfaceVariant,
+                    emphasized = false,
+                )
+            }
         }
     }
 }

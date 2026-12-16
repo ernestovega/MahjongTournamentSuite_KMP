@@ -83,7 +83,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        MethodTitle(stringResource(Res.string.draw_help_first_title))
+                        MtsTitledDivider(stringResource(Res.string.draw_help_first_title))
                         // The diagrams keep an empty margin of their own under the drawing: no more padding under them
                         // keeps the line below in the middle (Ernesto, 14-dic-2026: always symmetric).
                         DrawFlowDiagram(Modifier.fillMaxWidth().padding(top = 8.dp))
@@ -92,8 +92,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_rules_title), stringResource(Res.string.draw_help_rules))
                         HelpSection(stringResource(Res.string.draw_help_random_title), stringResource(Res.string.draw_help_random))
                         // The second way, after all of the first, so the two cases never mix (Ernesto, 22-nov).
-                        MtsSectionDivider(Modifier.padding(top = 12.dp))
-                        MethodTitle(stringResource(Res.string.draw_backup_title), Modifier.testTag("drawBackupTitle"))
+                        MtsTitledDivider(stringResource(Res.string.draw_backup_title), titleModifier = Modifier.testTag("drawBackupTitle"))
                         Text(
                             stringResource(Res.string.draw_backup_intro),
                             style = MaterialTheme.typography.bodyMedium,
@@ -104,8 +103,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_backup_how))
                         HelpSection(stringResource(Res.string.draw_backup_time_title), stringResource(Res.string.draw_backup_time))
                         // The third case, more rounds than fit without repeats: the blocks (Ernesto, 22-nov and 23-nov).
-                        MtsSectionDivider(Modifier.padding(top = 12.dp))
-                        MethodTitle(stringResource(Res.string.draw_blocks_title), Modifier.testTag("drawBlocksTitle"))
+                        MtsTitledDivider(stringResource(Res.string.draw_blocks_title), titleModifier = Modifier.testTag("drawBlocksTitle"))
                         Text(
                             stringResource(Res.string.draw_blocks_intro),
                             style = MaterialTheme.typography.bodyMedium,
@@ -121,12 +119,6 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
             confirmButton = NoDialogButtons,
         )
     }
-}
-
-/** The name of one way to draw, above its diagram. */
-@Composable
-private fun MethodTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier.fillMaxWidth())
 }
 
 /** The line of a progress dialog while the second way to draw runs. */

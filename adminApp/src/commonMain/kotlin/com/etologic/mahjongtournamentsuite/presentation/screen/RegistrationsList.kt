@@ -65,8 +65,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerTe
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_food
@@ -191,7 +193,7 @@ internal fun RegistrationsHeaderRow(isTeams: Boolean, settings: RegistrationSett
     Column {
         DataTableHeaderRow {
             HeaderText("#", Modifier.width(PositionColumnWidth))
-            Spacer(Modifier.width(PhotoSize))
+            Spacer(Modifier.width(PhotoSize.photoWithTextScale()))
             HeaderText(stringResource(Res.string.reg_col_player), Modifier.weight(0.34f))
             HeaderText(stringResource(Res.string.reg_email), Modifier.weight(0.3f))
             if (isTeams) HeaderText(stringResource(Res.string.reg_col_team), Modifier.weight(0.2f))
@@ -201,7 +203,9 @@ internal fun RegistrationsHeaderRow(isTeams: Boolean, settings: RegistrationSett
             HeaderText(stringResource(Res.string.reg_paid), Modifier.width(PaidColumnWidth))
             Spacer(Modifier.width(ActionsColumnWidth))
         }
-        DataTableDivider()
+        // The title of the first group under the line keeps room over its letters: sm + xxs more above keeps the line
+        // in the middle (Ernesto, 14-dic-2026: always symmetric).
+        DataTableDivider(Modifier.padding(top = MtsTheme.spacing.sm + MtsTheme.spacing.xxs))
     }
 }
 
@@ -262,34 +266,48 @@ internal fun RegistrationRow(
         onClick = if (enabled && !valuesLocked) onEdit else null,
         // On a phone the small last line ends close to its letters and the name of the next row keeps room over its
         // own: a little more room below than above keeps the line between the rows in the middle (Ernesto, 14-dic-2026).
-        contentPadding = if (compact) {
+        // At normal letters the row ends with the word under the paid box, as close to its letters as the name of the
+        // next row: the same room on both sides.
+        contentPadding = if (compact && !bigLetters()) {
+            PaddingValues(vertical = MtsTheme.spacing.sm + MtsTheme.spacing.xxs)
+        } else if (compact) {
             PaddingValues(top = MtsTheme.spacing.xs + MtsTheme.spacing.xxs, bottom = MtsTheme.spacing.sm + MtsTheme.spacing.xxs)
         } else {
             PaddingValues(horizontal = 12.dp, vertical = 8.dp)
         },
         horizontalArrangement = Arrangement.spacedBy(if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.md),
     ) {
-        Text(
-            if (registration.status == RegistrationStatus.PENDING) "—" else registration.position.toString(),
-            style = MaterialTheme.typography.titleMedium.inTextFont(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.width(if (compact) 24.dp else PositionColumnWidth),
-        )
-        PlayerPhoto(photoUrl = photoUrl, name = displayName, size = PhotoSize)
+        if (compact && !bigLetters()) {
+            // A phone at normal letters: the number and the photo at the top left, the menu at the top right; from the
+            // answers on the lines take the whole row, under the photo, and the paid box goes to the bottom right
+            // corner (Ernesto, 15-dic-2026: the photo took too much room).
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    RegistrationPosition(registration, Modifier.width(24.dp).padding(top = MtsTheme.spacing.sm))
+                    PlayerPhoto(photoUrl = photoUrl, name = displayName, size = PhotoSize.photoWithTextScale())
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        CompactIdentity(registration, displayName, teamName, isTeams)
+                    }
+                    RegistrationMenu(registration, displayName, enabled, onEdit.takeUnless { valuesLocked }, onMove, onRemove, afterDraw)
+                }
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(1f).padding(start = MtsTheme.spacing.xs), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        RowNotes(registration, showFood = true)
+                        if (settings.extras.isNotEmpty() || total != null) {
+                            ExtrasChips(settings, registration, total = total?.let { money(it, settings.currency) })
+                        }
+                        ProblemLines(registration.problems)
+                    }
+                    PaidBox(registration, enabled && !valuesLocked, onPaidChange, compact = true, inCorner = true)
+                }
+            }
+            return@DataTableRow
+        }
+        RegistrationPosition(registration, Modifier.width(if (compact) 24.dp else PositionColumnWidth))
+        PlayerPhoto(photoUrl = photoUrl, name = displayName, size = PhotoSize.photoWithTextScale())
         if (compact) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                NameLine(displayName, registration.country)
-                Text(
-                    listOfNotNull(emaLabel(registration), teamName.takeIf { isTeams }).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (registration.email.isNotBlank()) {
-                    Text(registration.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                CompactIdentity(registration, displayName, teamName, isTeams)
                 RowNotes(registration, showFood = true)
                 if (settings.extras.isNotEmpty() || total != null) {
                     ExtrasChips(settings, registration, total = total?.let { money(it, settings.currency) })
@@ -340,6 +358,34 @@ internal fun RegistrationRow(
         }
         RegistrationMenu(registration, displayName, enabled, onEdit.takeUnless { valuesLocked }, onMove, onRemove, afterDraw)
     }
+}
+
+/** The name, the EMA number (and team) and the email of a row on a phone. */
+@Composable
+private fun CompactIdentity(registration: AdminRegistration, displayName: String, teamName: String?, isTeams: Boolean) {
+    NameLine(displayName, registration.country)
+    Text(
+        listOfNotNull(emaLabel(registration), teamName.takeIf { isTeams }).joinToString(" · "),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+    if (registration.email.isNotBlank()) {
+        Text(registration.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The place of the person in the list, or a dash while the email is not confirmed. */
+@Composable
+private fun RegistrationPosition(registration: AdminRegistration, modifier: Modifier) {
+    Text(
+        if (registration.status == RegistrationStatus.PENDING) "—" else registration.position.toString(),
+        style = MaterialTheme.typography.titleMedium.inTextFont(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -440,7 +486,7 @@ private fun FoodIcon(text: String, size: Dp = 22.dp) {
 }
 
 @Composable
-private fun PaidBox(registration: AdminRegistration, enabled: Boolean, onPaidChange: (Boolean) -> Unit, compact: Boolean) {
+private fun PaidBox(registration: AdminRegistration, enabled: Boolean, onPaidChange: (Boolean) -> Unit, compact: Boolean, inCorner: Boolean = false) {
     // The box and its "Paid" under it are one control: a tap on the word checks it too.
     val paidToggle = if (registration.status != RegistrationStatus.PENDING) {
         Modifier
@@ -456,7 +502,13 @@ private fun PaidBox(registration: AdminRegistration, enabled: Boolean, onPaidCha
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (registration.status != RegistrationStatus.PENDING) {
-            Checkbox(checked = registration.paid, onCheckedChange = null, enabled = enabled, modifier = Modifier.padding(MtsTheme.spacing.md))
+            Checkbox(
+                checked = registration.paid,
+                onCheckedChange = null,
+                enabled = enabled,
+                // In the corner of the row it keeps less room above, so it does not push the answers down.
+                modifier = if (inCorner) Modifier.padding(start = MtsTheme.spacing.md, end = MtsTheme.spacing.md, top = MtsTheme.spacing.xxs, bottom = MtsTheme.spacing.xs) else Modifier.padding(MtsTheme.spacing.md),
+            )
             if (compact) {
                 Text(
                     stringResource(Res.string.reg_paid),

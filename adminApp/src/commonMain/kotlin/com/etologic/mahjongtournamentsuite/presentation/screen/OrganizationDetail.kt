@@ -38,13 +38,15 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
+import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
+import com.etologic.mahjongtournamentsuite.presentation.theme.photoWithTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account
@@ -134,7 +136,7 @@ internal fun OrganizationDetailPage(
                 }
                 staff?.let { people ->
                     OrganizationSection(stringResource(Res.string.organization_section_admins), people.admins.size, stringResource(Res.string.organization_no_admins)) {
-                        people.admins.forEach { user -> PersonRow(user, lines = emptyList(), enabled = enabled, onClick = onOpenUser?.let { open -> { open(user) } }) }
+                        people.admins.forEach { user -> PersonRow(user, lines = emptyList(), enabled = enabled, onClick = onOpenUser?.forItem(user)) }
                     }
                     OrganizationSection(stringResource(Res.string.organization_section_editors), people.editors.size, stringResource(Res.string.organization_no_editors)) {
                         people.editors.forEach { editor ->
@@ -142,7 +144,7 @@ internal fun OrganizationDetailPage(
                                 user = editor.user,
                                 lines = editor.tournaments.map { it.tournamentName.ifBlank { it.tournamentId } },
                                 enabled = enabled,
-                                onClick = onOpenUser?.let { open -> { open(editor.user) } },
+                                onClick = onOpenUser?.forItem(editor.user),
                             )
                         }
                     }
@@ -154,7 +156,7 @@ internal fun OrganizationDetailPage(
                                 tournament = tournament,
                                 enabled = enabled && onOpenTournament != null,
                                 showEdit = false,
-                                onClick = { onOpenTournament?.invoke(tournament) },
+                                onClick = onOpenTournament?.forItem(tournament) ?: {},
                                 onEdit = {},
                             )
                         }
@@ -172,7 +174,7 @@ private fun OrganizationHeader(organization: Organization, details: String) {
         OrganizationLogo(organization, size = 120.dp)
         Text(
             organization.name,
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )
@@ -220,13 +222,11 @@ internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier)
     }
 }
 
-/** A section of the page: the diamond divider, its title with how many it holds, and its rows or [empty]. */
+/** A section of the page: its title with how many it holds in the middle of a line, and its rows or [empty]. */
 @Composable
 private fun OrganizationSection(title: String, count: Int, empty: String, rows: @Composable ColumnScope.() -> Unit) {
-    // The section above ends with a button or a card, the title under the line is plain text: sm on both sides keeps
-    // the line in the middle (Ernesto, 14-dic-2026: always symmetric).
-    MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
-    Text("$title ($count)", style = MaterialTheme.typography.titleMedium.emphasized())
+    // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
+    MtsTitledDivider("$title ($count)")
     if (count == 0) {
         Text(empty, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else {
@@ -248,7 +248,7 @@ private fun PersonRow(user: ManagedUser, lines: List<String>, enabled: Boolean, 
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ProfilePhoto(photoUrl = user.photoUrl, name = name, size = 44.dp)
+            ProfilePhoto(photoUrl = user.photoUrl, name = name, size = 44.dp.photoWithTextScale())
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(name, style = MaterialTheme.typography.bodyLarge.emphasized(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val secondary = lines.ifEmpty { listOfNotNull(user.email.takeIf { user.alias.isNotBlank() && !user.emailHidden && it.isNotBlank() }) }

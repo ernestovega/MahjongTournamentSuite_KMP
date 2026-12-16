@@ -37,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentStatistics
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.leader_best_hand_value
@@ -337,7 +338,7 @@ private fun CenteredValue(value: String, calculation: String) {
     val gapSize = MtsTheme.spacing.xs
     Layout(
         content = {
-            Text(value, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
+            Text(value, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle())
             if (calculation.isNotEmpty()) {
                 Text(calculation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false, maxLines = 1)
             }

@@ -27,7 +27,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.isSpecified
@@ -39,6 +38,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import com.etologic.mahjongtournamentsuite.presentation.navigation.OpenScreen
+import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
+import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -108,10 +110,16 @@ object MtsCardDefaults {
     internal val SmallTileBodyDepth: Dp = 5.dp
     internal val SmallTileBackDepth: Dp = 10.dp
 
-    /** The border of the own card (the player, the team, the seat of the user): 2 dp of the primary green. */
+    /** How thick the green border of the own card is: thick enough to find the user at a glance (Ernesto, 15-dic-2026). */
+    val OwnBorderWidth: Dp = 3.dp
+
+    /**
+     * The border of the own card (the player, the team, the seat of the user): [OwnBorderWidth] of the primary green.
+     * Every mark of the user uses it, also a plain box with `Modifier.border(ownBorder(), shape)`.
+     */
     @Composable
     @ReadOnlyComposable
-    fun ownBorder(): BorderStroke = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+    fun ownBorder(): BorderStroke = BorderStroke(OwnBorderWidth, MaterialTheme.colorScheme.primary)
 
     /** A thin border of [color], for a card that carries the color of its state (a registration, a sign-in notice). */
     fun accentBorder(color: Color): BorderStroke = BorderStroke(1.dp, color)
@@ -133,13 +141,12 @@ object MtsCardDefaults {
 
     /**
      * The face of a statistics card: [com.etologic.mahjongtournamentsuite.presentation.theme.MtsColors.statCard] in the
-     * dark theme, darker than the page so the edge of its tile shows (Ernesto, 2026-12-15); the grey of before in light.
+     * dark theme, darker than the page so the edge of its tile shows (Ernesto, 2026-12-15); in light the white of every
+     * tile card, never grey (Ernesto, 2026-12-15).
      */
     @Composable
     @ReadOnlyComposable
-    fun statCardColor(): Color = MtsTheme.colors.statCard.takeOrElse {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f).compositeOver(MaterialTheme.colorScheme.surface)
-    }
+    fun statCardColor(): Color = MtsTheme.colors.statCard.takeOrElse { containerColor(MtsCardStyle.Raised) }
 
     /**
      * A box inside a card (a figure with its label, a [MtsCardStyle.Tile]): [light] in light mode, and in dark mode a
@@ -172,7 +179,8 @@ private const val TileColoredBodyShade = 0.18f
  * mode, almost black in dark mode, see [com.etologic.mahjongtournamentsuite.presentation.theme.MtsColors.tileBody])
  * and the green back. It takes [MtsCardDefaults.TileEdgeHeight] under the card, so the next item does not cover it.
  * A card with a color of its own ([colored], such as the medals and the own line of the ranking) has a body of that
- * color, a bit darker, so the tile keeps its volume (Ernesto, 2026-12-11).
+ * color, a bit darker, so the tile keeps its volume (Ernesto, 2026-12-11). The own tile, in the green of a selected
+ * item, has a back of the face of a normal tile instead of green (Ernesto, 2026-12-16).
  * A [small] tile, such as a player on a table, has a thinner edge; [back] changes the green of the back where the
  * default one would not show, such as on the felt of a table.
  */
@@ -184,6 +192,9 @@ fun Modifier.tileEdge(
     small: Boolean = false,
 ): Modifier {
     val body = if (colored) lerp(cardColor, Color.Black, TileColoredBodyShade) else MtsTheme.colors.tileBody.takeOrElse { cardColor }
+    // The own tile, filled with the green of a selected item, swaps its face and its back: the back has the face of a
+    // normal tile, so it stands out (Ernesto, 2026-12-16).
+    val backColor = if (colored && cardColor == MtsTheme.colors.selection) MtsCardDefaults.containerColor(MtsCardStyle.Raised) else back
     val shape = MtsCardDefaults.shape
     val edge = if (small) MtsCardDefaults.SmallTileEdgeHeight else MtsCardDefaults.TileEdgeHeight
     val backDepth = if (small) MtsCardDefaults.SmallTileBackDepth else MtsCardDefaults.TileBackDepth
@@ -198,7 +209,7 @@ fun Modifier.tileEdge(
             // The size here is the one of the card: the body and the back are drawn lower, in the room the layout added.
             val face = Size(size.width, size.height)
             val outline = shape.createOutline(face, layoutDirection, this)
-            translate(top = backDepth.toPx()) { drawOutline(outline, back) }
+            translate(top = backDepth.toPx()) { drawOutline(outline, backColor) }
             translate(top = bodyDepth.toPx()) { drawOutline(outline, body) }
         }
 }
@@ -212,7 +223,7 @@ fun Modifier.tileEdge(
  *   own border).
  * - [containerColor]: only for a card that shows a state with a color of the theme (the medals of the ranking, the own
  *   registration, a hand that has just changed). Leave it out otherwise.
- * - [onClick]: the whole card opens something. While [enabled] is false it keeps its look and takes no clicks.
+ * - [onClick]: the whole card opens something; an [OpenScreen] also opens its screen in a new tab of the browser. While [enabled] is false it keeps its look and takes no clicks.
  */
 @Composable
 fun MtsCard(
@@ -255,7 +266,8 @@ fun MtsCard(
     if (onClick != null) {
         Card(
             onClick = onClick,
-            modifier = cardModifier,
+            // A card that opens a screen also opens it in a new tab of the browser (wheel or Ctrl+click).
+            modifier = if (enabled) cardModifier.opensInNewTab(onClick.screenRoute) else cardModifier,
             enabled = enabled,
             shape = shape,
             colors = colors,

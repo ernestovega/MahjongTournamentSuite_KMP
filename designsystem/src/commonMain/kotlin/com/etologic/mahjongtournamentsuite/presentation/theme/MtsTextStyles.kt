@@ -55,7 +55,7 @@ val MtsTypography.ribbon: TextStyle
 
 /**
  * The headline of a big card (the status and the name of a tournament): 20 sp on a trimmed 24 dp line, so a status
- * text is as tall as a tag beside it.
+ * text is as tall as a tag beside it. Like every title, it grows with the letters only a little ([holdingTitle]).
  */
 val MtsTypography.cardHeadline: TextStyle
     @Composable
@@ -64,7 +64,7 @@ val MtsTypography.cardHeadline: TextStyle
         fontSize = 20.sp,
         lineHeight = 24.sp,
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-    )
+    ).holdingTitle()
 
 /** The name of the suite, a brand: the title font in every language (Gang of Three), the display size on tight lines. */
 val MtsTypography.brandTitle: TextStyle

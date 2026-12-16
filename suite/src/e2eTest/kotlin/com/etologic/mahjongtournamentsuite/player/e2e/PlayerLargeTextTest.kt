@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performSemanticsAction
+import com.etologic.mahjongtournamentsuite.player.PLAYER_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.PODIUM_ROWS_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.THEME_OPTIONS_LIST_TAG
 import kotlin.test.AfterTest
@@ -57,7 +58,11 @@ class PlayerLargeTextTest : PlayerE2eTest() {
         c.clickButton("11/16 hands")
         c.waitForText("Add penalty")
         c.clickButton("Add penalty")
-        listOf("Penalized player", "Points", "Paid to the others").forEach { c.waitForText(it) }
+        // First who is penalized; a tap on a player opens the points and the share (Ernesto, 2026-12-15).
+        c.waitForText("Penalized player")
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(PLAYER_CHOICE_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(hasTestTag(PLAYER_CHOICE_TAG)).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        listOf("Points", "Paid to the others").forEach { c.waitForText(it) }
     }
 
     /** A finished table shows one row per place instead of the podium in columns, which is too narrow on a phone. */
@@ -70,7 +75,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
         c.scrollListTo("Table 6", substring = true)
         // With big letters the card can sit under the floating "Go to my table": its click action, not a touch.
         c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
-        c.waitForText("Hands")
+        c.waitForText("HANDS")
         c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(PODIUM_ROWS_TAG)).fetchSemanticsNodes().isNotEmpty() }
     }
 

@@ -425,7 +425,7 @@ class PlayerCountUiTest {
         showScreen(world)
 
         // People, not teams (Ernesto, 24-nov): 3 of team 1 and 1 of team 2.
-        onNodeWithText("Who leaves?").assertIsDisplayed()
+        onNodeWithText("WHO LEAVES?").assertIsDisplayed()
         onNodeWithText("Mark the people. If a team loses someone, in the next step you complete it again.").assertIsDisplayed()
         assertTrue(onAllNodesWithTag("playerCountTeam-1").fetchSemanticsNodes().isEmpty())
         listOf(1, 2, 3, 5).forEach { click("playerCountSlot-$it") }
