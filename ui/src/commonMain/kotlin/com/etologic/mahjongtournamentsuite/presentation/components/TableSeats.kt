@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -704,9 +702,10 @@ private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) 
             ) {
                 if (asRows) {
                     ranked.forEachIndexed { index, seatIndex ->
-                        // The big score above ends with the room under its digits: xs more under the line keeps it in
-                        // the middle of the score and the next player (Ernesto, 14-dic-2026: always symmetric).
-                        if (index > 0) MtsDivider(Modifier.padding(bottom = MtsTheme.spacing.xs), color = MaterialTheme.colorScheme.outlineVariant)
+                        // The name above ends close to its letters, the score at the top of the next row keeps room over its
+                        // digits: a little more under the line, xs at twice the letters (Ernesto, 14-dic-2026: always symmetric).
+                        val lineBottom = if (LocalDensity.current.fontScale >= 1.75f) MtsTheme.spacing.xs else MtsTheme.spacing.xxs
+                        if (index > 0) MtsDivider(Modifier.padding(bottom = lineBottom), color = MaterialTheme.colorScheme.outlineVariant)
                         PlaceRow(placed[seatIndex], index + 1, onPlayerClick)
                     }
                 } else {
@@ -829,7 +828,6 @@ fun PodiumStep(place: Int, color: Color, modifier: Modifier = Modifier, content:
  * One place as a row: the trophy (or the sad face of the last place), the player, the score and the points. The fourth
  * place under the podium, and every place on a phone with a big text.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit) {
     val seat = item.seat
@@ -845,33 +843,28 @@ private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit)
     ) {
         val pointsStyle = MaterialTheme.typography.labelLarge.inTextFont().emphasized()
         // Only with big letters (the rows of the podium): a small trophy, the score as big as the table points beside
-        // it under the flag, and the name under them across the whole row (Ernesto, 15-dic-2026: at 200 % the trophy
+        // it, and the name under them across the whole row (Ernesto, 15-dic-2026: at 200 % the trophy
         // and the score were huge and the name was squeezed).
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             // The icons grow with the letters by themselves: the size is the one at normal letters.
             if (last) LastPlaceIcon(size = PlaceRowIconSize) else PositionTrophy(place, size = PlaceRowIconSize)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
-                PlayerFlagAndNumber(seat.country, seat.slotId)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SeatScore(seat.score, item.score, style = pointsStyle)
-                    if (seat.points.isNotBlank()) {
-                        if (last) {
-                            Text(tablePointsText(seat.points), style = pointsStyle, color = MaterialTheme.colorScheme.error)
-                        } else {
-                            // The points on a pill of the color of the medal, as the step of the podium.
-                            Text(
-                                tablePointsText(seat.points),
-                                Modifier
-                                    .background(positionColor(place), MaterialTheme.shapes.small)
-                                    .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xxs),
-                                style = pointsStyle,
-                                color = MedalInk,
-                            )
-                        }
+            Box(Modifier.weight(1f)) { PlayerFlagAndNumber(seat.country, seat.slotId) }
+            // Score and points at the right of the row, one over the other (Ernesto, 15-dic-2026).
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
+                SeatScore(seat.score, item.score, style = pointsStyle)
+                if (seat.points.isNotBlank()) {
+                    if (last) {
+                        Text(tablePointsText(seat.points), style = pointsStyle, color = MaterialTheme.colorScheme.error)
+                    } else {
+                        // The points on a pill of the color of the medal, as the step of the podium.
+                        Text(
+                            tablePointsText(seat.points),
+                            Modifier
+                                .background(positionColor(place), MaterialTheme.shapes.small)
+                                .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xxs),
+                            style = pointsStyle,
+                            color = MedalInk,
+                        )
                     }
                 }
             }
