@@ -31,8 +31,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
@@ -487,7 +487,7 @@ private fun HandTag(
 ) {
     val windName = wind?.label()
     val spoken = listOfNotNull(description?.replace('\n', ' '), windName).joinToString(" · ")
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = CircleShape
     val fill = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onPrimary
     Box(
@@ -517,7 +517,7 @@ private fun HandTag(
             val windIcon: @Composable () -> Unit = { shownWind?.let { WindIcon(it, size = HandTagWindSize, tint = ink) } }
             if (standing) {
                 Column(
-                    Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
+                    Modifier.padding(horizontal = HandTagStandingSidePadding, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     number()
@@ -548,6 +548,9 @@ private val HandTagOverlap = 12.dp
 
 /** The space above and below the content of a [HandTag] that lies flat. */
 private val HandTagFlatPadding = 2.dp
+
+/** The space at each side of a standing [HandTag]: narrow, so the tag stays slim beside East. */
+private val HandTagStandingSidePadding = 6.dp
 
 /** The prevalent wind on the [HandTag]: bigger than the winds of the seats (Ernesto, 2026-12-15). */
 private val HandTagWindSize = 30.dp
