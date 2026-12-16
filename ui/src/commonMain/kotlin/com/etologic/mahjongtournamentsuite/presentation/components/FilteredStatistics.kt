@@ -15,6 +15,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.byRound
 import com.etologic.mahjongtournamentsuite.domain.model.haveResults
@@ -166,7 +167,13 @@ private fun PersonContent(
         rivalNames = kept.rivalNames,
         onCompareRival = { ema -> onFiltersChange(filters.copy(rivalEmaId = ema, together = false)) },
     )
-    Text(stringResource(Res.string.stats_player_tournaments), style = MaterialTheme.typography.titleLarge.holdingTitle())
+    // A title separator, centered, as big as the names of the tournament cards used to be (Ernesto, 2026-12-16).
+    MtsTitledDivider(
+        stringResource(Res.string.stats_player_tournaments),
+        style = MaterialTheme.typography.headlineMedium.holdingTitle(),
+        color = Color.Unspecified,
+        allCaps = false,
+    )
     PlayerTournamentsSection(
         kept.tournaments,
         loadStandings = { ids -> loadStandings(data.emaId, ids) },
