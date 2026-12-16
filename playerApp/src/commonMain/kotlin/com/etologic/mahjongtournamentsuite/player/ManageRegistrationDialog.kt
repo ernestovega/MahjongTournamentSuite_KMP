@@ -50,10 +50,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasEndLine
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasSummary
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
@@ -182,11 +182,12 @@ internal fun ManageRegistrationDialog(
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), lockedIds = locked, enabled = !busy)
                     }
                     // Food restrictions is one more question: a plain line apart from the last one (Ernesto, 14-dic-2026).
-                    if (fields.isNotEmpty()) MtsDivider()
+                    RegistrationExtrasEndLine(fields, extras, lockedIds = locked)
                     FoodFields(food, { food = it }, consent, { consent = it }, toProfile = signedIn)
                     if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     if (!afterDraw && list?.isTeams == true) {
-                        MtsSectionDivider()
+                        // Air on both sides, as the lines above it (Ernesto, 16-dic-2026: "aquí falta aire").
+                        MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.Groups, contentDescription = null)
                             // How the teams work is in the info icon (Ernesto, 14-dic-2026: no explanatory text on screen).

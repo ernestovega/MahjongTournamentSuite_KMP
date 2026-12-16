@@ -201,7 +201,7 @@ internal fun RegistrationEditDialog(
                                 modifier = Modifier.testTag("registration-edit-extras"),
                             )
                         }
-                        RegistrationExtrasTotal(settings.feeCents, settings.currency, settings.extras, extras)
+                        RegistrationExtrasTotal(settings.feeCents, settings.currency, settings.extras, extras, lineTop = MtsTheme.spacing.xs)
                         MtsCheckboxRow(text = stringResource(Res.string.reg_paid), checked = paid, onCheckedChange = { paid = it })
                         if (registration == null) {
                             MtsCheckboxRow(text = stringResource(Res.string.reg_notify), checked = notify, onCheckedChange = { notify = it })

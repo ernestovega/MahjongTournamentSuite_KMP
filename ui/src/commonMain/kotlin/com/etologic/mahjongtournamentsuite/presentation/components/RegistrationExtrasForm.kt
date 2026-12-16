@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
@@ -267,10 +269,40 @@ private fun SummaryLine(label: String, value: String, bold: Boolean = false, mod
 
 /** The total of the answers in one line, under the form: "Total: 95 €". Nothing without a fee and without prices. */
 @Composable
-fun RegistrationExtrasTotal(feeCents: Long?, currency: String, fields: List<RegistrationExtra>, answers: Map<String, RegistrationExtraAnswer>) {
+fun RegistrationExtrasTotal(
+    feeCents: Long?,
+    currency: String,
+    fields: List<RegistrationExtra>,
+    answers: Map<String, RegistrationExtraAnswer>,
+    /** The room over the line: the field above ends with its border, the total under it keeps room over its letters. */
+    lineTop: Dp = MtsTheme.spacing.sm,
+) {
     val total = RegistrationExtras.totalCents(feeCents, fields, answers) ?: return
-    // The field above ends with its border, the total under it starts with letters that keep room over them: xs more
-    // above keeps the line in the middle (Ernesto, 14-dic-2026).
-    MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs))
+    // With air on both sides of the line, the same above and below (Ernesto, 16-dic-2026: "aquí falta aire").
+    MtsDivider(Modifier.padding(top = lineTop, bottom = if (lineTop > MtsTheme.spacing.xs) MtsTheme.spacing.xs else 0.dp))
     SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-form-total"))
+}
+
+/**
+ * The line under the questions of a dialog whose items are sm apart, before what comes after them (Ernesto,
+ * 16-dic-2026: "aquí falta aire"). It keeps the same room above and below whatever the last question ends in: the
+ * empty band of the touch area of its options, the border of its field or the letters of a text. Nothing without
+ * questions.
+ */
+@Composable
+fun RegistrationExtrasEndLine(
+    fields: List<RegistrationExtra>,
+    answers: Map<String, RegistrationExtraAnswer>,
+    lockedIds: Set<String> = emptySet(),
+    showChangeUntil: Boolean = true,
+) {
+    val last = RegistrationExtras.visible(fields, answers).lastOrNull() ?: return
+    val endsInText = last.id in lockedIds || (showChangeUntil && last.changeUntil != null)
+    val spacing = MtsTheme.spacing
+    val padding = when {
+        endsInText -> PaddingValues(top = spacing.xs, bottom = spacing.xs)
+        last.type == RegistrationExtraType.TEXT -> PaddingValues(top = spacing.sm, bottom = spacing.xs)
+        else -> PaddingValues(bottom = spacing.sm + spacing.xxs)
+    }
+    MtsDivider(Modifier.padding(padding))
 }
