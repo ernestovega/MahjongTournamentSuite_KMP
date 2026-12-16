@@ -75,6 +75,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
 import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -372,11 +373,14 @@ private fun VenueButton(icon: ImageVector, label: String, description: String, o
 @Composable
 private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
     val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
+    val bigLetters = bigLetters()
     InfoCard(stringResource(Res.string.info_organizers), Icons.Default.Groups) {
         organizers.forEachIndexed { index, organizer ->
             // The diamond reads well between the organizers (Ernesto, 2026-12-12). The website above ends in the empty
             // band of its link button, so the line gets as much room below (always symmetric, Ernesto 14-dic-2026).
-            if (index > 0) MtsSectionDivider(Modifier.padding(bottom = MtsTheme.spacing.lg))
+            // With big letters that band narrows and the name below keeps more room over its letters, so the line gets
+            // less room below.
+            if (index > 0) MtsSectionDivider(Modifier.padding(bottom = if (bigLetters) MtsTheme.spacing.sm - 2.dp else MtsTheme.spacing.lg))
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,

@@ -67,7 +67,10 @@ fun AppTopBarButton(
     val newTab = if (buttonEnabled) Modifier.opensInNewTabFor(onClick) else Modifier
     if (menu != null) {
         DropdownMenuItem(
-            text = { Text(text) },
+            // A label in two lines filled the 48 dp of the item and touched the line between the groups: it keeps a
+            // little room above and below, which a label in one line already has (Ernesto, 14-dic-2026: separators
+            // always symmetric).
+            text = { Text(text, Modifier.padding(vertical = MtsTheme.spacing.xs)) },
             leadingIcon = {
                 when {
                     iconContent != null -> iconContent()

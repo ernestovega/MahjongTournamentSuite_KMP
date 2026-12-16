@@ -69,6 +69,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import kotlinx.serialization.Serializable
@@ -725,10 +726,13 @@ private fun AppListContent(device: AppPlatform?, versions: Map<AppPlatform, Stri
             val compact = LocalCompactApps.current
             val overButtons = if (LocalVersionsAsSubtitle.current) emptyMap() else versions
             val versionUnder = firstTilesHaveVersion(device, overButtons, macIntelUrl, twoPerRow = compact && LocalAppsInTwoColumns.current)
+            // With big letters the version keeps even more room over its letters, so the line gets 6 dp more above, and
+            // the empty band under the button is no longer wider than the room over the border of a tile.
+            val bigLetters = bigLetters()
             MtsSectionDivider(
                 Modifier.padding(
-                    top = MtsTheme.spacing.lg + if (compact) 0.dp else MtsTheme.spacing.xs,
-                    bottom = MtsTheme.spacing.lg + if (compact && !versionUnder) MtsTheme.spacing.xs else 0.dp,
+                    top = MtsTheme.spacing.lg + (if (compact) 0.dp else MtsTheme.spacing.xs) + if (versionUnder && bigLetters) MtsTheme.spacing.sm - 2.dp else 0.dp,
+                    bottom = MtsTheme.spacing.lg + if (compact && !versionUnder && !bigLetters) MtsTheme.spacing.xs else 0.dp,
                 ),
             )
         }

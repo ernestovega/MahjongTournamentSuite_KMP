@@ -122,14 +122,15 @@ fun SharedTablesCard(
     onOpenTable: ((SharedTable) -> Unit)? = null,
 ) {
     StatCard(stringResource(Res.string.h2h_shared_tables), modifier, info = stringResource(Res.string.h2h_shared_tables_info)) {
-        // Whose column is whose.
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            ColumnName(me, Modifier.weight(1f))
-            Spacer(Modifier.weight(2f))
-            ColumnName(rival, Modifier.weight(1f))
-        }
         val openLabel = stringResource(Res.string.h2h_open_table)
         Column {
+            // Whose column is whose. The names keep the same room above the first line as the rows have, instead of the
+            // wider gap between the parts of the card (Ernesto, 14-dic-2026: separators always symmetric).
+            Row(Modifier.fillMaxWidth().padding(bottom = MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                ColumnName(me, Modifier.weight(1f))
+                Spacer(Modifier.weight(2f))
+                ColumnName(rival, Modifier.weight(1f))
+            }
             headToHead.tables.forEach { table ->
                 MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val mine = table.mine

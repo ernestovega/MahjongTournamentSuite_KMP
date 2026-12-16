@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -318,15 +318,34 @@ private fun SettingRow(label: String, actions: @Composable () -> Unit, value: @C
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
     }
     if (LocalCompactLayout.current) {
-        // The title shares its line with the button, so it starts in the middle of the button's touch area, well
-        // under the line above: the room under the value matches it (Ernesto, 14-dic-2026: separators always
-        // symmetric).
-        Column(Modifier.fillMaxWidth().padding(bottom = MtsTheme.spacing.xs)) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                title(Modifier.weight(1f))
-                actions()
+        // The title shares its line with the buttons, and the value goes under them. The title sits in the middle of
+        // the line, with room above it that grows with the letters, like the empty space under the last line of the
+        // value does: with big letters the title filled the line and came close to the line above, while the value
+        // kept its margin below (Ernesto, 14-dic-2026: separators always symmetric).
+        val minLine = 40.dp
+        val bottom = MtsTheme.spacing.sm + MtsTheme.spacing.xs
+        Layout(
+            content = {
+                title(Modifier)
+                Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+                Column(Modifier.fillMaxWidth()) { value() }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val actionsPlaceable = measurables[1].measure(loose)
+            val titlePlaceable = measurables[0].measure(loose.copy(maxWidth = (width - actionsPlaceable.width).coerceAtLeast(0)))
+            val valuePlaceable = measurables[2].measure(loose.copy(minWidth = width, maxWidth = width))
+            val titleHeight = titlePlaceable.height
+            val gap = maxOf((maxOf(minLine.roundToPx(), actionsPlaceable.height) - titleHeight) / 2, titleHeight * 3 / 8)
+            val line = titleHeight + 2 * gap
+            val height = line + valuePlaceable.height + bottom.roundToPx()
+            layout(width, height) {
+                titlePlaceable.place(0, gap)
+                actionsPlaceable.place(width - actionsPlaceable.width, (line - actionsPlaceable.height) / 2)
+                valuePlaceable.place(0, line)
             }
-            Column(Modifier.fillMaxWidth().padding(bottom = MtsTheme.spacing.sm)) { value() }
         }
     } else {
         // The height of the row is the one of its texts, plus the same room above and below: the buttons keep an empty
@@ -367,8 +386,14 @@ private val SettingMinTextHeight = 24.dp
 
 @Composable
 private fun SettingDetail(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
+    // Its small letters keep less empty space under their last line than the value does: with big letters a row that
+    // ends in a detail gets it back, so the line under it keeps the same room on both sides (Ernesto, 14-dic-2026).
+    val extra = DetailExtraRoomPerScale * (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f)
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.padding(bottom = extra))
 }
+
+/** The room added under a detail for each 100 % of letters over the normal size. */
+private val DetailExtraRoomPerScale = 8.dp
 
 /** The field of a setting with its own Cancel and Save. */
 @Composable
