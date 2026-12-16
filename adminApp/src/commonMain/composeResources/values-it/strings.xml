@@ -492,6 +492,14 @@
     <string name="status_incomplete">Incompleto</string>
     <string name="status_partial">Parzialmente completo</string>
     <string name="status_closed_incomplete">Chiusa, incompleta</string>
+    <string name="status_round_completed">Tutti i tavoli sono completi, con le loro mani.</string>
+    <string name="status_round_partial">Tutti i tavoli sono completi. Alcuni hanno solo i totali, senza mani.</string>
+    <string name="status_round_in_progress">In gioco: alcuni tavoli sono ancora aperti senza risultati completi.</string>
+    <string name="status_round_closed_incomplete">Tutti i tavoli sono chiusi, ma alcuni non hanno risultati completi (vuoti o non finiti).</string>
+    <string name="status_table_completed">Completo, con le sue mani.</string>
+    <string name="status_table_partial">Completo solo con i totali, senza mani.</string>
+    <string name="status_table_in_progress">In gioco: i risultati non sono ancora completi.</string>
+    <string name="status_table_closed_incomplete">Chiuso senza risultati completi (vuoto o non finito).</string>
     <string name="timer_pause">Metti in pausa il timer</string>
     <string name="timer_start">Avvia il timer</string>
     <string name="timer_gong_start">Avvia</string>

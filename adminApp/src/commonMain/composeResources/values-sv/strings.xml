@@ -492,6 +492,14 @@
     <string name="status_incomplete">Ofullständig</string>
     <string name="status_partial">Delvis klar</string>
     <string name="status_closed_incomplete">Stängd, ofullständig</string>
+    <string name="status_round_completed">Alla bord är kompletta, med sina händer.</string>
+    <string name="status_round_partial">Alla bord är kompletta. Vissa har bara sina summor, utan händer.</string>
+    <string name="status_round_in_progress">Pågår: vissa bord är fortfarande öppna utan fullständiga resultat.</string>
+    <string name="status_round_closed_incomplete">Alla bord är stängda, men vissa saknar fullständiga resultat (tomma eller ofärdiga).</string>
+    <string name="status_table_completed">Komplett, med sina händer.</string>
+    <string name="status_table_partial">Komplett med bara sina summor, utan händer.</string>
+    <string name="status_table_in_progress">Pågår: resultaten är inte fullständiga än.</string>
+    <string name="status_table_closed_incomplete">Stängt utan fullständiga resultat (tomt eller ofärdigt).</string>
     <string name="timer_pause">Pausa timern</string>
     <string name="timer_start">Starta timern</string>
     <string name="timer_gong_start">Start</string>

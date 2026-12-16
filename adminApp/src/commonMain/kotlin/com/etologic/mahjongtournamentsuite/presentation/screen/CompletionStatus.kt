@@ -22,36 +22,56 @@ import mahjongtournamentsuite.adminapp.generated.resources.status_closed_incompl
 import mahjongtournamentsuite.adminapp.generated.resources.status_empty
 import mahjongtournamentsuite.adminapp.generated.resources.status_incomplete
 import mahjongtournamentsuite.adminapp.generated.resources.status_partial
+import mahjongtournamentsuite.adminapp.generated.resources.status_round_closed_incomplete
+import mahjongtournamentsuite.adminapp.generated.resources.status_round_completed
+import mahjongtournamentsuite.adminapp.generated.resources.status_round_in_progress
+import mahjongtournamentsuite.adminapp.generated.resources.status_round_partial
+import mahjongtournamentsuite.adminapp.generated.resources.status_table_closed_incomplete
+import mahjongtournamentsuite.adminapp.generated.resources.status_table_completed
+import mahjongtournamentsuite.adminapp.generated.resources.status_table_in_progress
+import mahjongtournamentsuite.adminapp.generated.resources.status_table_partial
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * The status of a table or of a round. Every icon has a tooltip that says what it means, for a table and for a round
+ * (Ernesto, 16-dic-2026: "always tooltips on these status icons, so they are easy to understand").
+ */
 internal enum class CompletionStatus(
     val label: StringResource,
+    /** The tooltip of the icon of a table. */
     val description: StringResource,
+    /** The tooltip of the icon of a round, which sums up its tables. */
+    val roundDescription: StringResource,
     val image: DrawableResource,
 ) {
-    Empty(Res.string.status_empty, Res.string.status_empty, Res.drawable.icon_status_empty),
-    InProgress(Res.string.status_incomplete, Res.string.status_incomplete, Res.drawable.icon_status_in_progress),
-    Manual(Res.string.status_partial, Res.string.status_partial, Res.drawable.icon_status_manual),
-    Completed(Res.string.completed, Res.string.completed, Res.drawable.icon_status_completed),
+    Empty(Res.string.status_empty, Res.string.status_empty, Res.string.status_empty, Res.drawable.icon_status_empty),
+    InProgress(Res.string.status_incomplete, Res.string.status_table_in_progress, Res.string.status_round_in_progress, Res.drawable.icon_status_in_progress),
+    Manual(Res.string.status_partial, Res.string.status_table_partial, Res.string.status_round_partial, Res.drawable.icon_status_manual),
+    Completed(Res.string.completed, Res.string.status_table_completed, Res.string.status_round_completed, Res.drawable.icon_status_completed),
 
     /**
      * Closed but without complete results: an orange check, like a warning (Ernesto, 16-dic-2026: a check rather than a
      * padlock, and not the blue one of [Manual]). Only shown, never a status of the data: the green check stays for
      * complete results, and a closed table without them no longer looks like an empty one.
      */
-    ClosedIncomplete(Res.string.status_closed_incomplete, Res.string.status_closed_incomplete, Res.drawable.icon_status_closed_incomplete),
+    ClosedIncomplete(
+        Res.string.status_closed_incomplete,
+        Res.string.status_table_closed_incomplete,
+        Res.string.status_round_closed_incomplete,
+        Res.drawable.icon_status_closed_incomplete,
+    ),
 }
 
 /** The status to show for a table: an empty or incomplete table that is closed shows the orange check. */
 internal fun CompletionStatus.shownFor(closed: Boolean): CompletionStatus = if (closed && (this == CompletionStatus.Empty || this == CompletionStatus.InProgress)) CompletionStatus.ClosedIncomplete else this
 
-/** Status icon with a hover and click tooltip. An empty status shows no icon. */
+/** Status icon with a hover and click tooltip that says what it means. An empty status shows no icon. */
 @Composable
-internal fun StatusIconWithTooltip(status: CompletionStatus) {
+internal fun StatusIconWithTooltip(status: CompletionStatus, ofRound: Boolean = false) {
     if (status == CompletionStatus.Empty) return
-    HintTooltip(stringResource(status.description)) {
+    HintTooltip(stringResource(if (ofRound) status.roundDescription else status.description)) {
         Image(
             painter = painterResource(status.image),
             contentDescription = stringResource(status.label),

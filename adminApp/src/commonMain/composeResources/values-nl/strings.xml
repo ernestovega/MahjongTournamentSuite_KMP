@@ -492,6 +492,14 @@
     <string name="status_incomplete">Onvolledig</string>
     <string name="status_partial">Gedeeltelijk voltooid</string>
     <string name="status_closed_incomplete">Gesloten, onvolledig</string>
+    <string name="status_round_completed">Alle tafels zijn compleet, met hun handen.</string>
+    <string name="status_round_partial">Alle tafels zijn compleet. Sommige hebben alleen hun totalen, zonder handen.</string>
+    <string name="status_round_in_progress">Bezig: sommige tafels zijn nog open zonder volledige resultaten.</string>
+    <string name="status_round_closed_incomplete">Alle tafels zijn gesloten, maar sommige hebben geen volledige resultaten (leeg of onvoltooid).</string>
+    <string name="status_table_completed">Compleet, met zijn handen.</string>
+    <string name="status_table_partial">Alleen compleet met zijn totalen, zonder handen.</string>
+    <string name="status_table_in_progress">Bezig: de resultaten zijn nog niet volledig.</string>
+    <string name="status_table_closed_incomplete">Gesloten zonder volledige resultaten (leeg of onvoltooid).</string>
     <string name="timer_pause">Timer pauzeren</string>
     <string name="timer_start">Timer starten</string>
     <string name="timer_gong_start">Start</string>

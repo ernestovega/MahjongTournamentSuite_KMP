@@ -492,6 +492,14 @@
     <string name="status_incomplete">Incomplete</string>
     <string name="status_partial">Partially complete</string>
     <string name="status_closed_incomplete">Closed, incomplete</string>
+    <string name="status_round_completed">Every table is complete, with its hands.</string>
+    <string name="status_round_partial">Every table is complete. Some have only their totals, without hands.</string>
+    <string name="status_round_in_progress">In play: some tables are still open without complete results.</string>
+    <string name="status_round_closed_incomplete">Every table is closed, but some have no complete results (empty or unfinished).</string>
+    <string name="status_table_completed">Complete, with its hands.</string>
+    <string name="status_table_partial">Complete with its totals only, without hands.</string>
+    <string name="status_table_in_progress">In play: the results are not complete yet.</string>
+    <string name="status_table_closed_incomplete">Closed without complete results (empty or unfinished).</string>
     <string name="timer_pause">Pause timer</string>
     <string name="timer_start">Start timer</string>
     <string name="timer_gong_start">Start</string>
