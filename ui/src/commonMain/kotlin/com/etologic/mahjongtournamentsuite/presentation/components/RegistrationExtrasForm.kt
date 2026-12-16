@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
@@ -23,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.formatMoney
 import com.etologic.mahjongtournamentsuite.domain.model.formatPriceChange
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsMaxGrowthScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
@@ -120,26 +123,35 @@ fun RegistrationExtrasForm(
                     Text(field.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 when (field.type) {
-                    // Yes and No side by side: two short answers fit in one line (Ernesto, 29-nov). With big letters
-                    // half the width broke the price in two lines, so then they go one under the other (12-dic-2026).
-                    RegistrationExtraType.YES_NO -> {
-                        val sideBySide = LocalDensity.current.fontScale < LARGE_TEXT_SCALE
-                        val optionRow: @Composable (RegistrationExtraOption, Modifier) -> Unit = { option, optionModifier ->
+                    // Yes and No side by side: two short answers fit in one line (Ernesto, 29-nov). When a price would
+                    // break into a second line in half the width, with big letters or a long word, they go one under the
+                    // other (12-dic-2026), so the line under the question keeps the same room above and below.
+                    RegistrationExtraType.YES_NO -> BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val texts = field.options.map { optionText(extraOptionLabel(field, it.id), priceChange(it.priceCents, currency)) }
+                        val measurer = rememberTextMeasurer()
+                        val style = MaterialTheme.typography.bodyMedium
+                        val density = LocalDensity.current
+                        val textRoom = (maxWidth - MtsTheme.spacing.sm) / 2 - RadioRoom * density.fontScale.coerceIn(1f, MtsMaxGrowthScale)
+                        val sideBySide = density.fontScale < LARGE_TEXT_SCALE &&
+                            texts.all { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width <= with(density) { textRoom.toPx() } }
+                        val optionRow: @Composable (RegistrationExtraOption, String, Modifier) -> Unit = { option, text, optionModifier ->
                             MtsRadioRow(
                                 selected = option.id in answer.optionIds,
                                 onClick = { set(RegistrationExtraAnswer(optionIds = listOf(option.id))) },
                                 enabled = canChange,
                                 modifier = optionModifier.testTag("extra-${field.id}-${option.id}"),
                             ) {
-                                OptionText(extraOptionLabel(field, option.id), priceChange(option.priceCents, currency))
+                                Text(text, style = style, modifier = Modifier.weight(1f))
                             }
                         }
                         if (sideBySide) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                field.options.forEach { optionRow(it, Modifier.weight(1f)) }
+                                field.options.forEachIndexed { i, option -> optionRow(option, texts[i], Modifier.weight(1f)) }
                             }
                         } else {
-                            field.options.forEach { optionRow(it, Modifier.fillMaxWidth()) }
+                            Column(Modifier.fillMaxWidth()) {
+                                field.options.forEachIndexed { i, option -> optionRow(option, texts[i], Modifier.fillMaxWidth()) }
+                            }
                         }
                     }
                     RegistrationExtraType.ONE -> field.options.forEach { option ->
@@ -189,9 +201,14 @@ fun RegistrationExtrasForm(
 /** The option with its price in brackets, as part of its label: "No (− 15 €)" (Ernesto, 29-nov). */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.OptionText(label: String, price: String) {
-    // The price never breaks inside: "(+ 35 €)" goes whole to the next line when it does not fit.
-    Text(if (price.isEmpty()) label else "$label (${price.replace(' ', '\u00A0')})", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    Text(optionText(label, price), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
 }
+
+/** The price never breaks inside: "(+ 35 €)" goes whole to the next line when it does not fit. */
+private fun optionText(label: String, price: String): String = if (price.isEmpty()) label else "$label (${price.replace(' ', '\u00A0')})"
+
+/** The width of a radio button with its touch area, beside the text of its option. */
+private val RadioRoom = 48.dp
 
 /**
  * What the person pays and why, as lines of label and value: the fee, each answered question with its price or its
