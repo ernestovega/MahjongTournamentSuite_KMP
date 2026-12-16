@@ -32,7 +32,12 @@ class AccountRequestsTest : AdminE2eTest() {
 
     private fun openAccount(account: String) {
         start(account, ready = PROFILE_BUTTON)
-        c.clickButton("Users")
+        // Right after the sign-in a tap on Users can be lost while the tournaments load (Android, 16-dic-2026): it is
+        // pressed again until the tournaments, with their "New tournament", give way to the users.
+        repeat(3) {
+            if (c.isOnScreen("New tournament")) c.clickButton("Users")
+            runCatching { c.waitForNoText("New tournament", timeoutMs = 10_000) }
+        }
         c.field("Search").performTextInputText(email)
         c.waitForText("1 of", substring = true)
         c.onAllNodes(hasText(email) and hasClickAction() and !hasSetTextAction()).onFirst().performClick()
