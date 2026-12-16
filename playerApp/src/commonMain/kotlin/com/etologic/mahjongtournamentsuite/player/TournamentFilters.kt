@@ -28,10 +28,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.normalized
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.DatePeriodFields
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
@@ -41,15 +44,16 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBoxI
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
+import com.etologic.mahjongtournamentsuite.presentation.components.datePeriodLabel
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberFiltersTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.filter_all_countries
 import mahjongtournamentsuite.playerapp.generated.resources.filter_all_statuses
-import mahjongtournamentsuite.playerapp.generated.resources.filter_all_years
 import mahjongtournamentsuite.playerapp.generated.resources.filter_apply
 import mahjongtournamentsuite.playerapp.generated.resources.filter_button
 import mahjongtournamentsuite.playerapp.generated.resources.filter_button_count
@@ -59,7 +63,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.filter_country
 import mahjongtournamentsuite.playerapp.generated.resources.filter_dialog_title
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import mahjongtournamentsuite.playerapp.generated.resources.filter_status
-import mahjongtournamentsuite.playerapp.generated.resources.filter_year
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
@@ -77,7 +80,8 @@ internal data class TournamentFilter(
     val query: String = "",
     val status: TournamentStatus? = null,
     val country: String? = null,
-    val year: Int? = null,
+    /** The dates of the tournaments, by their first day: a year, a month or between two dates. */
+    val period: DatePeriod? = null,
 ) {
     val isActive: Boolean get() = this != TournamentFilter()
 
@@ -86,7 +90,7 @@ internal data class TournamentFilter(
         query.replace('|', ' '),
         status?.name.orEmpty(),
         country.orEmpty(),
-        year?.toString().orEmpty(),
+        period.normalized()?.encode().orEmpty(),
     ).joinToString("|")
 
     companion object {
@@ -98,13 +102,12 @@ internal data class TournamentFilter(
                 query = parts[0],
                 status = TournamentStatus.entries.firstOrNull { it.name == parts[1] },
                 country = parts[2].ifBlank { null },
-                year = parts[3].toIntOrNull(),
+                // A bare year, as the filter kept it before the months and the dates (16-dic-2026), reads as that year.
+                period = DatePeriod.decode(parts[3]),
             )
         }
     }
 }
-
-internal fun Tournament.year(): Int? = eventStartDate?.take(4)?.toIntOrNull()
 
 /** True when the tournament passes every filter. */
 internal fun TournamentFilter.accepts(tournament: Tournament, status: TournamentStatus?): Boolean {
@@ -114,7 +117,7 @@ internal fun TournamentFilter.accepts(tournament: Tournament, status: Tournament
     return words.all { it in text } &&
         (this.status == null || status == this.status) &&
         (country == null || tournament.hostCountry.equals(country, ignoreCase = true)) &&
-        (year == null || tournament.year() == year)
+        (period == null || period.keeps(tournament.eventStartDate))
 }
 
 /**
@@ -138,7 +141,7 @@ internal fun List<Tournament>.sortedForList(mine: Set<String>, statusOf: (Tourna
 
 /**
  * Above the tournament list: the search ([MtsSearchBox]) and the FILTERS button, and under them the chosen filters,
- * each one a chip that removes it. The own tournaments have their own tab, My tournaments (Ernesto, 2026-12-06). The status, the country and the year are chosen in a dialog, as in
+ * each one a chip that removes it. The own tournaments have their own tab, My tournaments (Ernesto, 2026-12-06). The status, the country and the dates are chosen in a dialog, as in
  * Stats (Ernesto, 2026-12-04): the three dropdowns took a quarter of a phone.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -151,7 +154,7 @@ internal fun TournamentFilterBar(
 ) {
     var editing by remember { mutableStateOf(false) }
     val countryName = rememberCountryNames()
-    val chosen = listOfNotNull(filter.status, filter.country, filter.year).size
+    val chosen = listOfNotNull(filter.status, filter.country, filter.period).size
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // FILTERS shows only its icon, and the number of chosen filters, while the search is open in a row where both
         // do not fit with their words.
@@ -196,8 +199,8 @@ internal fun TournamentFilterBar(
                 filter.country?.let { code ->
                     RemovableChip(countryName(code, code), leadingIcon = { PlayerFlag(code) }) { onChange(filter.copy(country = null)) }
                 }
-                filter.year?.let { year ->
-                    RemovableChip(year.toString()) { onChange(filter.copy(year = null)) }
+                filter.period?.let { period ->
+                    RemovableChip(datePeriodLabel(period)) { onChange(filter.copy(period = null)) }
                 }
                 TextButton(onClick = { onChange(TournamentFilter()) }) { ButtonText(stringResource(Res.string.filter_clear)) }
             }
@@ -230,7 +233,7 @@ private fun RemovableChip(label: String, leadingIcon: (@Composable () -> Unit)? 
     )
 }
 
-/** The status, the country and the year of the tournaments. Nothing changes until Apply. */
+/** The status, the country and the dates of the tournaments. Nothing changes until Apply. */
 @Composable
 internal fun TournamentFiltersDialog(
     filter: TournamentFilter,
@@ -239,6 +242,7 @@ internal fun TournamentFiltersDialog(
     onDismiss: () -> Unit,
 ) {
     var draft by remember { mutableStateOf(filter) }
+    val track = rememberFiltersTracking("TournamentFilters")
     TrackedDialog("TournamentFilters") {
         AlertDialog(
             onDismissRequest = onDismiss,
@@ -274,19 +278,16 @@ internal fun TournamentFiltersDialog(
                             onSelect = { draft = draft.copy(country = it.ifBlank { null }) },
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        val allYears = stringResource(Res.string.filter_all_years)
-                        val years = tournaments.mapNotNull { it.year() }.distinct().sortedDescending()
-                        SelectField(
-                            label = stringResource(Res.string.filter_year),
-                            options = listOf(0 to allYears) + years.map { it to it.toString() },
-                            selected = draft.year ?: 0,
-                            onSelect = { draft = draft.copy(year = it.takeIf { year -> year > 0 }) },
-                            modifier = Modifier.fillMaxWidth(),
-                            compact = false,
-                        )
+                        // A year, a month or two exact dates (Ernesto, 16-dic-2026), the same filter as in Stats.
+                        val dates = remember(tournaments) { tournaments.map { it.eventStartDate } }
+                        DatePeriodFields(draft.period, { draft = draft.copy(period = it) }, dates)
                         MtsDialogScrollButtons {
-                            Button(onClick = { onApply(draft) }) { ButtonText(stringResource(Res.string.filter_apply)) }
-                            TextButton(onClick = { draft = draft.copy(status = null, country = null, year = null) }) {
+                            Button(onClick = {
+                                val chosen = draft.copy(period = draft.period.normalized())
+                                track(chosen.period)
+                                onApply(chosen)
+                            }) { ButtonText(stringResource(Res.string.filter_apply)) }
+                            TextButton(onClick = { draft = draft.copy(status = null, country = null, period = null) }) {
                                 ButtonText(stringResource(Res.string.filter_clear))
                             }
                         }

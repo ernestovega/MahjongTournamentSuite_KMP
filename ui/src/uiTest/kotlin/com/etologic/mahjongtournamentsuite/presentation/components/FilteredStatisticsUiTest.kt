@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.GroupRecords
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
@@ -161,7 +162,7 @@ class FilteredStatisticsUiTest {
 
     @Test
     fun filtersThatKeepNoTournamentSaySo() = runComposeUiTest {
-        show(StatisticsFilters(emaId = "1", fromYear = 2030), person = ana)
+        show(StatisticsFilters(emaId = "1", period = DatePeriod.Year(2030)), person = ana)
         onNodeWithText("No stats with these filters").assertExists()
     }
 

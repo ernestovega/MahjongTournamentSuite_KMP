@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Accedi per segnare le mani del tuo tavolo</string>
     <string name="filter_country">Paese</string>
     <string name="filter_all_countries">Tutti</string>
-    <string name="filter_year">Anno</string>
-    <string name="filter_all_years">Tutti</string>
     <string name="filter_clear">Rimuovi filtri</string>
     <string name="filter_button">Filtri</string>
     <string name="filter_button_count">Filtri %1$d</string>

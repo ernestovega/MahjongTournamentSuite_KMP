@@ -84,7 +84,7 @@ class Ga4RulesTest {
         val values = TelemetryClockAction.all + TelemetryRankingControlAction.all + TelemetryRoundTablesAction.all + TelemetryTimerKind.all + TelemetryReminderAction.all + TelemetryReminderMoment.all +
             TelemetryLink.all + TelemetryProfileAction.all + TelemetryPreference.all + TelemetryRegistrationAction.all +
             TelemetryAppsAction.all + TelemetryAppPlatform.all + TelemetryAppsSpot.all + TelemetryTimerControlAction.all +
-            TelemetryTimerAlertKind.all + TelemetryQrControlAction.all + TelemetryDialogChoice.all + TelemetryEmaPick.all
+            TelemetryTimerAlertKind.all + TelemetryQrControlAction.all + TelemetryDialogChoice.all + TelemetryEmaPick.all + TelemetryDatePeriod.all
         values.forEach {
             assertTrue(name.matches(it), "value '$it' must be a lowercase word with underscores")
         }
@@ -128,6 +128,7 @@ class Ga4RulesTest {
         assertEquals(constants("TelemetryQrControlAction"), TelemetryQrControlAction.all.toSet())
         assertEquals(constants("TelemetryDialogChoice"), TelemetryDialogChoice.all.toSet())
         assertEquals(constants("TelemetryEmaPick"), TelemetryEmaPick.all.toSet())
+        assertEquals(constants("TelemetryDatePeriod"), TelemetryDatePeriod.all.toSet())
         assertTrue(TelemetryEvent.all.size > 15, "the source scan found too few events")
     }
 }

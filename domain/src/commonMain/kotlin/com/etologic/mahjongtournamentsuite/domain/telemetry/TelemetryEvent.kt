@@ -92,6 +92,13 @@ object TelemetryEvent {
      */
     const val EMA_PLAYER_PICKED = "ema_player_picked"
 
+    /**
+     * The person applied the filters of a list or of the statistics (both apps). [TelemetryParam.DIALOG] is the name of
+     * the filters dialog, [TelemetryParam.KIND] one word of [TelemetryDatePeriod] (how the dates were chosen) and
+     * [TelemetryParam.SCREEN] the open screen. The chosen values themselves are not sent.
+     */
+    const val FILTERS_APPLIED = "filters_applied"
+
     /** The support form sent a message. */
     const val SUPPORT_SENT = "support_sent"
 
@@ -184,6 +191,7 @@ object TelemetryEvent {
         QR_CONTROL,
         DIALOG_CHOICE,
         EMA_PLAYER_PICKED,
+        FILTERS_APPLIED,
         SUPPORT_SENT,
         TABLE_REMINDER,
         LINK_OPENED,
@@ -584,6 +592,24 @@ object TelemetryEmaPick {
 
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(SUGGESTION, ENTER)
+}
+
+/** The values of [TelemetryParam.KIND] in `filters_applied`: how the filter chose its dates. */
+object TelemetryDatePeriod {
+    /** No date filter. */
+    const val ANY = "any"
+
+    /** One year. */
+    const val YEAR = "year"
+
+    /** One month of a year. */
+    const val MONTH = "month"
+
+    /** Between two exact dates, or from or until one. */
+    const val DATES = "dates"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(ANY, YEAR, MONTH, DATES)
 }
 
 /** The values of [TelemetryParam.KIND] in `round_clock`. */

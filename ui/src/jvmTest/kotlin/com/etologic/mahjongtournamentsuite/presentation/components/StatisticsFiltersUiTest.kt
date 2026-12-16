@@ -10,8 +10,10 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -74,10 +76,10 @@ class StatisticsFiltersUiTest {
 
     @Test
     fun applyGivesTheChosenFilters() = runComposeUiTest {
-        val filters = StatisticsFilters(emaId = ana.emaId, rivalEmaId = bea.emaId, tournamentCountry = "ES", fromYear = 2025)
+        val filters = StatisticsFilters(emaId = ana.emaId, rivalEmaId = bea.emaId, tournamentCountry = "ES", period = DatePeriod.Year(2025))
         var applied: StatisticsFilters? = null
         dialog(filters, opponents = setOf(bea.emaId)) { applied = it }
-        onNodeWithText("Apply").performClick()
+        onNodeWithText("Apply").performScrollTo().performClick()
         waitForIdle()
         assertEquals(filters, applied)
     }
@@ -85,12 +87,12 @@ class StatisticsFiltersUiTest {
     @Test
     fun clearEmptiesTheFieldsUntilApply() = runComposeUiTest {
         var applied: StatisticsFilters? = null
-        dialog(StatisticsFilters(emaId = ana.emaId, tournamentId = madrid.id, toYear = 2026)) { applied = it }
-        onNodeWithText("Clear").performClick()
+        dialog(StatisticsFilters(emaId = ana.emaId, tournamentId = madrid.id, period = DatePeriod.Dates(null, "2026-12-31"))) { applied = it }
+        onNodeWithText("Clear").performScrollTo().performClick()
         waitForIdle()
         assertEquals(null, applied)
         onNodeWithText("Any player").assertExists()
-        onNodeWithText("Apply").performClick()
+        onNodeWithText("Apply").performScrollTo().performClick()
         waitForIdle()
         assertEquals(StatisticsFilters(), applied)
     }
@@ -124,7 +126,7 @@ class StatisticsFiltersUiTest {
     fun withoutAPlayerTheDialogHidesTheComparison() = runComposeUiTest {
         dialog(StatisticsFilters(emaId = ana.emaId), opponents = setOf(bea.emaId))
         onNodeWithText("Nobody").assertExists()
-        onNodeWithText("Clear").performClick()
+        onNodeWithText("Clear").performScrollTo().performClick()
         waitForIdle()
         onNodeWithText("Nobody").assertDoesNotExist()
     }
@@ -194,7 +196,7 @@ class StatisticsFiltersUiTest {
             waitUntil(timeoutMillis = 15_000) { count(value) == 0 || value == option }
             waitForIdle()
             clock += 1.seconds
-            onNodeWithText("Apply").performClick()
+            onNodeWithText("Apply").performScrollTo().performClick()
             waitUntil(timeoutMillis = 15_000) { applied.size > applies }
         }
         choose("Italy", "No country")
@@ -204,7 +206,7 @@ class StatisticsFiltersUiTest {
 
     @Test
     fun theChipsOfTheFiltersAreAllAsWide() = runComposeUiTest {
-        val filters = StatisticsFilters(emaId = ana.emaId, rivalEmaId = bea.emaId, tournamentCountry = "ES", fromYear = 2025, toYear = 2026)
+        val filters = StatisticsFilters(emaId = ana.emaId, rivalEmaId = bea.emaId, tournamentCountry = "ES", period = DatePeriod.Dates("2025-01-01", "2026-12-31"))
         setContent {
             MtsTheme(useDarkTheme = false) {
                 StatisticsFilterBar(filters = filters, onChange = {}, players = players, tournaments = tournaments)

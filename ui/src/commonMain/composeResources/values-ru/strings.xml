@@ -584,7 +584,6 @@
     <string name="dev_privacy_policy">Политика конфиденциальности</string>
     <string name="dev_staging">Staging (тестовый сайт)</string>
     <string name="open_player_statistics">Открыть статистику игрока</string>
-    <string name="years_all">Все</string>
     <string name="stats_all_tournaments">Все турниры</string>
     <string name="stats_filters">Фильтры</string>
     <string name="stats_filters_title">Фильтр статистики</string>
@@ -597,17 +596,11 @@
     <string name="stats_chip_rival">против %1$s</string>
     <string name="stats_filter_player_country">Страна игроков</string>
     <string name="stats_filter_any_country">Любая страна</string>
-    <string name="stats_filter_from_year">С</string>
-    <string name="stats_filter_to_year">По</string>
-    <string name="stats_filter_any_year">Любой год</string>
     <string name="stats_filter_apply">Применить</string>
     <string name="stats_filter_clear">Очистить</string>
     <string name="stats_filter_everything">Все турниры и игроки</string>
     <string name="stats_chip_tournaments_in">Турниры: %1$s</string>
     <string name="stats_chip_players_from">Игроки: %1$s</string>
-    <string name="stats_chip_years">%1$d–%2$d</string>
-    <string name="stats_chip_from_year">С %1$d</string>
-    <string name="stats_chip_to_year">По %1$d</string>
     <string name="stats_chip_remove">Убрать фильтр %1$s</string>
     <string name="stats_group_empty_title">Нет статистики с этими фильтрами</string>
     <string name="stats_group_empty_message">Ни один завершённый стол им не соответствует.\nИзмените или уберите фильтр.</string>
@@ -860,4 +853,32 @@
     <string name="text_size_extra_large">Очень крупный</string>
     <string name="dropdown_more_options">Показано %1$d из %2$d. Воспользуйтесь поиском, чтобы найти остальные.</string>
     <string name="ema_search_more_matches">Подходят и другие игроки. Введите больше букв имени или номера EMA.</string>
+
+    <!-- The common date filter: a year, a month or between two dates (16-dic-2026). -->
+    <string name="date_period_title">Дата</string>
+    <string name="date_period_all">Все даты</string>
+    <string name="date_period_by_year">Год</string>
+    <string name="date_period_by_month">Месяц</string>
+    <string name="date_period_by_dates">Между датами</string>
+    <string name="date_period_year">Год</string>
+    <string name="date_period_month">Месяц</string>
+    <string name="date_period_from">С</string>
+    <string name="date_period_to">По</string>
+    <string name="date_period_month_value">%1$s %2$d</string>
+    <string name="date_period_from_value">С %1$s</string>
+    <string name="date_period_to_value">По %1$s</string>
+    <string name="date_period_range_value">%1$s – %2$s</string>
+    <string name="date_period_dialog_title">Фильтр по дате</string>
+    <string name="month_1">Январь</string>
+    <string name="month_2">Февраль</string>
+    <string name="month_3">Март</string>
+    <string name="month_4">Апрель</string>
+    <string name="month_5">Май</string>
+    <string name="month_6">Июнь</string>
+    <string name="month_7">Июль</string>
+    <string name="month_8">Август</string>
+    <string name="month_9">Сентябрь</string>
+    <string name="month_10">Октябрь</string>
+    <string name="month_11">Ноябрь</string>
+    <string name="month_12">Декабрь</string>
 </resources>

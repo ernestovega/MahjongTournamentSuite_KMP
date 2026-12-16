@@ -282,11 +282,9 @@ open class ScreenshotStatisticsRepository : StatisticsRepository {
     override suspend fun loadGroup(filter: StatisticsGroupFilter): AppResult<StatisticsGroup> {
         val countryOf = ScreenshotData.players.associate { it.emaId to it.country }
         val kept = ScreenshotData.tournaments.filter { it.id != ScreenshotData.UPCOMING }.filter { tournament ->
-            val year = tournament.eventStartDate?.take(4)?.toIntOrNull()
             (filter.tournamentIds == null || tournament.id in filter.tournamentIds!!) &&
                 (filter.tournamentCountry == null || tournament.hostCountry.equals(filter.tournamentCountry, ignoreCase = true)) &&
-                (filter.fromYear == null || (year != null && year >= filter.fromYear!!)) &&
-                (filter.toYear == null || (year != null && year <= filter.toYear!!))
+                (filter.period?.keeps(tournament.eventStartDate) ?: true)
         }
         val resultsByPerson = mutableMapOf<String, MutableList<List<TableResult>>>()
         val ids = mutableListOf<String>()

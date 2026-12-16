@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Inicia sesión para apuntar las manos de tu mesa</string>
     <string name="filter_country">País</string>
     <string name="filter_all_countries">Todos</string>
-    <string name="filter_year">Año</string>
-    <string name="filter_all_years">Todos</string>
     <string name="filter_clear">Quitar filtros</string>
     <string name="filter_button">Filtros</string>
     <string name="filter_button_count">Filtros %1$d</string>

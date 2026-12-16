@@ -578,7 +578,6 @@
     <string name="dev_privacy_policy">Integritetspolicy</string>
     <string name="dev_staging">Staging (testsajt)</string>
     <string name="open_player_statistics">Öppna spelarens statistik</string>
-    <string name="years_all">Alla</string>
     <string name="stats_all_tournaments">Alla turneringar</string>
     <string name="stats_filters">Filter</string>
     <string name="stats_filters_title">Filtrera statistiken</string>
@@ -591,17 +590,11 @@
     <string name="stats_chip_rival">mot %1$s</string>
     <string name="stats_filter_player_country">Spelarnas land</string>
     <string name="stats_filter_any_country">Alla länder</string>
-    <string name="stats_filter_from_year">Från</string>
-    <string name="stats_filter_to_year">Till</string>
-    <string name="stats_filter_any_year">Alla år</string>
     <string name="stats_filter_apply">Använd</string>
     <string name="stats_filter_clear">Rensa</string>
     <string name="stats_filter_everything">Alla turneringar och spelare</string>
     <string name="stats_chip_tournaments_in">Turneringar i %1$s</string>
     <string name="stats_chip_players_from">Spelare från %1$s</string>
-    <string name="stats_chip_years">%1$d–%2$d</string>
-    <string name="stats_chip_from_year">Från %1$d</string>
-    <string name="stats_chip_to_year">Till %1$d</string>
     <string name="stats_chip_remove">Ta bort filtret %1$s</string>
     <string name="stats_group_empty_title">Ingen statistik med dessa filter</string>
     <string name="stats_group_empty_message">Inget avslutat bord matchar dem.\nÄndra eller ta bort ett filter.</string>
@@ -854,4 +847,32 @@ Den första som fungerar vinner</string>
     <string name="text_size_extra_large">Extra stor</string>
     <string name="dropdown_more_options">Visar %1$d av %2$d. Sök för att hitta resten.</string>
     <string name="ema_search_more_matches">Fler spelare matchar. Skriv mer av namnet eller EMA-numret.</string>
+
+    <!-- The common date filter: a year, a month or between two dates (16-dic-2026). -->
+    <string name="date_period_title">Datum</string>
+    <string name="date_period_all">Alla datum</string>
+    <string name="date_period_by_year">Ett år</string>
+    <string name="date_period_by_month">En månad</string>
+    <string name="date_period_by_dates">Mellan två datum</string>
+    <string name="date_period_year">År</string>
+    <string name="date_period_month">Månad</string>
+    <string name="date_period_from">Från</string>
+    <string name="date_period_to">Till</string>
+    <string name="date_period_month_value">%1$s %2$d</string>
+    <string name="date_period_from_value">Från %1$s</string>
+    <string name="date_period_to_value">Till %1$s</string>
+    <string name="date_period_range_value">%1$s – %2$s</string>
+    <string name="date_period_dialog_title">Filtrera på datum</string>
+    <string name="month_1">Januari</string>
+    <string name="month_2">Februari</string>
+    <string name="month_3">Mars</string>
+    <string name="month_4">April</string>
+    <string name="month_5">Maj</string>
+    <string name="month_6">Juni</string>
+    <string name="month_7">Juli</string>
+    <string name="month_8">Augusti</string>
+    <string name="month_9">September</string>
+    <string name="month_10">Oktober</string>
+    <string name="month_11">November</string>
+    <string name="month_12">December</string>
 </resources>

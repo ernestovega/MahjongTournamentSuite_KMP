@@ -579,7 +579,6 @@
     <string name="dev_privacy_policy">Politique de confidentialité</string>
     <string name="dev_staging">Staging (site de test)</string>
     <string name="open_player_statistics">Ouvrir les statistiques du joueur</string>
-    <string name="years_all">Tous</string>
     <string name="stats_all_tournaments">Tous les tournois</string>
     <string name="stats_filters">Filtres</string>
     <string name="stats_filters_title">Filtrer les statistiques</string>
@@ -592,17 +591,11 @@
     <string name="stats_chip_rival">contre %1$s</string>
     <string name="stats_filter_player_country">Pays des joueurs</string>
     <string name="stats_filter_any_country">Tous les pays</string>
-    <string name="stats_filter_from_year">Depuis</string>
-    <string name="stats_filter_to_year">Jusqu’à</string>
-    <string name="stats_filter_any_year">Toutes les années</string>
     <string name="stats_filter_apply">Appliquer</string>
     <string name="stats_filter_clear">Effacer</string>
     <string name="stats_filter_everything">Tous les tournois et joueurs</string>
     <string name="stats_chip_tournaments_in">Tournois en %1$s</string>
     <string name="stats_chip_players_from">Joueurs de %1$s</string>
-    <string name="stats_chip_years">%1$d–%2$d</string>
-    <string name="stats_chip_from_year">Depuis %1$d</string>
-    <string name="stats_chip_to_year">Jusqu’en %1$d</string>
     <string name="stats_chip_remove">Retirer le filtre %1$s</string>
     <string name="stats_group_empty_title">Aucune statistique avec ces filtres</string>
     <string name="stats_group_empty_message">Aucune table terminée ne leur correspond.\nModifiez ou retirez un filtre.</string>
@@ -855,4 +848,32 @@ La première qui marche gagne</string>
     <string name="text_size_extra_large">Très grand</string>
     <string name="dropdown_more_options">%1$d sur %2$d affichés. Recherchez pour trouver les autres.</string>
     <string name="ema_search_more_matches">D’autres joueurs correspondent. Tapez davantage du nom ou du numéro EMA.</string>
+
+    <!-- The common date filter: a year, a month or between two dates (16-dic-2026). -->
+    <string name="date_period_title">Date</string>
+    <string name="date_period_all">Toutes les dates</string>
+    <string name="date_period_by_year">Une année</string>
+    <string name="date_period_by_month">Un mois</string>
+    <string name="date_period_by_dates">Entre deux dates</string>
+    <string name="date_period_year">Année</string>
+    <string name="date_period_month">Mois</string>
+    <string name="date_period_from">Du</string>
+    <string name="date_period_to">Au</string>
+    <string name="date_period_month_value">%1$s %2$d</string>
+    <string name="date_period_from_value">Depuis le %1$s</string>
+    <string name="date_period_to_value">Jusqu’au %1$s</string>
+    <string name="date_period_range_value">%1$s – %2$s</string>
+    <string name="date_period_dialog_title">Filtrer par date</string>
+    <string name="month_1">Janvier</string>
+    <string name="month_2">Février</string>
+    <string name="month_3">Mars</string>
+    <string name="month_4">Avril</string>
+    <string name="month_5">Mai</string>
+    <string name="month_6">Juin</string>
+    <string name="month_7">Juillet</string>
+    <string name="month_8">Août</string>
+    <string name="month_9">Septembre</string>
+    <string name="month_10">Octobre</string>
+    <string name="month_11">Novembre</string>
+    <string name="month_12">Décembre</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.StatisticsGroupFilter
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import kotlin.test.Test
@@ -30,14 +31,19 @@ class StatisticsFiltersTest {
             tournamentId = "t-1",
             tournamentCountry = "ES",
             playerCountry = "",
-            fromYear = 2025,
-            toYear = 2026,
+            period = DatePeriod.Dates("2025-03-01", "2026-02-28"),
             roundId = 2,
             tableId = 3,
         )
         assertEquals(filters, StatisticsFilters.decode(filters.encode()))
         assertEquals(StatisticsFilters(), StatisticsFilters.decode(""))
         assertNull(StatisticsFilters.decode(null))
+        // The years of before 16-dic-2026 read as a period.
+        assertEquals(StatisticsFilters(period = DatePeriod.Dates("2025-01-01", "2026-12-31")), StatisticsFilters.decode("from=2025&to=2026"))
+        assertEquals(StatisticsFilters(period = DatePeriod.Year(2025)), StatisticsFilters.decode("from=2025&to=2025"))
+        assertEquals(StatisticsFilters(period = DatePeriod.Month(2026, 3)), StatisticsFilters.decode(StatisticsFilters(period = DatePeriod.Month(2026, 3)).encode()))
+        // A period without ends is no filter.
+        assertEquals("", StatisticsFilters(period = DatePeriod.Dates(null, null)).encode())
         // A rival without a player means nothing.
         assertEquals(StatisticsFilters(), StatisticsFilters.decode("rival=04000002"))
     }
@@ -58,14 +64,21 @@ class StatisticsFiltersTest {
 
     @Test
     fun theTournamentsPassByCountryAndYear() {
-        val filters = StatisticsFilters(tournamentCountry = "ES", fromYear = 2025, toYear = 2025)
+        val filters = StatisticsFilters(tournamentCountry = "ES", period = DatePeriod.Year(2025))
         assertTrue(filters.keeps(tournament("a", "es", "2025-05-01")))
         assertFalse(filters.keeps(tournament("b", "SE", "2025-05-01")))
         assertFalse(filters.keeps(tournament("c", "ES", "2026-01-01")))
         assertFalse(filters.keeps(tournament("d", "ES", null)))
         assertEquals(
-            StatisticsGroupFilter(tournamentIds = setOf("t"), tournamentCountry = "ES", playerCountry = "", fromYear = 2025),
-            StatisticsFilters(tournamentId = "t", tournamentCountry = "ES", playerCountry = "", fromYear = 2025).groupFilter(),
+            StatisticsGroupFilter(tournamentIds = setOf("t"), tournamentCountry = "ES", playerCountry = "", period = DatePeriod.Month(2025, 5)),
+            StatisticsFilters(tournamentId = "t", tournamentCountry = "ES", playerCountry = "", period = DatePeriod.Month(2025, 5)).groupFilter(),
         )
+        // A month and exact dates keep by the first day of the tournament.
+        assertTrue(StatisticsFilters(period = DatePeriod.Month(2025, 5)).keeps(tournament("e", "ES", "2025-05-31")))
+        assertFalse(StatisticsFilters(period = DatePeriod.Month(2025, 5)).keeps(tournament("f", "ES", "2025-06-01")))
+        assertTrue(StatisticsFilters(period = DatePeriod.Dates("2025-05-10", null)).keeps(tournament("g", "ES", "2025-05-10")))
+        assertFalse(StatisticsFilters(period = DatePeriod.Dates(null, "2025-05-09")).keeps(tournament("h", "ES", "2025-05-10")))
+        // Without ends the period does not reach the server.
+        assertEquals(StatisticsGroupFilter(), StatisticsFilters(period = DatePeriod.Dates(null, null)).groupFilter())
     }
 }

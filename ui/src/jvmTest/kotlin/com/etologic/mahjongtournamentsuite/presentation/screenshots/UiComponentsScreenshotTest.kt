@@ -30,6 +30,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.DatePeriod
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
@@ -449,8 +450,7 @@ class UiComponentsScreenshotTest {
                 emaId = ScreenshotData.players.first().emaId,
                 rivalEmaId = ScreenshotData.players[1].emaId,
                 tournamentCountry = "ES",
-                fromYear = 2025,
-                toYear = 2026,
+                period = DatePeriod.Dates("2025-01-01", "2026-12-31"),
             ),
             onChange = {},
             players = ScreenshotData.players,
@@ -551,7 +551,7 @@ class UiComponentsScreenshotTest {
                 emaId = ScreenshotData.players.first().emaId,
                 rivalEmaId = ScreenshotData.players[1].emaId,
                 tournamentCountry = "ES",
-                fromYear = 2025,
+                period = DatePeriod.Month(2025, 10),
             ),
             players = ScreenshotData.players,
             tournaments = ScreenshotData.tournaments,

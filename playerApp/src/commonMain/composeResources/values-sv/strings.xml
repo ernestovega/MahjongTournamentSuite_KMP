@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Logga in för att föra in händerna vid ditt bord</string>
     <string name="filter_country">Land</string>
     <string name="filter_all_countries">Alla</string>
-    <string name="filter_year">År</string>
-    <string name="filter_all_years">Alla</string>
     <string name="filter_clear">Rensa filter</string>
     <string name="filter_button">Filter</string>
     <string name="filter_button_count">Filter %1$d</string>

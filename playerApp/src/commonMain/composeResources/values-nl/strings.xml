@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Log in om de handen van je tafel in te voeren</string>
     <string name="filter_country">Land</string>
     <string name="filter_all_countries">Alle</string>
-    <string name="filter_year">Jaar</string>
-    <string name="filter_all_years">Alle</string>
     <string name="filter_clear">Filters wissen</string>
     <string name="filter_button">Filters</string>
     <string name="filter_button_count">Filters %1$d</string>

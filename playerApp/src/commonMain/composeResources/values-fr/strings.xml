@@ -202,8 +202,6 @@
     <string name="table_sign_in_to_enter_hands">Connectez-vous pour noter les mains de votre table</string>
     <string name="filter_country">Pays</string>
     <string name="filter_all_countries">Tous</string>
-    <string name="filter_year">Année</string>
-    <string name="filter_all_years">Toutes</string>
     <string name="filter_clear">Effacer les filtres</string>
     <string name="filter_button">Filtres</string>
     <string name="filter_button_count">Filtres %1$d</string>

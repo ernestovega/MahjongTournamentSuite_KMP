@@ -10,9 +10,8 @@ data class StatisticsGroupFilter(
     val tournamentCountry: String? = null,
     /** EMA code of the country of the players. An empty code keeps the players without a country. */
     val playerCountry: String? = null,
-    /** The first and last year of the tournaments, by the first day of each one. */
-    val fromYear: Int? = null,
-    val toYear: Int? = null,
+    /** The dates of the tournaments, by the first day of each one. */
+    val period: DatePeriod? = null,
 )
 
 /** The sums of the tables of the tournaments of a group, whoever played them. */

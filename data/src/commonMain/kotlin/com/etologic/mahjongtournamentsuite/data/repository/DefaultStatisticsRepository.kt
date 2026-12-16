@@ -165,8 +165,8 @@ internal fun StatisticsGroupFilter.toQuery(): Map<String, String> = buildMap {
     tournamentIds?.let { put("tournaments", it.sorted().joinToString(",")) }
     tournamentCountry?.let { put("tournamentCountry", it) }
     playerCountry?.let { put("playerCountry", it.ifEmpty { "none" }) }
-    fromYear?.let { put("from", "$it-01-01") }
-    toYear?.let { put("to", "$it-12-31") }
+    period?.from?.let { put("from", it) }
+    period?.to?.let { put("to", it) }
 }
 
 private fun StatisticsGroupDto.toDomain() = StatisticsGroup(
