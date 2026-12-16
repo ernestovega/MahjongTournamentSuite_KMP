@@ -66,7 +66,7 @@ describe("Player web: every screen", () => {
     await tap(table);
     // The tables open at the round in play, so the table is not always the same: check what every table shows.
     await button(page, "Details").waitFor();
-    await seeText(page, "Hands");
+    await seeText(page, "HANDS");
     await tapButton(page, "Position 1");
     await page.waitForTimeout(2000);
     // The page of a player is one page: summary, statistics and tables (2026-12-09).
@@ -87,7 +87,7 @@ describe("Player web: every screen", () => {
     await tapButton(page, "More");
     await tapButton(page, "Get the app");
     await seeText(page, "MTS apps");
-    for (const app of ["Android Google Play", "iPhone and iPad App Store", "Windows Windows 10 and 11"]) await button(page, app).waitFor();
+    for (const app of ["Android Google Play", "iOS App Store", "Windows Windows 10 and 11"]) await button(page, app).waitFor();
     await tapButton(page, "Close");
 
     await freshTree(page, button(page, "More"));
@@ -129,7 +129,7 @@ describe("Player web: every screen", () => {
     await page.goto(`${site.url}/download`);
     await seeText(page, "Get the app");
     // The app of the device of the browser comes first and bigger (WebKit says Mac): only the names are the same.
-    for (const app of ["Android", "iPhone and iPad", "Windows", "Linux"]) await seeText(page, app);
+    for (const app of ["Android", "iOS", "Windows", "Linux", "Mac"]) await seeText(page, app);
     await page.context().close();
   });
 
@@ -162,8 +162,8 @@ describe("Player web: every screen", () => {
     await page.goto(`${site.url}/t/${LIVE}`);
     await button(page, "Me").waitFor();
     await tapButton(page, "Me");
-    await scrollUntilVisible(button(page, "Your tables and statistics"));
-    await tapButton(page, "Your tables and statistics");
+    await scrollUntilVisible(button(page, "See all your stats"));
+    await tapButton(page, "See all your stats");
     await page.waitForTimeout(2000);
     await freshTree(page);
     await seeText(page, "Rank after each round");

@@ -60,7 +60,9 @@ describe("Player web", () => {
     // The reminder of the round in play takes the player to the table.
     await tapButton(page, "Go to my table");
     await freshTree(page, button(page, "Add draw"));
-    await seeText(page, "Hand 12/16");
+    // The hand in play is a drawn tag beside East, outside the tree (2026-12-15): the list of the hands tells instead.
+    await seeText(page, "11 SERGIO LOPEZ");
+    assert.doesNotMatch(await screenText(page), /(^|\s)12 Draw/);
 
     // A draw has nothing to ask: "Add draw" opens the check of the hand at once (Ernesto, 25-nov).
     await tapButton(page, "Add draw");
@@ -68,7 +70,6 @@ describe("Player web", () => {
     await page.waitForTimeout(3000);
     await freshTree(page, button(page, "Add draw"));
 
-    await seeText(page, "Hand 13/16");
     // The list of the hands starts each one with its number, without "#" (2026-12-08).
     assert.match(await screenText(page), /(^|\s)12 Draw/);
     await page.context().close();

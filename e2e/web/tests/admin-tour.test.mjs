@@ -64,7 +64,7 @@ describe("Admin web: every screen", () => {
   const dialogs = [
     ["Tables IDs", "Cards per sheet", "Create PDF"],
     ["Score sheets", "With round and table", "Create PDF"],
-    ["EMA report", "Official results cannot be exported.", "OK"],
+    ["EMA report", "Official results cannot be exported.", "Close"],
     ["Credits", "By Martin Persson.", "Close"],
   ];
 
