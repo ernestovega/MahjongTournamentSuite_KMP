@@ -403,7 +403,7 @@ class PlayerBaseErrorsUiTest {
         awaitText("10001")
         onAllNodes(hasContentDescription("00010001", substring = true) and isToggleable()).onFirst().press()
         waitForIdle()
-        onAllNodes(hasText("Delete players (1)") and hasClickAction()).onFirst().press()
+        onAllNodes(hasText("Delete (1)") and hasClickAction()).onFirst().press()
         awaitTheError()
     }
 
@@ -413,7 +413,7 @@ class PlayerBaseErrorsUiTest {
         awaitText("10001")
         onAllNodes(hasContentDescription("00010001", substring = true) and isToggleable()).onFirst().press()
         waitForIdle()
-        onAllNodes(hasText("Delete players (1)") and hasClickAction()).onFirst().press()
+        onAllNodes(hasText("Delete (1)") and hasClickAction()).onFirst().press()
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Delete players (1)") and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
         onAllNodes(hasText("Delete players (1)") and hasClickAction() and hasAnyAncestor(isDialog())).onLast().press()
         awaitTheError()

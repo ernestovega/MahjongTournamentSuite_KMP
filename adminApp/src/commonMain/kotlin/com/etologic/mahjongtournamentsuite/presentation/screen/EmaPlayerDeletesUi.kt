@@ -44,6 +44,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.delete_players_count
+import mahjongtournamentsuite.adminapp.generated.resources.delete_selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.dialog_done_title
 import mahjongtournamentsuite.adminapp.generated.resources.ema_player_delete_failure_not_found
 import mahjongtournamentsuite.adminapp.generated.resources.ema_player_delete_failure_unknown
@@ -55,7 +56,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.ema_players_delete_wi
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_deactivated
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_deleted
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_not_deleted
-import mahjongtournamentsuite.adminapp.generated.resources.selected_count
+import mahjongtournamentsuite.adminapp.generated.resources.select_all
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -86,10 +87,8 @@ internal fun PlayerSelectionBar(
                     enabled = !busy,
                     onSelectAllShown = onSelectAllShown,
                     onClear = onClear,
-                    label = stringResource(Res.string.selected_count, selectedCount),
+                    label = stringResource(Res.string.select_all),
                 )
-            } else {
-                Text(stringResource(Res.string.selected_count, selectedCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     ) {
@@ -101,7 +100,7 @@ internal fun PlayerSelectionBar(
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
                 Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-                ButtonText(stringResource(Res.string.delete_players_count, selectedCount), Modifier.padding(start = 8.dp))
+                ButtonText(stringResource(Res.string.delete_selected_count, selectedCount), Modifier.padding(start = 8.dp))
             }
         }
     }

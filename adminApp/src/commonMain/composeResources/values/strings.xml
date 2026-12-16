@@ -398,6 +398,7 @@
     <string name="extra_time_minutes">Extra time (minutes)</string>
     <string name="extra_time_hint">The players can record the hand in play for this long after the end time.</string>
     <string name="select_all_shown">Select all shown (%1$d)</string>
+    <string name="select_all">Select all</string>
     <string name="edit_tournament_named">Edit %1$s</string>
     <string name="no_logo_for">No logo for %1$s</string>
     <string name="open_profile">Open profile</string>

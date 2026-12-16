@@ -404,6 +404,7 @@
     <string name="extra_time_minutes">Дополнительное время (минуты)</string>
     <string name="extra_time_hint">Столько времени после окончания игроки могут записывать текущую раздачу.</string>
     <string name="select_all_shown">Выбрать все показанные (%1$d)</string>
+    <string name="select_all">Выбрать все</string>
     <string name="edit_tournament_named">Редактировать %1$s</string>
     <string name="no_logo_for">Нет логотипа для %1$s</string>
     <string name="open_profile">Открыть профиль</string>

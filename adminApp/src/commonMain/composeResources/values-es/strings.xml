@@ -398,6 +398,7 @@
     <string name="extra_time_minutes">Tiempo extra (minutos)</string>
     <string name="extra_time_hint">Los jugadores pueden anotar la mano en juego durante este tiempo después de la hora de fin.</string>
     <string name="select_all_shown">Seleccionar todos los mostrados (%1$d)</string>
+    <string name="select_all">Seleccionar todos</string>
     <string name="edit_tournament_named">Editar %1$s</string>
     <string name="no_logo_for">Sin logotipo para %1$s</string>
     <string name="open_profile">Abrir el perfil</string>

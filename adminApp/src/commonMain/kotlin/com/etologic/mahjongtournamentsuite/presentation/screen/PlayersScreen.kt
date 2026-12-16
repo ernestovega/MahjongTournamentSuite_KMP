@@ -181,7 +181,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_i
 import mahjongtournamentsuite.adminapp.generated.resources.save
 import mahjongtournamentsuite.adminapp.generated.resources.save_id_cards
 import mahjongtournamentsuite.adminapp.generated.resources.save_id_list
-import mahjongtournamentsuite.adminapp.generated.resources.selected_count
+import mahjongtournamentsuite.adminapp.generated.resources.select_all
 import mahjongtournamentsuite.adminapp.generated.resources.send_count_label
 import mahjongtournamentsuite.adminapp.generated.resources.substitute
 import mahjongtournamentsuite.adminapp.generated.resources.substitution
@@ -1050,7 +1050,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                             enabled = actionsEnabled,
                                                             onSelectAllShown = { selectedIds = selectedIds + orderedPlayers.map { it.id } },
                                                             onClear = { selectedIds = selectedIds - orderedPlayers.map { it.id }.toSet() },
-                                                            label = stringResource(Res.string.selected_count, selectedIds.size),
+                                                            label = stringResource(Res.string.select_all),
                                                         )
                                                     }
                                                 },

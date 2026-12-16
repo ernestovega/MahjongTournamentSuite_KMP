@@ -398,6 +398,7 @@
     <string name="extra_time_minutes">Extra tijd (minuten)</string>
     <string name="extra_time_hint">De spelers kunnen de hand in spel nog zo lang na de eindtijd invoeren.</string>
     <string name="select_all_shown">Alle getoonde selecteren (%1$d)</string>
+    <string name="select_all">Alles selecteren</string>
     <string name="edit_tournament_named">%1$s bewerken</string>
     <string name="no_logo_for">Geen logo voor %1$s</string>
     <string name="open_profile">Profiel openen</string>

@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -46,7 +45,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.reset_failure_no_emai
 import mahjongtournamentsuite.adminapp.generated.resources.reset_failure_not_found
 import mahjongtournamentsuite.adminapp.generated.resources.reset_failure_unknown
 import mahjongtournamentsuite.adminapp.generated.resources.result_section_sent
-import mahjongtournamentsuite.adminapp.generated.resources.selected_count
+import mahjongtournamentsuite.adminapp.generated.resources.select_all
 import mahjongtournamentsuite.adminapp.generated.resources.send_password_reset_count
 import mahjongtournamentsuite.adminapp.generated.resources.send_section_failed
 import org.jetbrains.compose.resources.StringResource
@@ -88,10 +87,8 @@ internal fun PasswordResetBar(
                     enabled = !busy,
                     onSelectAllShown = onSelectAllShown,
                     onClear = onClear,
-                    label = stringResource(Res.string.selected_count, selectedCount),
+                    label = stringResource(Res.string.select_all),
                 )
-            } else {
-                Text(stringResource(Res.string.selected_count, selectedCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
     ) {

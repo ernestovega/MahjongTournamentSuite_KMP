@@ -96,7 +96,7 @@ class UsersPasswordResetsUiTest {
 
         onNodeWithContentDescription("ann@example.test").performClick()
         onNodeWithContentDescription("bob@example.test").performClick()
-        onNodeWithText("2 selected").assertExists()
+        onNodeWithText("Send password reset (2)").assertExists()
         onNodeWithText("Send password reset (2)").performClick()
         onNodeWithText("Send password reset emails?").assertExists()
         onNodeWithText("The app sends an email to 2 accounts.\n\nEach person gets a link to choose a new password.").assertExists()
@@ -106,7 +106,7 @@ class UsersPasswordResetsUiTest {
 
         assertEquals(listOf("reset p1,p2"), admin.calls.filter { it.startsWith("reset") })
         onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
-        onNodeWithText("0 selected").assertExists()
+        onNodeWithText("Send password reset (0)").assertExists()
     }
 
     @Test
@@ -120,7 +120,7 @@ class UsersPasswordResetsUiTest {
         waitForIdle()
 
         onAllNodesWithText("Send password reset emails?").assertCountEquals(0)
-        onNodeWithText("1 selected").assertExists()
+        onNodeWithText("Send password reset (1)").assertExists()
         assertEquals(emptyList(), admin.calls.filter { it.startsWith("reset") })
     }
 
@@ -130,9 +130,9 @@ class UsersPasswordResetsUiTest {
 
         // The box in the header of the boxes selects every account shown, and a second tap clears them.
         onNodeWithContentDescription("Select all shown (3)").assertIsOff().performClick()
-        onNodeWithText("3 selected").assertExists()
+        onNodeWithText("Send password reset (3)").assertExists()
         onNodeWithContentDescription("Select all shown (3)").assertIsOn().performClick()
-        onNodeWithText("0 selected").assertExists()
+        onNodeWithText("Send password reset (0)").assertExists()
         onNodeWithText("Send password reset (0)").assertIsNotEnabled()
         // With some accounts selected, the box is half checked.
         onNodeWithContentDescription("bob@example.test").performClick()
@@ -148,7 +148,7 @@ class UsersPasswordResetsUiTest {
         onAllNodesWithText("Search", substring = true).onFirst().performTextInput("bob")
         waitForIdle()
         onNodeWithContentDescription("Select all shown (1)").assertIsOn()
-        onNodeWithText("1 selected").assertExists()
+        onNodeWithText("Send password reset (1)").assertExists()
         onNodeWithText("Send password reset (1)").performClick()
         onAllNodesWithText("Send password reset (1)").onLast().performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Sent").fetchSemanticsNodes().isNotEmpty() }

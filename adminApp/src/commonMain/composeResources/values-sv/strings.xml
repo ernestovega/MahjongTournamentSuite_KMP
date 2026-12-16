@@ -398,6 +398,7 @@
     <string name="extra_time_minutes">Förlängning (minuter)</string>
     <string name="extra_time_hint">Så länge efter sluttiden kan spelarna föra in den pågående handen.</string>
     <string name="select_all_shown">Välj alla som visas (%1$d)</string>
+    <string name="select_all">Markera alla</string>
     <string name="edit_tournament_named">Redigera %1$s</string>
     <string name="no_logo_for">Ingen logotyp för %1$s</string>
     <string name="open_profile">Öppna profil</string>

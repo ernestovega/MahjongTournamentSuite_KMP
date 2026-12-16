@@ -398,6 +398,7 @@
     <string name="extra_time_minutes">Nachspielzeit (Minuten)</string>
     <string name="extra_time_hint">So lange nach der Endzeit können die Spieler die laufende Hand noch eintragen.</string>
     <string name="select_all_shown">Alle angezeigten auswählen (%1$d)</string>
+    <string name="select_all">Alle auswählen</string>
     <string name="edit_tournament_named">%1$s bearbeiten</string>
     <string name="no_logo_for">Kein Logo für %1$s</string>
     <string name="open_profile">Profil öffnen</string>

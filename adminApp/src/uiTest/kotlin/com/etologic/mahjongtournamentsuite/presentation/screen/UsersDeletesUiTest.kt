@@ -99,7 +99,7 @@ class UsersDeletesUiTest {
         onAllNodesWithText("ann@example.test").assertCountEquals(0)
         onAllNodesWithText("bob@example.test").assertCountEquals(0)
         onNodeWithText("cy@example.test").assertExists()
-        onNodeWithText("0 selected").assertExists()
+        onNodeWithText("Send password reset (0)").assertExists()
     }
 
     @Test
@@ -113,7 +113,7 @@ class UsersDeletesUiTest {
         waitForIdle()
 
         onAllNodesWithText("Delete accounts?").assertCountEquals(0)
-        onNodeWithText("1 selected").assertExists()
+        onNodeWithText("Send password reset (1)").assertExists()
         assertEquals(emptyList(), admin.deleteRequests)
     }
 
@@ -125,7 +125,7 @@ class UsersDeletesUiTest {
         onNodeWithContentDescription("me@example.test").performClick()
         onNodeWithText("Delete (0)").assertIsNotEnabled()
         onNodeWithContentDescription("ann@example.test").performClick()
-        onNodeWithText("2 selected").assertExists()
+        onNodeWithText("Send password reset (2)").assertExists()
         onNodeWithText("Delete (1)").assertIsEnabled().performClick()
         onAllNodesWithText("Delete (1)").onLast().performClick()
         waitUntil(timeoutMillis = 5_000) { admin.deleteRequests.isNotEmpty() }
@@ -152,7 +152,7 @@ class UsersDeletesUiTest {
         waitForIdle()
         onAllNodesWithText("ann@example.test").assertCountEquals(0)
         onNodeWithText("bob@example.test").assertExists()
-        onNodeWithText("1 selected").assertExists()
+        onNodeWithText("Send password reset (1)").assertExists()
     }
 
     @Test

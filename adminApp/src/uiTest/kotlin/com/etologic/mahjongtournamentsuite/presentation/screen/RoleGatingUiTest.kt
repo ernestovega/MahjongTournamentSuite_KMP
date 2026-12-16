@@ -289,7 +289,7 @@ class RoleGatingUiTest {
         onNodeWithContentDescription("10002", substring = true).scrollToAndClick()
         // The small test window shows only the top of the third row, under the filters: its click action is run directly.
         onNodeWithContentDescription("10003", substring = true).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        onNodeWithText("Delete players (2)").scrollToAndClick()
+        onNodeWithText("Delete (2)").scrollToAndClick()
         awaitText("Delete the EMA players?")
         // The warning names the player with data and its tournaments: it is deactivated, not deleted.
         onNodeWithText("1 player has results in tournaments", substring = true).assertExists()
@@ -306,7 +306,8 @@ class RoleGatingUiTest {
         waitForIdle()
         // The deleted player leaves the list at once. The deactivated one stays, and its details say so.
         onAllNodesWithText("10002", substring = true).assertCountEquals(0)
-        onNodeWithText("0 selected").assertExists()
+        // Nothing is selected any more: the delete hides.
+        onAllNodesWithText("Delete (", substring = true).assertCountEquals(0)
         onAllNodesWithText("10003", substring = true).onFirst().scrollToAndClick()
         awaitText("Deactivated")
     }
@@ -317,7 +318,7 @@ class RoleGatingUiTest {
         show(world, listOf(player)) { PlayerBaseScreen(rememberNavController()) }
 
         awaitText("10001")
-        onAllNodesWithText("Delete players (0)").assertCountEquals(0)
+        onAllNodesWithText("Delete (", substring = true).assertCountEquals(0)
         onAllNodesWithContentDescription("10001", substring = true).assertCountEquals(0)
     }
 
