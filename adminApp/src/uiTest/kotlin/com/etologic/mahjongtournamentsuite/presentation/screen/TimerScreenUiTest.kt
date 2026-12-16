@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
@@ -135,7 +137,10 @@ class TimerScreenUiTest {
         server.clockError = null
         val gate = CompletableDeferred<Unit>()
         server.clockGate = gate
-        onNodeWithText("Close them and start").performClick()
+        // The click action, not a second touch on the same spot right after the first: on the iOS simulator that touch
+        // did not reach the button.
+        mainClock.advanceTimeBy(1_000)
+        onNodeWithText("Close them and start").performSemanticsAction(SemanticsActions.OnClick)
         mainClock.advanceTimeBy(500)
         waitForIdle()
         onNodeWithText("Start round 2?").assertExists()
