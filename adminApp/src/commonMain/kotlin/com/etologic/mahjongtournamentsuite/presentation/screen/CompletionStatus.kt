@@ -13,6 +13,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.presentation.components.HintTooltip
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.completed
+import mahjongtournamentsuite.adminapp.generated.resources.icon_status_closed_incomplete
 import mahjongtournamentsuite.adminapp.generated.resources.icon_status_completed
 import mahjongtournamentsuite.adminapp.generated.resources.icon_status_empty
 import mahjongtournamentsuite.adminapp.generated.resources.icon_status_in_progress
@@ -36,14 +37,14 @@ internal enum class CompletionStatus(
     Completed(Res.string.completed, Res.string.completed, Res.drawable.icon_status_completed),
 
     /**
-     * Closed but without complete results: the blue check, as Ernesto prefers to a padlock (16-dic-2026); its tooltip
-     * tells it from [Manual]. Only shown, never a status of the data: the green check stays for complete results, and
-     * a closed table without them no longer looks like an empty one.
+     * Closed but without complete results: an orange check, like a warning (Ernesto, 16-dic-2026: a check rather than a
+     * padlock, and not the blue one of [Manual]). Only shown, never a status of the data: the green check stays for
+     * complete results, and a closed table without them no longer looks like an empty one.
      */
-    ClosedIncomplete(Res.string.status_closed_incomplete, Res.string.status_closed_incomplete, Res.drawable.icon_status_manual),
+    ClosedIncomplete(Res.string.status_closed_incomplete, Res.string.status_closed_incomplete, Res.drawable.icon_status_closed_incomplete),
 }
 
-/** The status to show for a table: an empty or incomplete table that is closed shows the blue check. */
+/** The status to show for a table: an empty or incomplete table that is closed shows the orange check. */
 internal fun CompletionStatus.shownFor(closed: Boolean): CompletionStatus = if (closed && (this == CompletionStatus.Empty || this == CompletionStatus.InProgress)) CompletionStatus.ClosedIncomplete else this
 
 /** Status icon with a hover and click tooltip. An empty status shows no icon. */
@@ -85,7 +86,7 @@ internal fun roundCompletionStatus(tables: List<TournamentTable>): CompletionSta
     return when {
         statuses.all { it in finished } ->
             if (CompletionStatus.Manual in statuses) CompletionStatus.Manual else CompletionStatus.Completed
-        // Every table closed, some without results: the blue check, not the hourglass of a round in play.
+        // Every table closed, some without results: the orange check, not the hourglass of a round in play.
         tables.all { it.isCompleted } -> CompletionStatus.ClosedIncomplete
         statuses.any { it != CompletionStatus.Empty } -> CompletionStatus.InProgress
         else -> CompletionStatus.Empty
