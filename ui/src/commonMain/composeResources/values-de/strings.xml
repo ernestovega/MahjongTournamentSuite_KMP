@@ -60,7 +60,7 @@
     <string name="food_scope_none">Keine Einschränkungen</string>
     <string name="profile_food_consent">Ich bin einverstanden, dass die App diese Angabe speichert, um meine Anmeldungen auszufüllen.</string>
     <string name="profile_public_photo">Mein Foto öffentlich zeigen</string>
-    <string name="profile_public_photo_info">Dein Foto ist öffentlich in Ranglisten, Statistiken und Anmeldelisten zu sehen.\n\nOhne eigenes Foto wird das deines EMA-Spielers verwendet.\nOhne beide wird kein Foto gezeigt.\n\nSchalte dies aus, um gar kein Foto zu zeigen, weder deines noch das der EMA.</string>
+    <string name="profile_public_photo_info">Dein Foto ist öffentlich in Ranglisten, Statistiken und Anmeldelisten zu sehen.\n\nSchalte dies aus, um gar kein Foto zu zeigen, weder deines noch das der EMA.</string>
     <string name="photo_public_notice_title">Gut zu wissen</string>
     <string name="photo_public_notice_text">Dein Foto erscheint in Ranglisten, Statistiken und Anmeldelisten.</string>
     <string name="photo_public_notice_hide">Wenn du kein eigenes Foto hast, wird das deines EMA-Spielers verwendet (falls vorhanden).\n\nIn deinem Profil kannst du festlegen, keines zu zeigen.</string>

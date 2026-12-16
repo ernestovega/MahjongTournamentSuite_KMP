@@ -60,7 +60,7 @@
     <string name="food_scope_none">Inga restriktioner</string>
     <string name="profile_food_consent">Jag godkänner att appen sparar uppgiften för att fylla i mina anmälningar.</string>
     <string name="profile_public_photo">Visa mitt foto offentligt</string>
-    <string name="profile_public_photo_info">Ditt foto syns offentligt i rankningar, statistik och anmälningslistor.\n\nUtan eget foto används fotot från din EMA-spelare.\nUtan något av dem visas inget foto.\n\nStäng av detta för att inte visa något foto alls, varken ditt eller EMA:s.</string>
+    <string name="profile_public_photo_info">Ditt foto syns offentligt i rankningar, statistik och anmälningslistor.\n\nStäng av detta för att inte visa något foto alls, varken ditt eller EMA:s.</string>
     <string name="photo_public_notice_title">Bra att veta</string>
     <string name="photo_public_notice_text">Ditt foto syns i rankningar, statistik och anmälningslistor.</string>
     <string name="photo_public_notice_hide">Om du inte har ett eget foto används ditt EMA-spelares foto (om det finns).\n\nI din profil kan du välja att inte visa något.</string>
