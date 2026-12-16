@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -499,7 +500,7 @@ private fun PaidBox(registration: AdminRegistration, enabled: Boolean, onPaidCha
     }
     Column(
         // On a phone the column is as wide as its word, at least 48 dp: a narrow one cut "Оплачено" in two (29-nov).
-        (if (compact) Modifier.widthIn(min = 48.dp) else Modifier.width(PaidColumnWidth)).then(paidToggle),
+        (if (compact) Modifier.widthIn(min = 48.dp) else Modifier.width(PaidColumnWidth).heightOfTheDrawing()).then(paidToggle),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (registration.status != RegistrationStatus.PENDING) {
@@ -508,7 +509,13 @@ private fun PaidBox(registration: AdminRegistration, enabled: Boolean, onPaidCha
                 onCheckedChange = null,
                 enabled = enabled,
                 // In the corner of the row it keeps less room above, so it does not push the answers down.
-                modifier = if (inCorner) Modifier.padding(start = MtsTheme.spacing.md, end = MtsTheme.spacing.md, top = MtsTheme.spacing.xxs, bottom = MtsTheme.spacing.xs) else Modifier.padding(MtsTheme.spacing.md),
+                modifier = when {
+                    inCorner -> Modifier.padding(start = MtsTheme.spacing.md, end = MtsTheme.spacing.md, top = MtsTheme.spacing.xxs, bottom = MtsTheme.spacing.xs)
+                    // In the table of a wide screen the box keeps only its own touch area, which stays in the margin of
+                    // the row (see [heightOfTheDrawing]).
+                    !compact -> Modifier.padding(horizontal = MtsTheme.spacing.md)
+                    else -> Modifier.padding(MtsTheme.spacing.md)
+                },
             )
             if (compact) {
                 Text(
@@ -534,7 +541,8 @@ private fun RegistrationMenu(
     afterDraw: Boolean = false,
 ) {
     var menu by remember { mutableStateOf(false) }
-    Box(Modifier.width(ActionsColumnWidth), contentAlignment = Alignment.Center) {
+    val compact = LocalCompactLayout.current
+    Box(Modifier.width(ActionsColumnWidth).then(if (compact) Modifier else Modifier.heightOfTheDrawing()), contentAlignment = Alignment.Center) {
         FocusedIconButton(onClick = { menu = true }, enabled = enabled) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.reg_more_actions, displayName))
         }
@@ -578,3 +586,18 @@ private fun RegistrationMenu(
         }
     }
 }
+
+/**
+ * The paid box and the menu of a row of the wide table count only [DrawingHeight] in the height of the row, with their
+ * 48 dp touch area centred on it, reaching into the margin of the row. Their empty touch area made the rows with short
+ * contents taller than their drawing, so the line between two rows had more room on one side (Ernesto, 14-dic-2026:
+ * separators always symmetric).
+ */
+private fun Modifier.heightOfTheDrawing(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0))
+    val height = minOf(placeable.height, DrawingHeight.roundToPx())
+    layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
+}
+
+/** As tall as the photo of the row, which every row has. */
+private val DrawingHeight = 40.dp

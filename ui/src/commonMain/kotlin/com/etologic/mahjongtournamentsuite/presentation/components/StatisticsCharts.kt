@@ -170,7 +170,8 @@ internal fun HandOutcomes(s: PlayerStatistics, chartSize: Dp, modifier: Modifier
         } else {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 chart()
-                legend(Modifier.fillMaxWidth())
+                // Under the ring the legend keeps some room at the sides and below, away from the edges of the card (Ernesto, 16-dic-2026).
+                legend(Modifier.fillMaxWidth().padding(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.sm))
             }
         }
     }
