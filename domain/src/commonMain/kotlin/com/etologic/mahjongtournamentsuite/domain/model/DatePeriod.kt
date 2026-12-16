@@ -91,8 +91,7 @@ fun isoYearMonth(isoDate: String?): Pair<Int, Int>? {
     return year to month
 }
 
-internal fun isoDate(year: Int, month: Int, day: Int): String =
-    "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
+internal fun isoDate(year: Int, month: Int, day: Int): String = "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
 
 internal fun daysInMonth(year: Int, month: Int): Int = when (month) {
     2 -> if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) 29 else 28

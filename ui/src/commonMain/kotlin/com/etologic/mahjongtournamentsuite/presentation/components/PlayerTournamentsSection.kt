@@ -224,7 +224,6 @@ fun PlayerTournamentsSection(
     }
 }
 
-
 /**
  * The line under the name of a folded tournament card: the dates, the place in the ranking with its medal color, the
  * points and the score. The place, the points and the score show once the places have loaded.

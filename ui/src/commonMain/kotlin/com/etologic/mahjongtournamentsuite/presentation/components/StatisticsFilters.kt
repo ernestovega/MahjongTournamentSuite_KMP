@@ -108,11 +108,9 @@ data class StatisticsFilters(
         }
 
     /** True when [tournament] passes the filters of the tournaments. */
-    fun keeps(tournament: Tournament): Boolean {
-        return (tournamentId == null || tournament.id == tournamentId) &&
-            (tournamentCountry == null || tournament.hostCountry.equals(tournamentCountry, ignoreCase = true)) &&
-            (period == null || period.keeps(tournament.eventStartDate))
-    }
+    fun keeps(tournament: Tournament): Boolean = (tournamentId == null || tournament.id == tournamentId) &&
+        (tournamentCountry == null || tournament.hostCountry.equals(tournamentCountry, ignoreCase = true)) &&
+        (period == null || period.keeps(tournament.eventStartDate))
 
     fun groupFilter(): StatisticsGroupFilter = StatisticsGroupFilter(
         tournamentIds = tournamentId?.let { setOf(it) },
