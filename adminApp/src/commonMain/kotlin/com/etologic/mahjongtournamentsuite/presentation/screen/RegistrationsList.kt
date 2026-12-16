@@ -203,7 +203,9 @@ internal fun RegistrationsHeaderRow(isTeams: Boolean, settings: RegistrationSett
             HeaderText(stringResource(Res.string.reg_paid), Modifier.width(PaidColumnWidth))
             Spacer(Modifier.width(ActionsColumnWidth))
         }
-        DataTableDivider()
+        // The title of the first group under the line keeps room over its letters: sm + xxs more above keeps the line
+        // in the middle (Ernesto, 14-dic-2026: always symmetric).
+        DataTableDivider(Modifier.padding(top = MtsTheme.spacing.sm + MtsTheme.spacing.xxs))
     }
 }
 

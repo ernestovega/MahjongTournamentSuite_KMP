@@ -6,7 +6,6 @@ components/dialog-statistics-filters/narrow-light-es: "Cualquier año" (word bro
 components/dialog-statistics-filters/phone-light-font200: "HUGO GARCÍA (04010002)" (word broken)
 components/dialog-statistics-filters/phone-light-font200: "LUCÍA MARTÍN (04010001)" (word broken)
 components/sign-in-form/phone-light: "Show password" (no Tab)
-components/statistics-comparison-tournaments/phone-light-font200: "Tournaments" (word broken)
 components/statistics-head-to-head/phone-dark: "LUCÍA" | "Place 3" (separator not centred)
 components/statistics-head-to-head/phone-light: "LUCÍA" | "Place 3" (separator not centred)
 components/top-bar/phone-light-font150: "Madrid Open 2026" (number cut)
