@@ -457,8 +457,8 @@ internal fun OverviewCard(statistics: PlayerStatistics, modifier: Modifier) {
             BigNumber(stringResource(Res.string.stat_hands), if (hasHands) statistics.handsPlayed.toString() else EMPTY)
         }
         if (hasHands) {
-            MtsSectionDivider(Modifier.padding(vertical = 8.dp))
-            HandOutcomes(statistics, 300.dp)
+            // No line between the numbers and the chart (Ernesto, 16-dic-2026): the same room as between the title and the numbers.
+            HandOutcomes(statistics, 300.dp, Modifier.padding(top = 12.dp))
         }
     }
 }

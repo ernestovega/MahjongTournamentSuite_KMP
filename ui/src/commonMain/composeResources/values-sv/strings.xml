@@ -224,10 +224,6 @@
     <string name="stat_penalties_info">Det här är antalet straff.\nTalet inom parentes är summan av förlorade poäng.</string>
     <string name="round_n">Omgång %1$d</string>
     <string name="table_n">Bord %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Placering vid det senaste bordet</item>
-        <item quantity="other">Placering vid de senaste %1$d borden</item>
-    </plurals>
     <string name="leader_best_hand_value">Högsta snittvärde per hand</string>
     <string name="leader_best_win_rate">Bästa vinstandel</string>
     <string name="leader_lowest_deal_in">Lägsta inkastandel</string>

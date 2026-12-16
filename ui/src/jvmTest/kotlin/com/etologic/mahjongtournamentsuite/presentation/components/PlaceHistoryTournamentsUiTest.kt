@@ -74,6 +74,7 @@ class PlaceHistoryTournamentsUiTest {
             ImageIO.write(onAllNodes(isRoot())[0].captureToImage().toAwtImage(), "png", File(dir, "place-history-tournaments.png"))
         }
         // The bands and names are drawn on the canvas. With MTS_SCREENSHOT_DIR set, the test saves the picture to check by eye.
-        onAllNodesWithText("Place in the last 11 tables", substring = true, ignoreCase = true).fetchSemanticsNodes().let { assertTrue(it.isNotEmpty()) }
+        // The chart has no title above it (Ernesto, 16-dic-2026).
+        onAllNodesWithText("Place in the last", substring = true, ignoreCase = true).fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
     }
 }

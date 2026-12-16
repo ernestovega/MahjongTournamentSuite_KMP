@@ -224,10 +224,6 @@
     <string name="stat_penalties_info">Das ist die Anzahl der Strafen.\nDie Zahl in Klammern ist die Summe der verlorenen Punkte.</string>
     <string name="round_n">Runde %1$d</string>
     <string name="table_n">Tisch %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Platz am letzten Tisch</item>
-        <item quantity="other">Platz an den letzten %1$d Tischen</item>
-    </plurals>
     <string name="leader_best_hand_value">Höchster Ø Handwert</string>
     <string name="leader_best_win_rate">Beste Gewinnquote</string>
     <string name="leader_lowest_deal_in">Niedrigste Einwurfquote</string>

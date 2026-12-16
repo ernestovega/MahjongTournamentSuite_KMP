@@ -228,12 +228,6 @@
     <string name="stat_penalties_info">Это число штрафов.\nЧисло в скобках — сумма потерянных очков.</string>
     <string name="round_n">Раунд %1$d</string>
     <string name="table_n">Стол %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Место за последний %1$d стол</item>
-        <item quantity="few">Место за последние %1$d стола</item>
-        <item quantity="many">Место за последние %1$d столов</item>
-        <item quantity="other">Место за последние %1$d стола</item>
-    </plurals>
     <string name="leader_best_hand_value">Самая высокая ср. стоимость руки</string>
     <string name="leader_best_win_rate">Лучшая доля побед</string>
     <string name="leader_lowest_deal_in">Меньше всего сбросов в руку</string>

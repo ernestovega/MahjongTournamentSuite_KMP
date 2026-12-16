@@ -225,10 +225,6 @@
     <string name="stat_penalties_info">Questo è il numero di penalità.\nIl numero tra parentesi è il totale dei punti persi.</string>
     <string name="round_n">Turno %1$d</string>
     <string name="table_n">Tavolo %1$d</string>
-    <plurals name="places_history_title">
-        <item quantity="one">Posto nell'ultimo tavolo</item>
-        <item quantity="other">Posto negli ultimi %1$d tavoli</item>
-    </plurals>
     <string name="leader_best_hand_value">Miglior valore medio della mano</string>
     <string name="leader_best_win_rate">Migliore percentuale di vittorie</string>
     <string name="leader_lowest_deal_in">Minore percentuale di sconfitte su scarto</string>
