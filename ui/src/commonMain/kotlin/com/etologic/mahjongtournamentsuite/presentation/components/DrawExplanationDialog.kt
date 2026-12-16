@@ -20,7 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -83,7 +85,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        MtsTitledDivider(stringResource(Res.string.draw_help_first_title))
+                        MtsTitledDivider(stringResource(Res.string.draw_help_first_title), style = MethodTitleStyle, color = Color.Unspecified, allCaps = false)
                         // The diagrams keep an empty margin of their own under the drawing: no more padding under them
                         // keeps the line below in the middle (Ernesto, 14-dic-2026: always symmetric).
                         DrawFlowDiagram(Modifier.fillMaxWidth().padding(top = 8.dp))
@@ -92,7 +94,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_rules_title), stringResource(Res.string.draw_help_rules))
                         HelpSection(stringResource(Res.string.draw_help_random_title), stringResource(Res.string.draw_help_random))
                         // The second way, after all of the first, so the two cases never mix (Ernesto, 22-nov).
-                        MtsTitledDivider(stringResource(Res.string.draw_backup_title), titleModifier = Modifier.testTag("drawBackupTitle"))
+                        MtsTitledDivider(stringResource(Res.string.draw_backup_title), titleModifier = Modifier.testTag("drawBackupTitle"), style = MethodTitleStyle, color = Color.Unspecified, allCaps = false)
                         Text(
                             stringResource(Res.string.draw_backup_intro),
                             style = MaterialTheme.typography.bodyMedium,
@@ -103,7 +105,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_backup_how))
                         HelpSection(stringResource(Res.string.draw_backup_time_title), stringResource(Res.string.draw_backup_time))
                         // The third case, more rounds than fit without repeats: the blocks (Ernesto, 22-nov and 23-nov).
-                        MtsTitledDivider(stringResource(Res.string.draw_blocks_title), titleModifier = Modifier.testTag("drawBlocksTitle"))
+                        MtsTitledDivider(stringResource(Res.string.draw_blocks_title), titleModifier = Modifier.testTag("drawBlocksTitle"), style = MethodTitleStyle, color = Color.Unspecified, allCaps = false)
                         Text(
                             stringResource(Res.string.draw_blocks_intro),
                             style = MaterialTheme.typography.bodyMedium,
@@ -120,6 +122,10 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
         )
     }
 }
+
+/** The title of one way to draw keeps the size and the colour it had before its line (Ernesto, 2026-12-16). */
+private val MethodTitleStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.titleMedium
 
 /** The line of a progress dialog while the second way to draw runs. */
 @Composable

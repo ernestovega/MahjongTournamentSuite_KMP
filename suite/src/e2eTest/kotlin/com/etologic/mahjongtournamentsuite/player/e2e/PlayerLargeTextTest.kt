@@ -74,7 +74,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
         c.openOwnPage()
         // The card "Tables" shows one round at a time, behind its round tabs (2026-12-15).
         c.openTableOfTablesCard("Table 6")
-        c.waitForText("HANDS")
+        c.waitForText("Hands")
         c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(PODIUM_ROWS_TAG)).fetchSemanticsNodes().isNotEmpty() }
     }
 

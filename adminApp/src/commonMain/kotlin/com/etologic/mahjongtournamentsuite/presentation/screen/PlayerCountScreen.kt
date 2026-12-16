@@ -645,7 +645,7 @@ internal fun ColumnScope.ChooseContent(
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
-                    MtsTitledDivider(stringResource(Res.string.pc_come_title))
+                    MtsTitledDivider(stringResource(Res.string.pc_come_title), style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
                     AddTables(
                         added = form.addedTables,
                         canAdd = form.chosen.isEmpty() && PlayerCountRules.canAddTable(current, form.addedTables),
@@ -695,7 +695,7 @@ internal fun ColumnScope.ChooseContent(
         }
         item(key = "leave") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                MtsTitledDivider(stringResource(Res.string.pc_leave_people))
+                MtsTitledDivider(stringResource(Res.string.pc_leave_people), style = MaterialTheme.typography.titleMedium.emphasized(), color = Color.Unspecified, allCaps = false)
                 MarkedStatus(current, form.chosen.size)
                 if (isTeams) Hint(stringResource(Res.string.pc_leave_people_teams))
                 when {

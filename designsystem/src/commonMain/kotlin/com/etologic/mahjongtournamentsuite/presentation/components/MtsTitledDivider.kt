@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -40,16 +41,26 @@ fun MtsTitledDivider(
 /**
  * The standard titled divider: [title] in CAPITALS, bold and in the link colour, centred on the line, with the same
  * space above and below. It heads a part of a card, a screen or a dialog in place of a diamond divider followed by a
- * title (Ernesto, 2026-12-15). [titleModifier] goes on the text, for a test tag.
+ * title (Ernesto, 2026-12-15). [titleModifier] goes on the text, for a test tag. The title is always in Gang of Three;
+ * a title that was there before keeps its own size ([style]), [color] and letters ([allCaps] false), as Ernesto asked
+ * on 2026-12-16. [Color.Unspecified] is the colour of the text around it.
  */
 @Composable
-fun MtsTitledDivider(title: String, modifier: Modifier = Modifier, titleModifier: Modifier = Modifier) {
+fun MtsTitledDivider(
+    title: String,
+    modifier: Modifier = Modifier,
+    titleModifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.titleMedium.emphasized(),
+    color: Color = MtsTheme.colors.link,
+    allCaps: Boolean = true,
+) {
     MtsTitledDivider(modifier.padding(vertical = MtsTheme.spacing.sm)) {
         Text(
-            title.uppercase(),
+            if (allCaps) title.uppercase() else title,
             titleModifier,
-            style = MaterialTheme.typography.titleSmall.emphasized(),
-            color = MtsTheme.colors.link,
+            // Always in Gang of Three, the font of the titles (Ernesto, 2026-12-16). Under titleMedium it reads badly.
+            style = style.copy(fontFamily = MaterialTheme.typography.titleMedium.fontFamily),
+            color = color,
             textAlign = TextAlign.Center,
         )
     }

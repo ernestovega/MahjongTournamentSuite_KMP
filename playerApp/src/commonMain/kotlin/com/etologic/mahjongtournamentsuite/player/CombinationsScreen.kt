@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
@@ -620,7 +621,12 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                         }
                         if (combination.examples.isNotEmpty()) {
                             // The title in the middle of the line, as the views of the "By round" cards (Ernesto, 15-dic-2026).
-                            MtsTitledDivider(stringResource(Res.string.combinations_examples))
+                            MtsTitledDivider(
+                                stringResource(Res.string.combinations_examples),
+                                style = MaterialTheme.typography.titleMedium.emphasized().holdingTitle(alongWith = MaterialTheme.typography.titleLarge),
+                                color = Color.Unspecified,
+                                allCaps = false,
+                            )
                             combination.examples.forEach { example -> CombinationExampleView(example) }
                         }
                     }
