@@ -157,9 +157,9 @@
         <error line="54" column="75" source="standard:statement-wrapping" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/PhotoCropAndConsentUiTest.kt">
-        <error line="194" column="80" source="standard:statement-wrapping" />
-        <error line="194" column="94" source="standard:statement-wrapping" />
-        <error line="194" column="108" source="standard:statement-wrapping" />
+        <error line="196" column="80" source="standard:statement-wrapping" />
+        <error line="196" column="94" source="standard:statement-wrapping" />
+        <error line="196" column="108" source="standard:statement-wrapping" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/ScreenLayoutsUiTest.kt">
         <error line="100" column="50" source="standard:statement-wrapping" />
@@ -227,10 +227,9 @@
         <error line="314" column="90" source="standard:argument-list-wrapping" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/SupportAndTopBarUiTest.kt">
-        <error line="51" column="78" source="standard:statement-wrapping" />
-        <error line="51" column="89" source="standard:statement-wrapping" />
-        <error line="51" column="97" source="standard:statement-wrapping" />
-        <error line="102" column="1" source="standard:indent" />
+        <error line="52" column="78" source="standard:statement-wrapping" />
+        <error line="52" column="89" source="standard:statement-wrapping" />
+        <error line="52" column="97" source="standard:statement-wrapping" />
         <error line="103" column="1" source="standard:indent" />
         <error line="104" column="1" source="standard:indent" />
         <error line="105" column="1" source="standard:indent" />
@@ -240,6 +239,7 @@
         <error line="109" column="1" source="standard:indent" />
         <error line="110" column="1" source="standard:indent" />
         <error line="111" column="1" source="standard:indent" />
+        <error line="112" column="1" source="standard:indent" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/TableSeatsUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -545,7 +545,6 @@ internal fun TimerContent(
                             ) {
                                 ButtonText(stringResource(Res.string.timer_stop_confirm))
                             }
-
                         }
                     },
                 )
@@ -568,7 +567,6 @@ internal fun TimerContent(
                             Button(onClick = { scope.launch { controller.reset(force = true) } }) {
                                 ButtonText(stringResource(Res.string.timer_reset_confirm))
                             }
-
                         }
                     },
                 )

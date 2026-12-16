@@ -123,7 +123,7 @@
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/player/PlayerAccountActionsUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="56" column="83" source="standard:function-signature" />
+        <error line="59" column="83" source="standard:function-signature" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/player/PlayerAppStartupUiTest.kt">
         <error line="118" column="64" source="standard:function-signature" />
@@ -132,7 +132,7 @@
         <error line="50" column="95" source="standard:function-signature" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/player/PlayerSignInScreenUiTest.kt">
-        <error line="56" column="91" source="standard:function-signature" />
+        <error line="59" column="91" source="standard:function-signature" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/player/PluralTextsTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -703,7 +703,6 @@ internal fun TeamEditorDialog(
                             onClick = { onSave(name.trim(), selectedEmaIds.toList()) },
                             enabled = !saving && name.trim().isNotEmpty() && (!assignmentsLocked || !membershipChanged),
                         ) { ButtonText(stringResource(Res.string.save_team)) }
-
                     }
                 },
             )
@@ -757,7 +756,6 @@ private fun PlayerPickerDialog(
                             onClick = onClear,
                             enabled = !saving && selectedEmaId != null,
                         ) { ButtonText(stringResource(Res.string.clear_slot)) }
-
                     }
                 }
                 Column(

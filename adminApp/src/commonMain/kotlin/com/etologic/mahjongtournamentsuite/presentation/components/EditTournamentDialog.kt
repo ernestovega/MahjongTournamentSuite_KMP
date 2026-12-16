@@ -942,7 +942,6 @@ fun EditTournamentDialog(
                         ) {
                             ButtonText(stringResource(Res.string.delete))
                         }
-
                     }
                 },
             )

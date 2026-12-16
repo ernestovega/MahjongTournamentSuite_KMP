@@ -1,20 +1,16 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.layout.PaddingValues
-import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryDialogChoice
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.shape.CircleShape
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,9 +23,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryDialogChoice
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
@@ -37,9 +36,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadd
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberDialogChoiceTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -47,12 +46,12 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.activity_hand
+import mahjongtournamentsuite.adminapp.generated.resources.enter_these_values_again_if_they
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_mark_and_save
+import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_save
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_text
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_title
-import mahjongtournamentsuite.adminapp.generated.resources.enter_these_values_again_if_they
-import mahjongtournamentsuite.adminapp.generated.resources.activity_hand
-import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_save
 import mahjongtournamentsuite.adminapp.generated.resources.lost_change_line
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table_confirm_title
@@ -71,6 +70,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.tables_updated
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 
 /** Where one notice happened: its round and table. */
 internal fun TableUpdateNotice.where(): UiText = UiText.of(Res.string.table_notice_where, key.roundId, key.tableId)

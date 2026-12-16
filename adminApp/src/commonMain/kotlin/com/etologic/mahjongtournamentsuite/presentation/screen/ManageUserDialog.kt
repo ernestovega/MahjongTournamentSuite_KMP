@@ -724,7 +724,6 @@ internal fun DeleteUserDialog(
                         buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                         colors = MtsButtons.destructiveColors(),
                     ) { ButtonText(stringResource(Res.string.delete)) }
-
                 }
             },
         )
@@ -755,7 +754,6 @@ internal fun DisableUserDialog(
                         focusRequester = disableFocus,
                         buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                     ) { ButtonText(stringResource(Res.string.disable)) }
-
                 }
             },
         )

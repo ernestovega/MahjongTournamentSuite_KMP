@@ -167,7 +167,6 @@ internal fun EmaPlayerDeletesConfirmDialog(
                             buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                             colors = MtsButtons.destructiveColors(),
                         ) { ButtonText(stringResource(Res.string.delete_players_count, count)) }
-
                     }
                 }
             },

@@ -143,7 +143,6 @@ fun ImageCropDialog(
                             ButtonText(stringResource(Res.string.crop_use))
                         }
                     }
-
                 }
             },
         )

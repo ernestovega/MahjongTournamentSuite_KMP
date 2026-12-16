@@ -578,7 +578,6 @@ private fun DeleteOwnAccountDialog(
                         buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                         colors = MtsButtons.destructiveColors(),
                     ) { ButtonText(stringResource(Res.string.profile_delete_account_confirm)) }
-
                 }
             },
         )
