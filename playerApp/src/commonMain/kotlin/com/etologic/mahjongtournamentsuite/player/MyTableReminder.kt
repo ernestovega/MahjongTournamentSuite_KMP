@@ -20,10 +20,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDotSeparatedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import mahjongtournamentsuite.playerapp.generated.resources.my_table_heading
-import mahjongtournamentsuite.playerapp.generated.resources.my_table_next_round_at
+import mahjongtournamentsuite.playerapp.generated.resources.my_table_starts_at
+import mahjongtournamentsuite.playerapp.generated.resources.round_n
+import mahjongtournamentsuite.playerapp.generated.resources.table_n
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Schedule
@@ -87,7 +88,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.my_table_dismiss
 import mahjongtournamentsuite.playerapp.generated.resources.my_table_go
 import mahjongtournamentsuite.playerapp.generated.resources.my_table_started
 import mahjongtournamentsuite.playerapp.generated.resources.my_table_starts_in
-import mahjongtournamentsuite.playerapp.generated.resources.my_table_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -415,7 +415,7 @@ internal fun MyTableReminderDialog(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
                 ) {
-                    // The tournament first, then the table and the round (Ernesto, 2026-12-16). With very big letters the
+                    // The tournament first, then the round and the table (Ernesto, 2026-12-16). With very big letters the
                     // short name, so the long one does not fill the dialog.
                     val largeText = LocalDensity.current.fontScale >= SHORT_NAME_FONT_SCALE
                     Text(
@@ -426,34 +426,34 @@ internal fun MyTableReminderDialog(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    MtsDotSeparatedText(
-                        stringResource(Res.string.my_table_title, tableId, roundId),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
                     Spacer(Modifier.height(MtsTheme.spacing.sm))
-                    if (startTime != null) {
-                        // "Next round starts at (clock) 16:00", the time in bold, never smaller than the countdown.
-                        val marker = "\uE000"
-                        val sentence = stringResource(Res.string.my_table_next_round_at, marker)
-                        val text = buildAnnotatedString {
-                            append(sentence.substringBefore(marker))
-                            appendInlineContent(CLOCK_ICON_ID, " ")
-                            append("\u00A0")
-                            withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight)) { append(startTime) }
-                            append(sentence.substringAfter(marker, ""))
+                    // The round, the table and the start time close together, in one size (Ernesto, 2026-12-16).
+                    val lineStyle = MaterialTheme.typography.titleMedium.inTextFont()
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(Res.string.round_n, roundId), style = lineStyle, textAlign = TextAlign.Center)
+                        Text(stringResource(Res.string.table_n, tableId), style = lineStyle, textAlign = TextAlign.Center)
+                        if (startTime != null) {
+                            // "Starts at (clock) 16:00", the time in bold, never smaller than the countdown.
+                            val marker = "\uE000"
+                            val sentence = stringResource(Res.string.my_table_starts_at, marker)
+                            val text = buildAnnotatedString {
+                                append(sentence.substringBefore(marker))
+                                appendInlineContent(CLOCK_ICON_ID, " ")
+                                append("\u00A0")
+                                withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight)) { append(startTime) }
+                                append(sentence.substringAfter(marker, ""))
+                            }
+                            val clock = InlineTextContent(Placeholder(1.1.em, 1.1.em, PlaceholderVerticalAlign.TextCenter)) {
+                                Icon(Icons.Default.Schedule, contentDescription = null, Modifier.fillMaxSize())
+                            }
+                            Text(
+                                text,
+                                Modifier.testTag(MY_TABLE_REMINDER_START_TAG),
+                                style = lineStyle,
+                                textAlign = TextAlign.Center,
+                                inlineContent = mapOf(CLOCK_ICON_ID to clock),
+                            )
                         }
-                        val clock = InlineTextContent(Placeholder(1.1.em, 1.1.em, PlaceholderVerticalAlign.TextCenter)) {
-                            Icon(Icons.Default.Schedule, contentDescription = null, Modifier.fillMaxSize())
-                        }
-                        Text(
-                            text,
-                            Modifier.testTag(MY_TABLE_REMINDER_START_TAG),
-                            style = MaterialTheme.typography.titleMedium.inTextFont(),
-                            textAlign = TextAlign.Center,
-                            inlineContent = mapOf(CLOCK_ICON_ID to clock),
-                        )
                     }
                     Text(
                         myTableReminderTime(moment),
