@@ -135,6 +135,11 @@ class TournamentTablesTabsUiTest {
         tap("Stats")
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag(STATS_PLAYER_CHOICE_TAG)).fetchSemanticsNodes().isNotEmpty() }
         waitForText("LUCÍA MARTÍN", substring = true)
+        // The place comes after the places: Me already shows it first (Ernesto, 17-dic-2026).
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Standing", ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+        val places = onAllNodesWithText("Places", ignoreCase = true).onFirst().fetchSemanticsNode().positionInRoot.y
+        val standing = onAllNodesWithText("Standing", ignoreCase = true).onFirst().fetchSemanticsNode().positionInRoot.y
+        assertTrue(places < standing, "Standing after Places")
         onNode(hasTestTag(STATS_PLAYER_CHOICE_TAG)).performClick()
         waitForText("CLAIRE DUBOIS")
         onAllNodesWithText("CLAIRE DUBOIS").onLast().performSemanticsAction(SemanticsActions.OnClick)

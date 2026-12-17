@@ -191,13 +191,15 @@ fun PlayerSlotStatisticsTab(
             AppEmptyState(StatisticsIcon, stringResource(Res.string.stats_empty_title), stringResource(Res.string.stats_player_empty_message))
             trailing?.invoke(Modifier.fillMaxWidth())
         } else {
-            // The place first, then the other cards, with the rounds after the places. On a wide screen they go in
-            // columns, not all in one (Ernesto, 15-dic-2026). The top bar shows who the player is.
+            // The place and its evolution after the places, then the rounds (Ernesto, 17-dic-2026: Me shows them first,
+            // so here they wait). On a wide screen the cards go in columns (Ernesto, 15-dic-2026).
             PlayerStatisticsPanel(
                 stats,
-                leading = standing,
                 trailing = trailing,
-                afterPlaces = { modifier -> PlayerRoundsCard(stats.byRound(loaded.tournament.roundIds()), places, playerCount, modifier) },
+                afterPlaces = { modifier ->
+                    standing?.invoke(modifier)
+                    PlayerRoundsCard(stats.byRound(loaded.tournament.roundIds()), places, playerCount, modifier)
+                },
                 tournaments = listOf(loaded.tournament),
                 rivalNames = loaded.rivalNames,
             )

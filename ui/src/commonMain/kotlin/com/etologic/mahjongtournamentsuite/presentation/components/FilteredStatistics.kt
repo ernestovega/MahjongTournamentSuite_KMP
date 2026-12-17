@@ -195,15 +195,22 @@ private fun SlotContent(data: TournamentStatisticsData, slotId: Int) {
         byRound.players.firstOrNull { it.playerId == slotId }?.let { round to it.position }
     }.toMap()
     // Before the first hand the place says nothing: every player is first with 0 points.
-    if (data.hasResults) ranking?.let { PlayerStandingCard(it.position, it.points, it.score, Modifier.fillMaxWidth(), places = places, of = data.slots.size) }
+    val standing: (@Composable (Modifier) -> Unit)? = ranking?.takeIf { data.hasResults }?.let {
+        { modifier -> PlayerStandingCard(it.position, it.points, it.score, modifier, places = places, of = data.slots.size) }
+    }
     val stats = data.statistics.players.firstOrNull { it.playerId == slotId }
     if (stats == null) {
+        standing?.invoke(Modifier.fillMaxWidth())
         AppEmptyState(StatisticsIcon, stringResource(Res.string.stats_empty_title), stringResource(Res.string.stats_empty_message))
         return
     }
     PlayerStatisticsPanel(
         stats,
-        afterPlaces = { modifier -> PlayerRoundsCard(stats.byRound((1..data.tournament.numRounds).toList()), places, data.slots.size, modifier) },
+        // The place and its evolution after the places, as in the Stats tab of the player app (Ernesto, 17-dic-2026).
+        afterPlaces = { modifier ->
+            standing?.invoke(modifier)
+            PlayerRoundsCard(stats.byRound((1..data.tournament.numRounds).toList()), places, data.slots.size, modifier)
+        },
         tournaments = listOf(data.tournament),
         rivalNames = data.rivalNames,
     )
