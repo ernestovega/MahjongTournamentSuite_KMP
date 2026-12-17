@@ -173,6 +173,14 @@ class RankingTabsUiTest {
         rule.onNodeWithText("#1").assertIsDisplayed()
     }
 
+    @Test
+    fun aSearchThatMatchesNobodySaysSo() {
+        show(view(teams = false, chicken = false, best = false))
+        rule.onNodeWithTag(RANKING_SEARCH_TAG).performTextInput("zzz")
+        rule.waitForIdle()
+        rule.onNodeWithText("No player matches the search.").assertIsDisplayed()
+    }
+
     /** While the results are hidden the top three is the secret of the prize giving: no podium. */
     @Test
     fun noPodiumWhileTheResultsAreHidden() {

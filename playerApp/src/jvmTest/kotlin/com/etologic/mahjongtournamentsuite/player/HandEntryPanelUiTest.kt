@@ -640,6 +640,9 @@ class HandEntryPanelUiTest {
         doneHands = 1
         awaitText("Hand 1 saved")
         onNodeWithTag(SAVED_NOTICE_TAG, useUnmergedTree = true).assertExists()
+        // The notice goes away by itself.
+        mainClock.advanceTimeBy(SAVED_NOTICE_MILLIS + 1_000)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(SAVED_NOTICE_TAG, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
