@@ -163,7 +163,6 @@
     <string name="changed_entered_chicken">%1$s - chicken hand</string>
     <string name="changed_already">If the hand is already in the table, do not enter it again.</string>
     <string name="changed_call_staff">You can call a staff member to check the table, or close this window and go on.</string>
-    <string name="changed_close">Close and continue</string>
     <string name="tables_team_empty">The tables of the members of your team show here when the organizers draw the round.</string>
     <string name="progress_title">Progress</string>
     <string name="progress_rounds_label">Rounds</string>
@@ -364,5 +363,5 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="team_see">See team</string>
     <string name="player_tables_title">Tables</string>
     <string name="player_all_tournaments_button">See all tournaments stats</string>
-    <string name="player_this_tournament_button">Back to this tournament</string>
+    <string name="player_all_tournaments_title">All tournaments</string>
 </resources>

@@ -111,15 +111,14 @@ fun TournamentStatisticsTab(
 }
 
 /**
- * The statistics of the person with the EMA number [emaId] over all the public tournaments, for the choice "All" of
- * the screen of a player. [onLoadingChange] tells the screen when the data loads.
+ * The statistics of the person with the EMA number [emaId] over all the public tournaments. The page of a player shows
+ * them under its own, in the same scroll, once its button "See all tournaments stats" is pressed (Ernesto, 17-dic-2026:
+ * not on a page of their own). [onLoadingChange] tells the screen when the data loads.
  */
 @Composable
-fun PersonStatisticsTab(
+fun PersonStatisticsSection(
     emaId: String,
     onLoadingChange: (Boolean) -> Unit = {},
-    /** Above the cards, for example the choice of a tournament of the player. */
-    top: (@Composable () -> Unit)? = null,
 ) {
     val presenter = koinInject<PlayerStatisticsPresenter>()
     // The statistics of a person change slowly, so they are checked at the slow pace of the lists.
@@ -127,23 +126,16 @@ fun PersonStatisticsTab(
     val data = polled.data
     val message = polled.message
     ReportLoading(data == null && message == null, onLoadingChange)
-    Column(
-        Modifier.fillMaxSize().verticalScrollWithIndicators(rememberPersistentScrollState("person-statistics-$emaId"), MtsScrollbar.Overlay)
-            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
-        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
-    ) {
-        message?.let { AppErrorDialog(it, onDismiss = polled.dismissMessage) }
-        top?.invoke()
-        val loaded = data ?: run {
-            if (message == null) AppLoadingCompact()
-            return@Column
-        }
-        PlayerStatisticsPanel(
-            loaded.overall,
-            tournaments = loaded.tournaments.map { it.first },
-            rivalNames = loaded.rivalNames,
-        )
+    message?.let { AppErrorDialog(it, onDismiss = polled.dismissMessage) }
+    val loaded = data ?: run {
+        if (message == null) AppLoadingCompact()
+        return
     }
+    PlayerStatisticsPanel(
+        loaded.overall,
+        tournaments = loaded.tournaments.map { it.first },
+        rivalNames = loaded.rivalNames,
+    )
 }
 
 /**

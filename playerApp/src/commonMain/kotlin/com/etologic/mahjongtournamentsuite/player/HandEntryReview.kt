@@ -41,24 +41,21 @@ import com.etologic.mahjongtournamentsuite.domain.model.HandPreview
 import com.etologic.mahjongtournamentsuite.domain.model.PenaltyEntry
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.signedColor
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
@@ -72,7 +69,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.changed_already
 import mahjongtournamentsuite.playerapp.generated.resources.changed_call_staff
-import mahjongtournamentsuite.playerapp.generated.resources.changed_close
 import mahjongtournamentsuite.playerapp.generated.resources.changed_entered_chicken
 import mahjongtournamentsuite.playerapp.generated.resources.changed_entered_from
 import mahjongtournamentsuite.playerapp.generated.resources.changed_entered_self
@@ -458,11 +454,12 @@ internal fun TableChangedDialog(
     TrackedDialog("EntryTableChanged") {
         AlertDialog(
             onDismissRequest = onClose,
-            title = { MtsDialogTitle(stringResource(Res.string.changed_title)) },
+            // The cross closes it, with no Close button (Ernesto, 18-dic-2026).
+            title = { ClosableDialogTitle(stringResource(Res.string.changed_title), onClose = onClose) },
             text = {
-                // With a large font the content scrolls, and the button goes at its end, inside the scroll.
+                // With a large font the content scrolls: the dialog gives it its scroll, down to its bottom edge.
                 Column(
-                    Modifier.fillMaxWidth().dialogVerticalScroll(),
+                    Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
                 ) {
@@ -551,12 +548,9 @@ internal fun TableChangedDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                     )
-                    MtsDialogScrollButtons {
-                        Button(onClick = onClose) { ButtonText(stringResource(Res.string.changed_close)) }
-                    }
                 }
             },
-            confirmButton = ButtonsInContent,
+            confirmButton = NoDialogButtons,
         )
     }
 }

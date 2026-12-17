@@ -52,6 +52,7 @@ import com.etologic.mahjongtournamentsuite.player.MyTableButton
 import com.etologic.mahjongtournamentsuite.player.MyTableReminderDialog
 import com.etologic.mahjongtournamentsuite.player.MyTournamentMark
 import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TAG
+import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TITLE_TAG
 import com.etologic.mahjongtournamentsuite.player.PenaltiesScreen
 import com.etologic.mahjongtournamentsuite.player.RANKING_KIND_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
@@ -80,7 +81,6 @@ import com.etologic.mahjongtournamentsuite.player.WebApps
 import com.etologic.mahjongtournamentsuite.player.publishedVersions
 import com.etologic.mahjongtournamentsuite.player.rankingKindTabTag
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.STATS_ROUND_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
 import com.etologic.mahjongtournamentsuite.presentation.components.roundTabTag
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
@@ -299,12 +299,8 @@ class PlayerScreensScreenshotTest {
             waitForMadridOpen()
             onAllNodesWithText("Madrid Open 2026").onLast().performScrollTo().performClick()
             waitForIdle()
-            // Totals or one round: the button opens the list, and Round 2 is chosen in it.
-            onNodeWithTag(STATS_ROUND_CHOICE_TAG).performScrollTo().performClick()
-            waitForIdle()
-            val round = uiText("round_n", 2)
-            waitForText(round)
-            onAllNodesWithText(round).onLast().performClick()
+            // Totals or one round, as tabs: Round 2 is chosen.
+            onNodeWithTag(roundTabTag(2)).performScrollTo().performClick()
             waitForIdle()
         },
     ) { nav -> TournamentsScreen(nav) }
@@ -484,7 +480,7 @@ class PlayerScreensScreenshotTest {
         waitForText(uiText("stats_totals"))
     }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
 
-    /** The end of the page of a player: its tables, then the button to the statistics of all its tournaments. */
+    /** The end of the page of a player: its tables, then the button that shows the statistics of all its tournaments under them. */
     @Test
     fun tournamentPlayerEnd() = playerScreenshots("tournament-player-end", ready = {
         waitForText(uiText("stats_totals"))
@@ -500,13 +496,16 @@ class PlayerScreensScreenshotTest {
         waitForText(uiText("summary_place_chart").uppercase())
     }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
 
+    /** The statistics of all the tournaments of the player, under the title "All tournaments", after those of this one. */
     @Test
     fun tournamentPlayerAllTournaments() = playerScreenshots(
         "tournament-player-all-tournaments",
         ready = {
             waitForText(uiText("stats_totals"))
-            onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TAG).performScrollTo().performClick()
+            onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TAG).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
             waitForText(uiText("stat_tournaments"))
+            onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TITLE_TAG).performScrollTo()
+            waitForIdle()
         },
     ) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
 

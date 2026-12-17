@@ -425,7 +425,8 @@ internal fun StatisticsFiltersDialog(
     TrackedDialog("StatisticsFilters") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.stats_filters_title)) },
+            // The cross closes it, as in every dialog (Ernesto, 18-dic-2026).
+            title = { ClosableDialogTitle(stringResource(Res.string.stats_filters_title), onClose = onDismiss) },
             text = {
                 // The titles of the fields above them, as in every filters dialog.
                 FieldTitlesAbove {

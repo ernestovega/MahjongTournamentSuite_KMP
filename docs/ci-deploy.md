@@ -37,7 +37,7 @@ Branches:
 
 The workflow `.github/workflows/firebase.yml` (shown in GitHub as **Test · Build and coverage**; until 2026-12-17 Deploy · Production) runs every test of the code with the coverage, and deploys nothing. nightly.yml starts it every night on `develop`. Its tests run in GitHub runners, which are free because the repository is public.
 
-- **Build and test** runs on every pull request to `main`. It first checks that every changed product has a higher version ([versioning.md](versioning.md)). Five checks run at the same time:
+- **Build and test** runs when nightly.yml or a person starts it. It first checks that every changed product has a higher version ([versioning.md](versioning.md)). Five checks run at the same time:
   - **Functions tests**: the unit tests of the functions.
   - **Functions integration tests**: the integration tests on the Firebase Auth and Firestore emulators.
   - **Kotlin tests**: ktlint and the tests of all modules.
@@ -81,11 +81,9 @@ does nothing when the night already ran. The summary of its run links each workf
 | Test · Game day · Auto (Sundays only) | Weekly, because it costs money. Deploys `develop` to staging and plays a tournament: `small` on even weeks of the year, `corners` on odd weeks. |
 | Test · Web E2E | The Player web app in Chromium (Playwright) against the local test backend. See [e2e/web/README.md](../e2e/web/README.md). |
 
-The production benchmark keeps its own schedule (05:07 UTC), since a late start does not matter there:
-
-| Time | Workflow | What |
-|---|---|---|
-| 05:07 | Check · Production benchmark | The times of production (see [benchmark.md](benchmark.md)). |
+Nothing periodic runs when nothing changed (Ernesto, 2026-12-17): the nightly stops at once when `develop` is the
+last candidate, and **Check · Production benchmark** (see [benchmark.md](benchmark.md)) runs only after each Release,
+the only way production changes.
 
 Two tests guard the lists themselves: `testList.test.ts` fails when a unit test of the functions is not in `npm test`,
 or an integration test is outside the folders of `npm run test:integration`. The scripts job runs the tests of
@@ -128,10 +126,8 @@ Function secrets (`MTS_ID_TOOLKIT_API_KEY`, `MTS_SMTP_URI`, `PLACES_API_KEY`, `M
 
 ## Protect main
 
-`main` has no ruleset since 2026-11-10 (Ernesto): releases are a local merge of `develop` into `main` and a push, with
-no pull request. The gate (above) runs every test before production instead. To protect `main` again with a pull
-request, add a branch ruleset in **Settings > Rules > Rulesets** that requires the check **Build and test**; the
-repository deletes the head branch of a merged pull request, so a pull request from `develop` would delete `develop`.
+`main` has no ruleset since 2026-11-10 (Ernesto): `main` moves only to a `candidate/<date>` commit, with no pull
+request, and Release refuses any `main` whose files are not those of a candidate. That check replaces a ruleset.
 
 ## Kotlin style (ktlint)
 
@@ -143,7 +139,7 @@ The check **Kotlin tests** runs `./gradlew ktlintCheck`. The rules are in `.edit
 
 ## Dependency updates
 
-`.github/dependabot.yml` makes Dependabot open pull requests to `develop` every week. It covers Gradle, npm (root and `firebase/functions`) and GitHub Actions. Nothing checks them on `develop`. The checks run when you release `develop` to `main`.
+`.github/dependabot.yml` makes Dependabot open pull requests to `develop` every week. It covers Gradle, npm (root and `firebase/functions`) and GitHub Actions. Merging one into `develop` runs CI · develop and that night's tests like any other change.
 
 ## Plan and status
 
