@@ -270,6 +270,28 @@ class PlayerBaseErrorsUiTest {
         assertEquals(listOf("create:00099999"), registry.calls)
     }
 
+    /** A new player that the search hides clears the search, so the list shows the player just made. */
+    @Test
+    fun aNewPlayerHiddenByTheSearchClearsItToShowThePlayer() = runComposeUiTest {
+        val registry = PhotoSavingRegistry(listOf(ada, babbage))
+        show(registry)
+        awaitText("10001")
+        onAllNodes(hasText("Search") and hasSetTextAction()).onFirst().performTextReplacement("Babbage")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("10001", substring = true).fetchSemanticsNodes().isEmpty() }
+        onNodeWithTextClick("New player")
+        awaitNewPlayerForm()
+        dialogField("First name").performTextReplacement("Grace")
+        dialogField("Last name").performTextReplacement("Hopper")
+        dialogField("EMA number").performTextReplacement("99999")
+        onNode(hasText("Country") and hasAnyAncestor(isDialog())).press()
+        awaitText("No country")
+        onAllNodesWithText("No country").onFirst().press()
+        waitForIdle()
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).pressAction()
+        awaitText("99999")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Babbage") and hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
+    }
+
     @Test
     fun countriesThatDoNotLoadShowTheError() = runComposeUiTest {
         val noCountries = object : TournamentRepository by FakeTournamentRepository() {

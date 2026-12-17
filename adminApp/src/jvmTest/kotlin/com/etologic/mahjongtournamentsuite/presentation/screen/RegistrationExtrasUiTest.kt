@@ -1,6 +1,9 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -12,6 +15,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -112,6 +116,18 @@ class RegistrationExtrasUiTest {
         tapTag("registration-extra-menu-dinner")
         tapTag("registration-extra-remove-dinner")
         assertEquals(listOf("dinner"), removed)
+    }
+
+    /** Without questions the organizer reads what they are for; a viewer who cannot add any sees no section at all. */
+    @Test
+    fun withoutQuestionsTheOrganizerReadsWhatTheyAreFor() = runComposeUiTest {
+        val data = AdminRegistrations(settings.copy(extras = emptyList()), isTeams = false, drawPending = true, registrations = emptyList(), teams = emptyList())
+        var canConfigure by mutableStateOf(true)
+        setContent { MtsTheme(useDarkTheme = false) { RegistrationExtrasPanel(data, canConfigure, busy = false, onAdd = {}, onEdit = {}, onMove = { _, _ -> }, onRemove = {}) } }
+        onNodeWithText("Ask what you need when people register", substring = true).assertExists()
+        canConfigure = false
+        waitForIdle()
+        onNode(hasTestTag("registration-extras")).assertDoesNotExist()
     }
 
     @Test
