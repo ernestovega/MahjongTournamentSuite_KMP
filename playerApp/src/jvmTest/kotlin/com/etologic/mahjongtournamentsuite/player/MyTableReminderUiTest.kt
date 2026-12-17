@@ -29,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundClocks
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import org.koin.compose.KoinApplication
@@ -139,7 +140,7 @@ class MyTableReminderUiTest {
         show(storage)
 
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag(MY_TABLE_REMINDER_TAG).assertExists() }.isSuccess }
-        onNodeWithText("Later").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         onNodeWithTag(MY_TABLE_REMINDER_TAG).assertDoesNotExist()
         kotlin.test.assertEquals("t/2", storage.values["handledTableReminders"])
@@ -153,7 +154,7 @@ class MyTableReminderUiTest {
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag(MY_TABLE_REMINDER_TAG).assertExists() }.isSuccess }
         // The dialog first, then the button.
         onNodeWithTag(MY_TABLE_BUTTON_TAG).assertDoesNotExist()
-        onNodeWithText("Later").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         onNodeWithTag(MY_TABLE_BUTTON_TAG).assertExists()
 
@@ -182,7 +183,7 @@ class MyTableReminderUiTest {
         show(null)
 
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag(MY_TABLE_REMINDER_TAG).assertExists() }.isSuccess }
-        onNodeWithText("Later").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         onNodeWithTag(MY_TABLE_REMINDER_TAG).assertDoesNotExist()
         kotlin.test.assertTrue("t/2" in HandledReminders(null))
@@ -195,7 +196,7 @@ class MyTableReminderUiTest {
 
         waitForTheDialog()
         onNodeWithText("Table 2").assertExists()
-        onNodeWithText("Later").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         // The button to the own table stays on the table of the other player.
         onNodeWithTag(MY_TABLE_BUTTON_TAG).assertExists()
@@ -211,7 +212,7 @@ class MyTableReminderUiTest {
         show(storage)
 
         waitForTheDialog()
-        onNodeWithText("Later").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         onNodeWithTag(MY_TABLE_REMINDER_TAG).assertDoesNotExist()
 
@@ -225,7 +226,7 @@ class MyTableReminderUiTest {
         show(MemoryStorage())
 
         waitForTheDialog()
-        onNodeWithText("Later").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         runOnIdle { nav!!.navigate(TableRoute("t", 2, 1)) }
         waitForIdle()

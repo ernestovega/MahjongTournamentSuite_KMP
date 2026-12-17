@@ -223,7 +223,6 @@
     <string name="my_table_awaiting_gong">Warten auf den Startgong</string>
     <string name="my_table_started">Vor %1$s begonnen</string>
     <string name="my_table_go">Zu meinem Tisch</string>
-    <string name="my_table_dismiss">Später</string>
     <string name="preg_open">Anmeldung geöffnet</string>
     <string name="preg_closed">Anmeldung geschlossen</string>
     <string name="preg_places">%1$d/%2$s · Warteliste: %3$d</string>

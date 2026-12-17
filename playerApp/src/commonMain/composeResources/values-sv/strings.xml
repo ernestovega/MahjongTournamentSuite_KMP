@@ -223,7 +223,6 @@
     <string name="my_table_awaiting_gong">Väntar på startgongen</string>
     <string name="my_table_started">Började för %1$s sedan</string>
     <string name="my_table_go">Gå till mitt bord</string>
-    <string name="my_table_dismiss">Senare</string>
     <string name="preg_open">Anmälan är öppen</string>
     <string name="preg_closed">Anmälan är stängd</string>
     <string name="preg_places">%1$d/%2$s · Väntelista: %3$d</string>
