@@ -7,6 +7,8 @@
 # Since 2026-12-17 (Ernesto, "CI y despliegues: auditoría y propuesta") a green night marks the commit it tested with the
 # tag candidate/<date>: the workflow Release (release.yml) publishes only such a commit, without testing it again.
 # - Nothing new on develop since the last candidate: the night does nothing (start it by hand with "force" to run anyway).
+# - First the screenshots are recorded again (Test · Screenshots · Record): the store screenshots and the references of
+#   the screenshot tests that changed are committed to develop by themselves, and the night tests that commit.
 # - Desktop and web run their whole UI suites. Android and iOS run a short set of key journeys on weekdays and their
 #   whole suites on Sundays, with the game day. Build · iOS runs every night.
 # - A workflow that fails is started again once, only its failed jobs. When that second attempt passes, the night stays
@@ -50,8 +52,8 @@ jobs:
   nightly:
     name: Night tests
     runs-on: ubuntu-latest
-    # The emulators take the longest: about 3 h on a bad night, and a failed part runs once more.
-    timeout-minutes: 480
+    # The recording (about 1 h) and then the emulators (about 3 h on a bad night), and a failed part runs once more.
+    timeout-minutes: 600
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -89,6 +91,31 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Ernesto, 2026-12-17: the screenshots of the stores and the references of the screenshot tests are recorded again
+      # by themselves whenever the screens changed, never by hand. Record keeps only the images whose pixels changed
+      # and commits them to develop (nothing when none changed); the night then tests that commit.
+      - name: Record the screenshots that changed
+        id: record
+        if: steps.new.outputs.run == 'true'
+        run: |
+          id=$(gh api -X POST "repos/$REPO/actions/workflows/screenshots-record.yml/dispatches" -f ref=develop -F return_run_details=true --jq .workflow_run_id)
+          echo "Record: run $id"
+          sleep 60
+          until [ "$(gh api "repos/$REPO/actions/runs/$id" --jq .status)" = completed ]; do sleep 120; done
+          result=$(gh api "repos/$REPO/actions/runs/$id" --jq .conclusion)
+          if [ "$result" != success ]; then
+            # Its failure is the night's failure, but the tests still run on develop as it is.
+            echo "::error::Test · Screenshots · Record did not pass: $GITHUB_SERVER_URL/$REPO/actions/runs/$id"
+            echo "failed=1" >> "$GITHUB_OUTPUT"
+          fi
+          sha=$(gh api "repos/$REPO/commits/develop" --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$sha" != "${{ steps.new.outputs.sha }}" ]; then
+            echo "- Screenshots recorded again and committed ($sha): $GITHUB_SERVER_URL/$REPO/actions/runs/$id (its summary says which stores need them)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- No screenshot changed: $GITHUB_SERVER_URL/$REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Start the night tests on develop
         if: steps.new.outputs.run == 'true'
         env:
@@ -107,7 +134,8 @@ jobs:
           sunday=$([ "$(date -u +%u)" = 7 ] && echo true || echo false)
           # Every test of the code and the coverage, nothing deployed: a run by hand on a branch that is not main.
           start "Build and test, coverage" firebase.yml
-          # Compares the screenshots and lists the changes; it does not fail on them (Ernesto, 2026-11-24).
+          # The screenshots were recorded just before (step above), so they compare equal; this catches a screen that
+          # crashes and the UX audit.
           start "Screenshots (compare)" screenshots.yml mode=compare
           start "UI desktop" desktop-e2e.yml
           start "UI web" web-e2e.yml
@@ -161,11 +189,12 @@ jobs:
               if [ "$result" = success ]; then note=" (passed on the second attempt: unstable)"; echo "$label" >> unstable; else note=" (failed twice)"; fi
             fi
             [ "$result" = success ] || failed=$((failed + 1))
-            [ "$sha" = "${{ steps.new.outputs.sha }}" ] || { note="$note (tested $sha, not the commit of the night)"; failed=$((failed + 1)); }
+            [ "$sha" = "${{ steps.record.outputs.sha }}" ] || { note="$note (tested $sha, not the commit of the night)"; failed=$((failed + 1)); }
             echo "$label: $result$note $url" >> summary
           done < runs
           cat summary
-          { echo "## Night tests of ${{ steps.new.outputs.sha }}"; echo; sed 's/^/- /' summary; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Night tests of ${{ steps.record.outputs.sha }}"; echo; sed 's/^/- /' summary; } >> "$GITHUB_STEP_SUMMARY"
+          failed=$((failed + ${{ steps.record.outputs.failed || 0 }}))
           echo "failed=$failed" >> "$GITHUB_OUTPUT"
 
       - name: Coverage against the last candidate
@@ -199,7 +228,7 @@ jobs:
       - name: Mark the commit as a candidate for production
         if: steps.new.outputs.run == 'true' && steps.wait.outputs.failed == '0' && steps.coverage.outputs.dropped != 'true'
         run: |
-          sha=${{ steps.new.outputs.sha }}
+          sha=${{ steps.record.outputs.sha }}
           name="candidate/$(date -u +%Y-%m-%d)"
           if gh api "repos/$REPO/git/refs/tags/$name" > /dev/null 2>&1; then name="$name-$(date -u +%H%M)"; fi
           message=$(printf 'Night tests green (%s).\nKotlin line coverage: %s%%\nUnstable: %s\n' \

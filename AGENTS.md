@@ -169,9 +169,9 @@ The web, the admin app (Android and desktop) and the backend (`firebase/`) have 
   itself. Run the Kotlin, integration and script tests locally before pushing.
 - Screenshot tests (Roborazzi, `docs/screenshot-tests.md`) are out of the daily work (owner, 2026-12-14): in a task never
   record their references (`recordRoborazziJvm`) nor fix a screenshot difference, and never regenerate the store
-  screenshots. Keep sending the owner before/after pictures of every visual change. They run only at night and in the
-  gate to `main`; the references and the store screenshots are recorded once before each release, on `develop`, with
-  Actions > Test · Screenshots · Record. The UX audit of `jvmTest` still applies to every task.
+  screenshots. Keep sending the owner before/after pictures of every visual change. They run only at night: Test ·
+  Nightly first runs Test · Screenshots · Record on `develop`, which commits the references and store screenshots that
+  changed (owner, 2026-12-17), and then tests that commit. The UX audit of `jvmTest` still applies to every task.
 - `docs/test-scenarios-coverage.md` starts with a table of the tests of each part of the code, by kind, with the
   coverage. `scripts/test-coverage.py` writes it. When you add or remove tests, run `python3 scripts/test-coverage.py`
   and commit the table with them. Measure the coverage again (`--measure`, about 15 minutes, Java 21) after a large

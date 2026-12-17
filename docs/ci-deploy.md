@@ -23,8 +23,8 @@ Branches:
   (Google Play), Play listing, iOS (TestFlight), App Store listing (and submit), desktop (and Microsoft Store). Google
   Cloud lets only workflows of `main` sign in to production. Release refuses a `main` whose files are not those of a
   candidate.
-- Before a release that changes screens, run **Test · Screenshots · Record** on `develop` once (references and store
-  screenshots), then wait for a green night.
+- Screenshot references and store screenshots need nothing: every night Test · Nightly first runs **Test ·
+  Screenshots · Record** on `develop` (it commits the images that changed) and tests that commit.
 - **Rollback**: Release with `rollback_to` = an earlier `release/<date>` tag deploys that commit's web and backend to
   production at once (no staging, no stores).
 - **Hotfix** (Ernesto, 2026-12-17): push the fix to `develop`, wait for its **CI · develop** (about 25 minutes, green),
@@ -76,7 +76,7 @@ does nothing when the night already ran. The summary of its run links each workf
 | Workflow | What |
 |---|---|
 | Test · Build and coverage | The five checks of **Build and test**, and **Test coverage**: it measures the coverage again and shows the table of tests per part of the code in the summary of the run (`scripts/test-coverage.py --measure`). Nothing is deployed. |
-| Test · Screenshots | Compares every screen with its reference image and the store screenshots with the current screens, and lists the differences in the summary. Differences do not fail it (the references are recorded once before each release, see [screenshot-tests.md](screenshot-tests.md#when-they-run-and-when-to-record-ernesto-2026-12-14)); a crash or the UX audit does. |
+| Test · Screenshots | Compares every screen with its reference image and the store screenshots with the current screens, and lists the differences in the summary. Differences do not fail it (the nightly records the references first, see [screenshot-tests.md](screenshot-tests.md#when-they-run-and-when-to-record-ernesto-2026-12-14)); a crash or the UX audit does. |
 | Test · UI (emulators), (desktop), (iOS simulator) | The UI tests of both parts on the GitHub emulators, the desktop and the iOS simulator. |
 | Test · Game day · Auto (Sundays only) | Weekly, because it costs money. Deploys `develop` to staging and plays a tournament: `small` on even weeks of the year, `corners` on odd weeks. |
 | Test · Web E2E | The Player web app in Chromium (Playwright) against the local test backend. See [e2e/web/README.md](../e2e/web/README.md). |
@@ -94,10 +94,9 @@ or an integration test is outside the folders of `npm run test:integration`. The
 ### Production: the deploy and the stores
 
 Only **Release** reaches production (Ernesto, 2026-12-17: the old gate, every test again on `main` for about three
-hours, is gone). Before a release that changes screens, run **Test · Screenshots · Record** on `develop` once: it
-records the references of the screenshot tests and the store screenshots that changed, and commits them (see
-[screenshot-tests.md](screenshot-tests.md#when-they-run-and-when-to-record-ernesto-2026-12-14)); then wait for a green
-night. After a release, **Check · Production benchmark** runs against production by itself.
+hours, is gone). The references of the screenshot tests and the store screenshots are recorded and committed by the
+nightly itself, before its tests (see
+[screenshot-tests.md](screenshot-tests.md#when-they-run-and-when-to-record-ernesto-2026-12-14)). After a release, **Check · Production benchmark** runs against production by itself.
 
 **Publish · TestFlight**, **Publish · Desktop** (the release and the Microsoft Store) and a submit of **Publish · App
 Store listing** can still be started alone: they start with a job that checks that Release passed on `main` on the
