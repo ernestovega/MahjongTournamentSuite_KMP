@@ -1,22 +1,14 @@
 # Builds the iOS app (iosApp) for the simulator, opens it on an iPhone and on an iPad and keeps screenshots of the first
-# screens. The job fails when the app is not running at the end. Run it by hand from Actions > Build · iOS, or it runs on a
-# push that touches the iOS code. See docs/ios-release.md.
+# screens. The job fails when the app is not running at the end. Run it by hand from Actions > Build · iOS; it runs every
+# night (nightly.yml). See docs/ios-release.md.
 name: Build · iOS
 
 on:
   workflow_dispatch:
   # Part of the gate before production (firebase.yml).
   workflow_call:
-  # On main the gate before production (firebase.yml) runs it.
-  push:
-    branches-ignore: [main]
-    paths:
-      - "iosApp/**"
-      - "suite/**"
-      - "**/src/iosMain/**"
-      - "**/src/iosTest/**"
-      - "**/src/uiTest/**"
-      - ".github/workflows/ios.yml"
+  # Every night nightly.yml starts it. It no longer runs on each push (2026-12-17): it took an hour of macOS and was
+  # cancelled or red three times out of four; Check · iOS compile (ci.yml) catches in minutes what breaks iOS daily.
 
 concurrency:
   group: ios-${{ github.workflow }}-${{ github.ref }}

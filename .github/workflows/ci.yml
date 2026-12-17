@@ -1,0 +1,176 @@
+# The quick tests of every push to develop (Ernesto, 2026-12-17: "CI y despliegues: auditoría y propuesta"): a broken
+# test shows up within about half an hour of the merge that broke it, not the next night or at the gate to main.
+# It never blocks a merge: it runs after the push, and when several pushes come close together it cancels the older
+# runs and tests only the newest commit, which holds all of them. A red run is fixed the same day. Deploy · Staging
+# runs beside it, as before. The slow tests (UI on every platform, coverage, screenshots, iOS build) run at night
+# (nightly.yml). See docs/ci-deploy.md.
+name: CI · develop
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+  # The nightly tests and the gate before production use the same quick tests.
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  contents: read
+
+env:
+  # Maven Central answers 429 to busy runners; settings.gradle.kts asks this copy of it first.
+  MTS_MAVEN_MIRROR: https://maven-central.storage-download.googleapis.com/maven2/
+
+jobs:
+  functions:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The version check compares the branch with main.
+          fetch-depth: 0
+
+      # Fails when the web or the Android and desktop app changed without a higher version (docs/versioning.md).
+      - name: Check versions
+        run: python3 scripts/versions.py check --base origin/main
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            firebase/functions/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix firebase/functions
+
+      - name: Unit tests of the functions
+        working-directory: firebase/functions
+        run: npm test
+
+      # On the Firebase Auth and Firestore emulators. No test touches a real project.
+      - name: Integration tests of the functions
+        run: |
+          export PATH="$GITHUB_WORKSPACE/node_modules/.bin:$PATH"
+          npm run test:integration --prefix firebase/functions
+
+  scripts:
+    name: Repository scripts and translations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Node tests (recovery, game day, smoke, web start diagnostics)
+        run: |
+          node --test scripts/recovery.test.mjs
+          node --test scripts/rehearsal/test/*.test.mjs
+          node --test scripts/smoke/test/*.test.mjs
+          node --test playerApp/diagnostics-test/*.test.mjs
+
+      - name: Python tests of the scripts
+        run: python3 -m unittest discover -s scripts -p "*_test.py"
+
+      - name: Every language has the same texts, and every text is used
+        run: python3 scripts/check-localization.py
+
+  # The Kotlin tests in two parts at the same time: the admin app alone takes about as long as all the rest.
+  kotlin:
+    name: Kotlin tests (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: admin
+            tasks: ":adminApp:jvmTest"
+          - part: rest
+            tasks: ":domain:jvmTest :data:jvmTest :designsystem:jvmTest :ui:jvmTest :playerApp:jvmTest :androidApp:testDebugUnitTest"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check the Kotlin style (only reported)
+        if: matrix.part == 'rest'
+        continue-on-error: true
+        run: ./gradlew ktlintCheck --continue
+
+      - name: Test
+        env:
+          # Ga4ValidationSmokeTest asks GA4 if it accepts every event of the app. Without the secret it checks nothing.
+          MTS_GA4_API_SECRET: ${{ secrets.MTS_GA4_API_SECRET }}
+        run: ./gradlew ${{ matrix.tasks }}
+
+      # The reports say why a test failed (the log only names the line).
+      - name: Upload the reports of the failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kotlin-test-reports-${{ matrix.part }}
+          path: |
+            */build/test-results/jvmTest/*.xml
+            */build/reports/tests/jvmTest/**
+            */build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: ignore
+
+  web:
+    name: Build web apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build web apps
+        run: ./gradlew :adminApp:wasmJsBrowserDistribution :playerApp:wasmJsBrowserDistribution
+
+  ios-compile:
+    name: iOS compile
+    uses: ./.github/workflows/ios-compile.yml
+
+  # One job to look at: green only when every part is green.
+  result:
+    name: Quick tests
+    if: always()
+    needs: [functions, scripts, kotlin, web, ios-compile]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail when a part did not pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

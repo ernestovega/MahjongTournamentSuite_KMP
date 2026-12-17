@@ -19,6 +19,18 @@ on:
         description: "Link to the screen recording for App Review (empty: the repository variable APP_REVIEW_VIDEO_URL)"
         type: string
         default: ""
+  # Release (release.yml) calls it after it deployed production on this commit.
+  workflow_call:
+    inputs:
+      after_deploy:
+        type: boolean
+        default: false
+      submit:
+        type: boolean
+        default: false
+      review_video_url:
+        type: string
+        default: ""
 
 concurrency:
   group: app-store
@@ -36,21 +48,27 @@ jobs:
   # Publishing waits for the gate (Ernesto, 2026-12-04): Deploy · Production must have passed on main on this commit,
   # with every test, the staging deploy, the game day and the production deploy.
   gate:
-    name: Deploy · Production passed
+    name: Production deployed on this commit
     if: github.ref == 'refs/heads/main' && inputs.submit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       actions: read
     steps:
-      - name: Check the runs of Deploy · Production on this commit
+      - name: Check the runs of Release and Deploy · Production on this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/firebase.yml/runs?head_sha=$GITHUB_SHA&branch=main&status=success&per_page=20" \
-            --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
+          # Release calls this workflow only after its deploy of production passed.
+          if [ "${{ inputs.after_deploy == true }}" = true ]; then echo "Started by Release after the deploy."; exit 0; fi
+          passed=0
+          for workflow in release.yml firebase.yml; do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&branch=main&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
+            passed=$((passed + n))
+          done
           if [ "$passed" = 0 ]; then
-            echo "::error::Deploy · Production has not passed on main on $GITHUB_SHA yet. Publish after it passes."
+            echo "::error::Neither Release nor Deploy · Production has passed on main on $GITHUB_SHA yet. Publish after one passes."
             exit 1
           fi
 

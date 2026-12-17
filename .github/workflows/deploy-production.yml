@@ -1,0 +1,246 @@
+# Deploys production: Firebase (web apps, functions, Firestore and Storage rules) and, when asked, the Android app on
+# Google Play. It tests nothing: its callers decide what must pass first.
+# - Release (release.yml, 2026-12-17): a commit that passed the night tests (a candidate), after staging. Also the
+#   rollback to an earlier release.
+# - Deploy · Production (firebase.yml): the old gate, every test first. Kept by hand as plan B.
+# Google Cloud lets only workflows of main sign in (scripts/setup-github-deploy.sh), so its callers run on main.
+name: Deploy production (part)
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "The commit to deploy (empty: the commit of the run)"
+        type: string
+        default: ""
+      web_backend:
+        type: boolean
+        default: true
+      android:
+        description: "Upload the Android app to Google Play when its version code is new"
+        type: boolean
+        default: false
+      store_listing:
+        description: "Also upload the Play store listing (texts, screenshots, feature graphic of docs/play-store/)"
+        type: boolean
+        default: false
+      play_promote:
+        description: "Also release the app's version on these Google Play tracks, comma separated"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  FIREBASE_PROJECT: mahjong-tournament-suite
+
+jobs:
+  deploy:
+    name: Deploy to Firebase
+    if: inputs.web_backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            firebase/functions/package-lock.json
+
+      - name: Install Firebase CLI and functions dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix firebase/functions
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      # The first deploy of the registrations made registrationsHourly in Madrid, where Cloud Scheduler does not exist, so
+      # the Firebase CLI cannot delete it (it asks for its scheduler job there first). gcloud deletes the function alone.
+      # It does nothing once that function is gone.
+      - name: Remove the old registrationsHourly of Madrid
+        run: |
+          if gcloud functions describe registrationsHourly --region=europe-southwest1 --project="$FIREBASE_PROJECT" >/dev/null 2>&1; then
+            gcloud functions delete registrationsHourly --region=europe-southwest1 --project="$FIREBASE_PROJECT" --quiet
+          fi
+
+      # The predeploy steps in firebase.json build both web apps and the functions.
+      # --force lets the deploy delete functions that were removed from the code.
+      - name: Deploy
+        run: >
+          npx firebase deploy
+          --only hosting,functions,firestore,storage
+          --project "$FIREBASE_PROJECT"
+          --non-interactive
+          --force
+
+      # A few quick requests that say the deploy is alive: both web apps load with their scripts, the site and the API
+      # serve the versions of main, the public list has data and the App Links file is there (scripts/smoke/smoke.mjs).
+      # A failure makes the run red, and GitHub emails the owner. It does not undo the deploy.
+      - name: Smoke test of production
+        run: node scripts/smoke/smoke.mjs
+
+      # The table of versions in the summary of the run. Google Play is shown by the job below and by
+      # Actions > Check · Published versions.
+      - name: Show the versions
+        if: always()
+        run: python3 scripts/versions.py status
+
+  # Setup of Google Play and the upload keystores: docs/android-release.md.
+  # Only when asked (Ernesto, 2026-11-11): small changes must not reach Google Play.
+  play:
+    name: Publish to Google Play
+    if: inputs.android || inputs.store_listing || inputs.play_promote != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    permissions:
+      # write: the tag android-v<version> of the step "Tag the version on Google Play".
+      contents: write
+      id-token: write
+    env:
+      # Repository variables can change the track or the status. See docs/android-release.md.
+      PLAY_TRACK: ${{ vars.PLAY_TRACK || 'production' }}
+      PLAY_RELEASE_STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          # The store images live in Git LFS.
+          lfs: ${{ inputs.store_listing == true }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install the Google Play client
+        run: pip install --quiet google-auth google-api-python-client
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      # The accounts of the Google Play reviewers (docs/google-play-tester.md). Each one is created only when it no
+      # longer exists, always with the same email, with the password of its secret (the one in Play Console > App
+      # access). Without the secret, a missing account is only reported.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/functions/package-lock.json
+
+      - name: Google Play review accounts in production
+        working-directory: firebase/functions
+        env:
+          GOOGLE_PLAY_TESTER_PASSWORD: ${{ secrets.GOOGLE_PLAY_TESTER_PASSWORD }}
+          GOOGLE_PLAY_DISPOSABLE_TESTER_PASSWORD: ${{ secrets.GOOGLE_PLAY_DISPOSABLE_TESTER_PASSWORD }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run seed:google-play-tester:apply
+
+      # Only an app whose version code is not on Google Play yet is built and uploaded.
+      - name: Find the apps with a new version
+        id: pending
+        if: inputs.android
+        run: python3 scripts/play.py pending
+
+      - uses: actions/setup-java@v6
+        if: steps.pending.outputs.admin == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.pending.outputs.admin == 'true'
+
+      # The upload keystores come from secrets of the environment "production". The build reads them through the
+      # variables MTS_SIGNING_*.
+      - name: Build the app
+        if: steps.pending.outputs.admin == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MTS_UPLOAD_KEYSTORE_BASE64 }}
+          MTS_SIGNING_STORE_PASSWORD: ${{ secrets.MTS_UPLOAD_STORE_PASSWORD }}
+          MTS_SIGNING_KEY_PASSWORD: ${{ secrets.MTS_UPLOAD_KEY_PASSWORD }}
+          MTS_SIGNING_KEY_ALIAS: ${{ secrets.MTS_UPLOAD_KEY_ALIAS || 'upload' }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$MTS_SIGNING_STORE_PASSWORD" ]; then
+            echo "::error::The upload keystore secrets are missing. See docs/android-release.md."
+            exit 1
+          fi
+          export MTS_SIGNING_STORE_FILE="$RUNNER_TEMP/mts-upload.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$MTS_SIGNING_STORE_FILE"
+          ./gradlew :androidApp:bundleRelease
+
+      - name: Upload the app
+        if: steps.pending.outputs.admin == 'true'
+        run: |
+          python3 scripts/play.py upload admin androidApp/build/outputs/bundle/release/*.aab \
+            androidApp/build/outputs/mapping/release/mapping.txt
+
+      # Releases the version (just uploaded, or already on Google Play) on more tracks, such as production.
+      - name: Release the app on more tracks
+        if: inputs.play_promote != ''
+        env:
+          PLAY_PROMOTE: ${{ inputs.play_promote }}
+        run: python3 scripts/play.py promote admin "$PLAY_PROMOTE"
+
+      # The mapping file of R8 turns the obfuscated names of a stack trace back into the real ones, also for the
+      # reports of the Errors screen: `retrace mapping.txt stacktrace.txt` (docs/android-release.md).
+      - name: Keep the mapping file
+        if: steps.pending.outputs.admin == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-mapping
+          path: androidApp/build/outputs/mapping/release/mapping.txt
+          retention-days: 90
+
+      # The page of the apps of the web (/download) shows the newest android-v* tag as the version on Google Play
+      # (AppDownloads.kt). The version is on Google Play here: just uploaded, or uploaded by an earlier run.
+      - name: Tag the version on Google Play
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/^admin-versionName *= *"\([^"]*\)".*/\1/p' gradle/libs.versions.toml)
+          [ -n "$VERSION" ] || { echo "::error::admin-versionName is missing in gradle/libs.versions.toml"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/android-v$VERSION" >/dev/null 2>&1; then
+            echo "The tag android-v$VERSION already exists."
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/android-v$VERSION" -f sha="$(git rev-parse HEAD)" >/dev/null
+            echo "Tagged android-v$VERSION"
+          fi
+
+      # After the app, never at the same time: Play keeps one edit of the app at a time (scripts/play_listing.py).
+      - name: Upload the store listing
+        if: inputs.store_listing == true
+        run: python3 scripts/play_listing.py upload
+
+      - name: Remove the keystores
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/mts-upload.jks
+
+      - name: Show the versions
+        if: always()
+        run: python3 scripts/versions.py status

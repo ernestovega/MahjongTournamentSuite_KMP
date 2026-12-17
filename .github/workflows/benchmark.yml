@@ -7,7 +7,7 @@ on:
   # Every morning until the tournament of February 2027 (Ernesto, 2026-11-24), and after each deploy of main to
   # production (Ernesto, 2026-12-04: main changes only on a release now).
   workflow_run:
-    workflows: ["Deploy · Production"]
+    workflows: ["Deploy · Production", "Release"]
     types: [completed]
     branches: [main]
   schedule:

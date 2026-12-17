@@ -1,0 +1,226 @@
+# Publishes production from one button (Ernesto, 2026-12-17: "CI y despliegues: auditoría y propuesta"). Run it on main
+# (Actions > Release > Run workflow > Use workflow from: main), after main was moved to a candidate:
+#
+#   git fetch origin --tags && git push origin "candidate/<date>^{commit}:refs/heads/main"
+#
+# A candidate is a commit of develop that passed the night tests (tag candidate/<date>, nightly.yml), so nothing is
+# tested again here: staging first with its smoke test, then production with its smoke test, then the stores that are
+# ticked. A green run tags the commit release/<date>. About 35 minutes for web and backend; TestFlight takes up to 80.
+#
+# - Not a candidate (an urgent fix): run Test · Nightly by hand with "force"; when it is green the commit is a candidate.
+#   Plan B is the old gate, Deploy · Production by hand on main (every test again, about 3 hours).
+# - Rollback: put an earlier release tag in "rollback_to" (for example release/2026-12-23). It deploys that commit's web
+#   and backend to production at once, without staging, and nothing else.
+# Microsoft Store stays by hand: download the .msix of the desktop job and upload it in Partner Center.
+# See docs/ci-deploy.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      web_backend:
+        description: "Web apps and backend (Firebase)"
+        type: boolean
+        default: true
+      android:
+        description: "Android app on Google Play (only when its version code is new)"
+        type: boolean
+        default: false
+      play_listing:
+        description: "Google Play store listing (texts and screenshots of docs/play-store)"
+        type: boolean
+        default: false
+      ios:
+        description: "iOS app on TestFlight"
+        type: boolean
+        default: false
+      app_store_listing:
+        description: "App Store listing (texts and screenshots of docs/app-store)"
+        type: boolean
+        default: false
+      app_store_submit:
+        description: "Also submit the iOS version for App Review"
+        type: boolean
+        default: false
+      desktop:
+        description: "Desktop apps (GitHub release for Mac, Windows and Linux)"
+        type: boolean
+        default: false
+      microsoft_store:
+        description: "Microsoft Store with the desktop apps: no, draft (upload and stop) or submit"
+        type: choice
+        options: ["no", "draft", "submit"]
+        default: "no"
+      rollback_to:
+        description: "Rollback only: an earlier release tag (release/<date>) to deploy again to production. Empty: a normal release."
+        type: string
+        default: ""
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: What to publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+      candidate: ${{ steps.check.outputs.candidate }}
+      rollback: ${{ steps.check.outputs.rollback }}
+    steps:
+      - name: Check the branch and the commit
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLBACK_TO: ${{ inputs.rollback_to }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run Release on main (Use workflow from: main). Production signs in only from main."
+            exit 1
+          fi
+          commit_of() { # a tag name: the commit it points to, through an annotated tag too
+            local ref
+            ref=$(gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$1" --jq '"\(.object.type) \(.object.sha)"' 2>/dev/null) || return 1
+            if [ "${ref%% *}" = tag ]; then gh api "repos/$GITHUB_REPOSITORY/git/tags/${ref#* }" --jq .object.sha; else echo "${ref#* }"; fi
+          }
+          if [ -n "$ROLLBACK_TO" ]; then
+            case "$ROLLBACK_TO" in release/*) ;; *) echo "::error::rollback_to must be a release tag, such as release/2026-12-23"; exit 1 ;; esac
+            sha=$(commit_of "$ROLLBACK_TO") || { echo "::error::The tag $ROLLBACK_TO does not exist"; exit 1; }
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+            echo "rollback=true" >> "$GITHUB_OUTPUT"
+            echo "Rollback of production to **$ROLLBACK_TO** ($sha): web and backend only." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # The files of main must be exactly those of a candidate: the same commit (fast-forward) or a merge of it that
+          # adds nothing (the same tree).
+          tree_of() { gh api "repos/$GITHUB_REPOSITORY/git/commits/$1" --jq .tree.sha; }
+          main_tree=$(tree_of "$GITHUB_SHA")
+          candidate=""
+          for tag in $(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/candidate/" --jq '.[].ref | sub("refs/tags/"; "")' | sort -r | head -30); do
+            if [ "$(tree_of "$(commit_of "$tag")")" = "$main_tree" ]; then candidate=$tag; break; fi
+          done
+          if [ -z "$candidate" ]; then
+            {
+              echo "::error::main ($GITHUB_SHA) is not a candidate: no night tests passed on this commit."
+              echo "Move main to a candidate: git push origin \"candidate/<date>^{commit}:refs/heads/main\""
+              echo "or run Test · Nightly by hand with force on develop, or use the old gate (Deploy · Production by hand on main)."
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
+          echo "rollback=false" >> "$GITHUB_OUTPUT"
+          echo "Release of **$candidate** ($GITHUB_SHA)." >> "$GITHUB_STEP_SUMMARY"
+
+  # The same commit on staging first, with its smoke test. Only for the web and the backend.
+  staging:
+    name: Staging first
+    needs: check
+    if: needs.check.outputs.rollback == 'false' && inputs.web_backend
+    uses: ./.github/workflows/staging.yml
+    with:
+      action: deploy
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
+  production:
+    name: Production
+    needs: [check, staging]
+    if: >-
+      !cancelled() && needs.check.result == 'success' &&
+      (needs.staging.result == 'success' || needs.staging.result == 'skipped') &&
+      (inputs.web_backend || inputs.android || inputs.play_listing || needs.check.outputs.rollback == 'true')
+    uses: ./.github/workflows/deploy-production.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
+      web_backend: ${{ inputs.web_backend || needs.check.outputs.rollback == 'true' }}
+      android: ${{ inputs.android && needs.check.outputs.rollback == 'false' }}
+      store_listing: ${{ inputs.play_listing && needs.check.outputs.rollback == 'false' }}
+    secrets: inherit
+    permissions:
+      # write: the tag android-v<version> of Google Play.
+      contents: write
+      id-token: write
+
+  testflight:
+    name: TestFlight
+    needs: [check, production]
+    if: >-
+      !cancelled() && inputs.ios && needs.check.outputs.rollback == 'false' &&
+      (needs.production.result == 'success' || needs.production.result == 'skipped')
+    uses: ./.github/workflows/testflight.yml
+    with:
+      after_deploy: true
+    secrets: inherit
+    permissions:
+      contents: write
+      id-token: write
+      actions: read
+
+  app-store:
+    name: App Store listing
+    needs: [check, production, testflight]
+    if: >-
+      !cancelled() && inputs.app_store_listing && needs.check.outputs.rollback == 'false' &&
+      (needs.production.result == 'success' || needs.production.result == 'skipped') &&
+      (needs.testflight.result == 'success' || needs.testflight.result == 'skipped')
+    uses: ./.github/workflows/app-store.yml
+    with:
+      after_deploy: true
+      submit: ${{ inputs.app_store_submit }}
+    secrets: inherit
+    permissions:
+      contents: write
+      id-token: write
+      actions: read
+
+  desktop:
+    name: Desktop
+    needs: [check, production]
+    if: >-
+      !cancelled() && inputs.desktop && needs.check.outputs.rollback == 'false' &&
+      (needs.production.result == 'success' || needs.production.result == 'skipped')
+    uses: ./.github/workflows/desktop.yml
+    with:
+      after_deploy: true
+      microsoft_store: ${{ inputs.microsoft_store }}
+    secrets: inherit
+    permissions:
+      contents: write
+      id-token: write
+      actions: read
+
+  done:
+    name: Release tag and summary
+    needs: [check, staging, production, testflight, app-store, desktop]
+    if: always() && needs.check.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the release, or say what failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULTS: >-
+            staging=${{ needs.staging.result }} production=${{ needs.production.result }}
+            testflight=${{ needs.testflight.result }} app-store=${{ needs.app-store.result }} desktop=${{ needs.desktop.result }}
+        run: |
+          { echo "### Results"; echo; for r in $RESULTS; do echo "- ${r%%=*}: ${r#*=}"; done; } >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for r in $RESULTS; do case "${r#*=}" in success|skipped) ;; *) failed=1 ;; esac; done
+          if [ "$failed" = 1 ]; then echo "::error::Part of the release did not pass: $RESULTS"; exit 1; fi
+          if [ "${{ needs.check.outputs.rollback }}" = true ]; then exit 0; fi
+          name="release/$(date -u +%Y-%m-%d)"
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$name" > /dev/null 2>&1; then name="$name-$(date -u +%H%M)"; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$name" -f sha="${{ needs.check.outputs.sha }}" > /dev/null
+          echo "Tagged **$name** (from ${{ needs.check.outputs.candidate }})." >> "$GITHUB_STEP_SUMMARY"

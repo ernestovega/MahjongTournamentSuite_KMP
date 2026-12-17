@@ -5,21 +5,9 @@
 name: Check · iOS compile
 
 on:
-  push:
-    branches: [develop, main]
-    paths:
-      - "**/src/**"
-      - "**/*.gradle.kts"
-      - "gradle/**"
-      - ".github/workflows/ios-compile.yml"
-  pull_request:
-    branches: [main]
+  # Part of the quick tests of every push to develop (ci.yml).
+  workflow_call:
   workflow_dispatch:
-
-concurrency:
-  # Only the newest commit of a branch matters.
-  group: ios-compile-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read

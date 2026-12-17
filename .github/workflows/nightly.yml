@@ -3,10 +3,28 @@
 # longer have their own schedules. A scheduled task outside GitHub starts this workflow at 03:07 in Madrid (audit of
 # 2026-12-16, proposal 1, Ernesto). The schedule below is only a backup: it does nothing when the task already ran.
 # Who starts this run gets the email: the outside task starts it as Ernesto.
+#
+# Since 2026-12-17 (Ernesto, "CI y despliegues: auditoría y propuesta") a green night marks the commit it tested with the
+# tag candidate/<date>: the workflow Release (release.yml) publishes only such a commit, without testing it again.
+# - Nothing new on develop since the last candidate: the night does nothing (start it by hand with "force" to run anyway).
+# - Desktop and web run their whole UI suites. Android and iOS run a short set of key journeys on weekdays and their
+#   whole suites on Sundays, with the game day. Build · iOS runs every night.
+# - A workflow that fails is started again once, only its failed jobs. When that second attempt passes, the night stays
+#   green and the summary lists it as unstable: fix it that week.
+# - The coverage of the Kotlin code may not drop more than 0.5 points below the last candidate.
 name: Test · Nightly
 
 on:
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even when develop has not changed since the last candidate"
+        type: boolean
+        default: false
+      full:
+        description: "Whole Android and iOS UI suites, as on Sundays (without the game day)"
+        type: boolean
+        default: false
   schedule:
     - cron: "47 4 * * *"
 
@@ -16,14 +34,24 @@ concurrency:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
+
+env:
+  # The key journeys of the short Android and iOS set (weekdays): sign in, the whole tournament of each app, round
+  # control, table editing, registration, hand entry, results and home.
+  SHORT_ADMIN: >-
+    com.etologic.mahjongtournamentsuite.e2e.SignInTest,com.etologic.mahjongtournamentsuite.e2e.TournamentJourneyTest,com.etologic.mahjongtournamentsuite.e2e.RoundControlTest,com.etologic.mahjongtournamentsuite.e2e.TableEditingTest
+  SHORT_PLAYER: >-
+    com.etologic.mahjongtournamentsuite.player.e2e.PlayerSignInTest,com.etologic.mahjongtournamentsuite.player.e2e.PlayerTournamentJourneyTest,com.etologic.mahjongtournamentsuite.player.e2e.PlayerHandEntryTest,com.etologic.mahjongtournamentsuite.player.e2e.PlayerRegistrationTest,com.etologic.mahjongtournamentsuite.player.e2e.PlayerResultsTest,com.etologic.mahjongtournamentsuite.player.e2e.PlayerHomeTest
+  # The largest drop of the Kotlin line coverage, in points, against the last candidate.
+  MAX_COVERAGE_DROP: "0.5"
 
 jobs:
   nightly:
     name: Night tests
     runs-on: ubuntu-latest
-    # The emulators take the longest: about 3 h on a bad night.
-    timeout-minutes: 360
+    # The emulators take the longest: about 3 h on a bad night, and a failed part runs once more.
+    timeout-minutes: 480
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -37,48 +65,150 @@ jobs:
           echo "Runs started by hand or by the task since $since: $runs"
           echo "skip=$([ "$runs" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      - name: Start the night tests on develop
+      - name: Anything new on develop?
+        id: new
         if: steps.skip.outputs.skip != 'true'
+        env:
+          FORCE: ${{ inputs.force || false }}
         run: |
-          date -u +%Y-%m-%dT%H:%M:%SZ > started
-          start() { # workflow, then its inputs as name=value
-            local workflow=$1; shift
-            local args=(-X POST "repos/$REPO/actions/workflows/$workflow/dispatches" -f ref=develop)
-            for input in "$@"; do args+=(-f "inputs[${input%%=*}]=${input#*=}"); done
-            gh api "${args[@]}" && echo "Started $workflow $*" && echo "$workflow" >> workflows
-          }
-          # Every test, nothing deployed: a run by hand on a branch that is not main.
-          start firebase.yml
-          # Compares the screenshots and lists the changes; it does not fail on them (Ernesto, 2026-11-24).
-          start screenshots.yml mode=compare
-          start ui-tests.yml
-          start desktop-e2e.yml
-          start ios-e2e.yml
-          start web-e2e.yml
-          # Sundays the game day: small on even weeks of the year, corners on odd weeks, deployed to staging first.
-          if [ "$(date -u +%u)" = 7 ]; then
-            if [ $(( 10#$(date -u +%V) % 2 )) = 0 ]; then scenario=small; else scenario=corners; fi
-            start scenario.yml scenario=$scenario deploy_staging=true teams=true chicken=true best=true phone_emulators=false
+          sha=$(gh api "repos/$REPO/commits/develop" --jq .sha)
+          last=$(gh api "repos/$REPO/git/matching-refs/tags/candidate/" --jq 'sort_by(.ref) | last | .ref // ""')
+          last_sha=""
+          if [ -n "$last" ]; then
+            last_sha=$(gh api "repos/$REPO/git/$last" --jq '.object.sha')
+            # An annotated tag points to a tag object, which points to the commit.
+            [ "$(gh api "repos/$REPO/git/$last" --jq '.object.type')" = tag ] && last_sha=$(gh api "repos/$REPO/git/tags/$last_sha" --jq '.object.sha')
+          fi
+          echo "develop: $sha; last candidate: ${last:-none} ${last_sha}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "last=${last#refs/tags/}" >> "$GITHUB_OUTPUT"
+          if [ "$sha" = "$last_sha" ] && [ "$FORCE" != true ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing new on develop since ${last#refs/tags/}: no night tests." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Wait for them
-        if: steps.skip.outputs.skip != 'true'
+      - name: Start the night tests on develop
+        if: steps.new.outputs.run == 'true'
+        env:
+          FULL: ${{ inputs.full || false }}
         run: |
-          since=$(cat started)
+          date -u +%Y-%m-%dT%H:%M:%SZ > started
+          : > runs
+          start() { # label, workflow, then its inputs as name=value
+            local label=$1 workflow=$2; shift 2
+            local args=(-X POST "repos/$REPO/actions/workflows/$workflow/dispatches" -f ref=develop -F return_run_details=true)
+            for input in "$@"; do args+=(-f "inputs[${input%%=*}]=${input#*=}"); done
+            local id
+            id=$(gh api "${args[@]}" --jq .workflow_run_id) && echo "$label $id" >> runs && echo "Started $label: run $id"
+          }
+          sunday=$([ "$(date -u +%u)" = 7 ] && echo true || echo false)
+          # Every test of the code and the coverage, nothing deployed: a run by hand on a branch that is not main.
+          start "Build and test, coverage" firebase.yml
+          # Compares the screenshots and lists the changes; it does not fail on them (Ernesto, 2026-11-24).
+          start "Screenshots (compare)" screenshots.yml mode=compare
+          start "UI desktop" desktop-e2e.yml
+          start "UI web" web-e2e.yml
+          start "Build iOS" ios.yml
+          if [ "$sunday" = true ] || [ "$FULL" = true ]; then
+            start "UI Android (whole)" ui-tests.yml
+            start "UI iOS (whole)" ios-e2e.yml
+          else
+            start "UI Android admin (key journeys)" ui-tests.yml app=admin "tests=$SHORT_ADMIN"
+            start "UI Android player (key journeys)" ui-tests.yml app=player "tests=$SHORT_PLAYER"
+            start "UI iOS (key journeys)" ios-e2e.yml "tests=$SHORT_ADMIN,$SHORT_PLAYER"
+          fi
+          # Sundays the game day: small on even weeks of the year, corners on odd weeks, deployed to staging first.
+          if [ "$sunday" = true ]; then
+            if [ $(( 10#$(date -u +%V) % 2 )) = 0 ]; then scenario=small; else scenario=corners; fi
+            start "Game day ($scenario)" scenario.yml scenario=$scenario deploy_staging=true teams=true chicken=true best=true phone_emulators=false
+          fi
+          cat runs
+
+      - name: Wait for them, and start a failed one once more
+        id: wait
+        if: steps.new.outputs.run == 'true'
+        run: |
+          wait_all() {
+            while true; do
+              pending=0
+              while read -r label id; do
+                status=$(gh api "repos/$REPO/actions/runs/$id" --jq .status)
+                [ "$status" = completed ] || pending=$((pending + 1))
+              done < runs
+              [ "$pending" = 0 ] && return
+              sleep 300
+            done
+          }
+          conclusion() { gh api "repos/$REPO/actions/runs/$1" --jq .conclusion; }
           sleep 60
-          while true; do
-            pending=0; failed=0; : > summary
-            while read -r workflow; do
-              run=$(gh api "repos/$REPO/actions/workflows/$workflow/runs?event=workflow_dispatch&branch=develop&created=%3E%3D$since&per_page=1" \
-                --jq '.workflow_runs[0] | "\(.status) \(.conclusion) \(.html_url)"')
-              read -r status conclusion url <<< "$run"
-              echo "$workflow: ${status:-missing} ${conclusion:-} $url" >> summary
-              if [ "$status" != completed ]; then pending=$((pending + 1));
-              elif [ "$conclusion" != success ]; then failed=$((failed + 1)); fi
-            done < workflows
-            [ "$pending" = 0 ] && break
-            sleep 300
-          done
+          wait_all
+          : > retried
+          while read -r label id; do
+            if [ "$(conclusion "$id")" != success ]; then
+              echo "$label failed: starting its failed jobs once more"
+              gh api -X POST "repos/$REPO/actions/runs/$id/rerun-failed-jobs" && echo "$id" >> retried
+            fi
+          done < runs
+          if [ -s retried ]; then sleep 120; wait_all; fi
+          failed=0; : > summary; : > unstable
+          while read -r label id; do
+            read -r result sha url <<< "$(gh api "repos/$REPO/actions/runs/$id" --jq '"\(.conclusion) \(.head_sha) \(.html_url)"')"
+            note=""
+            if grep -qx "$id" retried; then
+              if [ "$result" = success ]; then note=" (passed on the second attempt: unstable)"; echo "$label" >> unstable; else note=" (failed twice)"; fi
+            fi
+            [ "$result" = success ] || failed=$((failed + 1))
+            [ "$sha" = "${{ steps.new.outputs.sha }}" ] || { note="$note (tested $sha, not the commit of the night)"; failed=$((failed + 1)); }
+            echo "$label: $result$note $url" >> summary
+          done < runs
           cat summary
-          { echo "## Night tests"; echo; sed 's/^/- /' summary; } >> "$GITHUB_STEP_SUMMARY"
-          [ "$failed" = 0 ] || { echo "::error::$failed night workflows did not pass"; exit 1; }
+          { echo "## Night tests of ${{ steps.new.outputs.sha }}"; echo; sed 's/^/- /' summary; } >> "$GITHUB_STEP_SUMMARY"
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
+      - name: Coverage against the last candidate
+        id: coverage
+        if: steps.new.outputs.run == 'true'
+        run: |
+          id=$(awk '$0 ~ /^Build and test/ {print $NF}' runs)
+          gh run download "$id" -R "$REPO" -n test-coverage -D coverage || { echo "No coverage of this night."; exit 0; }
+          total=$(python3 - coverage/docs/test-coverage.json <<'PY'
+          import json, sys
+          parts = json.load(open(sys.argv[1]))["parts"]
+          kotlin = ["adminApp", "data", "designsystem", "domain", "playerApp", "ui"]
+          covered = sum(parts[p]["line"][0] for p in kotlin if p in parts)
+          lines = sum(parts[p]["line"][1] for p in kotlin if p in parts)
+          print(f"{100 * covered / lines:.2f}")
+          PY
+          )
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          last="${{ steps.new.outputs.last }}"
+          before=""
+          if [ -n "$last" ]; then
+            ref=$(gh api "repos/$REPO/git/refs/tags/$last" --jq '"\(.object.type) \(.object.sha)"')
+            [ "${ref%% *}" = tag ] && before=$(gh api "repos/$REPO/git/tags/${ref#* }" --jq .message | sed -n 's/^Kotlin line coverage: \([0-9.]*\)%.*/\1/p')
+          fi
+          echo "Kotlin line coverage: $total % (last candidate ${last:-none}: ${before:-unknown} %)" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$before" ] && python3 -c "import sys; sys.exit(0 if $before - $total > $MAX_COVERAGE_DROP else 1)"; then
+            echo "::error::The Kotlin line coverage dropped from $before % to $total % (more than $MAX_COVERAGE_DROP points)"
+            echo "dropped=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mark the commit as a candidate for production
+        if: steps.new.outputs.run == 'true' && steps.wait.outputs.failed == '0' && steps.coverage.outputs.dropped != 'true'
+        run: |
+          sha=${{ steps.new.outputs.sha }}
+          name="candidate/$(date -u +%Y-%m-%d)"
+          if gh api "repos/$REPO/git/refs/tags/$name" > /dev/null 2>&1; then name="$name-$(date -u +%H%M)"; fi
+          message=$(printf 'Night tests green (%s).\nKotlin line coverage: %s%%\nUnstable: %s\n' \
+            "$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID" "${{ steps.coverage.outputs.total || 'unknown' }}" "$(paste -sd, unstable)")
+          tag=$(gh api -X POST "repos/$REPO/git/tags" -f tag="$name" -f message="$message" -f object="$sha" -f type=commit --jq .sha)
+          gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$name" -f sha="$tag" > /dev/null
+          echo "Candidate for production: **$name** ($sha)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail when the night is not green
+        if: steps.new.outputs.run == 'true' && (steps.wait.outputs.failed != '0' || steps.coverage.outputs.dropped == 'true')
+        run: |
+          echo "::error::${{ steps.wait.outputs.failed }} night workflows did not pass, or the coverage dropped"
+          exit 1

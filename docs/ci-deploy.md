@@ -1,19 +1,36 @@
 # Automatic Firebase deploy
 
-## Branches
+## How code reaches production (since 2026-12-17)
 
-Since 2026-11-26 (Ernesto, with the apps about to go live on Google Play and the App Store) the work goes to staging by
-default and to production only when Ernesto asks.
+Ernesto, 2026-12-17 ("CI y despliegues: auditoría y propuesta"): test early, and publish only what was already tested.
+Three levels, each with one job:
+
+| When | Workflow | What | Time |
+|---|---|---|---|
+| Every push to `develop` | **CI · develop** (`ci.yml`) | Backend unit and integration tests, version check, repository scripts and translations, Kotlin tests in two parts (admin app / the rest), both web apps built, iOS compile. It never blocks a merge: it runs after the push and a newer push cancels the older run, so it tests all the branches merged meanwhile together. A red run is fixed the same day, before more work is merged on top of it. | about 25 min |
+| Every push to `develop` | **Deploy · Staging** (`staging.yml`) | Staging always has the newest `develop`, as before. | about 18 min |
+| Every night | **Test · Nightly** (`nightly.yml`) | The slow tests (below). When they are green, the commit gets the tag `candidate/<date>`. | about 2 h |
+| When Ernesto asks | **Release** (`release.yml`) | Publishes a candidate: staging and its smoke test, production and its smoke test, then the stores that are ticked. Tags `release/<date>`. Tests nothing again. | 35 min (web and backend), up to 80 with TestFlight |
+
+Branches:
 
 - `develop` is the default branch. Work happens on branches that start from `develop`, and they are merged into
   `develop` and pushed, without a pull request.
-- Every push to `develop` deploys it to staging (**Deploy · Staging**, `staging.yml`: web apps, functions, Firestore and
-  Storage rules) and builds the staging APK "MTS Staging" (an artifact of the run). Nothing reaches production.
-- `main` is production. It changes only when Ernesto asks for a release: `develop` is merged into `main` and pushed (or
-  a pull request from `develop` to `main`, which also runs every test). That push deploys production Firebase.
-- Google Play, TestFlight and the App Store listing are published only by hand, from `main` (Actions > Deploy ·
-  Production with Run workflow, Publish · TestFlight, Publish · App Store listing). The iOS jobs do nothing on another
-  branch. Every new publishing workflow (the desktop app too) follows the same rule: by hand, from `main`.
+- `main` is production. It changes only when Ernesto asks for a release, and only to a candidate:
+  `git fetch origin --tags && git push origin "candidate/<date>^{commit}:refs/heads/main"` (a fast-forward; `main` is
+  always an ancestor of `develop`). A push to `main` deploys nothing by itself.
+- Then **Actions > Release > Run workflow**, from `main`, with the boxes of what to publish: web and backend, Android
+  (Google Play), Play listing, iOS (TestFlight), App Store listing (and submit), desktop (and Microsoft Store). Google
+  Cloud lets only workflows of `main` sign in to production. Release refuses a `main` whose files are not those of a
+  candidate.
+- Before a release that changes screens, run **Test · Screenshots · Record** on `develop` once (references and store
+  screenshots), then wait for a green night.
+- **Rollback**: Release with `rollback_to` = an earlier `release/<date>` tag deploys that commit's web and backend to
+  production at once (no staging, no stores).
+- **Urgent fix** without a candidate: run Test · Nightly by hand with `force` on `develop`, or use plan B: **Deploy ·
+  Production** started by hand on `main` (the old gate: every test again, staging, a game day, about 3 hours).
+- Microsoft Store is uploaded by hand with the `.msix` of the desktop job.
+- Benchmark of production after each Release (`benchmark.yml`).
 
 ## Workflow
 
@@ -29,7 +46,7 @@ The workflow `.github/workflows/firebase.yml` (shown in GitHub as **Deploy · Pr
   The UI tests do not run here until the apps are in production. Run them by hand: see [Instrumented UI tests](instrumented-ui-tests.md).
 
   The last job, named **Build and test**, fails when any check fails. The ruleset of `main` requires only this job. Nothing is deployed.
-- **Deploy to Firebase** runs on every push to `main`. It can also be started by hand from the Actions tab. It runs only after every test and a deploy to staging (the gate, below). It deploys hosting (one site with both web apps, see [web-hosting.md](web-hosting.md)), functions, Firestore rules and indexes, and Storage rules. The `predeploy` steps in `firebase.json` build the web apps and the functions.
+- **Production** (`deploy-production.yml`) runs from Release, or from this workflow started by hand on `main` after every test and a deploy to staging (plan B, below). It deploys hosting (one site with both web apps, see [web-hosting.md](web-hosting.md)), functions, Firestore rules and indexes, and Storage rules. The `predeploy` steps in `firebase.json` build the web apps and the functions.
 
   At the end, a **smoke test** (`scripts/smoke/smoke.mjs`, a few seconds) checks that both web apps load with every one of
   their scripts, that `/version.json` and `/api/health` give the versions of `main`, that `/api/public/tournaments` has
@@ -43,7 +60,13 @@ The workflow `.github/workflows/firebase.yml` (shown in GitHub as **Deploy · Pr
 
 ### Every night
 
-Every test runs on `develop` every night (the game day once a week). GitHub started its own `schedule` runs 11 to 15
+Every test runs on `develop` every night (the game day once a week). Since 2026-12-17: nothing runs when `develop` has
+not changed since the last candidate (start it by hand with `force`); desktop and web run their whole UI suites, Android
+and iOS a short set of key journeys on weekdays (`SHORT_ADMIN` and `SHORT_PLAYER` in `nightly.yml`) and their whole
+suites on Sundays (or by hand with `full`); **Build · iOS** runs every night instead of on each push; a workflow that
+fails runs its failed jobs once more, and when that passes the night stays green and lists it as unstable (fix it that
+week); the Kotlin line coverage may not drop more than 0.5 points below the last candidate (it is written in the
+message of each candidate tag). A green night tags the commit `candidate/<date>`. GitHub started its own `schedule` runs 11 to 15
 hours late in December 2026, so since 2026-12-16 (audit, Ernesto) one workflow, **Test · Nightly** (`nightly.yml`),
 starts them all by hand on `develop` and waits for them. A Claude scheduled task of Ernesto's account starts it at
 03:07 Madrid time, as Ernesto, so the failure email reaches him; its own `schedule` (04:47 UTC) is only a backup that
@@ -67,10 +90,10 @@ Two tests guard the lists themselves: `testList.test.ts` fails when a unit test 
 or an integration test is outside the folders of `npm run test:integration`. The scripts job runs the tests of
 `scripts/rehearsal/test` and `scripts/smoke/test` too.
 
-### The gate before production
+### Plan B: the old gate before production
 
-The gate is always on (Ernesto, 2026-11-27; there is no variable), with every check since 2026-12-04 (Ernesto). Each
-push to `main`, and each run started by hand on `main`:
+Until 2026-12-17 this was the only way to production. It stays as plan B, started by hand on `main` (Deploy · Production
+> Run workflow > main); a push to `main` no longer starts it. Each run:
 
 1. runs the five checks of **Build and test** (without the version check: a push has no base branch), and at the same
    time the test coverage, the screenshots (`screenshots.yml`, verify), the UI tests on Android emulators
@@ -89,8 +112,9 @@ Anything that fails stops the run, and production keeps the version it had. A ru
 deploy that passed, **Check · Production benchmark** runs against production by itself.
 
 **Publish · TestFlight**, **Publish · Desktop** (the release and the Microsoft Store) and a submit of **Publish · App
-Store listing** start with a job that checks that Deploy · Production passed on `main` on the same commit; without it
-they stop.
+Store listing** can still be started alone: they start with a job that checks that Release or Deploy · Production passed
+on `main` on the same commit; without it they stop. Release calls them itself after its deploy. The deploy and Google
+Play jobs live in `deploy-production.yml`, shared by Release and the old gate.
 
 The deploy uses `--force`, so a function removed from the code is also deleted in Firebase. Two deploys never run at the same time: a newer push waits for the running one.
 
