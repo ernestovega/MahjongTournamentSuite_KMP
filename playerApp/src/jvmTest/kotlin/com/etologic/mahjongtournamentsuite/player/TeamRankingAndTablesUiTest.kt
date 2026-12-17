@@ -129,6 +129,13 @@ class TeamRankingAndTablesUiTest {
     }
 
     @Test
+    fun beforeTheFirstHandThePlayersHaveNoPlace() {
+        // Everyone is first with 0 points: the list of the players shows no "#1" (Ernesto, 17-dic-2026).
+        assertEquals(List(5) { null }, notStarted.playerRows().map { it.position })
+        assertEquals(listOf(2, 4, 1, 3, 5), view.playerRows().map { it.position })
+    }
+
+    @Test
     fun theListOfTheTeamsFindsATeamByAPlayer() {
         val rows = notStarted.teamRows()
         assertEquals(listOf(1, 2, 3), rows.map { it.teamId })

@@ -112,7 +112,8 @@ internal data class PlayerListRow(
 
 /** The players of the tournament by name, each with the place in the ranking and the team. */
 internal fun PlayerTournamentView.playerRows(): List<PlayerListRow> {
-    val positions = rankings.players.associate { it.playerId to it.position }
+    // Before the first hand every player is first with 0 points: no place then (Ernesto, 17-dic-2026).
+    val positions = if (rankings.hasResults) rankings.players.associate { it.playerId to it.position } else emptyMap()
     return players.values
         .map { entry ->
             PlayerListRow(
