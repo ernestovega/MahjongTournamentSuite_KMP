@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,7 +11,9 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
@@ -89,6 +93,7 @@ class RoundControlScreenUiTest {
     private fun ComposeUiTest.show(
         server: FakeTournamentRepository,
         round: Int = 1,
+        onOpenClock: (() -> Unit)? = null,
         setResultsRevealed: suspend (Boolean) -> AppResult<Unit> = { AppResult.Success(Unit) },
     ): RoundTimerController {
         val controller = RoundTimerController(server, "t1", round, deviceNowMs = { now })
@@ -101,6 +106,12 @@ class RoundControlScreenUiTest {
                         onBack = {},
                         setResultsRevealed = setResultsRevealed,
                         deviceNowMs = { now },
+                        // Without the clock, as in the tournament screen: a card with the time opens Timer control.
+                        parts = if (onOpenClock != null) RoundControlParts.TABLES else RoundControlParts.ALL,
+                        embedded = onOpenClock != null,
+                        round = round.takeIf { onOpenClock != null },
+                        onOpenClock = onOpenClock,
+                        openClockLabel = "Timer Control",
                     )
                 }
             }
@@ -112,6 +123,18 @@ class RoundControlScreenUiTest {
     private fun ComposeUiTest.settle() {
         mainClock.advanceTimeBy(600)
         waitForIdle()
+    }
+
+    /** Without the clock, its card says which round in play keeps this one from starting, and opens Timer control. */
+    @Test
+    fun theCardOfTheClockSaysWhichRoundKeepsThisOneWaitingAndOpensTheTimerControl() = runComposeUiTest {
+        var opened = 0
+        show(serverWithThreeOpenTables(), round = 3, onOpenClock = { opened++ })
+        onNodeWithText("Round 2 is in play", substring = true).assertExists()
+        pressClock += 1.seconds
+        onNode(hasClickAction() and hasText("Timer Control")).performSemanticsAction(SemanticsActions.OnClick)
+        settle()
+        assertEquals(1, opened)
     }
 
     @Test

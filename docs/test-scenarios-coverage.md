@@ -17,7 +17,7 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | `data`: repositories, network, telemetry | 8,468 | 548 | – | – | – | – | – | 99 % | 90 % |
 | `designsystem`: theme, base components | 3,851 | 18 | 49 | 4 | – | – | – | 94 % | 61 % |
 | `ui`: shared Compose components | 24,021 | 142 | 486 | 31 | – | – | – | 97 % | 72 % |
-| `adminApp`: admin screens | 45,354 | 475 | 774 | 133 | – | 1 | 9 | 93 % | 72 % |
+| `adminApp`: admin screens | 45,354 | 475 | 776 | 133 | – | 1 | 9 | 93 % | 72 % |
 | `playerApp`: player screens | 14,749 | 232 | 311 | 70 | – | 1 | 15 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
 | Backend: API routes and middleware | 4,318 | 69 | – | – | 403 | – | – | 93 % | 86 % |
@@ -26,7 +26,7 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | Backend: maintenance and seed scripts | 3,652 | 11 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
 | Repository scripts (Game day, smoke, versions) | 8,115 | 132 | – | – | – | – | – | – | – |
-| **Total** | **138,652** | **2,471** | **1,620** | **238** | **723** | **2** | **24** | **95 %** | **76 %** |
+| **Total** | **138,652** | **2,471** | **1,622** | **238** | **723** | **2** | **24** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.

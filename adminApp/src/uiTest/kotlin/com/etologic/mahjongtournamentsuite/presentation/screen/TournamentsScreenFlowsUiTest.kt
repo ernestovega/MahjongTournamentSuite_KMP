@@ -380,6 +380,15 @@ class TournamentsScreenFlowsUiTest {
     }
 
     @Test
+    fun aSearchThatMatchesNoTournamentSaysSo() = runComposeUiTest {
+        show(World(listOf(open)))
+        awaitText("Open Madrid")
+        onAllNodes(hasSetTextAction() and hasText("Search"))[0].performTextInput("Zaragoza")
+        awaitText("No tournament matches")
+        assertEquals(0, onAllNodes(hasClickAction() and hasText("Open Madrid", substring = true)).fetchSemanticsNodes().size)
+    }
+
+    @Test
     fun aFailedProfileShowsTheErrorOfTheProfileFirst() = runComposeUiTest {
         show(World(listOf(open), failing = setOf("profile", "admin", "tournaments")))
         awaitText("Network request failed.")
