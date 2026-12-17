@@ -23,6 +23,7 @@ import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The live preview of the ID card in the tournament form: it waits for the last change, shows a progress indicator meanwhile, and says when it fails. */
 @OptIn(ExperimentalTestApi::class)
@@ -83,5 +84,29 @@ class TournamentIdCardPreviewUiTest {
         waitUntil(timeoutMillis = 5_000) {
             onAllNodes(hasText("The preview could not be made", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun aFailureAfterAnImageKeepsTheImageAndSaysSoBelow() = runComposeUiTest {
+        var fail = false
+        val server: TournamentRepository = object : TournamentRepository by FakeTournamentRepository() {
+            override suspend fun generateIdCardProof(request: IdCardProofRequest): AppResult<ByteArray> = if (fail) AppResult.Failure(AppError.Network) else AppResult.Success(png)
+        }
+        val koin = koinApplication { modules(module { single { IdCardProofPresenter(server) } }) }.koin
+        var shortName by mutableStateOf("OPEN")
+        setContent {
+            KoinContext(koin) {
+                MtsTheme(useDarkTheme = false) {
+                    TournamentIdCardPreview(shortName = shortName, primaryColor = "#123456", year = "2026", associationLogoUrl = null)
+                }
+            }
+        }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasContentDescription("ID card preview")).fetchSemanticsNodes().isNotEmpty() }
+        fail = true
+        shortName = "CUP"
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodes(hasText("The preview could not be made", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue(onAllNodes(hasContentDescription("ID card preview")).fetchSemanticsNodes().isNotEmpty())
     }
 }

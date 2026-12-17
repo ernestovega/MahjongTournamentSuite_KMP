@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
@@ -44,6 +45,19 @@ class TablesIdsDialogUiTest {
         onNodeWithText("Create PDF").performClick()
         waitForIdle()
         assertEquals(listOf(2), downloads)
+    }
+
+    @Test
+    fun beforeTheDrawThereAreNoCardsToPrint() = runComposeUiTest {
+        val downloads = mutableListOf<Int>()
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                TablesIdsDialogContent(tournament = tournament.copy(drawPending = true), site = "https://play.test", onDownload = { downloads += it }, onDismiss = {})
+            }
+        }
+        onNodeWithText("The tournament has no tables yet.", substring = true).assertExists()
+        onNodeWithText("Create PDF").assertIsNotEnabled()
+        assertEquals(emptyList(), downloads)
     }
 
     @Test

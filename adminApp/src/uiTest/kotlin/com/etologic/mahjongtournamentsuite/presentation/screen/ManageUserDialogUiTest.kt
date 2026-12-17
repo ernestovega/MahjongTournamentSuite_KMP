@@ -335,6 +335,16 @@ class ManageUserDialogUiTest {
     }
 
     @Test
+    fun anExistingEmaIdThatAnotherAccountAlsoHasSaysWhoAndDoesNotSave() = runComposeUiTest {
+        val host = show(original = ed.copy(emaId = ben.emaId))
+        onNode(hasTestTag("ema-picked") and hasAnyDescendant(hasText(ben.emaId, substring = true))).assertExists()
+        onNodeWithText("Another User already uses this EMA ID: taken@example.test.").assertExists()
+        field("Alias").performTextReplacement("Eddie")
+        save()
+        assertEquals(0, host.saved.size)
+    }
+
+    @Test
     fun aClubAdminNeedsAnOrganizationAndIsEditorOnlyInTheTournamentsOfOthers() = runComposeUiTest {
         val host = show()
         typeEmails("club@example.test")
