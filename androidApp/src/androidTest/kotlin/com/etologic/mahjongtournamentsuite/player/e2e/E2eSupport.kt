@@ -510,3 +510,14 @@ private fun setSystemFontScale(scale: Float) {
     // The setting reaches the configuration of a new activity; give the system a moment to apply it.
     Thread.sleep(500)
 }
+
+/**
+ * Opens the own table of [round] from Me. Since 2026-12-17 Me shows every own round in one table (the rows of
+ * ResultsSummary, tagged "results-row-<round>") and each row opens its table. The floating buttons can sit over the
+ * rows: the row gets its click action, not a touch.
+ */
+fun ComposeTestRule.openOwnTableOfRound(round: Int) {
+    val row = hasTestTag("results-row-$round") and hasClickAction()
+    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+    onAllNodes(row).onFirst().performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+}

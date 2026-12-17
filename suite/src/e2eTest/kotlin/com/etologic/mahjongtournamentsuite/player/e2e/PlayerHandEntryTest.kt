@@ -30,18 +30,17 @@ class PlayerHandEntryTest : PlayerE2eTest() {
     @AfterTest
     fun restoreData() = onlyWithBackend { E2eApi.reset("test-live-ongoing") }
 
-    /** Opens the tournament and then the table of the player in round 4. */
-    private fun openTable(account: String, tableText: String) {
+    /** Opens the tournament and then the table of the player in [round], from its row in Me. */
+    private fun openTable(account: String, round: Int) {
         start(account, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
-        c.scrollListTo(tableText)
-        c.clickButton(tableText)
+        c.openOwnTableOfRound(round)
     }
 
     /** The table of a player who can type hands. The buttons show once the table has loaded. */
     private fun openActivePlayerTable() {
-        openTable(E2eAccounts.PLAYER, "11/16 hands")
+        openTable(E2eAccounts.PLAYER, round = 4)
         c.waitForText("Add win")
     }
 
@@ -165,8 +164,8 @@ class PlayerHandEntryTest : PlayerE2eTest() {
         start(E2eAccounts.SEATED, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
-        // The tournament opens on Me, with the own table of the round in play at the top.
-        c.waitForText("Your table now")
+        // The tournament opens on Me, with a row for each own round: the one of the round in play opens its table.
+        c.openOwnTableOfRound(4)
         c.waitForText("Round 4 - Table", substring = true)
     }
 }

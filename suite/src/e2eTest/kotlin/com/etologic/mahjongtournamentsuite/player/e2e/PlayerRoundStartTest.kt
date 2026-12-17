@@ -2,8 +2,6 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -48,8 +46,7 @@ class PlayerRoundStartTest : PlayerE2eTest() {
         c.waitForText("Me")
         c.settle()
         c.clickButton("Me")
-        c.waitForText("Table 1", substring = true)
-        c.onAllNodes(hasText("Table 1", substring = true) and hasClickAction()).onFirst().performClick()
+        c.openOwnTableOfRound(1)
         c.waitForText("Round 1 - Table 1")
     }
 
@@ -73,8 +70,7 @@ class PlayerRoundStartTest : PlayerE2eTest() {
         start(E2eAccounts.WAITING, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
-        c.scrollListTo("0/16 hands")
-        c.clickButton("0/16 hands")
+        c.openOwnTableOfRound(4)
         c.waitForText("Set the seats of the table to start entering hands.")
         c.assertNoText("Add draw")
 

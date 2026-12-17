@@ -368,3 +368,14 @@ fun ComposeUiTest.typeHandScore(score: String) {
 
 /** The largest text of the system that the tests use: 200 %, the largest of Android and about the largest of iOS. */
 const val LARGE_TEXT_E2E_SCALE = 2f
+
+/**
+ * Opens the own table of [round] from Me. Since 2026-12-17 Me shows every own round in one table (the rows of
+ * ResultsSummary, tagged "results-row-<round>") and each row opens its table. The floating buttons can sit over the
+ * rows: the row gets its click action, not a touch.
+ */
+fun ComposeUiTest.openOwnTableOfRound(round: Int) {
+    val row = hasTestTag("results-row-$round") and hasClickAction()
+    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+    onAllNodes(row).onFirst().performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+}
