@@ -364,5 +364,5 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="team_see">Vedi squadra</string>
     <string name="player_tables_title">Tavoli</string>
     <string name="player_all_tournaments_button">Vedi le statistiche di tutti i tornei</string>
-    <string name="player_this_tournament_button">Torna a questo torneo</string>
+    <string name="player_all_tournaments_title">Tutti i tornei</string>
 </resources>

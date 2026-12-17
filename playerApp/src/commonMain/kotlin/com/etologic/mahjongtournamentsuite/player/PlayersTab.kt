@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,8 +54,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
-import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerCountryAndEma
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
@@ -71,15 +72,16 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
 import com.etologic.mahjongtournamentsuite.presentation.navigation.openingEach
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import mahjongtournamentsuite.playerapp.generated.resources.player_all_tournaments_button
+import mahjongtournamentsuite.playerapp.generated.resources.player_all_tournaments_title
 import mahjongtournamentsuite.playerapp.generated.resources.player_position
 import mahjongtournamentsuite.playerapp.generated.resources.player_tables_title
-import mahjongtournamentsuite.playerapp.generated.resources.player_this_tournament_button
 import mahjongtournamentsuite.playerapp.generated.resources.players_search_empty
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_teams
 import mahjongtournamentsuite.playerapp.generated.resources.scope_me
@@ -221,6 +223,21 @@ internal object PlayerTab {
 /** The test tag of the button of the screen of a player that shows the statistics of all the tournaments. */
 const val PLAYER_ALL_TOURNAMENTS_TAG = "player-all-tournaments"
 
+/** The test tag of the name of the tournament over the statistics of a player in it. */
+const val PLAYER_TOURNAMENT_TITLE_TAG = "player-tournament-title"
+
+/** The test tag of the title "All tournaments" over the statistics of a player in all the tournaments. */
+const val PLAYER_ALL_TOURNAMENTS_TITLE_TAG = "player-all-tournaments-title"
+
+/**
+ * A title separator over a part of the page of a player, as big as the title "Tournaments" of the statistics
+ * (Ernesto, 16-dic-2026), in its own letters.
+ */
+@Composable
+private fun SectionTitle(title: String, titleModifier: Modifier) {
+    MtsTitledDivider(title, titleModifier = titleModifier, style = MaterialTheme.typography.headlineMedium.holdingTitle(), color = Color.Unspecified, allCaps = false)
+}
+
 /** The photo in the top bar is as tall as the name and the line under it. */
 private val TopBarPhotoSize = 40.dp
 
@@ -238,11 +255,10 @@ internal fun TournamentPlayerScreen(navController: NavHostController, route: Tou
     val profile by produceState<PlayerProfile?>(null, route.tournamentId, slotId) {
         value = (statistics.tournament(route.tournamentId) as? AppResult.Success)?.value?.profiles?.get(slotId)
     }
-    // 1 while the page shows the statistics of the player over all the tournaments.
+    // 1 once the page shows the statistics of the player over all the tournaments, under those of this one.
     var allTournaments by rememberPersistentInt("playerAllTournaments", 0)
     // The statistics tell this screen when they load, so the progress bar stays until the content shows.
     var statisticsLoading by remember { mutableStateOf(false) }
-    PlatformBackHandler(enabled = allTournaments == 1) { allTournaments = 0 }
     // Back and the contact button: the profile stays on the screens of the tournaments and of the tournament.
     AppScaffold(
         title = view?.takeIf { slotId in it.players }?.nameOf(slotId) ?: profile?.name ?: stringResource(Res.string.scope_player),
@@ -252,7 +268,7 @@ internal fun TournamentPlayerScreen(navController: NavHostController, route: Tou
         isLoading = (view == null && message == null) || statisticsLoading,
         contentLoading = view == null && message == null,
         autoFocusFirst = false,
-        onBack = { if (allTournaments == 1) allTournaments = 0 else navController.popBackStack() },
+        onBack = { navController.popBackStack() },
         actions = { ContactTopBarButton(navController) },
     ) {
         ScreenColumn(maxWidth = Dp.Infinity, contentPadding = PaddingValues(0.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -267,7 +283,7 @@ internal fun TournamentPlayerScreen(navController: NavHostController, route: Tou
                 slotId,
                 emaId = profile?.emaId?.takeIf { it.isNotBlank() },
                 allTournaments = allTournaments == 1,
-                onAllTournamentsChange = { allTournaments = if (it) 1 else 0 },
+                onShowAllTournaments = { allTournaments = 1 },
                 onLoadingChange = { statisticsLoading = it },
                 modifier = Modifier.weight(1f),
             )
@@ -276,8 +292,9 @@ internal fun TournamentPlayerScreen(navController: NavHostController, route: Tou
 }
 
 /**
- * The page of a player in a tournament: the place, the rounds, the statistics and the tables, or the statistics of all
- * the tournaments of the player while [allTournaments] is true. Its own screen for any player, and the Stats tab of the
+ * The page of a player in a tournament: under the name of the tournament, the place, the rounds, the statistics and the
+ * tables; then the statistics of all the tournaments of the player, under the title "All tournaments", once
+ * [allTournaments] is true (Ernesto, 17-dic-2026: they follow in the same scroll, in place of their button). Its own screen for any player, and the Stats tab of the
  * tournament for the signed-in player (Ernesto, 17-dic-2026: a tab in place of the button "See all your stats" of Me).
  * The floating button "Share my results" goes with it once the player has a result.
  */
@@ -288,7 +305,7 @@ internal fun TournamentPlayerPage(
     slotId: Int,
     emaId: String?,
     allTournaments: Boolean,
-    onAllTournamentsChange: (Boolean) -> Unit,
+    onShowAllTournaments: () -> Unit,
     onLoadingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
@@ -296,7 +313,7 @@ internal fun TournamentPlayerPage(
     top: (@Composable () -> Unit)? = null,
 ) {
     // The rounds of the player in one table, to share, from a floating button (Ernesto, 15-dic-2026).
-    val withFab = !allTournaments && slotId in view.players && view.hasResultsOf(slotId)
+    val withFab = slotId in view.players && view.hasResultsOf(slotId)
     Box(modifier.fillMaxWidth()) {
         ShareResultsFabClearance(withFab) {
             Column(contentModifier.fillMaxHeight().align(Alignment.TopCenter).widthIn(max = PlayerStatisticsWidth).fillMaxWidth()) {
@@ -305,14 +322,6 @@ internal fun TournamentPlayerPage(
                     Box(Modifier.padding(16.dp)) {
                         AppEmptyState(Icons.Default.People, stringResource(Res.string.tables_empty_title), stringResource(Res.string.tables_player_empty_message))
                     }
-                    return@Column
-                }
-                if (allTournaments && emaId != null) {
-                    PersonStatisticsTab(emaId, onLoadingChange = onLoadingChange, top = {
-                        OutlinedButton(onClick = { onAllTournamentsChange(false) }, modifier = Modifier.fillMaxWidth().testTag(PLAYER_ALL_TOURNAMENTS_TAG)) {
-                            ButtonText(stringResource(Res.string.player_this_tournament_button))
-                        }
-                    })
                     return@Column
                 }
                 val ranking = view.rankings.players.firstOrNull { it.playerId == slotId }
@@ -325,7 +334,11 @@ internal fun TournamentPlayerPage(
                     places = places,
                     playerCount = view.players.size,
                     onLoadingChange = onLoadingChange,
-                    top = top,
+                    top = {
+                        top?.invoke()
+                        // The statistics above are of this tournament only: its name heads them (Ernesto, 17-dic-2026).
+                        SectionTitle(view.tournament.name, Modifier.testTag(PLAYER_TOURNAMENT_TITLE_TAG))
+                    },
                     // One table at a time, chosen by its round (Ernesto, 15-dic-2026: not all of them in the scroll).
                     trailing = tables.takeIf { it.isNotEmpty() }?.let {
                         { modifier ->
@@ -340,8 +353,13 @@ internal fun TournamentPlayerPage(
                         }
                     },
                     bottom = {
-                        if (emaId != null) {
-                            OutlinedButton(onClick = { onAllTournamentsChange(true) }, modifier = Modifier.fillMaxWidth().testTag(PLAYER_ALL_TOURNAMENTS_TAG)) {
+                        when {
+                            emaId == null -> Unit
+                            allTournaments -> {
+                                SectionTitle(stringResource(Res.string.player_all_tournaments_title), Modifier.testTag(PLAYER_ALL_TOURNAMENTS_TITLE_TAG))
+                                PersonStatisticsSection(emaId, onLoadingChange = onLoadingChange)
+                            }
+                            else -> OutlinedButton(onClick = onShowAllTournaments, modifier = Modifier.fillMaxWidth().testTag(PLAYER_ALL_TOURNAMENTS_TAG)) {
                                 ButtonText(stringResource(Res.string.player_all_tournaments_button))
                             }
                         }

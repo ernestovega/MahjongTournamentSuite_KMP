@@ -364,5 +364,5 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="team_see">Bekijk team</string>
     <string name="player_tables_title">Tafels</string>
     <string name="player_all_tournaments_button">Statistieken van alle toernooien bekijken</string>
-    <string name="player_this_tournament_button">Terug naar dit toernooi</string>
+    <string name="player_all_tournaments_title">Alle toernooien</string>
 </resources>

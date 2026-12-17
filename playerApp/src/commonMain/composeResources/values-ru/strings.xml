@@ -372,5 +372,5 @@
     <string name="team_see">Открыть команду</string>
     <string name="player_tables_title">Столы</string>
     <string name="player_all_tournaments_button">Статистика всех турниров</string>
-    <string name="player_this_tournament_button">Вернуться к этому турниру</string>
+    <string name="player_all_tournaments_title">Все турниры</string>
 </resources>

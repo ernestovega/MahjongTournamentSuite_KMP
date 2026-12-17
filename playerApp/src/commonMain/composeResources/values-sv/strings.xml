@@ -364,5 +364,5 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto behÃ
     <string name="team_see">Visa lag</string>
     <string name="player_tables_title">Bord</string>
     <string name="player_all_tournaments_button">Se statistik fÃ¶r alla turneringar</string>
-    <string name="player_this_tournament_button">Tillbaka till denna turnering</string>
+    <string name="player_all_tournaments_title">Alla turneringar</string>
 </resources>

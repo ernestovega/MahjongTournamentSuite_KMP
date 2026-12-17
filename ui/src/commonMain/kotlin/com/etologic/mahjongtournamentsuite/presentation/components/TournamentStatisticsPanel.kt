@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.GroupRecords
-import com.etologic.mahjongtournamentsuite.domain.model.TableResult
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundTotals
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.byRound
@@ -147,20 +146,6 @@ fun TournamentRoundChips(
     edge: Dp,
 ) {
     val played = remember(statistics, roundIds) { statistics.playedRounds(roundIds) }
-    if (played.isEmpty()) return
-    RoundChoice(played, selected, onSelect, modifier)
-}
-
-/** The choice of the rounds that a player played in one tournament, from [results]: Totals or one round. */
-@Composable
-fun PlayerRoundChips(
-    results: List<TableResult>,
-    selected: Int?,
-    onSelect: (Int?) -> Unit,
-    modifier: Modifier = Modifier,
-    edge: Dp,
-) {
-    val played = remember(results) { results.map { it.roundId }.distinct().sorted() }
     if (played.isEmpty()) return
     RoundChoice(played, selected, onSelect, modifier)
 }

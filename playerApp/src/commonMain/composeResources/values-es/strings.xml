@@ -364,5 +364,5 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="team_see">Ver equipo</string>
     <string name="player_tables_title">Mesas</string>
     <string name="player_all_tournaments_button">Ver estadísticas de todos los torneos</string>
-    <string name="player_this_tournament_button">Volver a este torneo</string>
+    <string name="player_all_tournaments_title">Todos los torneos</string>
 </resources>

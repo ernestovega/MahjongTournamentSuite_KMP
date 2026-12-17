@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -18,12 +19,15 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TAG
+import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TITLE_TAG
+import com.etologic.mahjongtournamentsuite.player.PLAYER_TOURNAMENT_TITLE_TAG
 import com.etologic.mahjongtournamentsuite.player.RESULTS_SHARE_DIALOG_TAG
 import com.etologic.mahjongtournamentsuite.player.SHARE_RESULTS_FAB_TAG
 import com.etologic.mahjongtournamentsuite.player.TableRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerScreen
 import com.etologic.mahjongtournamentsuite.presentation.components.roundTabTag
+import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
 import kotlin.test.Test
 
@@ -63,15 +67,24 @@ class TournamentPlayerScreenUiTest {
         waitForText("Table 1-1")
     }
 
-    /** The button at the end of the page shows the statistics of every tournament of the player. */
+    /**
+     * The name of the tournament heads the page. The button at the end shows the statistics of every tournament of the
+     * player under those of this one, with the title "All tournaments", in place of the button.
+     */
     @Test
     fun theButtonOfAllTheTournamentsShowsTheirStatistics() = runComposeUiTest {
         show { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
         waitForText("EMA 04010001", substring = true)
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(PLAYER_ALL_TOURNAMENTS_TAG).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TAG).performScrollTo().performClick()
+        onNodeWithTag(PLAYER_TOURNAMENT_TITLE_TAG).assertTextEquals(ScreenshotData.tournament(ONGOING).name)
+        onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TITLE_TAG).assertDoesNotExist()
+        onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TAG).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
         waitForText(uiText("stat_tournaments"))
+        onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TITLE_TAG).assertTextEquals(uiText("stats_all_tournaments"))
+        onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TAG).assertDoesNotExist()
+        // The statistics of this tournament stay above.
+        onNodeWithTag(PLAYER_TOURNAMENT_TITLE_TAG).assertExists()
     }
 
     /** The floating button "Share my results" opens the preview of the rounds of the player, with its Share button. */
