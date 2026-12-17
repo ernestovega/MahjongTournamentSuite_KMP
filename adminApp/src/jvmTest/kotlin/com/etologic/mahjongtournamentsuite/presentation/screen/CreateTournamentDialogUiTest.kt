@@ -21,7 +21,11 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import co.touchlab.kermit.Logger
+import com.etologic.mahjongtournamentsuite.domain.model.AppError
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
+import com.etologic.mahjongtournamentsuite.domain.model.Organization
+import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.domain.usecase.DrawTournamentScheduleUseCase
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter
@@ -48,7 +52,7 @@ class CreateTournamentDialogUiTest {
 
     private fun ComposeUiTest.awaitText(text: String) = waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun ComposeUiTest.showForm() {
+    private fun ComposeUiTest.showForm(admin: AdminRepository = FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) {
         setContent {
             val themeController = ThemeController(ThemePreference.Light, false, {})
             val koin = remember {
@@ -59,7 +63,7 @@ class CreateTournamentDialogUiTest {
                             single<TournamentRepository> { FakeTournamentRepository() }
                             single { AppMemoryStore() }
                             factory { DrawTournamentScheduleUseCase() }
-                            factory { CreateTournamentPresenter(get(), get(), get(), adminRepository = FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) }
+                            factory { CreateTournamentPresenter(get(), get(), get(), adminRepository = admin) }
                             factory { IdCardProofPresenter(get()) }
                         },
                     )
@@ -72,6 +76,16 @@ class CreateTournamentDialogUiTest {
             }
         }
         waitForIdle()
+    }
+
+    @Test
+    fun organizationsThatDoNotComeSaySo() = runComposeUiTest {
+        showForm(
+            object : AdminRepository by FakeAdminRepository(GlobalUserRole.SUPER_ADMIN) {
+                override suspend fun listOrganizations(): AppResult<List<Organization>> = AppResult.Failure(AppError.Network)
+            },
+        )
+        awaitText("Network request failed.")
     }
 
     @Test
