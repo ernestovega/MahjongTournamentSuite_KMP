@@ -685,6 +685,19 @@ class RegistrationActionsUiTest {
     }
 
     @Test
+    fun aCopyOfTheFoodThatFailsGivesTheError() = runBlocking {
+        val refusing: AuthRepository = Proxy.newProxyInstance(AuthRepository::class.java.classLoader, arrayOf(AuthRepository::class.java)) { _, method, _ ->
+            when (method.name) {
+                "setFoodRestrictions" -> AppResult.Failure(AppError.Network)
+                else -> error("Unexpected call ${method.name}")
+            }
+        } as AuthRepository
+        val presenter = PlayerRegistrationPresenter(RecordingRegistrations(), refusing, emaRegistry)
+        assertEquals(AppResult.Failure(AppError.Network), presenter.copyFood("Celiac", consent = true, tournaments = listOf("t2")))
+        assertEquals(AppResult.Success(Unit), presenter.copyFood("Celiac", consent = true, tournaments = emptyList()))
+    }
+
+    @Test
     fun theOldQrOfATableAndTheEmailLinkWithoutTournamentAreRead() {
         assertEquals(RegistrationLink(slug = "mo-2027", myTable = true), registrationLinkOf("/mo-2027/table/3", emptyMap()))
         assertEquals(RegistrationLink(tournamentId = "abc", myTable = true), registrationLinkOf("/t/abc/mesa/2", emptyMap()))

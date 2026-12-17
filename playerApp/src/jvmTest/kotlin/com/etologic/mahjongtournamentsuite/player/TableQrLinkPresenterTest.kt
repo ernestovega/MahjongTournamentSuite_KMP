@@ -69,6 +69,13 @@ class TableQrLinkPresenterTest {
     private fun startedMinutesAgo(roundId: Int, minutes: Int) = RoundClock(roundId, startedAtMs = Clock.System.now().toEpochMilliseconds() - minutes * 60_000L)
 
     @Test
+    fun aSlotOfATournamentThatIsNotInTheListOpensNothing() = runTest {
+        val presenter = TableQrLinkPresenter(repository(tournament(), emptyList(), slots = listOf(MyTournamentSlot("gone", 6, 0))))
+
+        assertNull(presenter.find("gone"))
+    }
+
+    @Test
     fun opensTheTableOfThePlayerInTheRoundInPlay() = runTest {
         val presenter = TableQrLinkPresenter(repository(tournament(), listOf(startedMinutesAgo(1, 200), startedMinutesAgo(2, 20))))
 
