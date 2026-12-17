@@ -1,7 +1,8 @@
 # The quick tests of every push to develop (Ernesto, 2026-12-17: "CI y despliegues: auditoría y propuesta"): a broken
 # test shows up within about half an hour of the merge that broke it, not the next night or at the gate to main.
-# It never blocks a merge: it runs after the push, and when several pushes come close together it cancels the older
-# runs and tests only the newest commit, which holds all of them. A red run is fixed the same day. Deploy · Staging
+# It never blocks a merge: it runs after the push. A run is never cancelled halfway (on a busy day the pushes come faster
+# than a run lasts, and cancelling would leave develop without a result); pushes that come meanwhile wait as one
+# pending run, which GitHub replaces by the newest push, so the next run tests all of them together. A red run is fixed the same day. Deploy · Staging
 # runs beside it, as before. The slow tests (UI on every platform, coverage, screenshots, iOS build) run at night
 # (nightly.yml). See docs/ci-deploy.md.
 name: CI · develop
@@ -15,7 +16,7 @@ on:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read

@@ -7,7 +7,7 @@ Three levels, each with one job:
 
 | When | Workflow | What | Time |
 |---|---|---|---|
-| Every push to `develop` | **CI · develop** (`ci.yml`) | Backend unit and integration tests, version check, repository scripts and translations, Kotlin tests in two parts (admin app / the rest), both web apps built, iOS compile. It never blocks a merge: it runs after the push and a newer push cancels the older run, so it tests all the branches merged meanwhile together. A red run is fixed the same day, before more work is merged on top of it. | about 25 min |
+| Every push to `develop` | **CI · develop** (`ci.yml`) | Backend unit and integration tests, version check, repository scripts and translations, Kotlin tests in two parts (admin app / the rest), both web apps built, iOS compile. It never blocks a merge: it runs after the push; pushes that arrive while a run is going wait as one pending run (the newest push replaces the older pending one), so the next run tests all the branches merged meanwhile together. A red run is fixed the same day, before more work is merged on top of it. | about 25 min |
 | Every push to `develop` | **Deploy · Staging** (`staging.yml`) | Staging always has the newest `develop`, as before. | about 18 min |
 | Every night | **Test · Nightly** (`nightly.yml`) | The slow tests (below). When they are green, the commit gets the tag `candidate/<date>`. | about 2 h |
 | When Ernesto asks | **Release** (`release.yml`) | Publishes a candidate: staging and its smoke test, production and its smoke test, then the stores that are ticked. Tags `release/<date>`. Tests nothing again. | 35 min (web and backend), up to 80 with TestFlight |
