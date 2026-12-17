@@ -39,7 +39,8 @@ class PlayerResultsTest : PlayerE2eTest() {
     fun meShowsEveryRoundAndEachRowOpensItsTable() = e2e {
         open()
         listOf("Round", "Table", "Seat", "Points", "Score", "Total points", "Total score", "Rank").forEach { c.waitForText(it) }
-        c.waitForText("ELENA MARTIN")
+        // The card on screen is "My results", without the name of the player, which only the shared image has.
+        c.waitForText("My results")
         c.onNodeWithTag("share-summary").assertExists()
         c.onNodeWithTag("results-row-1").performSemanticsAction(SemanticsActions.OnClick)
         c.waitForText("Hands")

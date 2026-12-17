@@ -204,9 +204,9 @@ internal const val SHARED_IMAGE_LINK = "mts.mahjongmadrid.com"
  * so a Share button turns it into the image. On a narrow phone the card keeps its smallest width and scrolls sideways;
  * the image still has all of it.
  *
- * As a preview (no [onShare]) the card on screen is the image. With [onShare] (the Me tab) the card on screen has a
- * Share button in its header, the marked row of [selectedRound], rows that open their table ([onRowClick]) and
- * [bottom]; the image is a copy of it that never shows, with no marked row and with the name of the apps and the page
+ * As a [preview] the card on screen is the image. Otherwise (the Me tab) the card on screen has a Share button in its
+ * header while there are results to share ([onShare]), the marked row of [selectedRound], rows that open their table
+ * ([onRowClick]) and [bottom]; the image is a copy of it that never shows, with no marked row and with the name of the apps and the page
  * of the downloads at the bottom (Ernesto, 17-dic-2026).
  */
 @Composable
@@ -223,6 +223,11 @@ internal fun ShareableResultsSummary(
     onShare: (() -> Unit)? = null,
     /** At the bottom of the card on screen, never in the image. */
     bottom: (@Composable () -> Unit)? = null,
+    /**
+     * The card on screen is the image itself. Me is never a preview, also before the first hand, when there is nothing
+     * to share yet: its rows still open their tables (17-dic-2026, the first table of a tournament could not open).
+     */
+    preview: Boolean = onShare == null && onRowClick == null,
 ) {
     val background = MaterialTheme.colorScheme.background
     val shareRoom = 48.dp.withTextScale()
@@ -253,12 +258,12 @@ internal fun ShareableResultsSummary(
         val recorded = Modifier
             .drawWithContent {
                 layer.record { this@drawWithContent.drawContent() }
-                if (onShare == null) drawLayer(layer)
+                if (preview) drawLayer(layer)
             }
             .background(background)
             .padding(ImageMargin)
         Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
-            if (onShare == null) {
+            if (preview) {
                 Box(recorded.testTag(RESULTS_SUMMARY_TAG)) { SummaryCard(onScreen = false) }
             } else {
                 Box(
@@ -271,18 +276,20 @@ internal fun ShareableResultsSummary(
                 }
                 Box(Modifier.testTag(RESULTS_SUMMARY_TAG).padding(ImageMargin)) {
                     SummaryCard(onScreen = true)
-                    // Over the corner of the header (Ernesto, 17-dic-2026: in place of a floating button).
-                    FocusedIconButton(
-                        onClick = onShare,
-                        modifier = Modifier.align(Alignment.TopEnd).padding(top = MtsTheme.spacing.xs, end = MtsTheme.spacing.xs),
-                        buttonModifier = Modifier.testTag(SHARE_SUMMARY_TAG),
-                    ) {
-                        Icon(
-                            Icons.Default.Share,
-                            contentDescription = stringResource(Res.string.summary_share),
-                            Modifier.size(24.dp.withTextScale()),
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                        )
+                    if (onShare != null) {
+                        // Over the corner of the header (Ernesto, 17-dic-2026: in place of a floating button).
+                        FocusedIconButton(
+                            onClick = onShare,
+                            modifier = Modifier.align(Alignment.TopEnd).padding(top = MtsTheme.spacing.xs, end = MtsTheme.spacing.xs),
+                            buttonModifier = Modifier.testTag(SHARE_SUMMARY_TAG),
+                        ) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = stringResource(Res.string.summary_share),
+                                Modifier.size(24.dp.withTextScale()),
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        }
                     }
                 }
             }
