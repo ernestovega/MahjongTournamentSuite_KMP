@@ -448,11 +448,18 @@ class PlayerScreensScreenshotTest {
         )
     }
 
-    /** The Me tab of the signed-in player of [ONGOING]: the own table, the place, the rounds and the way to the rest. */
+    /** The Me tab of the signed-in player of [ONGOING]: all the own rounds with the table in play marked, and the place. */
     @Test
     fun tournamentMe() = playerScreenshots("tournament-me", ready = {
         openTab(MainTab.ME)
         waitForText(uiText("stats_standing"))
+    }) { nav -> TournamentScreen(nav, ONGOING) }
+
+    /** The Stats tab of the signed-in player of [ONGOING]: the own page, between Tables and Info (2026-12-17). */
+    @Test
+    fun tournamentStats() = playerScreenshots("tournament-stats", ready = {
+        openTab(MainTab.STATS)
+        waitForText(uiText("stats_totals"))
     }) { nav -> TournamentScreen(nav, ONGOING) }
 
     /** The page of a player, with no tabs: the place, the rounds, the statistics and the tables. */

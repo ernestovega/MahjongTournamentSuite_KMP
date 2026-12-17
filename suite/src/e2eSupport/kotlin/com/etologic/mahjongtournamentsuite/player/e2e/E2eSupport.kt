@@ -28,6 +28,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -194,12 +195,13 @@ private const val TABLE_REMINDER_GO = "Go to my table"
 private const val TABLE_REMINDER_LATER = "Later"
 
 /**
- * Opens the own page from Me: the button "See all your stats" is under the place in Me, where the floating "Go to my
- * table" can cover it, so it gets its click action instead of a touch.
+ * Opens the own page: the tab Stats of the tournament, between Tables and Info (2026-12-17: in place of the button
+ * "See all your stats" of Me).
  */
 fun ComposeUiTest.openOwnPage() {
-    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasTestTag("me-player")).fetchSemanticsNodes().isNotEmpty() }
-    onNode(hasTestTag("me-player")).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+    val tab = hasText("Stats") and hasClickAction()
+    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(tab).fetchSemanticsNodes().isNotEmpty() }
+    onAllNodes(tab).onFirst().performSemanticsAction(SemanticsActions.OnClick)
 }
 
 /**

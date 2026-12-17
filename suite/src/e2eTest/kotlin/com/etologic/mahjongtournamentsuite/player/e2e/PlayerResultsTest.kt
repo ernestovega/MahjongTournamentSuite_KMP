@@ -2,10 +2,13 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.e2e.waitForInfoTip
 import com.etologic.mahjongtournamentsuite.e2e.waitForNoText
@@ -26,9 +29,20 @@ class PlayerResultsTest : PlayerE2eTest() {
 
     private fun openMyResults() {
         open()
-        // The own results are on the own page, one tap from Me (2026-12-09).
+        // The own page is the tab Stats (2026-12-17).
         c.openOwnPage()
         c.waitForText("Rank after each round")
+    }
+
+    /** Me shows every own round in one table, each row opens its table, and the floating Share is there (2026-12-17). */
+    @Test
+    fun meShowsEveryRoundAndEachRowOpensItsTable() = e2e {
+        open()
+        listOf("Round", "Table", "Seat", "Points", "Score", "Total points", "Total score", "Rank").forEach { c.waitForText(it) }
+        c.waitForText("ELENA MARTIN")
+        c.onNodeWithTag("share-summary-fab").assertExists()
+        c.onNodeWithTag("results-row-1").performSemanticsAction(SemanticsActions.OnClick)
+        c.waitForText("Hands")
     }
 
     @Test

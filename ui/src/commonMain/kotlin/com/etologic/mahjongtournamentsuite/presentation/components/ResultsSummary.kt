@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -51,6 +52,7 @@ import mahjongtournamentsuite.ui.generated.resources.summary_col_seat
 import mahjongtournamentsuite.ui.generated.resources.summary_col_table
 import mahjongtournamentsuite.ui.generated.resources.summary_col_total_points
 import mahjongtournamentsuite.ui.generated.resources.summary_col_total_score
+import mahjongtournamentsuite.ui.generated.resources.summary_open_table
 import mahjongtournamentsuite.ui.generated.resources.summary_place_chart
 import mahjongtournamentsuite.ui.generated.resources.summary_round_short
 import org.jetbrains.compose.resources.stringResource
@@ -107,6 +109,10 @@ fun ResultsSummaryCard(
     headerEndSpace: Dp = 0.dp,
     /** The players of the tournament: the bottom of the chart of the places. 0 leaves the chart out. */
     playerCount: Int = 0,
+    /** The round whose row is marked, as the own table of the round in play or the next one. */
+    selectedRound: Int? = null,
+    /** Opens the table of a row. Null leaves the rows still, as in the shared image. */
+    onRowClick: ((ResultsSummaryRow) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -145,7 +151,7 @@ fun ResultsSummaryCard(
                     }
                 }
             }
-            ResultsTable(rows)
+            ResultsTable(rows, selectedRound, onRowClick)
             // Two places or more make a line: how the player went up and down the ranking, round by round.
             if (playerCount > 1 && rows.count { it.place != null } >= 2) {
                 PlaceChart(rows.map { it.place }, playerCount, Modifier.fillMaxWidth().padding(start = MtsTheme.spacing.md, top = MtsTheme.spacing.md, end = MtsTheme.spacing.md))
@@ -163,7 +169,7 @@ fun ResultsSummaryCard(
 
 /** The titles of the columns and a row for each round. Each column is as wide as its title and its values need. */
 @Composable
-private fun ResultsTable(rows: List<ResultsSummaryRow>) {
+private fun ResultsTable(rows: List<ResultsSummaryRow>, selectedRound: Int?, onRowClick: ((ResultsSummaryRow) -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     val titles = listOf(
         stringResource(Res.string.summary_col_round),
@@ -212,7 +218,7 @@ private fun ResultsTable(rows: List<ResultsSummaryRow>) {
                 }
             }
             rows.forEachIndexed { index, row ->
-                ResultRow(row, weights, striped = index % 2 == 1, last = index == rows.lastIndex)
+                ResultRow(row, weights, striped = index % 2 == 1, last = index == rows.lastIndex, selected = row.round == selectedRound, onClick = onRowClick)
             }
         }
     }
@@ -224,27 +230,47 @@ private const val MIN_TITLE_SIZE = 8f
 private val RowPadding = 4.dp
 private val CellPadding = 2.dp
 
+/** The test tag of a row of [ResultsSummaryCard], followed by its round. */
+const val RESULTS_ROW_TAG = "results-row-"
+
 @Composable
-private fun ResultRow(row: ResultsSummaryRow, weights: List<Float>, striped: Boolean, last: Boolean) {
+private fun ResultRow(
+    row: ResultsSummaryRow,
+    weights: List<Float>,
+    striped: Boolean,
+    last: Boolean,
+    selected: Boolean,
+    onClick: ((ResultsSummaryRow) -> Unit)?,
+) {
     val colors = MaterialTheme.colorScheme
-    val background = if (striped) colors.surfaceContainerHigh else colors.surface
+    // The marked row is filled with the green of a selected item, with white text, as the own line of the ranking.
+    val background = when {
+        selected -> MtsTheme.colors.selection
+        striped -> colors.surfaceContainerHigh
+        else -> colors.surface
+    }
+    val onSelected = if (selected) colors.onPrimary else null
     val style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
+    val openLabel = stringResource(Res.string.summary_open_table)
     Row(
         // At least this high: with big letters the row grows, instead of cutting its numbers.
-        Modifier.fillMaxWidth().heightIn(min = RowHeight).background(background).padding(horizontal = RowPadding),
+        Modifier.fillMaxWidth().testTag("$RESULTS_ROW_TAG${row.round}").heightIn(min = RowHeight).background(background)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = openLabel) { onClick(row) } else Modifier)
+            .padding(horizontal = RowPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Cell(weights[0], row.round.toString(), style, TextAlign.Center)
-        Cell(weights[1], row.table.toString(), style, TextAlign.Center)
+        Cell(weights[0], row.round.toString(), style, TextAlign.Center, onSelected)
+        Cell(weights[1], row.table.toString(), style, TextAlign.Center, onSelected)
         Box(Modifier.weight(weights[2]), contentAlignment = Alignment.Center) {
-            row.wind?.let { WindIcon(it, size = 20.dp) } ?: Text(PENDING, style = style, color = colors.onSurfaceVariant)
+            row.wind?.let { WindIcon(it, size = 20.dp, tint = onSelected ?: colors.onSurface) }
+                ?: Text(PENDING, style = style, color = onSelected ?: colors.onSurfaceVariant)
         }
-        Cell(weights[3], row.points?.let(::formatPoints), style, TextAlign.Center)
-        Cell(weights[4], row.score?.let(::signedText), style, TextAlign.Center, color = row.score?.let { scoreColor(it) })
-        Cell(weights[5], row.totalPoints?.let(::formatPoints), style.emphasized(), TextAlign.Center)
-        Cell(weights[6], row.totalScore?.let(::signedText), style.emphasized(), TextAlign.Center, color = row.totalScore?.let { scoreColor(it) })
+        Cell(weights[3], row.points?.let(::formatPoints), style, TextAlign.Center, onSelected)
+        Cell(weights[4], row.score?.let(::signedText), style, TextAlign.Center, onSelected ?: row.score?.let { scoreColor(it) })
+        Cell(weights[5], row.totalPoints?.let(::formatPoints), style.emphasized(), TextAlign.Center, onSelected)
+        Cell(weights[6], row.totalScore?.let(::signedText), style.emphasized(), TextAlign.Center, onSelected ?: row.totalScore?.let { scoreColor(it) })
         // The place after the last round is the one that matters most.
-        Cell(weights[7], row.place?.let { "$it" }, style.copy(fontWeight = if (last) FontWeight.ExtraBold else FontWeight.SemiBold), TextAlign.Center)
+        Cell(weights[7], row.place?.let { "$it" }, style.copy(fontWeight = if (last) FontWeight.ExtraBold else FontWeight.SemiBold), TextAlign.Center, onSelected)
     }
 }
 
@@ -254,7 +280,7 @@ private fun RowScope.Cell(weight: Float, text: String?, style: TextStyle, align:
         text ?: PENDING,
         Modifier.weight(weight).padding(horizontal = CellPadding),
         style = style,
-        color = if (text == null) MaterialTheme.colorScheme.onSurfaceVariant else color ?: MaterialTheme.colorScheme.onSurface,
+        color = color ?: if (text == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         textAlign = align,
         maxLines = 1,
         softWrap = false,

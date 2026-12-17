@@ -24,13 +24,14 @@ class PlayersTeamsTest {
 
     @Test
     fun aPlayerOfTheTournamentGetsMeFirstAndAnyoneElseInfo() {
-        assertEquals(listOf(MainTab.ME, MainTab.RANKING, MainTab.TABLES, MainTab.INFO), MainTab.visible(plays = true))
+        assertEquals(listOf(MainTab.ME, MainTab.RANKING, MainTab.TABLES, MainTab.STATS, MainTab.INFO), MainTab.visible(plays = true))
         assertEquals(listOf(MainTab.INFO, MainTab.RANKING, MainTab.TABLES), MainTab.visible(plays = false))
         // A tournament opens on its first tab: Me for a player of the tournament, Info for anyone else.
         assertEquals(MainTab.ME, MainTab.start(MainTab.visible(plays = true)))
         assertEquals(MainTab.INFO, MainTab.start(MainTab.visible(plays = false)))
-        // Four tabs at most, so a phone shows them all with their words.
-        assertTrue(MainTab.visible(plays = true).size <= 4)
+        // Five tabs at most, so a phone shows them all with their words; the own Stats only for a player of it.
+        assertTrue(MainTab.visible(plays = true).size <= 5)
+        assertTrue(MainTab.STATS !in MainTab.visible(plays = false))
     }
 
     @Test

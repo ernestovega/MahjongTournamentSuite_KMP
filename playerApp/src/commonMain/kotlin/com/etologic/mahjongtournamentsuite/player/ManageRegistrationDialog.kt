@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -377,9 +378,17 @@ internal fun OwnRegistrationInfoCard(tournament: Tournament) {
     val mine = own?.takeIf { it.status != RegistrationStatus.PENDING } ?: return
     MtsCard(Modifier.entrance().fillMaxWidth().testTag("registration-own-info"), style = MtsCardStyle.Flat) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                Icon(Icons.Default.HowToReg, contentDescription = null, tint = MtsTheme.colors.link)
-                Text(stringResource(Res.string.preg_own_title), style = MaterialTheme.typography.titleMedium.emphasized(), modifier = Modifier.weight(1f))
+            // With big letters Edit goes under the title, so no word of the title breaks in two (17-dic-2026).
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    Icon(Icons.Default.HowToReg, contentDescription = null, tint = MtsTheme.colors.link)
+                    Text(stringResource(Res.string.preg_own_title), style = MaterialTheme.typography.titleMedium.emphasized())
+                }
                 Button(onClick = { managing = true }, modifier = Modifier.testTag("registration-manage")) {
                     Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                     ButtonText(stringResource(Res.string.preg_edit), Modifier.padding(start = MtsTheme.spacing.sm))

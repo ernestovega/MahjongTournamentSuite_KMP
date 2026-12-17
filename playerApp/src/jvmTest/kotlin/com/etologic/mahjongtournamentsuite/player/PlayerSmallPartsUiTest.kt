@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -122,7 +123,7 @@ class PlayerSmallPartsUiTest {
     /** A player of the tournament without a table yet reads that the table shows up after the draw. */
     @Test
     fun meBeforeTheDrawSaysThatTheTableComesLater() = runComposeUiTest {
-        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { MeTab(view(mySlotId = 5), {}, {}, {}) } } }
+        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { MeTab(view(mySlotId = 5), {}, {}, rememberGraphicsLayer()) } } }
         onNodeWithText("You will see your table here", substring = true).assertExists()
     }
 

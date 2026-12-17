@@ -363,10 +363,7 @@
     <string name="tournaments_mine_empty_title">У вас пока нет турниров</string>
     <string name="tournaments_mine_empty_message">Здесь появятся турниры, на которые вы записались или в которых играете.</string>
     <string name="tab_registrations">Регистрация</string>
-    <string name="me_table_now">Ваш стол сейчас</string>
-    <string name="me_table_next">Ваш следующий стол</string>
     <string name="me_team">Ваша команда</string>
-    <string name="me_tables_and_stats">Вся ваша статистика</string>
     <string name="me_not_drawn">Здесь появится ваш стол, когда столы раунда будут распределены.</string>
     <string name="ranking_before_start">Рейтинг начнётся с первой руки. А пока вот игроки.</string>
     <string name="info_tournament_stats">Статистика турнира</string>

@@ -114,21 +114,7 @@ internal const val RESULTS_SHARE_DIALOG_TAG = "results-share-dialog"
 internal fun ShareResultsFab(view: PlayerTournamentView, slotId: Int, emaId: String?, modifier: Modifier = Modifier) {
     var open by rememberSaveable(slotId) { mutableStateOf(false) }
     val label = stringResource(if (slotId == view.mySlotId) Res.string.summary_share_mine else Res.string.summary_share_results)
-    ExtendedFloatingActionButton(
-        onClick = { open = true },
-        modifier = modifier
-            .navigationBarsPadding()
-            .padding(bottom = LocalFabClearance.current)
-            .padding(MtsTheme.spacing.lg)
-            .testTag(SHARE_RESULTS_FAB_TAG),
-        // The accent of the brand, as every floating button of the apps.
-        containerColor = MaterialTheme.colorScheme.tertiary,
-        contentColor = MaterialTheme.colorScheme.onTertiary,
-    ) {
-        Icon(Icons.Default.Share, contentDescription = null, Modifier.size(24.dp.withTextScale()))
-        Spacer(Modifier.width(MtsTheme.spacing.sm))
-        ButtonText(label)
-    }
+    ShareFab(label, SHARE_RESULTS_FAB_TAG, onClick = { open = true }, modifier)
     if (open) ResultsShareDialog(view, slotId, emaId, title = label, onDismiss = { open = false })
 }
 
@@ -163,7 +149,6 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
         onError = { shareError = true },
     )
     val scroll = rememberScrollState()
-    val background = MaterialTheme.colorScheme.background
     TrackedDialog("ResultsShare") {
         AlertDialog(
             // A custom width: the dialog is a preview of the image, which needs room for its eight columns. A phone keeps
@@ -176,34 +161,7 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
             title = { ClosableDialogTitle(title, onClose = onDismiss) },
             text = {
                 ScrollableColumnWithScrollbar(scroll, Modifier.fillMaxWidth(), inDialog = true) {
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        // The smallest width grows with the letters, so big letters scroll sideways instead of cutting
-                        // the numbers.
-                        val cardWidth = (maxWidth - ImageMargin * 2)
-                            .coerceIn(ResultsSummaryMinWidth.roomForText(), ResultsSummaryMaxWidth.roomForText())
-                        Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
-                            Box(
-                                Modifier
-                                    .testTag(RESULTS_SUMMARY_TAG)
-                                    .drawWithContent {
-                                        layer.record { this@drawWithContent.drawContent() }
-                                        drawLayer(layer)
-                                    }
-                                    .background(background)
-                                    .padding(ImageMargin),
-                            ) {
-                                ResultsSummaryCard(
-                                    tournament = view.tournament.name,
-                                    player = view.nameOf(slotId),
-                                    country = view.players[slotId]?.country.orEmpty(),
-                                    emaId = emaId,
-                                    rows = rows,
-                                    modifier = Modifier.width(cardWidth),
-                                    playerCount = view.players.size,
-                                )
-                            }
-                        }
-                    }
+                    ShareableResultsSummary(view, slotId, emaId, layer, rows)
                     MtsDialogScrollButtons {
                         FocusedButton(onClick = share, modifier = Modifier.testTag(SHARE_RESULTS_TAG)) {
                             Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp.withTextScale()))
@@ -215,6 +173,96 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
             },
             confirmButton = ButtonsInContent,
         )
+    }
+}
+
+/**
+ * [ResultsSummaryCard] of the player in [slotId], with the margin of the shared image around it, recorded in [layer]
+ * so a Share button turns it into the image. On a narrow phone the card keeps its smallest width and scrolls sideways;
+ * the image still has all of it. [selectedRound] marks a row and [onRowClick] opens the table of a row.
+ */
+@Composable
+internal fun ShareableResultsSummary(
+    view: PlayerTournamentView,
+    slotId: Int,
+    emaId: String?,
+    layer: GraphicsLayer,
+    rows: List<ResultsSummaryRow> = remember(view, slotId) { view.summaryRows(slotId) },
+    modifier: Modifier = Modifier,
+    selectedRound: Int? = null,
+    onRowClick: ((ResultsSummaryRow) -> Unit)? = null,
+) {
+    val background = MaterialTheme.colorScheme.background
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // The smallest width grows with the letters, so big letters scroll sideways instead of cutting the numbers.
+        val cardWidth = (maxWidth - ImageMargin * 2)
+            .coerceIn(ResultsSummaryMinWidth.roomForText(), ResultsSummaryMaxWidth.roomForText())
+        Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
+            Box(
+                Modifier
+                    .testTag(RESULTS_SUMMARY_TAG)
+                    .drawWithContent {
+                        layer.record { this@drawWithContent.drawContent() }
+                        drawLayer(layer)
+                    }
+                    .background(background)
+                    .padding(ImageMargin),
+            ) {
+                ResultsSummaryCard(
+                    tournament = view.tournament.name,
+                    player = view.nameOf(slotId),
+                    country = view.players[slotId]?.country.orEmpty(),
+                    emaId = emaId,
+                    rows = rows,
+                    modifier = Modifier.width(cardWidth),
+                    playerCount = view.players.size,
+                    selectedRound = selectedRound,
+                    onRowClick = onRowClick,
+                )
+            }
+        }
+    }
+}
+
+/** The test tag of the floating Share button of the Me tab. */
+internal const val SHARE_SUMMARY_FAB_TAG = "share-summary-fab"
+
+/**
+ * The floating Share button of the Me tab: it shares what [layer] recorded, the summary of the results of the player in
+ * [slotId], as an image (Ernesto, 17-dic-2026: the summary is in Me, so no preview dialog is needed).
+ */
+@Composable
+internal fun ShareSummaryFab(view: PlayerTournamentView, slotId: Int, layer: GraphicsLayer, modifier: Modifier = Modifier) {
+    var shareError by remember { mutableStateOf(false) }
+    if (shareError) AppErrorDialog(UiText.of(Res.string.summary_share_error), onDismiss = { shareError = false })
+    val title = stringResource(Res.string.summary_share)
+    val share = rememberShareLayer(
+        layer = layer,
+        fileName = summaryFileName(view.tournament.name, view.nameOf(slotId)),
+        title = title,
+        event = TelemetryEvent.RESULTS_SHARED,
+        onError = { shareError = true },
+    )
+    ShareFab(title, SHARE_SUMMARY_FAB_TAG, onClick = share, modifier)
+}
+
+/** A floating button with the Share icon, over "Go to my table" when that button shows. */
+@Composable
+private fun ShareFab(label: String, tag: String, onClick: () -> Unit, modifier: Modifier) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(bottom = LocalFabClearance.current)
+            .padding(MtsTheme.spacing.lg)
+            .testTag(tag),
+        // The accent of the brand, as every floating button of the apps.
+        containerColor = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary,
+    ) {
+        Icon(Icons.Default.Share, contentDescription = null, Modifier.size(24.dp.withTextScale()))
+        Spacer(Modifier.width(MtsTheme.spacing.sm))
+        ButtonText(label)
     }
 }
 
