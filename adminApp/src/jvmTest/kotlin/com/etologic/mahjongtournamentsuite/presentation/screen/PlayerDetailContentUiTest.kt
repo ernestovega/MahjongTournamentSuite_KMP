@@ -17,10 +17,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
+import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -129,6 +131,16 @@ class PlayerDetailContentUiTest {
         onAllNodesWithText("No email yet").onFirst().performScrollTo()
         press("Change player")
         assertEquals(listOf("assign"), calls)
+    }
+
+    /** A player with a substitute says so in its own card. */
+    @Test
+    fun aSubstitutionHasItsCard() = runDesktopComposeUiTest(900, 1000) {
+        val substitution = PlayerSubstitution(SubstitutionReason.ILLNESS, fromRound = 3)
+        val slot = TournamentPlayer(id = 4, name = "Charles Babbage", team = 0, country = "GBR", assignedEmaId = "00010002", substitution = substitution)
+        show(PlayerDetailData(slot = slot, player = null, teamName = null), PlayerDetailActions(onAssign = {}))
+        onAllNodesWithText("Substitution").onFirst().performScrollTo()
+        onAllNodesWithText("round 3", substring = true).onFirst().assertExists()
     }
 
     @Test

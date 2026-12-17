@@ -190,6 +190,15 @@ class AppStartupUiTest {
     fun roundControlOpensAgain() = opensAgain("RoundControlRoute", """{"tournamentId":"t1","round":1}""")
 
     @Test
+    fun timerControlOpensAgain() = opensAgain("TimerControlRoute", """{"tournamentId":"t1","round":1}""")
+
+    @Test
+    fun rankingControlOpensAgain() = opensAgain("RankingControlRoute", """{"tournamentId":"t1"}""")
+
+    @Test
+    fun theQrControlOpensAgain() = opensAgain("TableQrControlRoute", """{"tournamentId":"t1"}""")
+
+    @Test
     fun theDesignSystemOpensAgain() = opensAgain("DesignSystemRoute")
 
     @Test
