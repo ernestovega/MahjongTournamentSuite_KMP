@@ -726,7 +726,7 @@ De eerste die lukt, wint</string>
     <string name="summary_col_total_points">Totaal punten</string>
     <string name="summary_col_total_score">Totaal score</string>
     <string name="summary_col_place">Plaats</string>
-    <string name="summary_place_chart">Plaats na elke ronde</string>
+    <string name="summary_place_chart">Verloop van de plaats</string>
     <string name="summary_open_table">Deze tafel openen</string>
     <string name="summary_round_short">R%1$d</string>
     <string name="conflict_account_has_other_ema">Dit account hoort bij een andere EMA-speler.</string>

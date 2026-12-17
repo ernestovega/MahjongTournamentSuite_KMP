@@ -448,11 +448,11 @@ class PlayerScreensScreenshotTest {
         )
     }
 
-    /** The Me tab of the signed-in player of [ONGOING]: all the own rounds with the table in play marked, and the place. */
+    /** The Me tab of the signed-in player of [ONGOING]: all the own rounds with the table in play marked, and the team. */
     @Test
     fun tournamentMe() = playerScreenshots("tournament-me", ready = {
         openTab(MainTab.ME)
-        waitForText(uiText("stats_standing"))
+        waitForText(uiText("summary_place_chart").uppercase())
     }) { nav -> TournamentScreen(nav, ONGOING) }
 
     /** The Stats tab of the signed-in player of [ONGOING]: the own page, between Tables and Info (2026-12-17). */
@@ -482,7 +482,7 @@ class PlayerScreensScreenshotTest {
     fun tournamentPlayerShareResults() = playerScreenshots("tournament-player-share-results", ready = {
         waitForText(uiText("stats_totals"))
         onNodeWithTag(SHARE_RESULTS_FAB_TAG).performClick()
-        waitForText(uiText("summary_place_chart"))
+        waitForText(uiText("summary_place_chart").uppercase())
     }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
 
     @Test

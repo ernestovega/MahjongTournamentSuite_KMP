@@ -727,7 +727,7 @@ Gana el primero que sale bien</string>
     <string name="summary_col_total_points">Total puntos</string>
     <string name="summary_col_total_score">Total puntuación</string>
     <string name="summary_col_place">Puesto</string>
-    <string name="summary_place_chart">Puesto tras cada ronda</string>
+    <string name="summary_place_chart">Evolución del puesto</string>
     <string name="summary_open_table">Abrir esta mesa</string>
     <string name="summary_round_short">R%1$d</string>
     <string name="conflict_account_has_other_ema">Esta cuenta pertenece a otro jugador EMA.</string>

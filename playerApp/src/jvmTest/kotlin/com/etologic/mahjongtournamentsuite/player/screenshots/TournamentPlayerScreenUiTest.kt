@@ -82,6 +82,6 @@ class TournamentPlayerScreenUiTest {
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(SHARE_RESULTS_FAB_TAG).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithTag(SHARE_RESULTS_FAB_TAG).performClick()
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(RESULTS_SHARE_DIALOG_TAG).fetchSemanticsNodes().isNotEmpty() }
-        waitForText(uiText("summary_place_chart"), substring = true)
+        waitForText(uiText("summary_place_chart").uppercase(), substring = true)
     }
 }

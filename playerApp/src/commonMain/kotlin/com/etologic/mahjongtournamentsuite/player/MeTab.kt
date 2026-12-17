@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,22 +15,28 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
+import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
+import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
@@ -38,43 +45,57 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.me_not_drawn
+import mahjongtournamentsuite.playerapp.generated.resources.me_see_more_stats
 import mahjongtournamentsuite.playerapp.generated.resources.me_team
 import mahjongtournamentsuite.playerapp.generated.resources.player_position
+import mahjongtournamentsuite.playerapp.generated.resources.scope_player
 import mahjongtournamentsuite.playerapp.generated.resources.team_n
 import mahjongtournamentsuite.playerapp.generated.resources.team_see
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /** The test tag of the summary of the own rounds in the Me tab. */
 const val ME_TABLE_TAG = "me-table"
 
+/** The test tag of the button under the summary in the Me tab that opens the Stats tab. */
+const val ME_SEE_STATS_TAG = "me-see-stats"
+
+/** The test tag of the place, rank, points and score, at the top of the Me tab. */
+const val ME_STANDING_TAG = "me-standing"
+
 /**
  * The Me tab of a tournament, for the signed-in player who plays it: all the own rounds in one table, with the table of
- * the round in play (or the next one) marked, the place and the team (navigation review, 9-dic-2026). The floating
- * Share button of the tournament screen shares that table as an image, and the own statistics are in the Stats tab
- * (Ernesto, 17-dic-2026).
+ * the round in play (or the next one) marked, under the place and over the team (navigation review, 9-dic-2026). The Share button
+ * in the header of that table shares it as an image, and the own statistics are in the Stats tab (Ernesto, 17-dic-2026).
  */
 @Composable
 internal fun MeTab(
     view: PlayerTournamentView,
     onOpenTable: (PlayerTable) -> Unit,
     onOpenTeam: (Int) -> Unit,
-    /** Records the summary of the rounds, for the floating Share button of the tournament screen. */
-    summaryLayer: GraphicsLayer,
+    onSeeStats: () -> Unit,
 ) {
     val slot = view.mySlotId ?: return
     val myTables = remember(view) { view.myTables.sortedBy { it.roundId } }
     // The table of the round in play, or of the next one: the first that is not complete.
     val current = myTables.firstOrNull { !it.isComplete }
-    val ranking = view.rankings.players.firstOrNull { it.playerId == slot }
     val teamId = view.players[slot]?.team?.takeIf { view.tournament.isTeams && it > 0 }
     val pad = Modifier.padding(horizontal = 16.dp)
+    // The summary is recorded, so its Share button shares it as an image.
+    val summaryLayer = rememberGraphicsLayer()
+    val share = rememberSummaryShare(view, slot, summaryLayer)
     Column(
         Modifier.fillMaxWidth().verticalScrollWithIndicators(rememberScrollState(), MtsScrollbar.Overlay)
             .padding(top = 12.dp, bottom = 12.dp + LocalFabClearance.current),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
     ) {
-        // First, all the own rounds in one table, as the shared image, with the table of the round in play (or the
+        // First the place, only its numbers (Ernesto, 17-dic-2026). Before the first hand every player is first with 0.
+        val ranking = view.rankings.players.firstOrNull { it.playerId == slot }
+        if (ranking != null && view.rankings.hasResults) {
+            PlayerStandingCard(ranking.position, ranking.points, ranking.score, pad.fillMaxWidth().testTag(ME_STANDING_TAG), showTitle = false)
+        }
+        // Then all the own rounds in one table, as the shared image, with the table of the round in play (or the
         // next one) marked; a row opens its table (Ernesto, 17-dic-2026: in place of the card of that table). Before
         // the draw there is nothing to show yet.
         if (myTables.isEmpty()) {
@@ -93,14 +114,14 @@ internal fun MeTab(
                 modifier = Modifier.padding(horizontal = 8.dp).testTag(ME_TABLE_TAG),
                 selectedRound = current?.roundId,
                 onRowClick = { row -> myTables.firstOrNull { it.roundId == row.round }?.let(onOpenTable) },
+                onShare = share.takeIf { view.hasResultsOf(slot) },
+                bottom = {
+                    // Centered and with no background, only on screen (Ernesto, 17-dic-2026).
+                    Box(Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.xs), contentAlignment = Alignment.Center) {
+                        TextButton(onSeeStats, Modifier.testTag(ME_SEE_STATS_TAG)) { ButtonText(stringResource(Res.string.me_see_more_stats)) }
+                    }
+                },
             )
-        }
-        // The place. Its line round by round is under the table of the rounds. Before the first hand every player is
-        // first with 0.
-        if (ranking != null && view.rankings.hasResults) {
-            Column(pad, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-                PlayerStandingCard(ranking.position, ranking.points, ranking.score, Modifier.fillMaxWidth())
-            }
         }
         teamId?.let { TeamCard(view, it, onOpenTeam.forItem(it)) }
     }
@@ -138,11 +159,14 @@ private fun TeamCard(view: PlayerTournamentView, teamId: Int, onOpen: () -> Unit
 internal fun OwnStatsTab(
     navController: NavHostController,
     view: PlayerTournamentView,
-    slotId: Int,
+    mySlotId: Int,
     onLoadingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
 ) {
+    // Any player of the tournament, the signed-in one first (Ernesto, 17-dic-2026: always within the tournament).
+    var chosen by rememberSaveable(view.tournament.id) { mutableIntStateOf(mySlotId) }
+    val slotId = chosen.takeIf { it in view.players } ?: mySlotId
     val statistics = koinInject<PlayerStatisticsPresenter>()
     val emaId by produceState<String?>(null, view.tournament.id, slotId) {
         value = (statistics.tournament(view.tournament.id) as? AppResult.Success)?.value?.profiles?.get(slotId)?.emaId?.takeIf { it.isNotBlank() }
@@ -150,6 +174,11 @@ internal fun OwnStatsTab(
     // 1 while the tab shows the statistics of all the tournaments of the player.
     var allTournaments by rememberPersistentInt("statsAllTournaments", 0)
     PlatformBackHandler(enabled = allTournaments == 1) { allTournaments = 0 }
+    val options = remember(view) {
+        view.players.keys.sortedBy { view.nameOf(it).lowercase() }.map { slot ->
+            SelectOption(slot, view.nameOf(slot), leadingIcon = { CountryFlag(view.players[slot]?.country.orEmpty(), width = 20.dp) })
+        }
+    }
     TournamentPlayerPage(
         navController,
         view,
@@ -160,5 +189,20 @@ internal fun OwnStatsTab(
         onLoadingChange = onLoadingChange,
         modifier = modifier,
         contentModifier = contentModifier,
+        top = {
+            SelectField(
+                stringResource(Res.string.scope_player),
+                options,
+                slotId,
+                { slot ->
+                    chosen = slot
+                    allTournaments = 0
+                },
+                Modifier.fillMaxWidth().testTag(STATS_PLAYER_CHOICE_TAG),
+            )
+        },
     )
 }
+
+/** The test tag of the choice of the player in the Stats tab. */
+const val STATS_PLAYER_CHOICE_TAG = "stats-player-choice"

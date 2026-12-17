@@ -730,7 +730,7 @@
     <string name="summary_col_total_points">Всего очков</string>
     <string name="summary_col_total_score">Итоговый счёт</string>
     <string name="summary_col_place">Позиция</string>
-    <string name="summary_place_chart">Позиция после каждого раунда</string>
+    <string name="summary_place_chart">Динамика позиции</string>
     <string name="summary_open_table">Открыть этот стол</string>
     <string name="summary_round_short">Р%1$d</string>
     <string name="conflict_account_has_other_ema">Эта учётная запись принадлежит другому игроку EMA.</string>

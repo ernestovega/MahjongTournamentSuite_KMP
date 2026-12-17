@@ -1,9 +1,9 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.components.GongPicture
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.size
@@ -480,7 +480,7 @@ internal fun MyTableReminderDialog(
                         myTableReminderTime(moment),
                         Modifier.testTag(MY_TABLE_REMINDER_STATE_TAG),
                         style = MaterialTheme.typography.titleMedium.inTextFont().let { style ->
-                            style.copy(fontSize = style.fontSize * STATE_TEXT_SCALE, fontWeight = FontWeight.Bold)
+                            style.copy(fontSize = style.fontSize * STATE_TEXT_SCALE).emphasized()
                         },
                         color = myTableReminderStateColor(),
                         textAlign = TextAlign.Center,

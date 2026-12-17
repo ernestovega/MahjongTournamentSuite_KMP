@@ -726,7 +726,7 @@ Die erste, die klappt, gewinnt</string>
     <string name="summary_col_total_points">Punkte gesamt</string>
     <string name="summary_col_total_score">Score gesamt</string>
     <string name="summary_col_place">Platz</string>
-    <string name="summary_place_chart">Platz nach jeder Runde</string>
+    <string name="summary_place_chart">Platzverlauf</string>
     <string name="summary_open_table">Diesen Tisch öffnen</string>
     <string name="summary_round_short">R%1$d</string>
     <string name="conflict_account_has_other_ema">Dieses Konto gehört zu einem anderen EMA-Spieler.</string>
