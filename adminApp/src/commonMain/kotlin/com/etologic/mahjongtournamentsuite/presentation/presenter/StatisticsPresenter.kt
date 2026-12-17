@@ -16,7 +16,6 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.track
 import com.etologic.mahjongtournamentsuite.domain.usecase.GroupStatisticsData
 import com.etologic.mahjongtournamentsuite.domain.usecase.LoadStatisticsUseCase
 import com.etologic.mahjongtournamentsuite.domain.usecase.LoadStoredStatisticsUseCase
-import com.etologic.mahjongtournamentsuite.domain.usecase.OverviewStatisticsData
 import com.etologic.mahjongtournamentsuite.domain.usecase.PersonStatisticsData
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 import com.etologic.mahjongtournamentsuite.domain.usecase.TournamentStatisticsData
@@ -42,9 +41,6 @@ class StatisticsPresenter(
         val useCase = if (readsWithAccount() || tournamentId in ownTournamentIds()) loadStatistics else publicLoadStatistics
         return useCase.tournament(tournamentId, RefreshMode.IF_CHANGED).viewed("tournament")
     }
-
-    /** All tournaments together. The server keeps the sums, so no hands load here. */
-    suspend fun overview(): AppResult<OverviewStatisticsData> = loadOverview.overview(RefreshMode.IF_CHANGED).viewed("overview")
 
     /** The statistics of a group of tournaments and players. */
     suspend fun group(filter: StatisticsGroupFilter): AppResult<GroupStatisticsData> = storedStatistics().group(filter).viewed("group")

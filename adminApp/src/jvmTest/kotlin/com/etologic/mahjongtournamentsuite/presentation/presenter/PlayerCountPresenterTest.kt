@@ -119,6 +119,16 @@ class PlayerCountPresenterTest {
         val withRegistrations = FakeTournamentRepository().apply { players = slots(16) }
         val failed = presenter(withRegistrations, list = null).load(individual.copy(registration = RegistrationSettings()))
         assertEquals(AppError.Network, assertIs<AppResult.Failure>(failed).error)
+        val tablesFail = FakeTournamentRepository().apply {
+            players = slots(16)
+            failTableLists = setOf(null)
+        }
+        assertIs<AppResult.Failure>(presenter(tablesFail).load(individual.copy(numPlayers = 16)))
+        val teamsFail = FakeTournamentRepository().apply {
+            players = slots(16, isTeams = true)
+            failTeams = true
+        }
+        assertIs<AppResult.Failure>(presenter(teamsFail).load(individual.copy(numPlayers = 16, isTeams = true)))
     }
 
     private fun countSlots(count: Int, isTeams: Boolean = false) = slots(count, isTeams).map { PlayerCountSlot(it.id, it.name, null, it.team) }

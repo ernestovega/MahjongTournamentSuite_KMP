@@ -255,6 +255,15 @@ class AdminActionTrackingTest {
     }
 
     @Test
+    fun hidingTheResultsFromARoundCountsTheSameActionAsShowingThem() = runTest {
+        listOf(true to TelemetryOutcome.OK, false to TelemetryOutcome.FAILED).forEach { (works, outcome) ->
+            val world = World(works)
+            world.tournamentsPresenter.setHideResultsFromRound("t1", round = 2)
+            assertEquals(listOf(expected(TelemetryAction.RESULTS_VISIBILITY_CHANGED, outcome)), world.telemetry.events)
+        }
+    }
+
+    @Test
     fun theCasesCoverEveryActionWord() {
         // A new word in TelemetryAction needs a case here, so its write is tracked and tested.
         // REGISTRATION_EXTRAS_NOTIFIED is not a write of its own: it follows a saved option that emailed the people

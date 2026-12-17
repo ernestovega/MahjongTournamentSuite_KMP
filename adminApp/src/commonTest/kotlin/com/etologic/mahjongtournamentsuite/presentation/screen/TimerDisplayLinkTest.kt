@@ -68,6 +68,22 @@ class TimerDisplayLinkTest {
     }
 
     @Test
+    fun aHelloOfAnotherWindowIsAnsweredWithoutLosingWhatThisOneHolds() {
+        TimerDisplayLink.updateControl("t1") { it.copy(roundId = 2) }
+        TimerDisplayLink.opened("t1", "mine")
+        TimerDisplayLink.receive(json.encodeToString(TimerDisplayMessage("t1", hello = true)))
+        assertEquals(2, TimerDisplayLink.control("t1")?.roundId)
+        assertTrue(TimerDisplayLink.projectionOpen("t1"))
+    }
+
+    @Test
+    fun aCoOrganizerLogoHidesAndShowsAgain() {
+        val hidden = TimerDisplayControl().withCoOrganizerLogo("org-b", show = false)
+        assertEquals(setOf("org-b"), hidden.hiddenCoOrganizerLogos)
+        assertEquals(emptySet(), hidden.withCoOrganizerLogo("org-b", show = true).hiddenCoOrganizerLogos)
+    }
+
+    @Test
     fun theMessagesOfTheRankingAreNotTakenForTheTimer() {
         TimerDisplayLink.receive("""{"tournamentId":"t1","hello":true}""")
         TimerDisplayLink.receive("not json")
