@@ -38,8 +38,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
     @Test
     fun aWinIsSavedWithTheLargestText() = e2eLargeText {
         openLive(E2eAccounts.PLAYER)
-        c.scrollListTo("11/16 hands")
-        c.clickButton("11/16 hands")
+        c.openOwnTableOfRound(4)
         c.waitForText("Add win")
         c.clickButton("Add win")
         c.waitForText("Who won?")
@@ -56,8 +55,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
     @Test
     fun thePenaltyDialogOpensWithTheLargestText() = e2eLargeText {
         openLive(E2eAccounts.PLAYER)
-        c.scrollListTo("11/16 hands")
-        c.clickButton("11/16 hands")
+        c.openOwnTableOfRound(4)
         c.waitForText("Add penalty")
         c.clickButton("Add penalty")
         // First who is penalized; a tap on a player opens the points and the share (Ernesto, 2026-12-15).

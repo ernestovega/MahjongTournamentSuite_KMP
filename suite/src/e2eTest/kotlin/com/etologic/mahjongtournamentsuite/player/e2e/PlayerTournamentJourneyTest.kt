@@ -53,8 +53,7 @@ class PlayerTournamentJourneyTest : PlayerE2eTest() {
         c.waitForText("Me")
         c.settle()
         c.clickButton("Me")
-        c.scrollListTo("0/16 hands")
-        c.clickButton("0/16 hands")
+        c.openOwnTableOfRound(round)
         c.waitForText("Round $round - Table 1")
     }
 

@@ -4,11 +4,7 @@ package com.etologic.mahjongtournamentsuite.player.e2e
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
 import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.e2e.E2eApi
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
@@ -50,8 +46,7 @@ class PlayerRoundClockTest : PlayerE2eTest() {
         c.waitForText("Me")
         c.settle()
         c.clickButton("Me")
-        c.waitForText("Table 1", substring = true)
-        c.onAllNodes(hasText("Table 1", substring = true) and hasClickAction()).onFirst().performClick()
+        c.openOwnTableOfRound(1)
         c.waitForText("Round 1 - Table 1")
         c.waitForText("Add draw", timeoutMs = 30_000)
     }

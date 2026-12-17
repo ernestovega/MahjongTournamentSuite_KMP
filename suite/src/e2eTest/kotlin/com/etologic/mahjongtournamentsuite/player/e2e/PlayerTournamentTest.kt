@@ -69,6 +69,8 @@ class PlayerTournamentTest : PlayerE2eTest() {
     @Test
     fun meShowsTheOwnTableOfTheRoundInPlay() = e2e {
         open()
+        // Each own round is a row of Me, and the row of the round in play opens its table.
+        c.openOwnTableOfRound(4)
         c.waitForText("Round 4 - Table 5", substring = true)
     }
 
