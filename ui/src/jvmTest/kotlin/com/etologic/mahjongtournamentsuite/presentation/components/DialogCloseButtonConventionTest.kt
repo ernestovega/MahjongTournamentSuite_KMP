@@ -7,8 +7,8 @@ import kotlin.test.assertEquals
 /**
  * Dialogs have no Close button: a cross in the top right corner closes them ([ClosableDialogTitle]), and the content
  * takes that height (Ernesto, 15-dic-2026). An OK, a Done or a Cancel that only closes goes too. The scan reads every
- * source of the apps and fails on a button whose text is a string that says "Close", "OK", "Done" or "Cancel" in
- * English, or the word itself.
+ * source of the apps and fails on a button whose text is a string that says "Close", "OK", "Done", "Cancel",
+ * "Later", "Not now" or "Dismiss" in English, or the word itself (Later, 17-dic-2026).
  */
 class DialogCloseButtonConventionTest {
     private val modules = listOf("designsystem", "ui", "adminApp", "playerApp", "suite")
@@ -31,7 +31,7 @@ class DialogCloseButtonConventionTest {
         .map { File("../$it/src/commonMain/composeResources/values") }
         .filter { it.exists() }
         .flatMap { dir -> dir.listFiles().orEmpty().filter { it.extension == "xml" } }
-        .flatMap { file -> Regex("""<string name="(\w+)">(?:Close|OK|Done|Cancel)</string>""").findAll(file.readText()).map { it.groupValues[1] }.toList() }
+        .flatMap { file -> Regex("""<string name="(\w+)">(?:Close|OK|Done|Cancel|Later|Not now|Dismiss)</string>""").findAll(file.readText()).map { it.groupValues[1] }.toList() }
         .toSet()
 
     private fun sourceFiles(): List<File> = modules
@@ -48,7 +48,7 @@ class DialogCloseButtonConventionTest {
     fun dialogsCloseWithTheCrossOfTheirTitle() {
         val names = closeStrings()
         check(names.isNotEmpty()) { "No string says Close: the scan reads the wrong folders" }
-        val button = Regex("""ButtonText\(\s*(?:stringResource\([^)]*Res\.string\.(\w+)\b|"(?:Close|OK|Done|Cancel)")""")
+        val button = Regex("""ButtonText\(\s*(?:stringResource\([^)]*Res\.string\.(\w+)\b|"(?:Close|OK|Done|Cancel|Later|Not now|Dismiss)")""")
         val offenders = sourceFiles()
             .filter { it.name !in allowed }
             .flatMap { file ->

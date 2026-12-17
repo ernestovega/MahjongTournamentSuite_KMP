@@ -1,5 +1,13 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.components.GongPicture
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
@@ -7,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -69,7 +76,6 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryReminderAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryReminderMoment
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
@@ -84,7 +90,6 @@ import kotlinx.datetime.LocalDateTime
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.age_minutes
 import mahjongtournamentsuite.playerapp.generated.resources.my_table_awaiting_gong
-import mahjongtournamentsuite.playerapp.generated.resources.my_table_dismiss
 import mahjongtournamentsuite.playerapp.generated.resources.my_table_go
 import mahjongtournamentsuite.playerapp.generated.resources.my_table_started
 import mahjongtournamentsuite.playerapp.generated.resources.my_table_starts_in
@@ -386,8 +391,9 @@ internal fun myTableReminderTime(moment: RoundMoment): String = when (moment) {
 }
 
 /**
- * The reminder of the own table: a dialog in the middle of the screen that asks for an answer. Only its buttons close
- * it, so a tap outside or Back does not hide it by mistake.
+ * The reminder of the own table: a dialog in the middle of the screen that asks for an answer. Only its button and the
+ * cross of its title close it, so a tap outside or Back does not hide it by mistake. The cross marks the round as seen,
+ * like "Later" did before (Ernesto, 2026-12-17: an X in the corner, no Later button).
  */
 @Composable
 internal fun MyTableReminderDialog(
@@ -401,14 +407,25 @@ internal fun MyTableReminderDialog(
     startTime: String? = null,
 ) {
     val openRequester = remember { FocusRequester() }
-    val laterRequester = remember { FocusRequester() }
+    val closeRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { openRequester.requestFocus() }
     TrackedDialog("MyTableReminder") {
         AlertDialog(
             modifier = Modifier.appFocusGroup().testTag(MY_TABLE_REMINDER_TAG),
             onDismissRequest = {},
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-            title = { MtsDialogTitle(stringResource(Res.string.my_table_heading)) },
+            title = {
+                // The gong over the title, at a medium size (Ernesto, 2026-12-17), and the cross that closes in the corner.
+                ClosableDialogTitle(onClose = onDismiss, focusRequester = closeRequester) {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        // With very big letters a smaller gong, so the table and the state still fit on a phone.
+                        val gongSize = if (LocalDensity.current.fontScale >= SHORT_NAME_FONT_SCALE) MY_TABLE_GONG_SIZE_LARGE_TEXT else MY_TABLE_GONG_SIZE
+                        GongPicture(Modifier.size(gongSize).testTag(MY_TABLE_REMINDER_GONG_TAG))
+                        Spacer(Modifier.height(MtsTheme.spacing.sm))
+                        MtsDialogTitle(stringResource(Res.string.my_table_heading))
+                    }
+                }
+            },
             text = {
                 Column(
                     Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -457,22 +474,21 @@ internal fun MyTableReminderDialog(
                     }
                     // As much room above the countdown as below it, before the buttons (Ernesto, 2026-12-16).
                     Spacer(Modifier.height(MtsTheme.spacing.lg))
+                    // The state in bold, a bit bigger than the lines above and in white, so it reads at a glance (Ernesto,
+                    // 2026-12-17). White is the strongest text of the dark theme; in light it is the main text colour.
                     Text(
                         myTableReminderTime(moment),
-                        style = MaterialTheme.typography.titleMedium.inTextFont(),
-                        // The accent of the brand, like a table in play.
-                        color = MaterialTheme.colorScheme.tertiary,
+                        Modifier.testTag(MY_TABLE_REMINDER_STATE_TAG),
+                        style = MaterialTheme.typography.titleMedium.inTextFont().let { style ->
+                            style.copy(fontSize = style.fontSize * STATE_TEXT_SCALE, fontWeight = FontWeight.Bold)
+                        },
+                        color = myTableReminderStateColor(),
                         textAlign = TextAlign.Center,
                     )
                 }
             },
-            // Both buttons in one centered column: the table first, "Later" below it.
             confirmButton = {
-                Column(
-                    Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.none),
-                ) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     FocusedButton(
                         onClick = onOpen,
                         colors = ButtonDefaults.buttonColors(
@@ -480,18 +496,9 @@ internal fun MyTableReminderDialog(
                             contentColor = MaterialTheme.colorScheme.onTertiary,
                         ),
                         focusRequester = openRequester,
-                        buttonModifier = Modifier.focusLoop(previous = laterRequester, next = laterRequester),
+                        buttonModifier = Modifier.focusLoop(previous = closeRequester, next = closeRequester),
                     ) {
                         ButtonText(stringResource(Res.string.my_table_go))
-                    }
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        // The minimum touch heights leave a big gap between the buttons. This brings "Later" closer.
-                        modifier = Modifier.offset(y = -MtsTheme.spacing.md),
-                        focusRequester = laterRequester,
-                        buttonModifier = Modifier.focusLoop(previous = openRequester, next = openRequester),
-                    ) {
-                        ButtonText(stringResource(Res.string.my_table_dismiss))
                     }
                 }
             },
@@ -501,6 +508,19 @@ internal fun MyTableReminderDialog(
 
 internal const val MY_TABLE_REMINDER_TAG = "myTableReminder"
 internal const val MY_TABLE_REMINDER_START_TAG = "myTableReminderStart"
+internal const val MY_TABLE_REMINDER_STATE_TAG = "myTableReminderState"
+internal const val MY_TABLE_REMINDER_GONG_TAG = "myTableReminderGong"
+
+/** A medium gong over the title: big enough to see, small enough to leave the table and the time in view. */
+private val MY_TABLE_GONG_SIZE = 88.dp
+private val MY_TABLE_GONG_SIZE_LARGE_TEXT = 48.dp
+
+/** The state line is 2 sp bigger than the 16 sp lines above it at 100 % (Ernesto, 2026-12-17). */
+private const val STATE_TEXT_SCALE = 18f / 16f
+
+/** White on the dark dialog; the main text colour on the light one, where white would not show. */
+@Composable
+internal fun myTableReminderStateColor(): Color = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.White else MaterialTheme.colorScheme.onSurface
 
 /** From this size of the letters (about 200 %) the dialog shows the short name of the tournament. */
 internal const val SHORT_NAME_FONT_SCALE = 1.75f

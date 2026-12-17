@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -39,13 +40,14 @@ class SmallPiecesUiTest {
     }
 
     @Test
-    fun theUpdateDialogDownloadsOrWaits() = runDesktopComposeUiTest {
+    fun theUpdateDialogDownloadsOrClosesWithItsCross() = runDesktopComposeUiTest {
         val clicks = mutableListOf<String>()
         setContent { MtsTheme(useDarkTheme = false) { UpdateAvailableDialog("1.0.500", onDownload = { clicks += "download" }, onDismiss = { clicks += "later" }) } }
         onNodeWithText("New version").assertIsDisplayed()
         onNodeWithText("Version 1.0.500", substring = true).assertIsDisplayed()
         onNodeWithText("DOWNLOAD", ignoreCase = true).performClick()
-        onNodeWithText("LATER", ignoreCase = true).performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
+        onNodeWithText("LATER", ignoreCase = true).assertDoesNotExist()
         assertEquals(listOf("download", "later"), clicks)
     }
 
