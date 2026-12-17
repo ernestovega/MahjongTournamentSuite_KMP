@@ -26,9 +26,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.SavedCredentials
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
+import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
+import com.etologic.mahjongtournamentsuite.presentation.components.PROFILE_EMA_CHANGE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteAppHandoff
@@ -42,6 +45,7 @@ import kotlinx.coroutines.test.setMain
 import org.koin.compose.KoinApplication
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import java.lang.reflect.Proxy
 import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -89,6 +93,8 @@ private class AccountAuthRepository(
     }
 }
 
+private inline fun <reified T : Any> unused(): T = Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ -> error("unused: ${method.name}") } as T
+
 /** The account buttons of the player app: the profile, its dialog, the sign out, the account delete and the sign in. */
 @OptIn(ExperimentalTestApi::class)
 class PlayerAccountActionsUiTest {
@@ -117,7 +123,13 @@ class PlayerAccountActionsUiTest {
     private fun ComposeUiTest.show(auth: AccountAuthRepository, tournamentId: String? = null) = setContent {
         MtsTheme(useDarkTheme = false) {
             KoinApplication(application = {
-                modules(module { single { PlayerSessionPresenter(auth, Logger.withTag("ui-test")) } })
+                modules(
+                    module {
+                        single { PlayerSessionPresenter(auth, Logger.withTag("ui-test")) }
+                        // Only the super admin's profile asks for it, to change the own EMA number.
+                        factory { PlayerRegistrationPresenter(unused<RegistrationRepository>(), auth, unused<PlayerRepository>()) }
+                    },
+                )
             }) {
                 CompositionLocalProvider(
                     LocalPressTimeSource provides clock,
@@ -223,6 +235,21 @@ class PlayerAccountActionsUiTest {
         show(auth, tournamentId = "t-7")
         waitFor("Ana")
         assertTrue(onAllNodes(hasText("Manager app") or hasContentDescription("Manager app")).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** The super admin changes the own EMA number from the profile (Ernesto, 2026-12-14): a pencil beside it. */
+    @Test
+    fun theSuperAdminCanChangeTheOwnEmaNumberInTheProfile() = runComposeUiTest {
+        val auth = AccountAuthRepository(
+            AuthSession("u1", "id", "r"),
+            AppResult.Success(AccountAuthRepository.profile.copy(roles = setOf(GlobalUserRole.SUPER_ADMIN))),
+            roles = setOf(GlobalUserRole.SUPER_ADMIN),
+        )
+        show(auth)
+        waitFor("Ana")
+        click("Ana")
+        waitFor("Alias")
+        assertTrue(onAllNodesWithTag(PROFILE_EMA_CHANGE_TAG, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test
