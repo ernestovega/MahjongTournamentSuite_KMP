@@ -28,7 +28,7 @@ describe("Player web: every screen", () => {
     const page = await openApp(browser, site.url, `/t/${LIVE}`, { phone: false });
     if (account) {
       await signIn(page, account);
-      await tapButton(page, "Later");
+      await tapButton(page, "Close"); // The reminder of the own table closes with its cross.
       await freshTree(page, button(page, "Tables"));
     }
     await button(page, "Tables").waitFor();
@@ -137,7 +137,7 @@ describe("Player web: every screen", () => {
   it("a signed-in player sees its tournaments, its stats, its profile and its results", { timeout: 180_000 }, async () => {
     const page = await openApp(browser, site.url, "/", { phone: false });
     await signIn(page, "seated@e2e.test");
-    await tapButton(page, "Later");
+    await tapButton(page, "Close"); // The reminder of the own table closes with its cross.
     await freshTree(page, button(page, "Mine"));
     await seeText(page, NAME);
     await seeText(page, "In progress"); // The ribbon "Playing" is drawn, not in the tree.

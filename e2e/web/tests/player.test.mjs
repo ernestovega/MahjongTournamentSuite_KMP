@@ -78,7 +78,7 @@ describe("Player web", () => {
   it("the QR link of the tournament opens the table of the signed-in player", async () => {
     const page = await openApp(browser, site.url, "/");
     await signIn(page, "seated@e2e.test");
-    await tapButton(page, "Later");
+    await tapButton(page, "Close"); // The reminder of the own table closes with its cross.
     // The QR on the tables: /<slug>/my-table, or /t/<id>/my-table for a tournament without a public link.
     await page.goto(`${site.url}/t/${LIVE}/my-table`);
     await seeText(page, "Table 8");
