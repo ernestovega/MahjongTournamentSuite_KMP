@@ -62,10 +62,12 @@ real load times of the users are in GA4 too. On the web the load is also kept in
 | Tournaments (cold) | The first visit of a new user, with an empty cache. The time since navigation includes the download and start of the app. |
 | Tournaments (warm) | A page refresh: the files of the app are in the cache. |
 | Tournaments › General statistics | The Statistics tab of the start screen (tabs In play, All and Statistics). |
-| Tournament › Tables, Ranking, Players, Statistics, Info | Each tab of a tournament, opened with a page refresh. |
+| Tournament › Info, Ranking, Tables | The tabs that a visitor has (Info first), each opened with a page refresh. Each must report its own tab: until 17-dic-2026 the script asked for tabs that a visitor no longer had (Players, Statistics) and measured Info under their names. |
+| Table, Player, Team | The screens over the tournament that the players open most during a tournament: table 1 of round 1, player 1 and team 1 (teams only). |
 
 The script opens a tab by changing the saved tab of the screen in `sessionStorage` and reloading, like a page refresh
-on that tab. Each visit runs 3 times (`--samples`) on two profiles: a desktop, and a Pixel 7 with the CPU four times
+on that tab. It opens a table, a player or a team the same way: it writes the saved back stack of the app
+(`playerApp.routes`, see RoutePersistence) and reloads. Each visit runs 3 times (`--samples`) on two profiles: a desktop, and a Pixel 7 with the CPU four times
 slower and a fast 4G network. The report gives the median.
 
 The page gets a stub of `telemetry.js`, so the benchmark sends nothing to Analytics and needs no consent. The stub
