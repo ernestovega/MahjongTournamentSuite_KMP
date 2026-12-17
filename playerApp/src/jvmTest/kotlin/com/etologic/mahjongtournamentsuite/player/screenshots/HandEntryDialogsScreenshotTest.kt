@@ -247,6 +247,6 @@ class HandEntryDialogsScreenshotTest {
         winUpToTheScore()
         tap("entry_review")
         tap("entry_confirm_save")
-        waitForText(playerText("changed_close"))
+        waitForText(playerText("changed_title"))
     }
 }

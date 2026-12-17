@@ -34,10 +34,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.normalized
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.DatePeriodFields
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBoxIconButtonPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBoxIconSize
@@ -246,7 +246,8 @@ internal fun TournamentFiltersDialog(
     TrackedDialog("TournamentFilters") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.filter_dialog_title)) },
+            // The cross closes it, as in every dialog (Ernesto, 18-dic-2026).
+            title = { ClosableDialogTitle(stringResource(Res.string.filter_dialog_title), onClose = onDismiss) },
             text = {
                 FieldTitlesAbove {
                     Column(Modifier.fillMaxWidth().dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {

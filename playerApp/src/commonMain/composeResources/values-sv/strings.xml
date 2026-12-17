@@ -163,7 +163,6 @@
     <string name="changed_entered_chicken">%1$s - kycklinghand</string>
     <string name="changed_already">Om handen redan finns i bordet, mata inte in den igen.</string>
     <string name="changed_call_staff">Du kan kalla på en funktionär för att kontrollera bordet, eller stänga fönstret och fortsätta.</string>
-    <string name="changed_close">Stäng och fortsätt</string>
     <string name="tables_team_empty">Borden för medlemmarna i ditt lag visas här när arrangörerna lottar omgången.</string>
     <string name="progress_title">Framsteg</string>
     <string name="progress_rounds_label">Omgångar</string>
