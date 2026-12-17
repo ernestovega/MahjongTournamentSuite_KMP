@@ -81,11 +81,9 @@ does nothing when the night already ran. The summary of its run links each workf
 | Test · Game day · Auto (Sundays only) | Weekly, because it costs money. Deploys `develop` to staging and plays a tournament: `small` on even weeks of the year, `corners` on odd weeks. |
 | Test · Web E2E | The Player web app in Chromium (Playwright) against the local test backend. See [e2e/web/README.md](../e2e/web/README.md). |
 
-The production benchmark keeps its own schedule (05:07 UTC), since a late start does not matter there:
-
-| Time | Workflow | What |
-|---|---|---|
-| 05:07 | Check · Production benchmark | The times of production (see [benchmark.md](benchmark.md)). |
+Nothing periodic runs when nothing changed (Ernesto, 2026-12-17): the nightly stops at once when `develop` is the
+last candidate, and **Check · Production benchmark** (see [benchmark.md](benchmark.md)) runs only after each Release,
+the only way production changes.
 
 Two tests guard the lists themselves: `testList.test.ts` fails when a unit test of the functions is not in `npm test`,
 or an integration test is outside the folders of `npm run test:integration`. The scripts job runs the tests of
