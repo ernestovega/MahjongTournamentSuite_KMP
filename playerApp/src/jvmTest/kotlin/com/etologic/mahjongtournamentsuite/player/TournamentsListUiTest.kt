@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.MyTournamentSlot
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
+import com.etologic.mahjongtournamentsuite.player.screenshots.MineTournamentRepository
 import com.etologic.mahjongtournamentsuite.player.screenshots.PlayerFrame
 import com.etologic.mahjongtournamentsuite.player.screenshots.playerModules
 import com.etologic.mahjongtournamentsuite.player.screenshots.waitForText
@@ -97,6 +99,18 @@ class TournamentsListUiTest {
     }
 
     /** "Playing" only while the tournament is in progress: a drawn tournament that has not started says "Registered" (16-dic-2026). */
+    /** An account that plays a tournament now opens on My tournaments, once each time the app starts. */
+    @Test
+    fun anAccountThatPlaysNowOpensOnMyTournaments() = runComposeUiTest {
+        PlayerProcessStateForTests.reset()
+        try {
+            setContent { PlayerFrame(modules = { playerModules(tournaments = MineTournamentRepository()) }, dark = false) { nav -> TournamentsScreen(nav) } }
+            waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Mine") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
+        } finally {
+            PlayerProcessStateForTests.reset()
+        }
+    }
+
     @Test
     fun theRibbonSaysPlayingOnlyWhileTheTournamentIsInProgress() = runComposeUiTest {
         // The dates make the status: the ongoing one ends in 2099, so it is in progress.
