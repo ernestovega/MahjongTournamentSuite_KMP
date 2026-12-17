@@ -20,12 +20,28 @@ import com.etologic.mahjongtournamentsuite.player.screenshots.waitForText
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotStatisticsRepository
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotTournamentRepository
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** The list of tournaments of the start screen: an empty list, the logo of the association and the places of the player. */
 @OptIn(ExperimentalTestApi::class)
 class TournamentsListUiTest {
+    private var liveOpenedBefore = false
+
+    /** The start screen opens on Mine once per run of the app: these tests start after that, and leave it as it was. */
+    @BeforeTest
+    fun afterTheFirstOpening() {
+        liveOpenedBefore = StartTab.liveOpened
+        StartTab.liveOpened = true
+    }
+
+    @AfterTest
+    fun restore() {
+        StartTab.liveOpened = liveOpenedBefore
+    }
+
     @Test
     fun anEmptyListSaysThatThereAreNoTournamentsYet() = runComposeUiTest {
         val server = ScreenshotTournamentRepository(tournaments = emptyList())
@@ -102,13 +118,10 @@ class TournamentsListUiTest {
     /** An account that plays a tournament now opens on My tournaments, once each time the app starts. */
     @Test
     fun anAccountThatPlaysNowOpensOnMyTournaments() = runComposeUiTest {
+        // The first opening of this run of the app.
         PlayerProcessStateForTests.reset()
-        try {
-            setContent { PlayerFrame(modules = { playerModules(tournaments = MineTournamentRepository()) }, dark = false) { nav -> TournamentsScreen(nav) } }
-            waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Mine") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
-        } finally {
-            PlayerProcessStateForTests.reset()
-        }
+        setContent { PlayerFrame(modules = { playerModules(tournaments = MineTournamentRepository()) }, dark = false) { nav -> TournamentsScreen(nav) } }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Mine") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
