@@ -140,6 +140,26 @@ class TeamsScreenEditUiTest {
     }
 
     @Test
+    fun aMemberChosenForAnotherSlotOfTheTeamSwapsPlaces() = runComposeUiTest {
+        val server = world(started = false)
+        show(server)
+
+        openEdit()
+        // A picker closed without a choice changes nothing.
+        onNodeWithText("1 - ", substring = true).performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Clear slot").fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
+        waitForIdle()
+        onNodeWithText("1 - ", substring = true).performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Clear slot").fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Bo", substring = true, ignoreCase = true) and hasClickAction()).onLast().performClick()
+        waitForIdle()
+        save(server)
+
+        assertEquals(listOf("team 1 Aces [12, 11, 13, 14]"), server.writes)
+    }
+
+    @Test
     fun onceATableHasDataTheMembersAreLockedButTheNameStillChanges() = runComposeUiTest {
         val server = world(started = true)
         show(server)

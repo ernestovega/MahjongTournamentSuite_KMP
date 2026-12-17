@@ -484,6 +484,34 @@ class PlayerBaseErrorsUiTest {
         assertEquals(listOf("create:00099999", "photo:00099999"), registry.calls)
     }
 
+    @Test
+    fun theFormOfAPlayerRefusesAPhotoOfTheWrongTypeAndKeepsAGoodOneForTheSave() = runComposeUiTest {
+        val registry = PhotoSavingRegistry(listOf(ada, babbage))
+        show(registry)
+        awaitText("10001")
+        editAda()
+        nextImage = SelectedImage("ada.bmp", "image/bmp", ByteArray(16))
+        onNode(hasText("Choose photo") and hasClickAction() and hasAnyAncestor(isDialog())).press()
+        awaitText("Choose a JPEG, PNG, WebP, or GIF image.")
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().press()
+        waitForIdle()
+        nextImage = SelectedImage("ada.png", "image/png", ByteArray(16))
+        onNode(hasText("Choose photo") and hasClickAction() and hasAnyAncestor(isDialog())).press()
+        // The photo waits for the save of the form.
+        awaitText("Choose new photo")
+        assertEquals(emptyList(), registry.calls)
+    }
+
+    @Test
+    fun theCountrySearchNarrowsTheCountriesOfTheFilter() = runComposeUiTest {
+        show(FailingRegistry(listOf(ada, babbage, Player(emaId = "00020001", firstName = "Marie", lastName = "Curie", country = "FRA"))))
+        awaitText("10001")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasContentDescription("Filter by France"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Search") and hasSetTextAction()).onLast().performTextReplacement("zzz")
+        waitForIdle()
+        assertEquals(0, onAllNodes(hasContentDescription("Filter by France"), useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
     /** A registry that keeps what it saves, so a reload shows the change. */
     private class KeepingRegistry(var players: List<Player>) : PlayerRepository by FailingRegistry(players) {
         val saved = mutableListOf<Player>()
