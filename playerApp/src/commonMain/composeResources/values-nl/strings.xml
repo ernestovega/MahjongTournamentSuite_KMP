@@ -359,6 +359,7 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="me_see_more_stats">Meer statistieken</string>
     <string name="me_not_drawn">Hier zie je jouw tafel zodra de tafels van de ronde zijn geloot.</string>
     <string name="ranking_before_start">Het ranking begint met de eerste hand. Intussen zijn dit de spelers.</string>
+    <string name="ranking_before_start_teams">Het ranking begint met de eerste hand. Intussen zijn dit de teams.</string>
     <string name="info_tournament_stats">Toernooistatistieken</string>
     <string name="team_see">Bekijk team</string>
     <string name="player_tables_title">Tafels</string>

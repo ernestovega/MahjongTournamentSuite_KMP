@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
@@ -101,5 +103,45 @@ class TeamRankingAndTablesUiTest {
         assertEquals(null, view.teamNameOf(null))
         assertEquals(listOf(table), view.tablesOfTeam(1))
         assertEquals(emptyList(), view.tablesOfTeam(3))
+    }
+
+    /** Before the first hand: nobody has points yet, but the teams are known. */
+    private val notStarted = view.copy(
+        tables = emptyList(),
+        rankings = TournamentRankings(
+            players = (1..5).map { PlayerRanking(position = 1, playerId = it, teamId = view.players.getValue(it).team, points = 0.0, score = 0) },
+            teams = emptyList(),
+            chickenHands = emptyList(),
+            bestHands = emptyList(),
+        ),
+    )
+
+    @Test
+    fun beforeTheFirstHandTheTeamsShowWithTheirPlayersAndATapOpensATeam() = runComposeUiTest {
+        val opened = mutableListOf<Int>()
+        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(notStarted, onTeamClick = { opened += it }) {} } } }
+        onNodeWithTag(RANKING_NEXT_TAG).assertContentDescriptionEquals("Teams").performClick()
+        onNodeWithText("The ranking starts with the first hand. Meanwhile, these are the teams.").assertExists()
+        // Each team with its players; a team without a name gets its number.
+        listOf("Dragons", "Winds", "Team 3", "Ana Lopez", "Bea Ruiz", "Carla Gil", "Dani Sol", "Eva Mar").forEach { onNodeWithText(it).assertExists() }
+        onNodeWithTag("team-2").performClick()
+        assertEquals(listOf(2), opened)
+    }
+
+    @Test
+    fun theListOfTheTeamsFindsATeamByAPlayer() {
+        val rows = notStarted.teamRows()
+        assertEquals(listOf(1, 2, 3), rows.map { it.teamId })
+        assertEquals(listOf(true, false, false), rows.map { it.mine })
+        assertEquals(listOf(2), rows.filter { it.matches("dani", it.name ?: "") }.map { it.teamId })
+        assertEquals(listOf(1, 2, 3), rows.filter { it.matches(" ", it.name ?: "") }.map { it.teamId })
+        assertEquals(listOf(1), rows.filter { it.matches("drag", it.name ?: "") }.map { it.teamId })
+    }
+
+    @Test
+    fun aSwipeOnTheListGoesFromThePlayersToTheTeams() = runComposeUiTest {
+        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(notStarted) {} } } }
+        onNodeWithText("Ana Lopez").performTouchInput { swipeLeft() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Dragons").fetchSemanticsNodes().isNotEmpty() && onAllNodesWithText("Team 3").fetchSemanticsNodes().isNotEmpty() }
     }
 }

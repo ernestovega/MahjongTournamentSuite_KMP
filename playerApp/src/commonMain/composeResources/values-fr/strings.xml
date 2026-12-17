@@ -359,6 +359,7 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="me_see_more_stats">Plus de statistiques</string>
     <string name="me_not_drawn">Tu verras ta table ici quand les tables du tour seront tirées.</string>
     <string name="ranking_before_start">Le classement commence avec la première main. En attendant, voici les joueurs.</string>
+    <string name="ranking_before_start_teams">Le classement commence avec la première main. En attendant, voici les équipes.</string>
     <string name="info_tournament_stats">Statistiques du tournoi</string>
     <string name="team_see">Voir l’équipe</string>
     <string name="player_tables_title">Tables</string>

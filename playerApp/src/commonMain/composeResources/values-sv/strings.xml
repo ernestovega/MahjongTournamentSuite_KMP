@@ -359,6 +359,7 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="me_see_more_stats">Mer statistik</string>
     <string name="me_not_drawn">Här ser du ditt bord när omgångens bord har lottats.</string>
     <string name="ranking_before_start">Rankingen börjar med första handen. Under tiden är det här spelarna.</string>
+    <string name="ranking_before_start_teams">Rankingen börjar med första handen. Under tiden är det här lagen.</string>
     <string name="info_tournament_stats">Turneringsstatistik</string>
     <string name="team_see">Visa lag</string>
     <string name="player_tables_title">Bord</string>

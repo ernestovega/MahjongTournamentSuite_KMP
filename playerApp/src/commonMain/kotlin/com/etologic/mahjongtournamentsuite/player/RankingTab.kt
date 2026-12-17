@@ -97,6 +97,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import mahjongtournamentsuite.playerapp.generated.resources.jump_to_me
 import mahjongtournamentsuite.playerapp.generated.resources.players_search_empty
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_before_start
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_before_start_teams
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hand_scores
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hands
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_short
@@ -180,7 +181,12 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
     val started = view.rankings.hasResults
     val kinds = buildList {
         add(RankingKind.PLAYERS)
-        if (!started) return@buildList
+        // Before the first hand the teams are already known: they show with their players, without points (Ernesto,
+        // 17-dic-2026), and a tap opens the page of the team.
+        if (!started) {
+            if (view.tournament.isTeams && view.players.values.any { it.team > 0 }) add(RankingKind.TEAMS)
+            return@buildList
+        }
         if (view.tournament.isTeams && rankings.teams.isNotEmpty()) add(RankingKind.TEAMS)
         if (view.tournament.countChickenHands && rankings.chickenHands.isNotEmpty()) add(RankingKind.CHICKEN)
         if (view.tournament.countBestHands && rankings.bestHands.isNotEmpty()) add(RankingKind.BEST)
@@ -286,15 +292,24 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
         }
     }
     if (!started && hiddenFrom == null) {
-        // Before the first hand every player has 0 points: the tab lists the players and says when the ranking starts.
+        // Before the first hand every player has 0 points: the tab lists the players, or the teams with their players,
+        // and says when the ranking starts.
+        val onSwipe: ((Int) -> Unit)? = if (kinds.size > 1) ({ step -> chosen = kinds[(kinds.indexOf(kind) + step + kinds.size) % kinds.size] }) else null
         Column {
+            if (kinds.size > 1) {
+                HideOnScrollTabs(kinds.size) {
+                    RankingKindStepper(kinds, kind, { chosen = it }, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+                }
+            }
             MtsNotice(
-                stringResource(Res.string.ranking_before_start),
+                stringResource(if (kind == RankingKind.TEAMS) Res.string.ranking_before_start_teams else Res.string.ranking_before_start),
                 tone = MtsNoticeTone.Info,
                 modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp).testTag(RANKING_BEFORE_START_TAG),
                 icon = Icons.Outlined.Info,
             )
-            PlayersTab(view, onPlayerClick)
+            Box(Modifier.rankingSwipe(onSwipe)) {
+                if (kind == RankingKind.TEAMS) TeamList(view, onTeamClick) else PlayersTab(view, onPlayerClick)
+            }
         }
         return
     }

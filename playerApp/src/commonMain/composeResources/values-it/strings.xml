@@ -359,6 +359,7 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="me_see_more_stats">Altre statistiche</string>
     <string name="me_not_drawn">Qui vedrai il tuo tavolo quando i tavoli del turno saranno sorteggiati.</string>
     <string name="ranking_before_start">La classifica inizia con la prima mano. Intanto, questi sono i giocatori.</string>
+    <string name="ranking_before_start_teams">La classifica inizia con la prima mano. Intanto, queste sono le squadre.</string>
     <string name="info_tournament_stats">Statistiche del torneo</string>
     <string name="team_see">Vedi squadra</string>
     <string name="player_tables_title">Tavoli</string>

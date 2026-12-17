@@ -367,6 +367,7 @@
     <string name="me_see_more_stats">Больше статистики</string>
     <string name="me_not_drawn">Здесь появится ваш стол, когда столы раунда будут распределены.</string>
     <string name="ranking_before_start">Рейтинг начнётся с первой руки. А пока вот игроки.</string>
+    <string name="ranking_before_start_teams">Рейтинг начнётся с первой руки. А пока вот команды.</string>
     <string name="info_tournament_stats">Статистика турнира</string>
     <string name="team_see">Открыть команду</string>
     <string name="player_tables_title">Столы</string>

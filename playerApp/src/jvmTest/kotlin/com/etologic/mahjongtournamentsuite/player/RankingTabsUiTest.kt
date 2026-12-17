@@ -316,9 +316,18 @@ class RankingTabsUiTest {
     @Test
     fun beforeTheFirstHandTheTabSaysThatTheRankingComesLater() {
         show(view(teams = true, chicken = true, best = true, started = false))
-        // Before the first hand the tab says so and lists the players, without the arrows of the rankings.
+        // Before the first hand the tab says so and lists the players. Of the rankings only the teams are there, as the
+        // teams are known before the first hand (Ernesto, 17-dic-2026).
         rule.onNodeWithText("The ranking starts with the first hand. Meanwhile, these are the players.").assertIsDisplayed()
         rule.onNodeWithText("Player 1").assertIsDisplayed()
-        listOf("Teams", "Chicken hands").forEach { rule.onNode(hasContentDescription(it)).assertDoesNotExist() }
+        arrow("Teams").assertIsDisplayed()
+        rule.onNode(hasContentDescription("Chicken hands")).assertDoesNotExist()
+    }
+
+    @Test
+    fun beforeTheFirstHandATournamentWithoutTeamsHasNoArrows() {
+        show(view(teams = false, chicken = true, best = true, started = false))
+        rule.onNodeWithText("Player 1").assertIsDisplayed()
+        rule.onNodeWithTag(RANKING_NEXT_TAG).assertDoesNotExist()
     }
 }

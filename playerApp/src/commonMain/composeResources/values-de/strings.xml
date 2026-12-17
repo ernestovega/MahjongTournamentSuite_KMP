@@ -359,6 +359,7 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="me_see_more_stats">Mehr Statistiken</string>
     <string name="me_not_drawn">Hier siehst du deinen Tisch, sobald die Tische der Runde ausgelost sind.</string>
     <string name="ranking_before_start">Das Ranking beginnt mit der ersten Hand. Bis dahin sind das die Spieler.</string>
+    <string name="ranking_before_start_teams">Das Ranking beginnt mit der ersten Hand. Bis dahin sind das die Teams.</string>
     <string name="info_tournament_stats">Turnierstatistiken</string>
     <string name="team_see">Team ansehen</string>
     <string name="player_tables_title">Tische</string>
