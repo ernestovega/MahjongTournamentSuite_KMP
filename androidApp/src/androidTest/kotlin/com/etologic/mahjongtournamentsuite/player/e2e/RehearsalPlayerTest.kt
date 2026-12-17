@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
-import com.etologic.mahjongtournamentsuite.e2e.E2eApi
 import com.etologic.mahjongtournamentsuite.player.PLAYER_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.player.SCORE_NUMPAD_TAG
 import com.etologic.mahjongtournamentsuite.player.SEAT_OPTION_TAG
