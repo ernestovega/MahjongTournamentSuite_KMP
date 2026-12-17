@@ -524,6 +524,14 @@ class RegistrationsTabUiTest {
     }
 
     @Test
+    fun infoWithoutALimitOfPlacesCountsThePeopleRegistered() = runComposeUiTest {
+        showInfo(FakeRegistrations(), tournament.copy(registration = settings.copy(maxPlayers = null)), mutableListOf())
+        waitUntil { onAllNodesWithTagExists(INFO_REGISTRATION_CARD_TAG) }
+        onNodeWithText("2 people registered, with no limit of places").assertIsDisplayed()
+        onNodeWithText("All places are taken", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun infoTellsAPersonWithAPlaceItsPlaceAndOpensMyRegistration() = runComposeUiTest {
         val requests = mutableListOf<RegistrationRequest>()
         showInfo(FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2)), requests = requests)

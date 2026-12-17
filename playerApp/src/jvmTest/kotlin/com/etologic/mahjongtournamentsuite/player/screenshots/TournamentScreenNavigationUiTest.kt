@@ -16,6 +16,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.etologic.mahjongtournamentsuite.player.INFO_REGISTRATION_ACTION_TAG
+import com.etologic.mahjongtournamentsuite.player.PlayerSlotStatisticsTab
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
@@ -84,6 +85,25 @@ class TournamentScreenNavigationUiTest {
         waitForText(playerText("team_members"))
         tap("Lucía Martín")
         waitForText("Player ", substring = true)
+    }
+
+    /** A team without members (a number that the tournament no longer has) says that its tables show up later. */
+    @Test
+    fun aTeamWithoutMembersSaysSo() = runComposeUiTest {
+        show { nav -> TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 99)) }
+        waitForText("The tables of the members of your team", substring = true)
+    }
+
+    /** A player without statistics in the tournament reads so, between the place and the last card. */
+    @Test
+    fun aPlayerWithoutStatisticsSaysSo() = runComposeUiTest {
+        setContent {
+            PlayerFrame(modules = { playerModules() }, dark = false) {
+                PlayerSlotStatisticsTab(ONGOING, slotId = 99, trailing = { Text("The last card", it) })
+            }
+        }
+        waitForText("This player has no statistics in this tournament yet.")
+        waitForText("The last card")
     }
 
     /** Before the draw the tournament opens on Info, and the card on top takes a guest to the form to register in one tap. */

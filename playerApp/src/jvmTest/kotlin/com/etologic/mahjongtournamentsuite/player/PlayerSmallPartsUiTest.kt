@@ -60,7 +60,26 @@ class PlayerSmallPartsUiTest {
         hands,
     )
 
-    private fun hand(id: Int) = TableHand(id, "1", "2", "8", false, true, "", "", "", "")
+    private fun hand(id: Int, winner: String = "1", loser: String = "2", score: String = "8") = TableHand(id, winner, loser, score, false, true, "", "", "", "")
+
+    private fun completedTable(roundId: Int, hands: List<TableHand>) = table(hands).let {
+        // A completed table counts with its totals.
+        it.copy(table = it.table.copy(roundId = roundId, isCompleted = true, playerEastScore = "0", playerSouthScore = "0", playerWestScore = "0", playerNorthScore = "0"))
+    }
+
+    /** The change of the level that a table gave: the skill after the round against the skill before it. */
+    @Test
+    fun theLevelChangeOfATableComparesTheSkillBeforeAndAfterIt() {
+        // Eight hands are the least for a skill score. Player 1 wins all of round 1 and only some of round 2.
+        val roundOne = completedTable(1, (1..8).map { hand(it) })
+        val roundTwo = completedTable(2, (1..8).map { if (it <= 2) hand(it) else hand(it, winner = "3", loser = "1", score = "20") })
+        val view = view(tables = listOf(roundOne, roundTwo)).copy(players = (1..4).associateWith { PlayerEntry(it, "P$it", country = "ESP") })
+        val change = view.levelChangeAt(1, 2)
+        assertTrue(change != null && change < 0, "Losing round 2 lowers the level: $change")
+        // Before round 1 there was no score to compare, and no player has none at all.
+        assertEquals(null, view.levelChangeAt(1, 1))
+        assertEquals(null, view.levelChangeAt(null, 2))
+    }
 
     /** A swipe to the left opens the next ranking, to the right the previous one; a short move opens nothing. */
     @Test
