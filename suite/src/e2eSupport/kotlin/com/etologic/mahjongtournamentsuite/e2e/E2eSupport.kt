@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -260,6 +261,19 @@ fun ComposeUiTest.waitForInfoTip(text: String, substring: Boolean = false, timeo
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.waitForNoText(text: String, substring: Boolean = false, timeoutMs: Long = WAIT_MS) {
     waitUntilDoesNotExist(hasLabel(text, substring), timeoutMs)
+}
+
+/**
+ * Waits until the box "Select all shown ([shown])" of a list head is ticked, or clear with [selected] false. The head no
+ * longer says how many are selected: the count is in its buttons (16-dic-2026).
+ */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.waitForAllShownSelected(shown: Int, selected: Boolean = true, timeoutMs: Long = WAIT_MS) {
+    val state = if (selected) ToggleableState.On else ToggleableState.Off
+    waitUntilAtLeastOneExists(
+        hasContentDescription("Select all shown ($shown)") and SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state),
+        timeoutMs,
+    )
 }
 
 fun SemanticsNodeInteractionsProvider.text(text: String, substring: Boolean = false): SemanticsNodeInteraction = onNodeWithText(text, substring = substring)

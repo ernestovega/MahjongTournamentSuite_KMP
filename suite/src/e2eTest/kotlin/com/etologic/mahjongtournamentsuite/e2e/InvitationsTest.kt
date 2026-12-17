@@ -50,7 +50,7 @@ class InvitationsTest : AdminE2eTest() {
         val box = rowCheckbox and hasParent(hasClickAction() and hasAnyDescendant(hasText(state) or hasContentDescription(state)))
         c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(box, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         c.onAllNodes(box, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
-        c.waitForText("1 selected")
+        c.waitForText("Invite (1)")
         c.clickButton("Invite (1)")
     }
 

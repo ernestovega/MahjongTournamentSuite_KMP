@@ -43,7 +43,7 @@ class UsersTest : AdminE2eTest() {
         c.field("Search").performTextInputText(email)
         c.waitForText("1 of", substring = true)
         c.clickButton("Select all shown (1)")
-        c.waitForText("1 selected", substring = true)
+        c.waitForAllShownSelected(1)
     }
 
     /** Opens the details of [email]. The search field holds the same text, so the row is the last match. */

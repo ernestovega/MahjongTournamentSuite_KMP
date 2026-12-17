@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnySibling
@@ -1040,7 +1041,10 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     private fun selectEveryPlayer() {
         c.waitForText("Select all shown (${slots.size})", timeoutMs = 60_000)
         c.clickButton("Select all shown (${slots.size})")
-        c.waitForText("${slots.size} selected")
+        // The head no longer says how many are selected (16-dic-2026): the box of the head is ticked.
+        val ticked = hasContentDescription("Select all shown (${slots.size})") and
+            SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On)
+        c.waitUntil(60_000) { c.onAllNodes(ticked).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun sendTheInvitations() {

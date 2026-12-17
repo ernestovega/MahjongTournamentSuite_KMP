@@ -2,11 +2,12 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import com.etologic.mahjongtournamentsuite.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.e2e.waitForText
 import kotlin.test.Test
@@ -108,7 +109,7 @@ class PlayerStatisticsTest : PlayerE2eTest() {
     fun aBestRivalIsComparedWithItsButton() = e2e {
         openMyStatistics()
         c.scrollListTo("Best Rivals")
-        c.onAllNodes(hasText("Compare") and hasClickAction()).onFirst().performScrollTo().performClick()
+        c.onAllNodes(hasText("Compare") and hasClickAction()).onFirst().performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         c.waitForText("vs ", substring = true)
     }
 
