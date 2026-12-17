@@ -362,6 +362,6 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="info_tournament_stats">Turnierstatistiken</string>
     <string name="team_see">Team ansehen</string>
     <string name="player_tables_title">Tische</string>
-    <string name="player_all_tournaments_button">Statistiken aller Turniere</string>
+    <string name="player_all_tournaments_button">Statistiken aller Turniere ansehen</string>
     <string name="player_this_tournament_button">Zurück zu diesem Turnier</string>
 </resources>

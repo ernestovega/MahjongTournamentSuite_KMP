@@ -60,8 +60,8 @@ class PlayerResultsTest : PlayerE2eTest() {
     @Test
     fun theButtonOfAllTheTournamentsOpensTheirStatistics() = e2e {
         openMyResults()
-        c.scrollListTo("Statistics of all their tournaments")
-        c.clickButton("Statistics of all their tournaments")
+        c.scrollListTo("See all tournaments stats")
+        c.clickButton("See all tournaments stats")
         c.waitForNoText("RANK EVOLUTION")
         c.waitForText("Tournaments")
     }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -36,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
+import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
@@ -49,6 +52,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.me_not_drawn
 import mahjongtournamentsuite.playerapp.generated.resources.me_see_more_stats
 import mahjongtournamentsuite.playerapp.generated.resources.me_team
 import mahjongtournamentsuite.playerapp.generated.resources.player_position
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_points_score
 import mahjongtournamentsuite.playerapp.generated.resources.scope_player
 import mahjongtournamentsuite.playerapp.generated.resources.team_n
 import mahjongtournamentsuite.playerapp.generated.resources.team_see
@@ -155,13 +159,9 @@ private fun TeamCard(view: PlayerTournamentView, teamId: Int, onOpen: () -> Unit
                 Icon(Icons.Default.Groups, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(Modifier.weight(1f)) {
                     NameText(view.teamNames[teamId] ?: stringResource(Res.string.team_n, teamId))
+                    if (row != null && results) PointsScore(row.points, row.score)
                 }
-                if (row != null && results) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(stringResource(Res.string.player_position, row.position), style = MaterialTheme.typography.titleMedium)
-                        Text(formatPoints(row.points), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                if (row != null && results) RankWithTrophy(row.position, MaterialTheme.typography.titleMedium)
             }
             MtsDivider()
             members.forEachIndexed { index, (slot, ranking) ->
@@ -172,21 +172,41 @@ private fun TeamCard(view: PlayerTournamentView, teamId: Int, onOpen: () -> Unit
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     CountryFlag(view.players[slot]?.country.orEmpty(), width = 24.dp)
-                    Column(Modifier.weight(1f)) { NameText(view.nameOf(slot)) }
-                    if (ranking != null && results) {
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(stringResource(Res.string.player_position, ranking.position), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "${formatPoints(ranking.points)} · ${ranking.score}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    Column(Modifier.weight(1f)) {
+                        NameText(view.nameOf(slot))
+                        if (ranking != null && results) PointsScore(ranking.points, ranking.score)
                     }
+                    if (ranking != null && results) RankWithTrophy(ranking.position, MaterialTheme.typography.titleSmall)
                 }
             }
             OutlinedButton(onOpen, Modifier.align(Alignment.CenterHorizontally).testTag(ME_TEAM_OPEN_TAG)) { ButtonText(stringResource(Res.string.team_see)) }
         }
+    }
+}
+
+/** The table points and the score under a name, as in the Ranking tab (Ernesto, 17-dic-2026). */
+@Composable
+private fun PointsScore(points: Double, score: Int) {
+    Text(
+        stringResource(Res.string.ranking_points_score, formatPoints(points), score),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * The place after a small trophy, so it is not taken for the number of the player (Ernesto, 17-dic-2026): gold, silver
+ * and bronze for the first three, a plain one for the others.
+ */
+@Composable
+private fun RankWithTrophy(position: Int, style: TextStyle) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+        if (position in 1..3) {
+            PositionTrophy(position, size = 18.dp)
+        } else {
+            Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(stringResource(Res.string.player_position, position), style = style)
     }
 }
 

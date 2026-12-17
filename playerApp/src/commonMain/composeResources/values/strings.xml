@@ -362,6 +362,6 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="info_tournament_stats">Tournament statistics</string>
     <string name="team_see">See team</string>
     <string name="player_tables_title">Tables</string>
-    <string name="player_all_tournaments_button">Statistics of all their tournaments</string>
+    <string name="player_all_tournaments_button">See all tournaments stats</string>
     <string name="player_this_tournament_button">Back to this tournament</string>
 </resources>
