@@ -5,6 +5,13 @@ name: Build · iOS
 
 on:
   workflow_dispatch:
+    inputs:
+      tests:
+        description: "Only these tests, for a quick check of a fix (Gradle --tests patterns separated by spaces, e.g. *TimerScreenUiTest). Empty: all, and the app in the simulator."
+        default: ""
+      task:
+        description: "With tests: the Gradle tasks that have them, separated by spaces"
+        default: ":adminApp:iosSimulatorArm64Test"
   # Part of the gate before production (firebase.yml).
   workflow_call:
   # Every night nightly.yml starts it. It no longer runs on each push (2026-12-17): it took an hour of macOS and was
@@ -57,7 +64,23 @@ jobs:
       # The test binary of a module sometimes dies on the runner (signal 11 inside Compose, never on a Mac), which
       # stops the rest of its tests. A second run repeats only the modules that failed.
       - name: Tests
-        run: ./gradlew iosSimulatorArm64Test --continue || ./gradlew iosSimulatorArm64Test --continue
+        env:
+          ONLY: ${{ inputs.tests }}
+          TASK: ${{ inputs.task }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            # -i shows what the tests print, such as the steps of a test that hangs.
+            # Several tasks and patterns, separated by spaces. A task without any of the tests fails only that task.
+            args=()
+            for t in $TASK; do args+=("$t"); done
+            for p in $ONLY; do args+=(--tests "$p"); done
+            ./gradlew "${args[@]}" --continue -i > only.log 2>&1 || true
+            grep -E "STEP|PASSED|FAILED|SKIPPED|tests completed|BUILD|Exception" only.log | head -400
+            find . -path "*/build/test-results/iosSimulatorArm64Test/*.xml" -exec grep -h "STEP\|<failure" {} + | cut -c1-300 | head -200
+            ! find . -path "*/build/test-results/iosSimulatorArm64Test/*.xml" -exec grep -l "<failure" {} +
+          else
+            ./gradlew iosSimulatorArm64Test --continue || ./gradlew iosSimulatorArm64Test --continue
+          fi
 
       - name: Report
         if: always()
@@ -74,6 +97,7 @@ jobs:
 
   simulator:
     name: Build and open in the simulator
+    if: ${{ !inputs.tests }}
     # The repository is public, so the macOS runners cost nothing.
     runs-on: macos-26
     timeout-minutes: 120

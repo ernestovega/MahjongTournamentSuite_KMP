@@ -134,7 +134,8 @@ class NewTabTest {
             press(MouseButton.Tertiary)
             release(MouseButton.Tertiary)
         }
-        onNodeWithText("Other app").performClick()
+        // A mouse click after the mouse: a touch while the cursor is in fails on iOS ("Cursor is entered").
+        onNodeWithText("Other app").performMouseInput { click(center) }
         waitForIdle()
         assertEquals(listOf("new tab", "here"), clicks)
     }

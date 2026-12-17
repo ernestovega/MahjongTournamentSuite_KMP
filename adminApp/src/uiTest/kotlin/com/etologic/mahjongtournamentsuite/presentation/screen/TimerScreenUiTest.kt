@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
@@ -33,6 +34,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.presentation.components.BUSY_BUTTON_PROGRESS_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsBrandTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
@@ -40,6 +42,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
 /**
  * The Timer of a tournament follows the clock of the round on the server. Play starts the round for every Timer and
@@ -56,6 +60,8 @@ class TimerScreenUiTest {
         serverNowMs = now
     }
 
+    private val pressClock = TestTimeSource()
+
     private fun ComposeUiTest.show(
         server: FakeTournamentRepository,
         round: Int = 1,
@@ -63,8 +69,12 @@ class TimerScreenUiTest {
     ): RoundTimerController {
         val controller = RoundTimerController(server, tournamentId, round, deviceNowMs = { now })
         setContent {
-            MtsTheme(useDarkTheme = false) {
-                TimerContent(controller = controller, themePreference = ThemePreference.Light, onToggleTheme = {}, deviceNowMs = { now })
+            // The press threshold of the buttons counts on a clock of the test: on a fast machine (the iOS simulator) a
+            // second press of the same button within half a second of real time was ignored.
+            CompositionLocalProvider(LocalPressTimeSource provides pressClock) {
+                MtsTheme(useDarkTheme = false) {
+                    TimerContent(controller = controller, themePreference = ThemePreference.Light, onToggleTheme = {}, deviceNowMs = { now })
+                }
             }
         }
         mainClock.advanceTimeBy(500)
@@ -137,9 +147,8 @@ class TimerScreenUiTest {
         server.clockError = null
         val gate = CompletableDeferred<Unit>()
         server.clockGate = gate
-        // The click action, not a second touch on the same spot right after the first: on the iOS simulator that touch
-        // did not reach the button.
-        mainClock.advanceTimeBy(1_000)
+        // The same button again: past its press threshold.
+        pressClock += 1.seconds
         onNodeWithText("Close them and start").performSemanticsAction(SemanticsActions.OnClick)
         mainClock.advanceTimeBy(500)
         waitForIdle()

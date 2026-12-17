@@ -40,6 +40,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerImportPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TeamsPresenter
@@ -54,6 +55,8 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
 /** The edit dialog of a team: its name, and its members while no table of the tournament has data. */
 @OptIn(ExperimentalTestApi::class)
@@ -67,6 +70,9 @@ class TeamsScreenEditUiTest {
         writesSucceed = true
         if (started) seed(syncTable(east = "1"))
     }
+
+    /** The clock of the press threshold of the buttons: a second press of the same one counts only after half a second. */
+    private val pressClock = TestTimeSource()
 
     private fun ComposeUiTest.show(server: FakeTournamentRepository, players: PlayerRepository = FakePlayerRepository(registry), waitForTeams: Boolean = true) {
         setContent {
@@ -92,7 +98,7 @@ class TeamsScreenEditUiTest {
                 }.koin
             }
             KoinContext(koin) {
-                CompositionLocalProvider(LocalThemeController provides themeController) {
+                CompositionLocalProvider(LocalThemeController provides themeController, LocalPressTimeSource provides pressClock) {
                     MtsTheme(useDarkTheme = false) { TeamsScreen(rememberNavController(), "t1") }
                 }
             }
@@ -150,6 +156,9 @@ class TeamsScreenEditUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Clear slot").fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         waitForIdle()
+        // The same slot again, past the press threshold: on the iOS simulator the second press came within half a
+        // second of real time and was ignored.
+        pressClock += 1.seconds
         onNodeWithText("1 - ", substring = true).performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Clear slot").fetchSemanticsNodes().isNotEmpty() }
         onAllNodes(hasText("Bo", substring = true, ignoreCase = true) and hasClickAction()).onLast().performClick()
