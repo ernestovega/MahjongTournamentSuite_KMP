@@ -163,7 +163,6 @@
     <string name="changed_entered_chicken">%1$s - mano del pollo</string>
     <string name="changed_already">Si la mano ya está en la mesa, no la introduzcas otra vez.</string>
     <string name="changed_call_staff">Puedes llamar a un miembro del personal para que compruebe la mesa, o cerrar esta ventana y seguir.</string>
-    <string name="changed_close">Cerrar y continuar</string>
     <string name="tables_team_empty">Las mesas de los miembros de tu equipo se muestran aquí cuando la organización sortea la ronda.</string>
     <string name="progress_title">Progreso</string>
     <string name="progress_rounds_label">Rondas</string>

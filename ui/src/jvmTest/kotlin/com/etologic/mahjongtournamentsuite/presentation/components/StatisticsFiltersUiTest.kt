@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -47,10 +48,15 @@ class StatisticsFiltersUiTest {
     // The buttons ignore a second press within 500 ms of real time: the tests move this clock instead.
     private val clock = TestTimeSource()
 
-    private fun ComposeUiTest.dialog(filters: StatisticsFilters, opponents: Set<String> = emptySet(), onApply: (StatisticsFilters) -> Unit = {}) = setContent {
+    private fun ComposeUiTest.dialog(
+        filters: StatisticsFilters,
+        opponents: Set<String> = emptySet(),
+        onDismiss: () -> Unit = {},
+        onApply: (StatisticsFilters) -> Unit = {},
+    ) = setContent {
         CompositionLocalProvider(LocalPressTimeSource provides clock) {
             MtsTheme(useDarkTheme = false) {
-                StatisticsFiltersDialog(filters = filters, players = players, tournaments = tournaments, onApply = onApply, onDismiss = {}, opponents = opponents)
+                StatisticsFiltersDialog(filters = filters, players = players, tournaments = tournaments, onApply = onApply, onDismiss = onDismiss, opponents = opponents)
             }
         }
     }
@@ -72,6 +78,15 @@ class StatisticsFiltersUiTest {
         onNodeWithText("Cancel").assertDoesNotExist()
         onNodeWithText("Apply").assertExists()
         onNodeWithText("Clear").assertExists()
+    }
+
+    @Test
+    fun theCrossOfTheTitleClosesTheDialog() = runComposeUiTest {
+        var dismissed = false
+        dialog(StatisticsFilters(), onDismiss = { dismissed = true })
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
+        waitForIdle()
+        assertEquals(true, dismissed)
     }
 
     @Test
