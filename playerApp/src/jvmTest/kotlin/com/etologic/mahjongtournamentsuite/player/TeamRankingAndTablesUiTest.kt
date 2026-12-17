@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -133,6 +135,23 @@ class TeamRankingAndTablesUiTest {
         // Everyone is first with 0 points: the list of the players shows no "#1" (Ernesto, 17-dic-2026).
         assertEquals(List(5) { null }, notStarted.playerRows().map { it.position })
         assertEquals(listOf(2, 4, 1, 3, 5), view.playerRows().map { it.position })
+    }
+
+    @Test
+    fun theSearchOfTheTeamsKeepsTheTeamsOfAPlayerAndSaysWhenNoneMatches() = runComposeUiTest {
+        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(notStarted) {} } } }
+        onNodeWithTag(RANKING_NEXT_TAG).performClick()
+        onNodeWithTag(TEAM_SEARCH_TAG).performTextInput("dani")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Dragons").fetchSemanticsNodes().isEmpty() }
+        onNodeWithText("Winds").assertExists()
+        onNodeWithText("Dani Sol").assertExists()
+        onNodeWithText("Team 3").assertDoesNotExist()
+        onNodeWithTag(TEAM_SEARCH_TAG).performTextReplacement("zzz")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("No player matches the search.").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Winds").assertDoesNotExist()
+        // The search is kept through a page refresh: empty again for the other tests.
+        onNodeWithTag(TEAM_SEARCH_TAG).performTextReplacement("")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Dragons").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

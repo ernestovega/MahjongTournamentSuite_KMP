@@ -137,7 +137,7 @@ async function measureProfile(browser, profile, tournament) {
 
       // The tabs of the start: In play (only while a tournament is in play), All and Statistics (StartTab).
       await reloadWith(page, "/value:tournaments-tab-v2", 2, false);
-      rows.push({ screen: "Tournaments", cache: "warm", ...(await waitForLoad(page, "Tournaments")), view: "General statistics" });
+      rows.push({ screen: "Tournaments", cache: "warm", ...(await waitForLoad(page, "Tournaments", "Statistics")), view: "General statistics" });
 
       // A visitor opens a tournament on Info and sees Ranking and Tables too (MainTab.visible). Each load must be of the
       // tab asked for: a tab that a visitor no longer has opens the first one, and it measured Info under another name.
