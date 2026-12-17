@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,11 +33,18 @@ import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
+import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
+import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.screenshots.adminModules
@@ -46,6 +54,9 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotRegistrationRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.koin.compose.KoinContext
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -108,6 +119,8 @@ class RegistrationsChangesUiTest {
                         val navController = rememberNavController()
                         NavHost(navController, startDestination = "screen") {
                             composable("screen") { RegistrationsScreen(navController, ScreenshotData.UPCOMING) }
+                            composable<TournamentsRoute> { Text("Tournaments") }
+                            composable<TournamentRoute> { Text("The tournament after the draw") }
                         }
                     }
                 }
@@ -263,6 +276,48 @@ class RegistrationsChangesUiTest {
         click("Make the draw", last = true)
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Make the draw?").fetchSemanticsNodes().isEmpty() }
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun aDrawThatIsMadeOpensTheTournament() = runDesktopComposeUiTest(1024, 1300) {
+        // 16 people with a place and no problems, without teams: the draw can be made.
+        val closed = object : ScreenshotRegistrationRepository() {
+            override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> =
+                (super.loadAdminList(tournamentId) as AppResult.Success).let { loaded ->
+                    AppResult.Success(
+                        loaded.value.copy(
+                            settings = loaded.value.settings.copy(status = RegistrationPhase.CLOSED),
+                            isTeams = false,
+                            registrations = loaded.value.registrations.take(16).map { it.copy(status = RegistrationStatus.CONFIRMED, problems = emptyList(), teamId = null) },
+                            teams = emptyList(),
+                        ),
+                    )
+                }
+
+            override suspend fun makeDraw(
+                tournamentId: String,
+                numTries: Long,
+                players: List<TournamentPlayer>,
+                tables: List<TournamentTable>,
+                assignments: List<DrawAssignment>,
+            ): AppResult<Tournament> = AppResult.Success(ScreenshotData.tournament(ScreenshotData.UPCOMING).copy(drawPending = false))
+        }
+        // The screen opens the tournament on the main dispatcher, which a test has only when it sets one.
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        try {
+            makeTheDraw(closed)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    private fun ComposeUiTest.makeTheDraw(closed: ScreenshotRegistrationRepository) {
+        show(closed, waitForTheList = false)
+        waitForText("Make the draw")
+        click("Make the draw")
+        waitForText("Make the draw?")
+        click("Make the draw", last = true)
+        waitUntil(timeoutMillis = 20_000) { onAllNodesWithText("The tournament after the draw").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
