@@ -114,6 +114,8 @@ In both cases the runner starts the local backend on the emulators, like `npm ru
 
 ### On the pull request to main
 
+On the GitHub emulator the admin part runs in three shards, each on its own emulator and backend (`E2E_SHARD=index/count` of `scripts/run-e2e-tests.sh`): whole, it took more than the two hours of a job (17-dic-2026). A list of tests and Test Lab run each part whole.
+
 The pull request from `develop` to `main` does not run the UI tests until the apps are in production, because a run of both apps takes close to an hour. Run them by hand before a release that changes the apps. To run them again in the pull request, add the job `ui-tests` back to `.github/workflows/firebase.yml` (it calls this workflow with `runner: github-emulator` and `app: both`) and add it to the `needs` of **Build and test**.
 
 ## What the tests cover

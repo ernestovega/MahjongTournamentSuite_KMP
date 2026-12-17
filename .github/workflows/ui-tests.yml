@@ -65,8 +65,38 @@ env:
   TZ: UTC
 
 jobs:
+  # The parts to run. The admin part takes more than the two hours of a job on the GitHub emulator (it was cancelled
+  # every night from 13-dic-2026), so it runs there in three shards, each on its own emulator and backend. Test Lab runs
+  # each part whole.
+  plan:
+    name: Plan the parts
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          APP: ${{ inputs.app || 'both' }}
+          RUNNER: ${{ inputs.runner || 'github-emulator' }}
+          TESTS: ${{ inputs.tests }}
+        run: |
+          admin='"part":"admin","module":"androidApp","package":"com.etologic.mahjongtournamentsuite.e2e","form":"tablet","orientation":"landscape","profile":"pixel_tablet"'
+          player='"part":"player","module":"androidApp","package":"com.etologic.mahjongtournamentsuite.player.e2e","form":"phone","orientation":"portrait","profile":"pixel_6"'
+          entries=()
+          if [ "$APP" != "player" ]; then
+            # A list of tests runs whole: the shards split the whole package only.
+            if [ "$RUNNER" = "github-emulator" ] && [ -z "$TESTS" ]; then
+              for i in 0 1 2; do entries+=("{$admin,\"shard\":\"$i/3\",\"name\":\"admin $((i + 1)) of 3\"}"); done
+            else
+              entries+=("{$admin,\"shard\":\"\",\"name\":\"admin\"}")
+            fi
+          fi
+          if [ "$APP" != "admin" ]; then entries+=("{$player,\"shard\":\"\",\"name\":\"player\"}"); fi
+          echo "matrix=[$(IFS=,; echo "${entries[*]}")]" >> "$GITHUB_OUTPUT"
+
   ui-tests:
-    name: ${{ matrix.part }} (${{ inputs.runner || 'github-emulator' }})
+    name: ${{ matrix.name }} (${{ inputs.runner || 'github-emulator' }})
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -78,10 +108,7 @@ jobs:
       # admin part is a desktop style tool and runs on a tablet (on a phone it hides the buttons in menus), the player
       # part on a phone.
       matrix:
-        include: ${{ fromJSON(
-          inputs.app == 'admin' && '[{"part":"admin","module":"androidApp","package":"com.etologic.mahjongtournamentsuite.e2e","form":"tablet","orientation":"landscape","profile":"pixel_tablet"}]' ||
-          inputs.app == 'player' && '[{"part":"player","module":"androidApp","package":"com.etologic.mahjongtournamentsuite.player.e2e","form":"phone","orientation":"portrait","profile":"pixel_6"}]' ||
-          '[{"part":"admin","module":"androidApp","package":"com.etologic.mahjongtournamentsuite.e2e","form":"tablet","orientation":"landscape","profile":"pixel_tablet"},{"part":"player","module":"androidApp","package":"com.etologic.mahjongtournamentsuite.player.e2e","form":"phone","orientation":"portrait","profile":"pixel_6"}]') }}
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -153,6 +180,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           E2E_TESTS: ${{ inputs.tests }}
+          E2E_SHARD: ${{ matrix.shard }}
           E2E_WAIT_MS: 90000
         with:
           api-level: 34
@@ -232,7 +260,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ui-tests-${{ matrix.part }}
+          name: ui-tests-${{ matrix.part }}${{ matrix.shard != '' && format('-{0}', strategy.job-index) || '' }}
           path: |
             ${{ matrix.module }}/build/outputs/androidTest-results/
             ${{ matrix.module }}/build/reports/androidTests/

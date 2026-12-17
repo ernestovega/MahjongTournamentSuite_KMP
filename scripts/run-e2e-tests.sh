@@ -28,6 +28,10 @@ run_gradle() {
     args+=("-Pandroid.testInstrumentationRunnerArguments.class=$1")
   else
     args+=("-Pandroid.testInstrumentationRunnerArguments.package=$package")
+    # E2E_SHARD="index/count" runs one shard of the package: the runner splits the tests by a hash of their names.
+    if [ -n "${E2E_SHARD:-}" ]; then
+      args+=("-Pandroid.testInstrumentationRunnerArguments.shardIndex=${E2E_SHARD%/*}" "-Pandroid.testInstrumentationRunnerArguments.numShards=${E2E_SHARD#*/}")
+    fi
   fi
   [ -n "${E2E_WAIT_MS:-}" ] && args+=("-Pandroid.testInstrumentationRunnerArguments.e2eWaitMs=$E2E_WAIT_MS")
   rm -rf "$results"
