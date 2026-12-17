@@ -31,6 +31,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
@@ -53,13 +54,19 @@ import mahjongtournamentsuite.playerapp.generated.resources.team_n
 import mahjongtournamentsuite.playerapp.generated.resources.team_see
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 
 /** The test tag of the summary of the own rounds in the Me tab. */
 const val ME_TABLE_TAG = "me-table"
 
 /** The test tag of the button under the summary in the Me tab that opens the Stats tab. */
 const val ME_SEE_STATS_TAG = "me-see-stats"
+
+/** The test tag of the row of a player of the own team in the Me tab, followed by the slot. */
+const val ME_TEAM_MEMBER_TAG = "me-team-member-"
+
+/** The test tag of the button to the page of the own team in the Me tab. */
+const val ME_TEAM_OPEN_TAG = "me-team-open"
 
 /** The test tag of the place, rank, points and score, at the top of the Me tab. */
 const val ME_STANDING_TAG = "me-standing"
@@ -116,9 +123,9 @@ internal fun MeTab(
                 onRowClick = { row -> myTables.firstOrNull { it.roundId == row.round }?.let(onOpenTable) },
                 onShare = share.takeIf { view.hasResultsOf(slot) },
                 bottom = {
-                    // Centered and with no background, only on screen (Ernesto, 17-dic-2026).
-                    Box(Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.xs), contentAlignment = Alignment.Center) {
-                        TextButton(onSeeStats, Modifier.testTag(ME_SEE_STATS_TAG)) { ButtonText(stringResource(Res.string.me_see_more_stats)) }
+                    // Centered, outlined and with no background, only on screen (Ernesto, 17-dic-2026).
+                    Box(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.xs, bottom = MtsTheme.spacing.md), contentAlignment = Alignment.Center) {
+                        OutlinedButton(onSeeStats, Modifier.testTag(ME_SEE_STATS_TAG)) { ButtonText(stringResource(Res.string.me_see_more_stats)) }
                     }
                 },
             )
@@ -127,11 +134,21 @@ internal fun MeTab(
     }
 }
 
-/** The team of the player: its name, its place and its points, and the way to its page. */
+/**
+ * The team of the player: its name, its place and its points, then each player of the team with their place, points
+ * and score (Ernesto, 17-dic-2026), and a centred outlined button to the page of the team.
+ */
 @Composable
 private fun TeamCard(view: PlayerTournamentView, teamId: Int, onOpen: () -> Unit) {
     val row = view.rankings.teams.firstOrNull { it.teamId == teamId }
-    MtsCard(onClick = onOpen, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
+    val results = view.rankings.hasResults
+    val members = remember(view, teamId) {
+        val ranking = view.rankings.players.associateBy { it.playerId }
+        view.players.filterValues { it.team == teamId }.keys
+            .sortedWith(compareBy({ ranking[it]?.position ?: Int.MAX_VALUE }, { view.nameOf(it) }))
+            .map { it to ranking[it] }
+    }
+    MtsCard(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Text(stringResource(Res.string.me_team), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -139,14 +156,36 @@ private fun TeamCard(view: PlayerTournamentView, teamId: Int, onOpen: () -> Unit
                 Column(Modifier.weight(1f)) {
                     NameText(view.teamNames[teamId] ?: stringResource(Res.string.team_n, teamId))
                 }
-                if (row != null && view.rankings.hasResults) {
+                if (row != null && results) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(stringResource(Res.string.player_position, row.position), style = MaterialTheme.typography.titleMedium)
                         Text(formatPoints(row.points), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-            Text(stringResource(Res.string.team_see), Modifier.align(Alignment.End), style = MaterialTheme.typography.labelLarge, color = MtsTheme.colors.link)
+            MtsDivider()
+            members.forEachIndexed { index, (slot, ranking) ->
+                if (index > 0) MtsDivider()
+                Row(
+                    Modifier.fillMaxWidth().testTag("$ME_TEAM_MEMBER_TAG$slot"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CountryFlag(view.players[slot]?.country.orEmpty(), width = 24.dp)
+                    Column(Modifier.weight(1f)) { NameText(view.nameOf(slot)) }
+                    if (ranking != null && results) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(stringResource(Res.string.player_position, ranking.position), style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "${formatPoints(ranking.points)} · ${ranking.score}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+            OutlinedButton(onOpen, Modifier.align(Alignment.CenterHorizontally).testTag(ME_TEAM_OPEN_TAG)) { ButtonText(stringResource(Res.string.team_see)) }
         }
     }
 }

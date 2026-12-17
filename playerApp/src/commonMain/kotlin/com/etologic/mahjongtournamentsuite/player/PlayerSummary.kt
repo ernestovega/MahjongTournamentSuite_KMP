@@ -197,7 +197,7 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
 }
 
 /** Where the shared image says that the apps are: the page of the downloads. */
-internal const val SHARED_IMAGE_LINK = "mts.mahjongmadrid.com/download"
+internal const val SHARED_IMAGE_LINK = "mts.mahjongmadrid.com"
 
 /**
  * [ResultsSummaryCard] of the player in [slotId], with the margin of the shared image around it, recorded in [layer]

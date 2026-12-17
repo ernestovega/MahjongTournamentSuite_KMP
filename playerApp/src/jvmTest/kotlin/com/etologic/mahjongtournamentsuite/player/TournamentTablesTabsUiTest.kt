@@ -123,6 +123,9 @@ class TournamentTablesTabsUiTest {
         assertTrue(onAllNodesWithText("Standing").fetchSemanticsNodes().isEmpty(), "no title on the place")
         // On screen the header says "My results"; the tournament and the player stay only in the shared image.
         waitForText("My results")
+        // The team lists each of its players, Lucía (slot 1) too, and opens with a button (Ernesto, 17-dic-2026).
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag("${ME_TEAM_MEMBER_TAG}1")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag(ME_TEAM_OPEN_TAG)).fetchSemanticsNodes().isNotEmpty() }
         // "See more stats" opens the Stats tab.
         onNode(hasTestTag(ME_SEE_STATS_TAG)).performSemanticsAction(SemanticsActions.OnClick)
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag(STATS_PLAYER_CHOICE_TAG)).fetchSemanticsNodes().isNotEmpty() }
