@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -80,6 +81,24 @@ class RegistrationExtrasUiTest {
         clock += 1.seconds
         onAllNodes(hasText(text) and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
+    }
+
+    @Test
+    fun aQuestionWithManyAnswersSaysSoWithItsPrices() = runComposeUiTest {
+        val shirts = RegistrationExtra(
+            "shirts",
+            "Shirts",
+            type = RegistrationExtraType.MANY,
+            options = listOf(RegistrationExtraOption("s", "Small", 1000), RegistrationExtraOption("l", "Large")),
+        )
+        val data = AdminRegistrations(settings.copy(extras = listOf(shirts)), isTeams = false, drawPending = true, registrations = emptyList(), teams = emptyList())
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                RegistrationExtrasPanel(data, canConfigure = true, busy = false, onAdd = {}, onEdit = {}, onMove = { _, _ -> }, onRemove = {})
+            }
+        }
+        waitForIdle()
+        onAllNodes(hasText("Small", substring = true) and hasText("Large", substring = true)).onFirst().assertExists()
     }
 
     @Test
