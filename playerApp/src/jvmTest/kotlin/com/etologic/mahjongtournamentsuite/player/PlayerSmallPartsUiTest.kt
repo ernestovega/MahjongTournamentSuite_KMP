@@ -149,4 +149,18 @@ class PlayerSmallPartsUiTest {
         waitForIdle()
         assertTrue(screen.pinnedHeaderEnd() > 0f)
     }
+
+    /**
+     * Before the first hand Me has nothing to share, so no Share button, but the row of the round still opens its
+     * table: the first table of a tournament could not open from Me (17-dic-2026).
+     */
+    @Test
+    fun beforeTheFirstHandTheRowOfMeOpensItsTable() = runComposeUiTest {
+        val mine = PlayerTable(table().table.copy(playerIds = listOf(5, 2, 3, 4), playerEastId = "5"), emptyList())
+        var opened: PlayerTable? = null
+        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { MeTab(view(mySlotId = 5, tables = listOf(mine)), { opened = it }, {}, {}) } } }
+        onNodeWithTag(SHARE_SUMMARY_TAG).assertDoesNotExist()
+        onNodeWithTag("results-row-1").performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(mine, opened)
+    }
 }
