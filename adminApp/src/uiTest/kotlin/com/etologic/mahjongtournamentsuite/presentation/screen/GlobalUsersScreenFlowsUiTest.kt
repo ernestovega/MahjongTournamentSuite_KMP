@@ -489,4 +489,16 @@ class GlobalUsersScreenFlowsUiTest {
         click("Use crop")
         waitUntil(timeoutMillis = 10_000) { "photo p1" in world.admin.calls }
     }
+
+    @Test
+    fun aPhotoThatDoesNotUploadSaysSo() = runComposeUiTest {
+        val world = world(me, ann)
+        show(world)
+        edit("ann@example.test")
+        world.admin.failWrites = true
+        click("Edit photo")
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Use crop") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        click("Use crop")
+        awaitText("Network request failed.")
+    }
 }

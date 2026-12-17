@@ -190,6 +190,20 @@ class RolesScreenFlowsUiTest {
     }
 
     @Test
+    fun aNewRoleCanBuildOnTheClubAdmin() = runComposeUiTest {
+        val server = RolesServer()
+        showRoles(server)
+        waitFor("Referee")
+        click("New role")
+        onNode(hasSetTextAction() and hasText("Name")).performTextReplacement("Head")
+        click("Editor", last = true)
+        click("Club Admin", last = true)
+        click("Save")
+        waitUntil(timeoutMillis = 5_000) { server.calls.isNotEmpty() }
+        assertEquals(listOf("create:Head:CLUB_ADMIN"), server.calls)
+    }
+
+    @Test
     fun rolesThatDoNotLoadShowTheError() = runComposeUiTest {
         showRoles(RolesServer(loads = false))
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
