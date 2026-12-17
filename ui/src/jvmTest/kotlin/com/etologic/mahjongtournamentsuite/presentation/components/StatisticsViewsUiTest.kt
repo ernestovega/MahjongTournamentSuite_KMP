@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
@@ -133,7 +134,7 @@ class StatisticsViewsUiTest {
         (1..8).forEach { onNodeWithText("Open $it").assertExists() }
         // Every card says the place under its name, folded or not.
         assertEquals(8, onAllNodesWithText("2 of 8").fetchSemanticsNodes().size)
-        // Every card starts folded, the newest too: no card shows its round chips.
+        // Every card starts folded, the newest too: no card shows its round tabs.
         onNodeWithText("Totals").assertDoesNotExist()
         // The dates are one button, «All dates», that opens the common date filter (16-dic-2026).
         fun choose(field: String, option: String) {
@@ -306,7 +307,7 @@ class StatisticsViewsUiTest {
     }
 
     @Test
-    fun aRoundChipOfATournamentCardShowsOnlyThatRound() = runComposeUiTest {
+    fun aRoundTabOfATournamentCardShowsOnlyThatRound() = runComposeUiTest {
         val statistics = CalculateStatisticsUseCase()(players, tables()).players.first { it.playerId == 1 }
         val items = listOf(Tournament(id = "t1", name = "Open 1", isTeams = false, numPlayers = 4, numRounds = 3, eventStartDate = "2026-01-10") to statistics)
         setContent {
@@ -321,32 +322,23 @@ class StatisticsViewsUiTest {
         onNodeWithText("Totals").assertDoesNotExist()
         onNodeWithText("Open 1").performClick()
         waitForIdle()
-        // Totals shows the place and the score of the whole tournament.
-        // Totals or one round, chosen in the list of one button.
-        onNodeWithText("Totals").performClick()
-        waitForIdle()
-        listOf("Round 1", "Round 2", "Round 3").forEach { onNodeWithText(it).assertExists() }
-        onAllNodesWithText("Totals").onLast().performClick()
-        waitForIdle()
+        // Totals or one round, as tabs (17-dic-2026): Totals first, then the rounds played.
+        listOf(null, 1, 2, 3).forEach { onNodeWithTag(roundTabTag(it)).assertExists() }
+        onNodeWithTag(roundTabTag(null)).assertIsSelected()
         // The place and the score of the whole tournament show in the summary under the name.
         onNodeWithText("2 of 8").assertExists()
         onNodeWithText("Score 66").assertExists()
         // The place in the ranking after each round shows for the whole tournament.
         onNodeWithTag(RESULTS_PLACE_CHART_TAG).assertExists()
         // Round 2 shows only its own table: 22 points of score. The summary keeps the whole tournament.
-        Thread.sleep(600)
-        onNodeWithText("Totals").performClick()
+        onNodeWithTag(roundTabTag(2)).performClick()
         waitForIdle()
-        onAllNodesWithText("Round 2").onLast().performClick()
-        waitForIdle()
+        onNodeWithTag(roundTabTag(2)).assertIsSelected()
         onNodeWithText("2 of 8").assertExists()
         assertTrue(onAllNodesWithText("22").fetchSemanticsNodes().isNotEmpty())
         onNodeWithTag(RESULTS_PLACE_CHART_TAG).assertDoesNotExist()
-        // Totals in the list goes back to the whole tournament.
-        Thread.sleep(600)
-        onNodeWithText("Round 2").performClick()
-        waitForIdle()
-        onAllNodesWithText("Totals").onLast().performClick()
+        // Totals goes back to the whole tournament.
+        onNodeWithTag(roundTabTag(null)).performClick()
         waitForIdle()
         onNodeWithText("Score 66").assertExists()
         onNodeWithTag(RESULTS_PLACE_CHART_TAG).assertExists()

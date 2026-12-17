@@ -105,25 +105,25 @@ wanted change made them fail. So:
 - **In a task, never record the references** and never fix a screenshot difference. A plain `jvmTest` draws the screens
   and still runs the UX audit, which does fail on new findings. Keep sending the owner before/after pictures of a visual
   change: that is how the owner reviews it.
-- **Every night** `screenshots.yml` compares (`compareRoborazziJvm`): its summary lists the screens that differ from
-  their reference and whether the store screenshots are stale. Differences do not make it red; a crash or the UX audit does.
-- **Before each release to main, once**: run Actions > **Test · Screenshots · Record** > Run workflow on `develop`
-  (`screenshots-record.yml`). It records every reference and makes the store screenshots again (`StoreScreenshotsTest`:
+- **Every night, by itself** (Ernesto, 2026-12-17: «que se lance el record siempre que se detecten cambios»): Test ·
+  Nightly (`nightly.yml`), when `develop` has something new, first runs **Test · Screenshots · Record** on `develop` and
+  waits for it, then tests the commit it left (so the night's candidate always carries up-to-date images). Then
+  `screenshots.yml` compares (`compareRoborazziJvm`) and should find no difference. Nobody records by hand any more;
+  a visual change never fails a test, it shows up in Record's summary and in the gallery.
+- **Test · Screenshots · Record** (`screenshots-record.yml`, also by hand on `develop` if you want it sooner) records every reference and makes the store screenshots again (`StoreScreenshotsTest`:
   Google Play phone and tablet, App Store iPhone and iPad), keeps only the images whose pixels changed
   (`scripts/screenshots-changed.py`), commits them to `develop` and lists in its summary the stores that need an upload:
   Google Play (Release on main with *play_listing*), the App Store (Publish · App Store listing) and
-  the Microsoft Store (by hand in Partner Center, the tablet images of `docs/play-store/tablet/`). Look at the changed
-  screens in its summary or in the gallery, then merge `develop` into `main`.
-- **The gate before production** (`firebase.yml`) runs `screenshots.yml` in `verify`: a reference or a store screenshot
-  that does not match the current screens stops the release. If it fails, the record above was skipped or something
-  changed after it: record again on `develop` and merge again.
+  the Microsoft Store (by hand in Partner Center, the tablet images of `docs/play-store/tablet/`). The night's summary
+  says whether Record committed images. The store texts (`docs/play-store/listing.md`, App Store texts) are not made
+  by any workflow: they are written by hand (or by Claude) when a visible feature changes.
 
 ## GitHub Actions
 
-- `.github/workflows/screenshots.yml` (Test · Screenshots): every night in `compare`, in the gate in `verify`, and by hand
-  with either. Job **Screenshot tests** compares the references and uploads the differences as an artifact; job
+- `.github/workflows/screenshots.yml` (Test · Screenshots): every night in `compare`, and by hand in `compare` or
+  `verify`. Job **Screenshot tests** compares the references and uploads the differences as an artifact; job
   **Store screenshots up to date** makes the store screenshots and compares them with the committed ones.
-- `.github/workflows/screenshots-record.yml` (Test · Screenshots · Record): the recording before a release, above.
+- `.github/workflows/screenshots-record.yml` (Test · Screenshots · Record): run by the nightly before its tests, above.
 
 The images of main, their history and comparisons are on a web page: docs/screenshot-gallery.md.
 

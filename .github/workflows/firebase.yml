@@ -1,17 +1,15 @@
 # Every test of the code with its coverage, nothing deployed (Ernesto, 2026-12-17: the old gate before production is
 # gone; production is published only by Release, release.yml, see docs/ci-deploy.md). nightly.yml starts it every night
-# on develop; it can be started by hand on any branch. A pull request to main runs it too.
+# on develop; it can be started by hand on any branch (there are no pull requests: work goes straight to develop).
 # The file keeps its old name (firebase.yml): nightly.yml and the history of runs know it by it.
 name: Test · Build and coverage
 
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
-  group: firebase-${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: firebase-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -97,8 +95,8 @@ jobs:
 
       - name: Check the Kotlin style
         # --continue lists the style problems of every module, not only of the first one that fails. By hand on a
-        # branch the style is only reported: main has old style problems, and the tests below must run anyway.
-        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        # The style is only reported: there are old style problems, and the tests below must run anyway.
+        continue-on-error: true
         run: ./gradlew ktlintCheck --continue
 
       - name: Test Kotlin code
@@ -176,7 +174,6 @@ jobs:
   # See scripts/test-coverage.py and docs/test-scenarios-coverage.md.
   coverage:
     name: Test coverage
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

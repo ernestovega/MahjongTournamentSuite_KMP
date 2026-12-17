@@ -36,7 +36,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
-import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
@@ -213,7 +212,7 @@ private fun RankWithTrophy(position: Int, style: TextStyle) {
 
 /**
  * The Stats tab of a tournament, for the signed-in player who plays it: the own page, as the page of any player, with
- * the statistics of all the own tournaments behind its button. Back from those comes to this tournament.
+ * the statistics of all the own tournaments under them once its button is pressed.
  */
 @Composable
 internal fun OwnStatsTab(
@@ -231,9 +230,8 @@ internal fun OwnStatsTab(
     val emaId by produceState<String?>(null, view.tournament.id, slotId) {
         value = (statistics.tournament(view.tournament.id) as? AppResult.Success)?.value?.profiles?.get(slotId)?.emaId?.takeIf { it.isNotBlank() }
     }
-    // 1 while the tab shows the statistics of all the tournaments of the player.
+    // 1 once the tab shows the statistics of all the tournaments of the player, under those of this one.
     var allTournaments by rememberPersistentInt("statsAllTournaments", 0)
-    PlatformBackHandler(enabled = allTournaments == 1) { allTournaments = 0 }
     val options = remember(view) {
         view.players.keys.sortedBy { view.nameOf(it).lowercase() }.map { slot ->
             SelectOption(slot, view.nameOf(slot), leadingIcon = { CountryFlag(view.players[slot]?.country.orEmpty(), width = 20.dp) })
@@ -245,7 +243,7 @@ internal fun OwnStatsTab(
         slotId,
         emaId = emaId,
         allTournaments = allTournaments == 1,
-        onAllTournamentsChange = { allTournaments = if (it) 1 else 0 },
+        onShowAllTournaments = { allTournaments = 1 },
         onLoadingChange = onLoadingChange,
         modifier = modifier,
         contentModifier = contentModifier,

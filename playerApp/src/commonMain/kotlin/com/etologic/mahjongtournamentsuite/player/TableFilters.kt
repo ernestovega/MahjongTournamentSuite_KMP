@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -9,8 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.MenuChoiceButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
@@ -96,7 +100,7 @@ internal fun TableFilter.apply(view: PlayerTournamentView, tables: List<PlayerTa
 }
 
 /**
- * The rounds as tabs, joined to the tabs of the tournament, and under them the search field and the status dropdown,
+ * The rounds as tabs, joined to the tabs of the tournament, and under them the search field and the status choice,
  * above a long table list. The tabs are as wide as the list; the search and the status keep the margins of the list.
  */
 @Composable
@@ -128,23 +132,45 @@ internal fun TableFilterBar(
                 tag = TABLE_SEARCH_TAG,
                 onClear = { onChange(filter.copy(query = "", status = null)) },
             )
-            // A button that opens its list, as the round of the ranking: no field box with a title above it, which looked
-            // heavy (Ernesto, 10-dic-2026). It says what it chooses: "All statuses", "Playing"… Centered under the search.
-            // Each status has the color of the header of its table cards, in the menu.
-            val statusOptions = listOf(SelectOption("", stringResource(Res.string.table_filter_all_statuses))) +
-                TableStatus.entries.map { SelectOption(it.name, stringResource(it.label), color = it.color()) }
-            MenuChoiceButton(
-                options = statusOptions,
-                selected = filter.status?.name.orEmpty(),
-                onSelect = { name -> onChange(filter.copy(status = TableStatus.entries.firstOrNull { it.name == name })) },
-                tag = TABLE_STATUS_FILTER_TAG,
-            )
+            if (MtsTheme.windowWidth.isCompact) {
+                // On a phone, a button that opens its list, as the round of the ranking: no field box with a title above
+                // it, which looked heavy (Ernesto, 10-dic-2026). It says what it chooses: "All statuses", "Playing"…
+                // Centered under the search. Each status has the color of the header of its table cards, in the menu.
+                val statusOptions = listOf(SelectOption("", stringResource(Res.string.table_filter_all_statuses))) +
+                    TableStatus.entries.map { SelectOption(it.name, stringResource(it.label), color = it.color()) }
+                MenuChoiceButton(
+                    options = statusOptions,
+                    selected = filter.status?.name.orEmpty(),
+                    onSelect = { name -> onChange(filter.copy(status = TableStatus.entries.firstOrNull { it.name == name })) },
+                    tag = TABLE_STATUS_FILTER_TAG,
+                )
+            } else {
+                // On a bigger screen every status is a filter button in sight, one tap away (Ernesto, 18-dic-2026), and
+                // only one is chosen at a time; a tap on the chosen one goes back to all of them. Centered under the
+                // search; they wrap to a new line when they do not fit, so every label shows whole.
+                FlowRow(
+                    Modifier.testTag(TABLE_STATUS_FILTER_TAG),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                ) {
+                    (listOf<TableStatus?>(null) + TableStatus.entries).forEach { status ->
+                        MtsFilterChip(
+                            selected = filter.status == status,
+                            onClick = { onChange(filter.copy(status = if (filter.status == status) null else status)) },
+                            label = { ButtonText(stringResource(status?.label ?: Res.string.table_filter_all_statuses), maxLines = 1) },
+                            modifier = Modifier.testTag(tableStatusChipTag(status)),
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 /** The test tag of the button that chooses the status of the tables of the list. */
 internal const val TABLE_STATUS_FILTER_TAG = "table-status-filter"
+
+/** The test tag of the filter button of [status] on a big screen, or of every status when [status] is null. */
+internal fun tableStatusChipTag(status: TableStatus?): String = "table-status-${status?.name?.lowercase() ?: "all"}"
 
 /** The test tag of the search field of the table list. */
 internal const val TABLE_SEARCH_TAG = "table-search"

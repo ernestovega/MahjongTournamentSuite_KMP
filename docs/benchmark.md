@@ -7,13 +7,12 @@ The benchmark measures production as a guest sees it, so a slower deploy shows u
 
 ## When it runs
 
-**Since 2026-11-24 it runs every morning** (until the tournament of February 2027) and by hand. The run after each
-deploy stays off, because main deploys many times a day: to turn it on, uncomment `workflow_run` in the workflow.
+**Since 2026-12-17 it runs only after each Release** and by hand (Ernesto: nothing periodic runs when nothing changed;
+production changes only with a Release). The daily run of 05:07 UTC is gone.
 
 The workflow **Check · Production benchmark** (`.github/workflows/benchmark.yml`) runs:
 
 - after each successful run of **Release** on `main` (since 2026-12-17);
-- every day at 05:07 UTC (GitHub may start it hours later);
 - by hand: Actions › Benchmark › Run workflow. You can choose the web app, the tournament, and the number of calls
   and visits.
 

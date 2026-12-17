@@ -163,7 +163,6 @@
     <string name="changed_entered_chicken">%1$s - kippenhand</string>
     <string name="changed_already">Als de hand al in de tafel staat, voer hem dan niet opnieuw in.</string>
     <string name="changed_call_staff">Je kunt een medewerker roepen om de tafel te controleren, of dit venster sluiten en verdergaan.</string>
-    <string name="changed_close">Sluiten en verdergaan</string>
     <string name="tables_team_empty">De tafels van je teamleden verschijnen hier zodra de organisatoren de ronde loten.</string>
     <string name="progress_title">Voortgang</string>
     <string name="progress_rounds_label">Rondes</string>
@@ -364,5 +363,5 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="team_see">Bekijk team</string>
     <string name="player_tables_title">Tafels</string>
     <string name="player_all_tournaments_button">Statistieken van alle toernooien bekijken</string>
-    <string name="player_this_tournament_button">Terug naar dit toernooi</string>
+    <string name="player_all_tournaments_title">Alle toernooien</string>
 </resources>

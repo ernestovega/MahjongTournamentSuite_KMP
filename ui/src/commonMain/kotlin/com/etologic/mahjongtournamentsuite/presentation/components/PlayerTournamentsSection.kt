@@ -73,6 +73,7 @@ import mahjongtournamentsuite.ui.generated.resources.stat_penalties_info
 import mahjongtournamentsuite.ui.generated.resources.stat_rank
 import mahjongtournamentsuite.ui.generated.resources.stats_places
 import mahjongtournamentsuite.ui.generated.resources.stats_skills
+import mahjongtournamentsuite.ui.generated.resources.stats_totals
 import mahjongtournamentsuite.ui.generated.resources.table_n
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.cancellation.CancellationException
@@ -159,13 +160,18 @@ fun PlayerTournamentsSection(
                 titleStyle = MaterialTheme.typography.headlineSmall.holdingTitle(),
             ) {
                 val hasHands = stats.tablesWithHands > 0
-                // The rounds of the tournament: Totals or one round. The row reaches the sides of the card.
-                PlayerRoundChips(
-                    wholeStats.results,
-                    round,
-                    { chosen -> if (chosen == null) rounds.remove(tournament.id) else rounds[tournament.id] = chosen },
-                    edge = MtsTheme.spacing.lg,
-                )
+                // The rounds of the tournament as tabs, Totals first, as in the other screens (Ernesto, 17-dic-2026: not
+                // a button with a list). The row reaches the sides of the card.
+                val played = remember(wholeStats) { wholeStats.results.map { it.roundId }.distinct().sorted() }
+                if (played.isNotEmpty()) {
+                    MtsRoundTabs(
+                        rounds = played,
+                        selected = round,
+                        onSelect = { chosen -> if (chosen == null) rounds.remove(tournament.id) else rounds[tournament.id] = chosen },
+                        modifier = Modifier.bleedHorizontally(MtsTheme.spacing.lg),
+                        allLabel = stringResource(Res.string.stats_totals),
+                    )
+                }
                 StatGrid(Modifier.fillMaxWidth()) {
                     LevelMedalWithScore(stats)
                     // The place, the points and the score of the whole tournament are in the summary under the name.

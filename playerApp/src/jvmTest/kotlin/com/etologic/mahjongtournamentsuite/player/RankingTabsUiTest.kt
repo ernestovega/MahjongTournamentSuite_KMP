@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
@@ -12,6 +13,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -73,16 +76,20 @@ class RankingTabsUiTest {
             .copy(mySlotId = 30)
     }
 
-    private fun show(view: PlayerTournamentView, hideOnScroll: Boolean = false) = rule.setContent {
+    /** Shows the ranking of [view] as on a phone, with the arrows, or with [phone] false as on a big screen, with tabs. */
+    private fun show(view: PlayerTournamentView, hideOnScroll: Boolean = false, phone: Boolean = true) = rule.setContent {
         MtsTheme(useDarkTheme = false) {
-            if (hideOnScroll) {
-                val state = rememberHideOnScrollState()
-                CompositionLocalProvider(LocalHideOnScroll provides state) {
-                    Column(Modifier.fillMaxSize().hideOnScroll(state).testTag("screen")) { RankingTab(view) {} }
+            val content = @Composable {
+                if (hideOnScroll) {
+                    val state = rememberHideOnScrollState()
+                    CompositionLocalProvider(LocalHideOnScroll provides state) {
+                        Column(Modifier.fillMaxSize().hideOnScroll(state).testTag("screen")) { RankingTab(view) {} }
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth()) { RankingTab(view) {} }
                 }
-            } else {
-                Column(Modifier.fillMaxWidth()) { RankingTab(view) {} }
             }
+            if (phone) AsOnAPhone(content) else content()
         }
     }
 
@@ -119,6 +126,27 @@ class RankingTabsUiTest {
         Thread.sleep(600)
         arrow("Chicken hands").performClick()
         rule.onNodeWithText("3").assertIsDisplayed()
+    }
+
+    /**
+     * On a big screen every ranking is a tab, in a row under the others, so any of them is one tap away (Ernesto,
+     * 2026-12-18): no arrows and no list.
+     */
+    @Test
+    fun onABigScreenEveryRankingIsATab() {
+        show(view(teams = true, chicken = true, best = true), phone = false)
+        rule.onNodeWithTag(RANKING_NEXT_TAG).assertDoesNotExist()
+        rule.onNodeWithTag(RANKING_KIND_CHOICE_TAG).assertDoesNotExist()
+        listOf(RankingKind.PLAYERS, RankingKind.TEAMS, RankingKind.CHICKEN, RankingKind.BEST).forEach {
+            rule.onNodeWithTag(rankingKindTabTag(it)).assertIsDisplayed()
+        }
+        rule.onNodeWithTag(rankingKindTabTag(RankingKind.PLAYERS)).assertIsSelected()
+        rule.onNodeWithTag(rankingKindTabTag(RankingKind.HAND_SCORE)).assertDoesNotExist()
+        rule.onNodeWithTag(rankingKindTabTag(RankingKind.BEST)).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("80").assertIsDisplayed()
+        rule.onNodeWithTag(rankingKindTabTag(RankingKind.BEST)).assertIsSelected()
+        rule.onNodeWithTag(rankingKindTabTag(RankingKind.PLAYERS)).assertIsNotSelected()
     }
 
     /** A tap on the name of the ranking opens the list of all the rankings (Ernesto, 2026-12-12). */
@@ -263,7 +291,7 @@ class RankingTabsUiTest {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
                 MtsTheme(useDarkTheme = false) {
-                    Column(Modifier.width(412.dp)) { RankingTab(view(teams = false, chicken = false, best = true, handScores = true)) {} }
+                    AsOnAPhone { Column(Modifier.width(412.dp)) { RankingTab(view(teams = false, chicken = false, best = true, handScores = true)) {} } }
                 }
             }
         }

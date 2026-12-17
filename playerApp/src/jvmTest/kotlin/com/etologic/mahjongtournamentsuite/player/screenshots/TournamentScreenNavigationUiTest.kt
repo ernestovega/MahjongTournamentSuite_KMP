@@ -23,10 +23,13 @@ import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.player.INFO_REGISTRATION_ACTION_TAG
 import com.etologic.mahjongtournamentsuite.player.PlayerSlotStatisticsTab
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
+import com.etologic.mahjongtournamentsuite.player.RankingKind
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentTeamRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentTeamScreen
+import com.etologic.mahjongtournamentsuite.player.chooseRankingKind
+import com.etologic.mahjongtournamentsuite.player.rankingKindTabTag
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.UPCOMING
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotTournamentRepository
@@ -77,10 +80,12 @@ class TournamentScreenNavigationUiTest {
     fun aTeamOfTheRankingOpensItsPage() = runComposeUiTest {
         show()
         tap("Ranking")
-        // The arrow after the players goes to the teams.
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(RANKING_NEXT_TAG).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(RANKING_NEXT_TAG).performClick()
-        waitForIdle()
+        // The tab of the teams, or on a phone the arrow after the players.
+        waitUntil(timeoutMillis = 10_000) {
+            onAllNodesWithTag(RANKING_NEXT_TAG).fetchSemanticsNodes().isNotEmpty() ||
+                onAllNodesWithTag(rankingKindTabTag(RankingKind.TEAMS)).fetchSemanticsNodes().isNotEmpty()
+        }
+        chooseRankingKind(RankingKind.TEAMS)
         tap("Red Dragons")
         waitForText("Team ", substring = true)
     }

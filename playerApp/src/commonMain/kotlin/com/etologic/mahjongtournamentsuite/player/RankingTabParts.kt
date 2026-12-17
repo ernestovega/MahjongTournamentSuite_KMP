@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -52,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsChoiceTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PodiumStep
@@ -192,8 +195,40 @@ const val RANKING_NEXT_TAG = "ranking-next"
 /** The test tag of the name of the ranking, which opens the list of the rankings. */
 const val RANKING_KIND_CHOICE_TAG = "ranking-kind-choice"
 
+/** The test tag of the tab of [kind] in the tabs of the rankings of a big screen. */
+internal fun rankingKindTabTag(kind: RankingKind): String = "ranking-kind-tab-${kind.name.lowercase()}"
+
 /** The test tag of the notice of the ranking before the first hand, above the players. */
 const val RANKING_BEFORE_START_TAG = "ranking-before-start"
+
+/**
+ * The choice of the ranking. On a phone, the arrows of [RankingKindStepper]; on a bigger screen every ranking is a tab,
+ * in a row of tabs under the others, so any of them is one tap away (Ernesto, 18-dic-2026: «quiero ahorrar 1 click»).
+ */
+@Composable
+internal fun RankingKindChoice(kinds: List<RankingKind>, selected: RankingKind, onSelect: (RankingKind) -> Unit) {
+    if (MtsTheme.windowWidth.isCompact) {
+        RankingKindStepper(kinds, selected, onSelect, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+    } else {
+        RankingKindTabs(kinds, selected, onSelect)
+    }
+}
+
+/**
+ * Every ranking as a tab with its icon and its short name, in the color of the top bar like the tabs of the rounds above
+ * it. The short names keep every tab in sight on the column of a desktop; the tabs scroll sideways when they do not fit.
+ */
+@Composable
+private fun RankingKindTabs(kinds: List<RankingKind>, selected: RankingKind, onSelect: (RankingKind) -> Unit) {
+    MtsChoiceTabs(
+        items = kinds,
+        selected = selected,
+        onSelect = onSelect,
+        label = { stringResource(it.short) },
+        tag = ::rankingKindTabTag,
+        leading = { RankingKindIcon(it, Modifier.size(18.dp.withTextScale()), tint = LocalContentColor.current) },
+    )
+}
 
 /**
  * The choice of the ranking: its name, big, between two arrows, with one dot for each ranking under the name. Only one
@@ -294,10 +329,11 @@ private fun RankingKindTitle(kind: RankingKind) {
 
 /** The icon of a ranking, in color (Ernesto, 10-dic-2026): the colored chicken, the gold of the first place and the wooden table (12-dic). */
 @Composable
-private fun RankingKindIcon(kind: RankingKind, modifier: Modifier) {
+private fun RankingKindIcon(kind: RankingKind, modifier: Modifier, tint: Color = MtsTheme.colors.link) {
     when (kind) {
-        RankingKind.PLAYERS -> Icon(Icons.Default.People, contentDescription = null, modifier, tint = MtsTheme.colors.link)
-        RankingKind.TEAMS -> Icon(Icons.Default.Groups, contentDescription = null, modifier, tint = MtsTheme.colors.link)
+        // [tint] is for the icons of one color: the others keep their own colors.
+        RankingKind.PLAYERS -> Icon(Icons.Default.People, contentDescription = null, modifier, tint = tint)
+        RankingKind.TEAMS -> Icon(Icons.Default.Groups, contentDescription = null, modifier, tint = tint)
         RankingKind.CHICKEN -> ChickenIcon(modifier = modifier)
         RankingKind.BEST -> BestHandIcon(place = 1, modifier = modifier, contentDescription = null)
         RankingKind.TABLE_SCORE -> BestTableScoreIcon(modifier = modifier, contentDescription = null, wood = true)

@@ -298,7 +298,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
         Column {
             if (kinds.size > 1) {
                 HideOnScrollTabs(kinds.size) {
-                    RankingKindStepper(kinds, kind, { chosen = it }, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+                    RankingKindChoice(kinds, kind) { chosen = it }
                 }
             }
             MtsNotice(
@@ -357,7 +357,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
                             )
                         }
                         if (kinds.size > 1) {
-                            RankingKindStepper(kinds, kind, { chosen = it }, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+                            RankingKindChoice(kinds, kind) { chosen = it }
                         }
                     }
                 }

@@ -163,7 +163,6 @@
     <string name="changed_entered_chicken">%1$s - main poule</string>
     <string name="changed_already">Si la main est déjà dans la table, ne la saisissez pas à nouveau.</string>
     <string name="changed_call_staff">Vous pouvez appeler un membre de l'organisation pour vérifier la table, ou fermer cette fenêtre et continuer.</string>
-    <string name="changed_close">Fermer et continuer</string>
     <string name="tables_team_empty">Les tables des membres de votre équipe s'affichent ici quand les organisateurs tirent le tour.</string>
     <string name="progress_title">Progression</string>
     <string name="progress_rounds_label">Tours</string>
@@ -364,5 +363,5 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="team_see">Voir l’équipe</string>
     <string name="player_tables_title">Tables</string>
     <string name="player_all_tournaments_button">Voir les statistiques de tous les tournois</string>
-    <string name="player_this_tournament_button">Retour à ce tournoi</string>
+    <string name="player_all_tournaments_title">Tous les tournois</string>
 </resources>

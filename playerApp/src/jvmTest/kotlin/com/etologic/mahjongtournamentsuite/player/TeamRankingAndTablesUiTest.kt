@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -79,7 +80,7 @@ class TeamRankingAndTablesUiTest {
     @Test
     fun theArrowsGoToTheTeamRankingAndATapOnATeamOpensIt() = runComposeUiTest {
         val opened = mutableListOf<Int>()
-        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(view, onTeamClick = { opened += it }) {} } } }
+        setContent { MtsTheme(useDarkTheme = false) { AsOnAPhone { Column(Modifier.fillMaxSize()) { RankingTab(view, onTeamClick = { opened += it }) {} } } } }
         // The players first; the arrow names the ranking that it opens.
         onNodeWithTag(RANKING_NEXT_TAG).assertContentDescriptionEquals("Teams")
         onNodeWithTag(RANKING_NEXT_TAG).performClick()
@@ -122,7 +123,8 @@ class TeamRankingAndTablesUiTest {
     fun beforeTheFirstHandTheTeamsShowWithTheirPlayersAndATapOpensATeam() = runComposeUiTest {
         val opened = mutableListOf<Int>()
         setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(notStarted, onTeamClick = { opened += it }) {} } } }
-        onNodeWithTag(RANKING_NEXT_TAG).assertContentDescriptionEquals("Teams").performClick()
+        // On a big screen, every ranking is a tab (Ernesto, 2026-12-18).
+        onNodeWithTag(rankingKindTabTag(RankingKind.TEAMS)).assertTextEquals("Teams").performClick()
         onNodeWithText("The ranking starts with the first hand. Meanwhile, these are the teams.").assertExists()
         // Each team with its players; a team without a name gets its number.
         listOf("Dragons", "Winds", "Team 3", "Ana Lopez", "Bea Ruiz", "Carla Gil", "Dani Sol", "Eva Mar").forEach { onNodeWithText(it).assertExists() }
