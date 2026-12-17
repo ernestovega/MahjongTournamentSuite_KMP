@@ -439,8 +439,10 @@ private fun TableChipsRow(
             visible.offset + visible.size <= layout.viewportEndOffset
         when {
             fullyVisible -> Unit
-            // First layout (just entered the tournament): jump straight there.
-            layout.visibleItemsInfo.isEmpty() -> chipsState.scrollToItem(selectedChipIndex)
+            // First layout (just entered the tournament): jump straight there, at the next measure. A scrollToItem here
+            // measures the row inside this effect, and a text read for the first time there (stringResource) never
+            // loads in the desktop UI tests: they hung on entering a tournament (17-dic-2026).
+            layout.visibleItemsInfo.isEmpty() -> chipsState.requestScrollToItem(selectedChipIndex)
             else -> chipsState.animateScrollToItem(selectedChipIndex)
         }
     }
