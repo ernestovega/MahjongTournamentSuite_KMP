@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -38,7 +39,12 @@ class AccountRequestsTest : AdminE2eTest() {
             if (c.isOnScreen("New tournament")) c.clickButton("Users")
             runCatching { c.waitForNoText("New tournament", timeoutMs = 10_000) }
         }
-        c.field("Search").performTextInputText(email)
+        // The search can also be lost while the users load (Android, 17-dic-2026): it is typed again until the list
+        // shows the one account.
+        for (attempt in 1..3) {
+            runCatching { c.field("Search").performTextReplacement(email) }
+            if (runCatching { c.waitForText("1 of", substring = true, timeoutMs = 20_000) }.isSuccess) break
+        }
         c.waitForText("1 of", substring = true)
         c.onAllNodes(hasText(email) and hasClickAction() and !hasSetTextAction()).onFirst().performClick()
     }
