@@ -92,7 +92,8 @@ jobs:
       - name: Every language has the same texts, and every text is used
         run: python3 scripts/check-localization.py
 
-  # The Kotlin tests in two parts at the same time: the admin app alone takes about as long as all the rest.
+  # The Kotlin tests in three parts at the same time: the admin app's tests (28 min alone on 2026-12-17) split in two
+  # halves by -Pmts.testShard (build.gradle.kts), and all the rest (15 min).
   kotlin:
     name: Kotlin tests (${{ matrix.part }})
     runs-on: ubuntu-latest
@@ -101,8 +102,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - part: admin
-            tasks: ":adminApp:jvmTest"
+          - part: admin 1 of 2
+            tasks: ":adminApp:jvmTest -Pmts.testShard=0/2"
+          - part: admin 2 of 2
+            tasks: ":adminApp:jvmTest -Pmts.testShard=1/2"
           - part: rest
             tasks: ":domain:jvmTest :data:jvmTest :designsystem:jvmTest :ui:jvmTest :playerApp:jvmTest :androidApp:testDebugUnitTest"
     steps:
@@ -131,7 +134,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: kotlin-test-reports-${{ matrix.part }}
+          name: kotlin-test-reports-${{ strategy.job-index }}
           path: |
             */build/test-results/jvmTest/*.xml
             */build/reports/tests/jvmTest/**

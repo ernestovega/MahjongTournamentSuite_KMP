@@ -77,3 +77,21 @@ subprojects {
         }
     }
 }
+
+// -Pmts.testShard=<index>/<count> runs only one part of the test classes of every Test task, split by a hash of the
+// class name (CI · develop runs the admin app's tests in two parts at the same time, .github/workflows/ci.yml).
+// Without the property every test runs.
+subprojects {
+    val testShard = providers.gradleProperty("mts.testShard").orNull
+    if (testShard != null) {
+        val (shardIndex, shardCount) = testShard.split('/').map { it.trim().toInt() }
+        tasks.withType<Test>().configureEach {
+            exclude { element ->
+                if (element.isDirectory || !element.name.endsWith(".class")) return@exclude false
+                // Nested classes ($) go with their outer class.
+                val outerClass = element.relativePath.pathString.removeSuffix(".class").substringBefore('$')
+                Math.floorMod(outerClass.hashCode(), shardCount) != shardIndex
+            }
+        }
+    }
+}
