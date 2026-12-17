@@ -202,4 +202,18 @@ class TournamentPlaceFieldsUiTest {
         onNodeWithText("The link has no place data. Use the link of a place, or type the place.").assertExists()
         onNodeWithText("Venue name").assertIsEnabled()
     }
+
+    @Test
+    fun aPlaceWithoutANameAsksToTypeIt() = runComposeUiTest {
+        val form = Form()
+        val place = VenueLinkPlace(null, "Carrer de la Marina 19-21, 08005 Barcelona", "Barcelona", "ES")
+        show(form, resolve = { AppResult.Success(ResolvedVenueLink("https://maps.app.goo.gl/abc123", place)) })
+
+        onNodeWithText("Google Maps link").performTextInput("https://maps.app.goo.gl/abc123")
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+
+        onNodeWithText("The link has no venue name. Type it.").assertExists()
+        onNodeWithText("Venue name").assertIsEnabled()
+    }
 }

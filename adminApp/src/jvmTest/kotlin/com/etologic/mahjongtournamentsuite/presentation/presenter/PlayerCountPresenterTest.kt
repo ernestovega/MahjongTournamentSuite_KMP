@@ -134,6 +134,14 @@ class PlayerCountPresenterTest {
     private fun countSlots(count: Int, isTeams: Boolean = false) = slots(count, isTeams).map { PlayerCountSlot(it.id, it.name, null, it.team) }
 
     @Test
+    fun aDrawThatCannotBeCalculatedSendsNothing() = runTest {
+        val tournaments = FakeTournamentRepository().apply { writesSucceed = true }
+        val result = presenter(tournaments).change(individual.copy(numRounds = 0), countSlots(20), 16, listOf(5, 6, 7, 8), emptyList()) {}
+        assertIs<AppError.Unexpected>(assertIs<AppResult.Failure>(result).error)
+        assertNull(tournaments.playerCountRequest)
+    }
+
+    @Test
     fun sendsAValidDrawForTheNewNumberWithTheChoiceOfTheOrganizer() = runTest {
         val tournaments = FakeTournamentRepository().apply { writesSucceed = true }
         var progressCalls = 0

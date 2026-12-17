@@ -541,6 +541,12 @@ class RankingScreenUiTest {
             waitForIdle()
             assertEquals(last - 1, RankingDisplayLink.control("t1").round)
         }
+        // Back to the last round: it asks too, and then follows the new results again.
+        onNodeWithTag("round_tab_$last").performClick()
+        onNodeWithText("will follow the new results", substring = true).assertExists()
+        onNodeWithText("Change round", ignoreCase = true).performClick()
+        waitForIdle()
+        assertEquals(null, RankingDisplayLink.control("t1").round)
     }
 
     @Test

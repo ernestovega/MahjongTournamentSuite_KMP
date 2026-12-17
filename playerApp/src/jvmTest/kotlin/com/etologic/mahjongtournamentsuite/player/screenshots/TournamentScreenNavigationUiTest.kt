@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -15,6 +16,10 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.etologic.mahjongtournamentsuite.domain.model.AppError
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.player.INFO_REGISTRATION_ACTION_TAG
 import com.etologic.mahjongtournamentsuite.player.PlayerSlotStatisticsTab
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
@@ -24,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.player.TournamentTeamRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentTeamScreen
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.UPCOMING
+import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotTournamentRepository
 import kotlin.test.Test
 
 /** A tap on a player or a team of the ranking opens its page, and a player of a team page opens the page of that player. */
@@ -92,6 +98,18 @@ class TournamentScreenNavigationUiTest {
     fun aTeamWithoutMembersSaysSo() = runComposeUiTest {
         show { nav -> TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 99)) }
         waitForText("The tables of the members of your team", substring = true)
+    }
+
+    /** The page of a team of a tournament that does not load says why, in place of the page. */
+    @Test
+    fun theTeamOfATournamentThatDoesNotLoadSaysWhy() = runComposeUiTest {
+        setContent {
+            val failing = object : ScreenshotTournamentRepository() {
+                override suspend fun listTournamentPlayers(tournamentId: String, refreshMode: RefreshMode): AppResult<List<TournamentPlayer>> = AppResult.Failure(AppError.Network)
+            }
+            PlayerFrame(modules = { playerModules(tournaments = failing) }, dark = false) { nav -> TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 1)) }
+        }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** A player without statistics in the tournament reads so, between the place and the last card. */

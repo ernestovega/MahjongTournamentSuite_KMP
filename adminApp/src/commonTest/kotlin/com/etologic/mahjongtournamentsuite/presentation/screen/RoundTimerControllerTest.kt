@@ -245,6 +245,27 @@ class RoundTimerControllerTest {
     }
 
     @Test
+    fun aFailedReadOfTheRoundBeforeKeepsWhatWasKnownOrLetsTheGongShow() = runTest {
+        val (repository, controller) = setup(initialRound = 2)
+        repository.roundClocks = listOf(RoundClock(roundId = 1, startedAtMs = repository.serverNowMs - 200 * minute))
+        repository.seed(syncTable(roundId = 1, tableId = 3))
+        controller.refresh()
+        controller.selectRound(2)
+        assertEquals(StartBlock.OpenTables(1, listOf(3), started = true), controller.state.value.startBlock(deviceNow))
+
+        // A read that fails later keeps the tables read before.
+        repository.failTableLists = setOf(1)
+        controller.refreshPreviousTables()
+        assertEquals(StartBlock.OpenTables(1, listOf(3), started = true), controller.state.value.startBlock(deviceNow))
+
+        // On another round, a first read that fails lets the gong show: the server refuses a start that cannot go.
+        controller.selectRound(3)
+        repository.failTableLists = setOf(2)
+        controller.refreshPreviousTables()
+        assertNull(controller.state.value.startBlock(deviceNow))
+    }
+
+    @Test
     fun aRoundBeforeStillInPlayBlocksTheStart() = runTest {
         val (repository, controller) = setup(initialRound = 3)
         repository.roundClocks = listOf(
