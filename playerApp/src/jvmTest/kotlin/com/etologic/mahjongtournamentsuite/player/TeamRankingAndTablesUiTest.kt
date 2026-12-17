@@ -142,7 +142,7 @@ class TeamRankingAndTablesUiTest {
     @Test
     fun theSearchOfTheTeamsKeepsTheTeamsOfAPlayerAndSaysWhenNoneMatches() = runComposeUiTest {
         setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(notStarted) {} } } }
-        onNodeWithTag(RANKING_NEXT_TAG).performClick()
+        chooseRankingKind(RankingKind.TEAMS)
         onNodeWithTag(TEAM_SEARCH_TAG).performTextInput("dani")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Dragons").fetchSemanticsNodes().isEmpty() }
         onNodeWithText("Winds").assertExists()

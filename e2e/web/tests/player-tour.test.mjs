@@ -44,7 +44,8 @@ describe("Player web: every screen", () => {
     // The arrows of the ranking are named after the ranking they open: players, then teams, then the hands.
     await tapButton(page, "Teams");
     await seeText(page, "Aces");
-    await button(page, "Chicken hands").waitFor();
+    // From 600 dp the rankings are tabs with short names (18-dic-2026): "Chicken" on a desktop, "Chicken hands" on a phone.
+    await button(page, /^Chicken( hands)?$/).waitFor();
     await tapButton(page, "Info");
     await seeText(page, "Eskalerria");
     await seeText(page, "Registration and breakfast");
