@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.player.screenshots
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -52,10 +54,12 @@ class TournamentPlayerScreenUiTest {
         waitForText("EMA 04010001", substring = true)
         // The card of the tables, at the end of the page of the player, shows one round at a time.
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(roundTabTag(1)).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(roundTabTag(1)).performScrollTo().performClick()
+        // The page opens at its top, so what it scrolls to ends at the bottom edge, under the floating button: their
+        // click actions.
+        onNodeWithTag(roundTabTag(1)).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasClickAction() and hasText("Round 1 - Table 1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasClickAction() and hasText("Round 1 - Table 1", substring = true)).onFirst().performScrollTo().performClick()
+        onAllNodes(hasClickAction() and hasText("Round 1 - Table 1", substring = true)).onFirst().performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitForText("Table 1-1")
     }
 

@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.Placeholder
@@ -129,8 +130,8 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     // On the web the wheel or Ctrl+click opens them in a new tab of the browser.
     val openPlayer = navController.openingEach { slot: Int -> TournamentPlayerRoute(tournamentId, slot) }
     val openTeam = navController.openingEach { teamId: Int -> TournamentTeamRoute(tournamentId, teamId) }
-    // One row of four tabs at most (navigation review, 9-dic-2026): Me (a player of the tournament), Ranking, Tables and
-    // Info. Before the draw, Info and the registrations.
+    // One row of tabs (navigation review, 9-dic-2026): Me (a player of the tournament), Ranking, Tables, the own Stats
+    // and Info. Before the draw, Info and the registrations.
     val inRegistration = view?.tournament?.inRegistration == true
     val mainTabs = MainTab.visible(plays = view?.mySlotId != null, inRegistration = inRegistration)
     val startTab = MainTab.start(mainTabs)
@@ -155,6 +156,8 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     }
     // The dialog that the registration card of Info asks the Registrations tab to open, once.
     var registrationRequest by remember { mutableStateOf<RegistrationRequest?>(null) }
+    // The own statistics tell this screen when they load, so the progress bar stays until they show.
+    var statisticsLoading by remember { mutableStateOf(false) }
     // The tab row hides when the content scrolls down and shows when it scrolls up.
     val hideOnScroll = rememberHideOnScrollState()
 
@@ -170,7 +173,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
         title = view?.tournament?.name ?: stringResource(Res.string.scope_tournament),
         // The short name of the tournament when the long one does not fit.
         shortTitle = view?.tournament?.shortName,
-        isLoading = view == null && message == null,
+        isLoading = (view == null && message == null) || (shownTab == MainTab.STATS && statisticsLoading),
         contentLoading = view == null && message == null,
         autoFocusFirst = false,
         onBack = { navController.popBackStack() },
@@ -211,9 +214,29 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                         }
                     }
                 }
-                // The rows and cards of a tab enter when the tab opens.
-                // The rounds of the player in one table, to share, from a floating button on Me (Ernesto, 15-dic-2026).
+                // The rounds of the player in one table are in Me, and its floating button shares them (Ernesto,
+                // 17-dic-2026).
+                val summaryLayer = rememberGraphicsLayer()
                 val shareSlot = view.mySlotId?.takeIf { shownTab == MainTab.ME && view.hasResultsOf(it) }
+                // The own page goes wider than the other tabs, with its statistics in columns, and brings its own
+                // floating button "Share my results".
+                if (shownTab == MainTab.STATS && view.mySlotId != null) {
+                    MessageDialog(message)
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        EntranceScope(key = shownTab) {
+                            OwnStatsTab(
+                                navController,
+                                view,
+                                view.mySlotId,
+                                onLoadingChange = { statisticsLoading = it },
+                                modifier = Modifier.fillMaxHeight(),
+                                contentModifier = Modifier.hideOnScroll(hideOnScroll),
+                            )
+                        }
+                    }
+                    return@ScreenColumn
+                }
+                // The rows and cards of a tab enter when the tab opens.
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     ShareResultsFabClearance(shareSlot != null) {
                         EntranceScope(key = shownTab) {
@@ -228,7 +251,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                         view = view,
                                         onOpenTable = open,
                                         onOpenTeam = openTeam,
-                                        onOpenPlayer = openPlayer,
+                                        summaryLayer = summaryLayer,
                                     )
                                     // All the tables, the round in play at the top. The own seat is green in its table.
                                     MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
@@ -251,7 +274,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                             }
                         }
                     }
-                    shareSlot?.let { ShareResultsFab(view, it, emaId = null, Modifier.align(Alignment.BottomEnd)) }
+                    shareSlot?.let { ShareSummaryFab(view, it, summaryLayer, Modifier.align(Alignment.BottomEnd)) }
                 }
             }
         }

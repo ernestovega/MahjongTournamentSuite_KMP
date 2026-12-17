@@ -80,6 +80,12 @@ fun MtsSectionDivider(
  */
 val MtsSeparator = SemanticsPropertyKey<Unit>("MtsSeparator")
 
+/**
+ * Marks a floating button, which floats over the content: the UX audit does not judge the space around a separator
+ * that it covers (17-dic-2026).
+ */
+val MtsFloating = SemanticsPropertyKey<Unit>("MtsFloating")
+
 /** The values of [MtsDivider] and [MtsSectionDivider]. */
 object MtsDividerDefaults {
     /** The height of the section divider: the diamond fits in it. */

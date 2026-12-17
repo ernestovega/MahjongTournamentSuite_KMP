@@ -89,9 +89,10 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 
 ### 4.3 Inside a tournament
 
-Tabs (2026-12-09, at most four, always with their names): **Me · Ranking · Tables · Info** for a player of the tournament, **Info · Ranking · Tables** for everyone else. The first tab is where it opens; «Register» on a card opens the registrations. Back leaves the tournament from that first tab. The chosen tab is remembered.
+Tabs (2026-12-09, at most five, always with their names): **Me · Ranking · Tables · Stats · Info** for a player of the tournament (Stats since 2026-12-17), **Info · Ranking · Tables** for everyone else. The first tab is where it opens; «Register» on a card opens the registrations. Back leaves the tournament from that first tab. The chosen tab is remembered.
 
-- **Me**: your table of the round in play (or the next one), your place with «See all your stats» under it, and your team. The floating «Share my results» opens all your rounds in one table, as an image to share.
+- **Me** (2026-12-17): all your rounds in one table, with the table of the round in play (or the next one) marked and each row opening its table; then your place and your team. The floating **Share** shares that table as an image.
+- **Stats**: your own page, the same as the page of any player: place, statistics, tables round by round, the floating «Share my results» and the button to the statistics of all your tournaments.
 - **Tables**: every table by round with live results, opening on the round in play. No sub-tabs: your own tables are in Me.
 - **Ranking**: one list at a time, chosen with the arrows ‹ › around its name (a swipe also changes it, and a tap on the name opens the list of all the rankings), with dots under the name for where you are: players (with photo), teams, chicken hands, best hands, best hand scores and best table scores. Before the first hand it says that the ranking comes later and lists the players. A tap on a player or a team opens its page. A round button next to the search shows the ranking of **now** or as it was **after a past round**, and **Share** opens a preview of the ranking on screen and shares it as a PNG image.
 - **Hidden results**: when the tournament hides its results until the prize giving, the ranking stays frozen after the last visible round with a notice (or says it is hidden, when every round is hidden). The tables of the hidden rounds show who plays but not the results, except to the players of each table, who keep seeing and entering their own hands.

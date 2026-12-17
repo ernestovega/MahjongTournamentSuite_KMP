@@ -159,12 +159,12 @@ describe("Player web: every screen", () => {
     }
     await tapButton(page, "Close");
 
-    // A player of the tournament opens it on Me, which leads to the own tables and statistics.
+    // A player of the tournament opens it on Me, with all the own rounds; the own statistics are in the tab Stats.
     await page.goto(`${site.url}/t/${LIVE}`);
     await button(page, "Me").waitFor();
     await tapButton(page, "Me");
-    await scrollUntilVisible(button(page, "See all your stats"));
-    await tapButton(page, "See all your stats");
+    await seeText(page, "Total points");
+    await tapButton(page, "Stats");
     await page.waitForTimeout(2000);
     await freshTree(page);
     await seeText(page, "Rank after each round");

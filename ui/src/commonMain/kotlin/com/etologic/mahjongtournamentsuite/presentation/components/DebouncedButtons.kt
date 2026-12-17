@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -19,10 +20,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.semantics
 
 /*
  * Drop-in versions of the Material buttons. They have the same parameters and the same look and layout. The only
@@ -152,7 +153,8 @@ fun DebouncedExtendedFloatingActionButton(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     ExtendedFloatingActionButton(
         onClick = rememberThresholdOnClick(onClick),
-        modifier = modifier.focusOnMousePress().keyboardFocusRing(source, shape, null),
+        // Marked for the UX audit of the screenshots: it floats over the content.
+        modifier = modifier.semantics { set(MtsFloating, Unit) }.focusOnMousePress().keyboardFocusRing(source, shape, null),
         shape = shape,
         containerColor = containerColor,
         contentColor = contentColor,

@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -16,8 +14,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -27,6 +28,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
@@ -70,16 +75,24 @@ fun MtsRoundTabs(
     val scroll = rememberScrollState()
     val all: List<Int?> = if (allLabel != null) listOf(null) else emptyList()
     val tabs: List<Int?> = if (allLast) rounds + all else all + rounds
-    // The chosen round comes into view, also a late one of a long tournament when the screen opens.
-    val selectedInView = remember { BringIntoViewRequester() }
-    LaunchedEffect(selected, rounds) {
-        if (selected in tabs) {
-            // After the first frame, once the tab is laid out: before it there is nothing to bring into view.
-            withFrameNanos { }
-            selectedInView.bringIntoView()
+    // The chosen round comes into view, also a late one of a long tournament when the screen opens. Only the row of the
+    // tabs scrolls: a bring-into-view would also scroll the screen around it, so a page with the tabs low down would
+    // open in the middle (Stats tab, 17-dic-2026).
+    var selectedSpan by remember { mutableStateOf<IntRange?>(null) }
+    var viewport by remember { mutableIntStateOf(0) }
+    // The tabs are placed inside the side padding of the row, which scrolls with them.
+    val sidePadding = with(LocalDensity.current) { MtsTheme.spacing.sm.roundToPx() }
+    LaunchedEffect(selected, rounds, selectedSpan, viewport) {
+        val span = selectedSpan ?: return@LaunchedEffect
+        if (selected !in tabs || viewport <= 0) return@LaunchedEffect
+        val target = when {
+            span.first < scroll.value -> span.first
+            span.last > scroll.value + viewport -> span.last - viewport
+            else -> return@LaunchedEffect
         }
+        scroll.scrollTo(target.coerceIn(0, scroll.maxValue))
     }
-    BoxWithConstraints(modifier.fillMaxWidth().background(mtsTabRowColor()).testTag(ROUND_TABS_TAG)) {
+    BoxWithConstraints(modifier.fillMaxWidth().background(mtsTabRowColor()).testTag(ROUND_TABS_TAG).onSizeChanged { viewport = it.width }) {
         Row(
             modifier = Modifier
                 .horizontalScrollWithIndicators(scroll)
@@ -100,7 +113,13 @@ fun MtsRoundTabs(
                         modifier = Modifier
                             .testTag(roundTabTag(round))
                             .then(if (isSelected && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                            .then(if (isSelected) Modifier.bringIntoViewRequester(selectedInView) else Modifier)
+                            .then(
+                                if (isSelected) {
+                                    Modifier.onPlaced { selectedSpan = (it.positionInParent().x.toInt() + sidePadding).let { x -> x..(x + it.size.width + sidePadding) } }
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .drawBehind {
                                 if (isSelected) {
                                     val height = 3.dp.toPx()

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.text.AnnotatedString
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsFloating
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSeparator
 import java.awt.image.BufferedImage
 import kotlin.math.abs
@@ -43,12 +44,16 @@ fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
         val origin = root.boundsInWindow.topLeft
         val density = root.layoutInfo.density.density
         val texts = buildList { collectTexts(root, this) }
+        val floating = buildList { collectFloating(root, this) }
         separators.mapNotNull { separator ->
             val bounds = separator.boundsInWindow.translate(-origin.x, -origin.y)
             if (bounds.width < 1f || bounds.height < 1f || separator.boundsInWindow.height < separator.size.height - 1) return@mapNotNull null
             // Not a separator that the eye sees: under a panel or a dialog that covers it, or in the fading edge at
             // the end of a scroll.
             if (bounds.bottom > image.height - SEPARATOR_FADE_DP * density || !image.drawsLine(bounds)) return@mapNotNull null
+            // Nor one that a floating button covers on either side: the button floats over the content.
+            val band = separator.boundsInWindow.let { Rect(it.left, it.top - SEPARATOR_REACH_DP * density, it.right, it.bottom + SEPARATOR_REACH_DP * density) }
+            if (floating.any { it.overlaps(band) }) return@mapNotNull null
             val above = image.emptyRows(bounds, up = true, reach = (SEPARATOR_REACH_DP * density).toInt()) ?: return@mapNotNull null
             val below = image.emptyRows(bounds, up = false, reach = (SEPARATOR_REACH_DP * density).toInt()) ?: return@mapNotNull null
             if (abs(above - below) <= SEPARATOR_TOLERANCE_DP * density) return@mapNotNull null
@@ -74,6 +79,11 @@ fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
             UnevenSeparator(textAbove.first, textBelow.first, above / density, below / density)
         }
     }.distinctBy { it.key }
+}
+
+private fun collectFloating(node: SemanticsNode, into: MutableList<Rect>) {
+    if (node.config.contains(MtsFloating)) into += node.boundsInWindow
+    node.children.forEach { collectFloating(it, into) }
 }
 
 private fun collectSeparators(node: SemanticsNode, into: MutableList<SemanticsNode>) {
