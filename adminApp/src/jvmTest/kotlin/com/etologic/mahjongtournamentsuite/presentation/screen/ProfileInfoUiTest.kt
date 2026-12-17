@@ -52,8 +52,7 @@ class ProfileInfoUiTest {
         }
     }
 
-    private fun ComposeUiTest.waitForText(text: String) =
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun ComposeUiTest.waitForText(text: String) = waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun theSuperAdminOpensTheChangeOfTheOwnEmaNumber() = runDesktopComposeUiTest(1280, 900) {
