@@ -169,7 +169,6 @@
     <string name="changed_entered_chicken">%1$s - курица</string>
     <string name="changed_already">Если раздача уже есть в столе, не вводите её снова.</string>
     <string name="changed_call_staff">Можно позвать сотрудника, чтобы проверить стол, или закрыть это окно и продолжить.</string>
-    <string name="changed_close">Закрыть и продолжить</string>
     <string name="tables_team_empty">Столы участников вашей команды появятся здесь, когда организаторы проведут жеребьёвку раунда.</string>
     <string name="progress_title">Ход турнира</string>
     <string name="progress_rounds_label">Раунды</string>

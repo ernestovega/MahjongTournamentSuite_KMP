@@ -47,6 +47,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRankings
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerHandRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -743,7 +744,7 @@ class HandEntryPanelUiTest {
         onNodeWithText("If the hand is already in the table, do not enter it again.").assertIsDisplayed()
         // The entry waits behind the notice, so the notice is the only dialog.
         onNodeWithText("Hand score").assertDoesNotExist()
-        onNodeWithText("Close and continue").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("The table changed").fetchSemanticsNodes().isEmpty() }
         // Then the entry comes back with what the player typed.
         awaitText("Hand score")
