@@ -549,6 +549,18 @@ class RankingScreenUiTest {
         show(playedToday(), controlOnly = true)
 
         onNodeWithTag("ranking_control_not_open").assertExists()
+        pressClock += 1.seconds
+        onAllNodes(hasText("Open projection") and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+    }
+
+    @Test
+    fun anotherRoundHiddenInTheSettingsIsNamedInTheSwitchOfThePlayersApp() = runComposeUiTest {
+        RankingDisplayLink.reset()
+        val world = PlayersAppWorld(Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 4, numRounds = 2, hideResultsFromRound = 1))
+        show(server(), controlOnly = true, playersApp = world)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("ranking_control_hide_last_round").fetchSemanticsNodes().isNotEmpty() }
+        assertInfoTip("from round 1 on", substring = true)
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.pressTag(tag: String) {
