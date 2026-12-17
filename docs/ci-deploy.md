@@ -27,8 +27,11 @@ Branches:
   screenshots), then wait for a green night.
 - **Rollback**: Release with `rollback_to` = an earlier `release/<date>` tag deploys that commit's web and backend to
   production at once (no staging, no stores).
-- **Urgent fix** without a candidate: run Test · Nightly by hand with `force` on `develop`, or use plan B: **Deploy ·
-  Production** started by hand on `main` (the old gate: every test again, staging, a game day, about 3 hours).
+- **Hotfix** (Ernesto, 2026-12-17): push the fix to `develop`, wait for its **CI · develop** (about 25 minutes, green),
+  move `main` to that commit and run Release with **hotfix** ticked: it accepts a commit that passed only the quick
+  tests. Staging and the smoke tests still run; the release tag ends in `-hotfix`. The next night tests it whole.
+  Plan B: **Deploy · Production** started by hand on `main` (the old gate: every test again, staging, a game day, about
+  3 hours).
 - Microsoft Store is uploaded by hand with the `.msix` of the desktop job.
 - Benchmark of production after each Release (`benchmark.yml`).
 
