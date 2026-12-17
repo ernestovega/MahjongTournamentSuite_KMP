@@ -161,7 +161,7 @@ private fun TeamCard(view: PlayerTournamentView, teamId: Int, onOpen: () -> Unit
                     NameText(view.teamNames[teamId] ?: stringResource(Res.string.team_n, teamId))
                     if (row != null && results) PointsScore(row.points, row.score)
                 }
-                if (row != null && results) RankWithTrophy(row.position, MaterialTheme.typography.titleMedium)
+                if (row != null && results) RankWithTrophy(row.position, MaterialTheme.typography.titleSmall)
             }
             MtsDivider()
             members.forEachIndexed { index, (slot, ranking) ->
@@ -195,18 +195,19 @@ private fun PointsScore(points: Double, score: Int) {
 }
 
 /**
- * The place after a small trophy, so it is not taken for the number of the player (Ernesto, 17-dic-2026): gold, silver
+ * The place before a small trophy, so it is not taken for the number of the player (Ernesto, 17-dic-2026): gold, silver
  * and bronze for the first three, a plain one for the others.
  */
 @Composable
 private fun RankWithTrophy(position: Int, style: TextStyle) {
+    // The trophy at the end, so the trophies of all the lines are in one column (Ernesto, 17-dic-2026).
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+        Text(stringResource(Res.string.player_position, position), style = style)
         if (position in 1..3) {
             PositionTrophy(position, size = 18.dp)
         } else {
             Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(stringResource(Res.string.player_position, position), style = style)
     }
 }
 
