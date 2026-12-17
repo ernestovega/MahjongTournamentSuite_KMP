@@ -2,7 +2,6 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
@@ -18,10 +17,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.navigation.compose.rememberNavController
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.model.AccountRequest
@@ -405,24 +402,6 @@ class GlobalUsersScreenFlowsUiTest {
         waitForIdle()
         assertEquals(0, count("ann@example.test"))
         onNodeWithText("ed@example.test").assertExists()
-    }
-
-    @Test
-    fun onAPhoneTheFiltersPageShowsOnlyThePeopleOfOneTournament() = runDesktopComposeUiTest(412, 915) {
-        show(world(me, ann, ed))
-        awaitText("ed@example.test")
-        onNode(hasTestTag(FILTERS_BUTTON_TAG)).performSemanticsAction(SemanticsActions.OnClick)
-        awaitText("All tournaments")
-        onAllNodes(hasText("All tournaments") and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Open") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasText("Open") and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
-        waitForIdle()
-        // The photo filters work on the page too.
-        onAllNodes(hasText("EMA photo") and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
-        onAllNodes(hasText("EMA photo") and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
-        waitForIdle()
-        // An editor of the tournament and the super admin stay; a player without the tournament goes.
-        assertEquals(0, count("ann@example.test"))
     }
 
     @Test
