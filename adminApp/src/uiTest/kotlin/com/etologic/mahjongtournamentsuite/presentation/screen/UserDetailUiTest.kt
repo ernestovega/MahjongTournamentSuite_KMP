@@ -81,6 +81,13 @@ class UserDetailUiTest {
     }
 
     @Test
+    fun aClubAdminShowsItsOrganizationsByNameOrByIdWhenUnknown() = runComposeUiTest {
+        show(ed.copy(role = GlobalUserRole.CLUB_ADMIN, adminOrganizations = setOf("org-a", "org-zz")))
+        onNodeWithText("Club A").assertExists()
+        onNodeWithText("org-zz").assertExists()
+    }
+
+    @Test
     fun aDisabledAccountCanBeEnabledAgain() = runComposeUiTest {
         val calls = show(ed.copy(disabled = true))
         onNodeWithText("Disabled").assertExists()

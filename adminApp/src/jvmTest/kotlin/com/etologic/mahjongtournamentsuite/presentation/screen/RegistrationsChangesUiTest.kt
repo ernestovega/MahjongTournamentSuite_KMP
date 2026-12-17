@@ -387,4 +387,29 @@ class RegistrationsChangesUiTest {
         waitUntil(timeoutMillis = 5_000) { saved.size == 3 }
         assertEquals(false, "lunch" in saved[2])
     }
+
+    @Test
+    fun aNewOptionClosedWithTheCrossSavesNothingAndARefusedSaveSaysWhy() = runDesktopComposeUiTest(1024, 1300) {
+        var saves = 0
+        val registrations = object : ScreenshotRegistrationRepository() {
+            override suspend fun updateOptions(tournamentId: String, options: RegistrationOptions): AppResult<RegistrationOptionsResult> {
+                saves++
+                return AppResult.Failure(com.etologic.mahjongtournamentsuite.domain.model.AppError.Network)
+            }
+        }
+        show(registrations)
+        clock += 1.seconds
+        onNodeWithTag("registration-extras-add").performScrollTo().performClick()
+        waitForIdle()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
+        waitForIdle()
+        assertEquals(0, saves)
+
+        clock += 1.seconds
+        onNodeWithTag("registration-extra-menu-lunch").performScrollTo().performClick()
+        waitForIdle()
+        click("Move down", last = true)
+        waitUntil(timeoutMillis = 5_000) { saves == 1 }
+        waitForText("Network request failed.")
+    }
 }

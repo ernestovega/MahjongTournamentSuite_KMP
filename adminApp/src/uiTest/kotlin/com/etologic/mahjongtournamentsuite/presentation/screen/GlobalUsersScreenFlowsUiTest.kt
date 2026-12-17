@@ -6,12 +6,14 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -229,6 +231,18 @@ class GlobalUsersScreenFlowsUiTest {
         onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
         onNodeWithText("new@example.test").assertExists()
         assertEquals(0, count("Add account"))
+    }
+
+    @Test
+    fun theCrossClosesANewAccountWithNothingTyped() = runComposeUiTest {
+        val world = world(me, ann)
+        show(world)
+        click("New user")
+        onNodeWithText("Add account").assertExists()
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
+        waitForIdle()
+        assertEquals(0, count("Add account"))
+        assertEquals(emptyList(), world.admin.calls)
     }
 
     @Test
