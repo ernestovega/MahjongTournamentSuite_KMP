@@ -256,6 +256,10 @@ class WebAppsUiTest {
     fun anAddressOfNoAppHasNoKind() {
         assertEquals(null, appDownloadKind("https://example.com/other", macIntelUrl = null))
         assertEquals("mac_intel", appDownloadKind("https://example.com/intel.dmg", "https://example.com/intel.dmg"))
+        // Each published app is known by its address.
+        AppPlatform.entries.forEach { platform ->
+            AppDownloads.url(platform)?.let { url -> assertTrue(appDownloadKind(url, macIntelUrl = null) != null, "$platform has a kind") }
+        }
     }
 
     /** Keeps the events `apps` and counts `link_opened`. */

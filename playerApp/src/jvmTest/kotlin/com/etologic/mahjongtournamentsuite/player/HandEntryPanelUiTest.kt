@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -14,9 +15,11 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -26,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -474,6 +478,40 @@ class HandEntryPanelUiTest {
         onAllNodesWithText("12").onFirst().assertIsDisplayed()
         onNodeWithText("Clear").performClick()
         assertEquals(0, onAllNodesWithText("12").fetchSemanticsNodes().size)
+    }
+
+    private fun androidx.compose.ui.test.ComposeUiTest.tapOutside() {
+        // A tap outside the dialog, as on a phone.
+        onAllNodes(isRoot())[0].performTouchInput { click(Offset(2f, 2f)) }
+        waitForIdle()
+    }
+
+    @Test
+    fun aTapOutsideTheCheckOfADrawEndsTheEntry() = runComposeUiTest {
+        show(MatchEndMode.FINISH_HAND, "11:00")
+        onNodeWithText("Add draw").performClick()
+        awaitText("Confirm")
+        tapOutside()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Confirm").fetchSemanticsNodes().isEmpty() }
+        onNodeWithText("Add draw").assertIsDisplayed()
+    }
+
+    @Test
+    fun aTapOutsideTheCheckOfAWinGoesBackToItsScore() = runComposeUiTest {
+        show(MatchEndMode.FINISH_HAND, "11:00")
+        awaitText("Add win")
+        onNodeWithText("Add win").performClick()
+        awaitText("Who won?")
+        onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Who discarded?")
+        onNodeWithText("Self-draw").performClick()
+        awaitText("Hand score")
+        onNode(hasSetTextAction()).performTextInput("24")
+        onNodeWithText("Review").performClick()
+        awaitText("Confirm")
+        tapOutside()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Confirm").fetchSemanticsNodes().isEmpty() }
+        awaitText("Hand score")
     }
 
     // Round control, the plan B of the Timer: an admin decides by hand what the players can do.
