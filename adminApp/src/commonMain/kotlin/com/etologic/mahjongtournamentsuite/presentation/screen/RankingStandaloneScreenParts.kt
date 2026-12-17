@@ -2,13 +2,10 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.NavigateBefore
 import androidx.compose.material.icons.automirrored.filled.NavigateNext
@@ -17,7 +14,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,13 +51,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
-import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberSubstitutionLabel
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberWithdrawalLabel
-import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingSnapshot
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -140,7 +134,6 @@ internal fun RankingControls(
     val themeFocusRequester = remember { FocusRequester() }
     val revealFocusRequester = remember { FocusRequester() }
 
-    val compact = LocalCompactLayout.current
     val settingsFocusRequester = remember { FocusRequester() }
     var settingsOpen by remember { mutableStateOf(false) }
     val activeFocusRequesters = buildList {
@@ -150,16 +143,8 @@ internal fun RankingControls(
             add(previousFocusRequester)
             add(nextFocusRequester)
         }
-        // On a phone the other settings are in a bottom sheet, so the bar has only its own buttons.
-        if (compact) {
-            add(settingsFocusRequester)
-            return@buildList
-        }
-        if (rowsPerScroll > MIN_ROWS_PER_SCROLL) add(fewerRowsFocusRequester)
-        if (rowsPerScroll < minOf(MAX_ROWS_PER_SCROLL, maxVisibleRows)) add(moreRowsFocusRequester)
-        if (intervalSeconds > MIN_INTERVAL_SECONDS) add(shorterIntervalFocusRequester)
-        add(longerIntervalFocusRequester)
-        add(themeFocusRequester)
+        // The other settings are in a bottom sheet, so the bar has only its own buttons.
+        add(settingsFocusRequester)
     }
 
     fun focusLoopFor(requester: FocusRequester): Modifier {
@@ -177,7 +162,7 @@ internal fun RankingControls(
             onClick = onTogglePlaying,
             focusRequester = playFocusRequester,
             buttonModifier = Modifier
-                .size(if (LocalCompactLayout.current) 44.dp else 56.dp)
+                .size(44.dp)
                 .then(focusLoopFor(playFocusRequester)),
             showFocusHighlight = false,
         ) {
@@ -201,11 +186,7 @@ internal fun RankingControls(
             FocusedButton(
                 onClick = onReveal,
                 focusRequester = revealFocusRequester,
-                // Beside the ranking the button keeps to the width of the other controls, in two lines if needed.
-                buttonModifier = focusLoopFor(revealFocusRequester)
-                    .then(if (compact) Modifier else Modifier.widthIn(max = 136.dp))
-                    .testTag("ranking_reveal_next"),
-                contentPadding = if (compact) ButtonDefaults.ContentPadding else PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                buttonModifier = focusLoopFor(revealFocusRequester).testTag("ranking_reveal_next"),
             ) {
                 ButtonText(
                     textAlign = TextAlign.Center,
@@ -242,7 +223,7 @@ internal fun RankingControls(
         }
     }
     val settings: @Composable () -> Unit = {
-        if (compact) topThree()
+        topThree()
         Row(verticalAlignment = Alignment.CenterVertically) {
             FocusedIconButton(
                 onClick = { onRowsChanged((rowsPerScroll - 1).coerceAtLeast(MIN_ROWS_PER_SCROLL)) },
@@ -298,64 +279,47 @@ internal fun RankingControls(
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) { logoSwitches() }
     }
-    if (compact) {
-        // A phone has no room at the side of the ranking. A small bar at the bottom keeps play and the pages
-        // always at hand, and its settings button opens the other settings in a bottom sheet.
-        Surface(
-            modifier = modifier.alpha(if (playing) 0.4f else 1f).appFocusGroup(),
-            shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 3.dp,
-            shadowElevation = 3.dp,
+    // On every screen, as on a phone (Ernesto, 2026-11-29): a small bar at the bottom keeps play and the pages always at
+    // hand, and its settings button opens the other settings in a bottom sheet.
+    Surface(
+        modifier = modifier.alpha(if (playing) 0.4f else 1f).appFocusGroup(),
+        shape = MaterialTheme.shapes.extraLarge,
+        tonalElevation = 3.dp,
+        shadowElevation = 3.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            playButton()
+            reveal()
+            pager()
+            FocusedIconButton(
+                onClick = { settingsOpen = true },
+                focusRequester = settingsFocusRequester,
+                buttonModifier = focusLoopFor(settingsFocusRequester),
             ) {
-                playButton()
-                reveal()
-                pager()
-                FocusedIconButton(
-                    onClick = { settingsOpen = true },
-                    focusRequester = settingsFocusRequester,
-                    buttonModifier = focusLoopFor(settingsFocusRequester),
-                ) {
-                    Icon(Icons.Default.Tune, contentDescription = stringResource(Res.string.settings))
-                }
+                Icon(Icons.Default.Tune, contentDescription = stringResource(Res.string.settings))
             }
         }
-        if (settingsOpen) {
-            TrackedDialog("RankingsSettings") {
-                // A tool of the organizer: the colors of the admin app, not the color of the organizer.
-                DialogBackHandler(onDismiss = { settingsOpen = false })
-                AdminDialogTheme {
-                    ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp).appFocusGroup(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(stringResource(Res.string.settings), style = MaterialTheme.typography.titleMedium)
-                            settings()
-                        }
+    }
+    if (settingsOpen) {
+        TrackedDialog("RankingsSettings") {
+            // A tool of the organizer: the colors of the admin app, not the color of the organizer.
+            DialogBackHandler(onDismiss = { settingsOpen = false })
+            AdminDialogTheme {
+                ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp).appFocusGroup(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(stringResource(Res.string.settings), style = MaterialTheme.typography.titleMedium)
+                        settings()
                     }
                 }
             }
-        }
-    } else {
-        Column(
-            modifier = modifier
-                .alpha(if (playing) 0.12f else 1f)
-                .verticalScrollWithIndicators(rememberScrollState())
-                .appFocusGroup(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-        ) {
-            playButton()
-            topThree()
-            reveal()
-            pager()
-            settings()
         }
     }
 }
