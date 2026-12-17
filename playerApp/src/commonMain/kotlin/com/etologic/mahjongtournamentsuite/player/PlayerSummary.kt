@@ -30,7 +30,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
@@ -42,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryCard
@@ -60,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
+import mahjongtournamentsuite.playerapp.generated.resources.summary_my_results
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share_error
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share_mine
@@ -114,7 +120,21 @@ internal const val RESULTS_SHARE_DIALOG_TAG = "results-share-dialog"
 internal fun ShareResultsFab(view: PlayerTournamentView, slotId: Int, emaId: String?, modifier: Modifier = Modifier) {
     var open by rememberSaveable(slotId) { mutableStateOf(false) }
     val label = stringResource(if (slotId == view.mySlotId) Res.string.summary_share_mine else Res.string.summary_share_results)
-    ShareFab(label, SHARE_RESULTS_FAB_TAG, onClick = { open = true }, modifier)
+    ExtendedFloatingActionButton(
+        onClick = { open = true },
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(bottom = LocalFabClearance.current)
+            .padding(MtsTheme.spacing.lg)
+            .testTag(SHARE_RESULTS_FAB_TAG),
+        // The accent of the brand, as every floating button of the apps.
+        containerColor = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary,
+    ) {
+        Icon(Icons.Default.Share, contentDescription = null, Modifier.size(24.dp.withTextScale()))
+        Spacer(Modifier.width(MtsTheme.spacing.sm))
+        ButtonText(label)
+    }
     if (open) ResultsShareDialog(view, slotId, emaId, title = label, onDismiss = { open = false })
 }
 
@@ -176,10 +196,18 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
     }
 }
 
+/** Where the shared image says that the apps are: the page of the downloads. */
+internal const val SHARED_IMAGE_LINK = "mts.mahjongmadrid.com/download"
+
 /**
  * [ResultsSummaryCard] of the player in [slotId], with the margin of the shared image around it, recorded in [layer]
  * so a Share button turns it into the image. On a narrow phone the card keeps its smallest width and scrolls sideways;
- * the image still has all of it. [selectedRound] marks a row and [onRowClick] opens the table of a row.
+ * the image still has all of it.
+ *
+ * As a preview (no [onShare]) the card on screen is the image. With [onShare] (the Me tab) the card on screen has a
+ * Share button in its header, the marked row of [selectedRound], rows that open their table ([onRowClick]) and
+ * [bottom]; the image is a copy of it that never shows, with no marked row and with the name of the apps and the page
+ * of the downloads at the bottom (Ernesto, 17-dic-2026).
  */
 @Composable
 internal fun ShareableResultsSummary(
@@ -191,79 +219,95 @@ internal fun ShareableResultsSummary(
     modifier: Modifier = Modifier,
     selectedRound: Int? = null,
     onRowClick: ((ResultsSummaryRow) -> Unit)? = null,
+    /** Shares the image: a Share button in the corner of the header, outside the image. */
+    onShare: (() -> Unit)? = null,
+    /** At the bottom of the card on screen, never in the image. */
+    bottom: (@Composable () -> Unit)? = null,
 ) {
     val background = MaterialTheme.colorScheme.background
+    val shareRoom = 48.dp.withTextScale()
     BoxWithConstraints(modifier.fillMaxWidth()) {
         // The smallest width grows with the letters, so big letters scroll sideways instead of cutting the numbers.
         val cardWidth = (maxWidth - ImageMargin * 2)
             .coerceIn(ResultsSummaryMinWidth.roomForText(), ResultsSummaryMaxWidth.roomForText())
+
+        @Composable
+        fun SummaryCard(onScreen: Boolean) = ResultsSummaryCard(
+            tournament = view.tournament.name,
+            player = view.nameOf(slotId),
+            country = view.players[slotId]?.country.orEmpty(),
+            emaId = emaId,
+            rows = rows,
+            modifier = Modifier.width(cardWidth),
+            headerEndSpace = if (onScreen) shareRoom else 0.dp,
+            playerCount = view.players.size,
+            selectedRound = if (onScreen) selectedRound else null,
+            onRowClick = if (onScreen) onRowClick else null,
+            brandLink = if (onScreen) null else SHARED_IMAGE_LINK,
+            bottom = if (onScreen) bottom else null,
+            title = if (onScreen) stringResource(Res.string.summary_my_results) else null,
+        )
+
+        // The image: recorded in the layer. As a preview it shows; behind a Share button it is laid out with no room
+        // and never drawn, with no semantics.
+        val recorded = Modifier
+            .drawWithContent {
+                layer.record { this@drawWithContent.drawContent() }
+                if (onShare == null) drawLayer(layer)
+            }
+            .background(background)
+            .padding(ImageMargin)
         Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
-            Box(
-                Modifier
-                    .testTag(RESULTS_SUMMARY_TAG)
-                    .drawWithContent {
-                        layer.record { this@drawWithContent.drawContent() }
-                        drawLayer(layer)
+            if (onShare == null) {
+                Box(recorded.testTag(RESULTS_SUMMARY_TAG)) { SummaryCard(onScreen = false) }
+            } else {
+                Box(
+                    Modifier.clearAndSetSemantics { hideFromAccessibility() }.layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity))
+                        layout(0, 0) { placeable.place(0, 0) }
+                    },
+                ) {
+                    Box(recorded) { SummaryCard(onScreen = false) }
+                }
+                Box(Modifier.testTag(RESULTS_SUMMARY_TAG).padding(ImageMargin)) {
+                    SummaryCard(onScreen = true)
+                    // Over the corner of the header (Ernesto, 17-dic-2026: in place of a floating button).
+                    FocusedIconButton(
+                        onClick = onShare,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(top = MtsTheme.spacing.xs, end = MtsTheme.spacing.xs),
+                        buttonModifier = Modifier.testTag(SHARE_SUMMARY_TAG),
+                    ) {
+                        Icon(
+                            Icons.Default.Share,
+                            contentDescription = stringResource(Res.string.summary_share),
+                            Modifier.size(24.dp.withTextScale()),
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                        )
                     }
-                    .background(background)
-                    .padding(ImageMargin),
-            ) {
-                ResultsSummaryCard(
-                    tournament = view.tournament.name,
-                    player = view.nameOf(slotId),
-                    country = view.players[slotId]?.country.orEmpty(),
-                    emaId = emaId,
-                    rows = rows,
-                    modifier = Modifier.width(cardWidth),
-                    playerCount = view.players.size,
-                    selectedRound = selectedRound,
-                    onRowClick = onRowClick,
-                )
+                }
             }
         }
     }
 }
 
-/** The test tag of the floating Share button of the Me tab. */
-internal const val SHARE_SUMMARY_FAB_TAG = "share-summary-fab"
+/** The test tag of the Share button of the summary in the Me tab. */
+internal const val SHARE_SUMMARY_TAG = "share-summary"
 
 /**
- * The floating Share button of the Me tab: it shares what [layer] recorded, the summary of the results of the player in
- * [slotId], as an image (Ernesto, 17-dic-2026: the summary is in Me, so no preview dialog is needed).
+ * Shares what [layer] recorded, the summary of the results of the player in [slotId], as an image, with no preview
+ * dialog: the summary is already on screen (Me, Ernesto 17-dic-2026). Shows an error dialog when it cannot.
  */
 @Composable
-internal fun ShareSummaryFab(view: PlayerTournamentView, slotId: Int, layer: GraphicsLayer, modifier: Modifier = Modifier) {
+internal fun rememberSummaryShare(view: PlayerTournamentView, slotId: Int, layer: GraphicsLayer): () -> Unit {
     var shareError by remember { mutableStateOf(false) }
     if (shareError) AppErrorDialog(UiText.of(Res.string.summary_share_error), onDismiss = { shareError = false })
-    val title = stringResource(Res.string.summary_share)
-    val share = rememberShareLayer(
+    return rememberShareLayer(
         layer = layer,
         fileName = summaryFileName(view.tournament.name, view.nameOf(slotId)),
-        title = title,
+        title = stringResource(Res.string.summary_share),
         event = TelemetryEvent.RESULTS_SHARED,
         onError = { shareError = true },
     )
-    ShareFab(title, SHARE_SUMMARY_FAB_TAG, onClick = share, modifier)
-}
-
-/** A floating button with the Share icon, over "Go to my table" when that button shows. */
-@Composable
-private fun ShareFab(label: String, tag: String, onClick: () -> Unit, modifier: Modifier) {
-    ExtendedFloatingActionButton(
-        onClick = onClick,
-        modifier = modifier
-            .navigationBarsPadding()
-            .padding(bottom = LocalFabClearance.current)
-            .padding(MtsTheme.spacing.lg)
-            .testTag(tag),
-        // The accent of the brand, as every floating button of the apps.
-        containerColor = MaterialTheme.colorScheme.tertiary,
-        contentColor = MaterialTheme.colorScheme.onTertiary,
-    ) {
-        Icon(Icons.Default.Share, contentDescription = null, Modifier.size(24.dp.withTextScale()))
-        Spacer(Modifier.width(MtsTheme.spacing.sm))
-        ButtonText(label)
-    }
 }
 
 /**

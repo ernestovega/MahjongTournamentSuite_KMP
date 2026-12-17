@@ -31,16 +31,16 @@ class PlayerResultsTest : PlayerE2eTest() {
         open()
         // The own page is the tab Stats (2026-12-17).
         c.openOwnPage()
-        c.waitForText("Rank after each round")
+        c.waitForText("RANK EVOLUTION")
     }
 
-    /** Me shows every own round in one table, each row opens its table, and the floating Share is there (2026-12-17). */
+    /** Me shows every own round in one table, each row opens its table, and Share is in its header (2026-12-17). */
     @Test
     fun meShowsEveryRoundAndEachRowOpensItsTable() = e2e {
         open()
         listOf("Round", "Table", "Seat", "Points", "Score", "Total points", "Total score", "Rank").forEach { c.waitForText(it) }
         c.waitForText("ELENA MARTIN")
-        c.onNodeWithTag("share-summary-fab").assertExists()
+        c.onNodeWithTag("share-summary").assertExists()
         c.onNodeWithTag("results-row-1").performSemanticsAction(SemanticsActions.OnClick)
         c.waitForText("Hands")
     }
@@ -61,7 +61,7 @@ class PlayerResultsTest : PlayerE2eTest() {
         openMyResults()
         c.scrollListTo("Statistics of all their tournaments")
         c.clickButton("Statistics of all their tournaments")
-        c.waitForNoText("Rank after each round")
+        c.waitForNoText("RANK EVOLUTION")
         c.waitForText("Tournaments")
     }
 
@@ -72,7 +72,7 @@ class PlayerResultsTest : PlayerE2eTest() {
         c.clickButton("Ranking")
         c.scrollListTo("CARMEN ALVAREZ")
         c.onAllNodes(hasText("CARMEN ALVAREZ") and hasClickAction()).onFirst().performClick()
-        c.waitForText("Rank after each round")
+        c.waitForText("RANK EVOLUTION")
         c.waitForText("CARMEN ALVAREZ")
     }
 

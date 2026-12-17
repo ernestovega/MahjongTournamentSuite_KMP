@@ -71,7 +71,7 @@ describe("Player web: every screen", () => {
     await page.waitForTimeout(2000);
     // The page of a player is one page: summary, statistics and tables (2026-12-09).
     await freshTree(page);
-    await seeText(page, "Rank after each round");
+    await seeText(page, "RANK EVOLUTION");
     await page.context().close();
   });
 
@@ -167,7 +167,7 @@ describe("Player web: every screen", () => {
     await tapButton(page, "Stats");
     await page.waitForTimeout(2000);
     await freshTree(page);
-    await seeText(page, "Rank after each round");
+    await seeText(page, "RANK EVOLUTION");
     assert.match(await screenText(page), /ELENA MARTIN/);
     await page.context().close();
   });

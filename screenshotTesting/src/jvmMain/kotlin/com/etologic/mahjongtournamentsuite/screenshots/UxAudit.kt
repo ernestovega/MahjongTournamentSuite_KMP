@@ -77,7 +77,9 @@ private fun collectUnreachable(node: SemanticsNode, window: Rect?, into: Mutable
         }
     }
     // A squeezed text can have no height at all, so this does not ask for a size.
-    if (node.isVisibleToUser()) node.cutText()?.let { into += it }
+    if (!node.isVisibleToUser()) return
+    node.cutText()?.let { into += it }
+    // A part that screen readers skip is skipped whole, such as a copy laid out only to be recorded as an image.
     node.children.forEach { collectUnreachable(it, window, into) }
 }
 

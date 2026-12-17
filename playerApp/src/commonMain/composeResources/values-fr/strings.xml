@@ -354,7 +354,9 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="tournaments_mine_empty_title">Vous n’avez pas encore de tournois</string>
     <string name="tournaments_mine_empty_message">Ici apparaissent les tournois où vous vous inscrivez ou jouez.</string>
     <string name="tab_registrations">Inscriptions</string>
-    <string name="me_team">Ton équipe</string>
+    <string name="me_team">Mon équipe</string>
+    <string name="summary_my_results">Mes résultats</string>
+    <string name="me_see_more_stats">Plus de statistiques</string>
     <string name="me_not_drawn">Tu verras ta table ici quand les tables du tour seront tirées.</string>
     <string name="ranking_before_start">Le classement commence avec la première main. En attendant, voici les joueurs.</string>
     <string name="info_tournament_stats">Statistiques du tournoi</string>

@@ -34,9 +34,9 @@ class DesktopShareResultsTest : PlayerE2eTest() {
         start(E2eAccounts.SEATED, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.clickButton("Me")
-        // All the rounds are in Me, and its floating Share saves them as an image (2026-12-17).
-        c.waitForText("Rank after each round")
-        c.onNodeWithTag("share-summary-fab").performClick()
+        // All the rounds are in Me, and the Share of its header saves them as an image (2026-12-17).
+        c.waitForText("RANK EVOLUTION")
+        c.onNodeWithTag("share-summary").performClick()
         c.waitUntil(timeoutMillis = 30_000) { folder.listFiles().orEmpty().any { it.name.endsWith(".png") } }
         val png = folder.listFiles()!!.single { it.name.endsWith(".png") }.readBytes()
         check(png.size > 1000 && png[1] == 'P'.code.toByte() && png[2] == 'N'.code.toByte()) { "Not a PNG: ${png.size} bytes" }

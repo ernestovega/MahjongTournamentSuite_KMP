@@ -97,8 +97,10 @@ fun PlayerStandingCard(
     modifier: Modifier = Modifier,
     places: Map<Int, Int>? = null,
     of: Int = 0,
+    /** False leaves only the numbers, as at the top of the Me tab (Ernesto, 17-dic-2026). */
+    showTitle: Boolean = true,
 ) {
-    StatCard(stringResource(Res.string.stats_standing), modifier) {
+    StatCard(if (showTitle) stringResource(Res.string.stats_standing) else null, modifier) {
         // Short words and short numbers: narrow cells, so the three go in one line, and two per line with the largest
         // letters (Ernesto, 2026-12-09).
         StatGrid(Modifier.fillMaxWidth(), minCellWidth = 72.dp) {

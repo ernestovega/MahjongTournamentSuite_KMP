@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -113,57 +112,76 @@ fun ResultsSummaryCard(
     selectedRound: Int? = null,
     /** Opens the table of a row. Null leaves the rows still, as in the shared image. */
     onRowClick: ((ResultsSummaryRow) -> Unit)? = null,
+    /** The address written at the bottom, after the name of the apps, in the shared image. Null leaves both out. */
+    brandLink: String? = null,
+    /** At the bottom of the card on screen, such as a button to more statistics. */
+    bottom: (@Composable () -> Unit)? = null,
+    /** On screen, a title alone in the header in place of the tournament and the player, which the shared image keeps. */
+    title: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier,
-        shape = MaterialTheme.shapes.large,
-        color = colors.surface,
-        tonalElevation = 0.dp,
-        shadowElevation = 2.dp,
-    ) {
-        Column {
-            // The header: the tournament, then the player with the flag and the EMA number.
-            Column(
-                Modifier.fillMaxWidth().background(colors.primary)
-                    .padding(start = MtsTheme.spacing.lg, top = MtsTheme.spacing.md, end = MtsTheme.spacing.lg + headerEndSpace, bottom = MtsTheme.spacing.md),
-                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
-            ) {
+    // A raised card, on the edge of a tile like the other cards (Ernesto, 17-dic-2026).
+    MtsCard(modifier) {
+        // The header: the tournament, then the player with the flag and the EMA number.
+        Column(
+            Modifier.fillMaxWidth().background(colors.primary)
+                .padding(start = MtsTheme.spacing.lg, top = MtsTheme.spacing.md, end = MtsTheme.spacing.lg + headerEndSpace, bottom = MtsTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+        ) {
+            if (title != null) {
                 Text(
-                    tournament,
+                    title,
                     style = MaterialTheme.typography.titleMedium.emphasized(),
                     color = colors.onPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    PlayerFlag(country, width = 24.dp)
-                    Text(
-                        player,
-                        Modifier.weight(1f, fill = false),
-                        style = MaterialTheme.typography.titleSmall.emphasized(),
-                        color = colors.onPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!emaId.isNullOrBlank()) {
-                        Text("EMA $emaId", style = MaterialTheme.typography.bodySmall, color = colors.onPrimary.copy(alpha = 0.8f), maxLines = 1)
-                    }
-                }
-            }
-            ResultsTable(rows, selectedRound, onRowClick)
-            // Two places or more make a line: how the player went up and down the ranking, round by round.
-            if (playerCount > 1 && rows.count { it.place != null } >= 2) {
-                PlaceChart(rows.map { it.place }, playerCount, Modifier.fillMaxWidth().padding(start = MtsTheme.spacing.md, top = MtsTheme.spacing.md, end = MtsTheme.spacing.md))
+                return@Column
             }
             Text(
-                "Mahjong Tournament Suite",
+                tournament,
+                style = MaterialTheme.typography.titleMedium.emphasized(),
+                color = colors.onPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                PlayerFlag(country, width = 24.dp)
+                Text(
+                    player,
+                    Modifier.weight(1f, fill = false),
+                    style = MaterialTheme.typography.titleSmall.emphasized(),
+                    color = colors.onPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!emaId.isNullOrBlank()) {
+                    Text("EMA $emaId", style = MaterialTheme.typography.bodySmall, color = colors.onPrimary.copy(alpha = 0.8f), maxLines = 1)
+                }
+            }
+        }
+        ResultsTable(rows, selectedRound, onRowClick)
+        // Two places or more make a line: how the player went up and down the ranking, round by round.
+        if (playerCount > 1 && rows.count { it.place != null } >= 2) {
+            PlaceChart(
+                rows.map { it.place },
+                playerCount,
+                Modifier.fillMaxWidth().padding(start = MtsTheme.spacing.md, top = MtsTheme.spacing.md, end = MtsTheme.spacing.md),
+                // R1, R2... under the dots (Ernesto, 17-dic-2026).
+                roundLabels = true,
+            )
+        }
+        // The name of the apps and where to get them, only in the shared image (Ernesto, 17-dic-2026).
+        if (brandLink != null) {
+            Text(
+                "Mahjong Tournament Suite · $brandLink",
                 Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.md, vertical = MtsTheme.spacing.sm),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.End,
             )
         }
+        bottom?.invoke()
     }
 }
 
@@ -243,13 +261,13 @@ private fun ResultRow(
     onClick: ((ResultsSummaryRow) -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
-    // The marked row is filled with the green of a selected item, with white text, as the own line of the ranking.
+    // The marked row is filled with the pink accent of the brand (Ernesto, 17-dic-2026).
     val background = when {
-        selected -> MtsTheme.colors.selection
+        selected -> colors.tertiary
         striped -> colors.surfaceContainerHigh
         else -> colors.surface
     }
-    val onSelected = if (selected) colors.onPrimary else null
+    val onSelected = if (selected) colors.onTertiary else null
     val style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
     val openLabel = stringResource(Res.string.summary_open_table)
     Row(
@@ -326,7 +344,8 @@ internal fun PlaceChart(
     val axisWidth = 28.dp.roomForText()
     val roundsRoom = 16.dp.roomForText()
     Column(modifier.testTag(RESULTS_PLACE_CHART_TAG), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-        Text(title, style = MaterialTheme.typography.labelMedium.emphasized(), color = colors.onSurfaceVariant)
+        // A title with its separator lines, with room above and below (Ernesto, 17-dic-2026).
+        MtsTitledDivider(title, Modifier.padding(vertical = MtsTheme.spacing.xs))
         Canvas(Modifier.fillMaxWidth().height(PlaceChartHeight + if (roundLabels) roundsRoom else 0.dp)) {
             val axis = axisWidth.toPx()
             val vertical = 14.dp.toPx()

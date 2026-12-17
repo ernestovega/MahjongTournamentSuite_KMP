@@ -1,14 +1,18 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.player.screenshots.MineTournamentRepository
@@ -105,14 +109,37 @@ class TournamentTablesTabsUiTest {
         assertTrue(onAllNodesWithText("See all your stats").fetchSemanticsNodes().isEmpty())
     }
 
-    /** Me shows all the own rounds in one table, the table of the round in play marked, and the floating Share. */
+    /** Me shows all the own rounds in one table, the table of the round in play marked, and Share in its header. */
     @Test
-    fun meShowsTheOwnRoundsAndTheFloatingShare() = runComposeUiTest {
+    fun meShowsTheOwnRoundsAndTheirShare() = runComposeUiTest {
         show(account = ScreenshotData.playerAccount, tournaments = MineTournamentRepository())
         selected("Me")
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag("${RESULTS_ROW_TAG}1")).fetchSemanticsNodes().isNotEmpty() }
         waitForText("Total points")
-        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag(SHARE_SUMMARY_FAB_TAG)).fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(onAllNodes(hasTestTag(SHARE_RESULTS_FAB_TAG)).fetchSemanticsNodes().isEmpty(), "no preview dialog button")
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag(SHARE_SUMMARY_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        // No floating button; the place on top with only its numbers, no title (Ernesto, 17-dic-2026).
+        assertTrue(onAllNodes(hasTestTag(SHARE_RESULTS_FAB_TAG)).fetchSemanticsNodes().isEmpty(), "no floating Share")
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag(ME_STANDING_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodesWithText("Standing").fetchSemanticsNodes().isEmpty(), "no title on the place")
+        // On screen the header says "My results"; the tournament and the player stay only in the shared image.
+        waitForText("My results")
+        // "See more stats" opens the Stats tab.
+        onNode(hasTestTag(ME_SEE_STATS_TAG)).performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag(STATS_PLAYER_CHOICE_TAG)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** The Stats tab chooses any player of the tournament, the signed-in one first (2026-12-17). */
+    @Test
+    fun theStatsTabChoosesAPlayerOfTheTournament() = runComposeUiTest {
+        show(account = ScreenshotData.playerAccount, tournaments = MineTournamentRepository())
+        tap("Stats")
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasTestTag(STATS_PLAYER_CHOICE_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        waitForText("LUCÍA MARTÍN", substring = true)
+        onNode(hasTestTag(STATS_PLAYER_CHOICE_TAG)).performClick()
+        waitForText("CLAIRE DUBOIS")
+        onAllNodesWithText("CLAIRE DUBOIS").onLast().performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = 10_000) {
+            onAllNodes(hasTestTag(STATS_PLAYER_CHOICE_TAG) and hasAnyDescendant(hasText("CLAIRE DUBOIS", substring = true))).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }

@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.Placeholder
@@ -214,10 +213,6 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                         }
                     }
                 }
-                // The rounds of the player in one table are in Me, and its floating button shares them (Ernesto,
-                // 17-dic-2026).
-                val summaryLayer = rememberGraphicsLayer()
-                val shareSlot = view.mySlotId?.takeIf { shownTab == MainTab.ME && view.hasResultsOf(it) }
                 // The own page goes wider than the other tabs, with its statistics in columns, and brings its own
                 // floating button "Share my results".
                 if (shownTab == MainTab.STATS && view.mySlotId != null) {
@@ -227,7 +222,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                             OwnStatsTab(
                                 navController,
                                 view,
-                                view.mySlotId,
+                                mySlotId = view.mySlotId,
                                 onLoadingChange = { statisticsLoading = it },
                                 modifier = Modifier.fillMaxHeight(),
                                 contentModifier = Modifier.hideOnScroll(hideOnScroll),
@@ -238,43 +233,40 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                 }
                 // The rows and cards of a tab enter when the tab opens.
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    ShareResultsFabClearance(shareSlot != null) {
-                        EntranceScope(key = shownTab) {
-                            Column(
-                                Modifier.fillMaxHeight().align(Alignment.TopCenter).hideOnScroll(hideOnScroll)
-                                    .widthIn(max = TournamentColumnWidth).fillMaxWidth(),
-                            ) {
-                                MessageDialog(message)
-                                val open = navController.openingEach { table: PlayerTable -> TableRoute(tournamentId, table.roundId, table.tableId) }
-                                when (shownTab) {
-                                    MainTab.ME -> MeTab(
-                                        view = view,
-                                        onOpenTable = open,
-                                        onOpenTeam = openTeam,
-                                        summaryLayer = summaryLayer,
-                                    )
-                                    // All the tables, the round in play at the top. The own seat is green in its table.
-                                    MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
-                                    MainTab.RANKING -> RankingTab(view, onPlayerClick = openPlayer, onTeamClick = openTeam)
-                                    MainTab.PLAYERS -> RegistrationsTab(
-                                        view.tournament,
-                                        onSignIn = { navController.navigate(SignInRoute()) },
-                                        request = registrationRequest,
-                                        onRequestHandled = { registrationRequest = null },
-                                    )
-                                    else -> TournamentInfoTab(
-                                        view,
-                                        onOpenStatistics = navController.opening(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)),
-                                        onOpenRegistration = { request ->
-                                            registrationRequest = request
-                                            tab = MainTab.PLAYERS
-                                        },
-                                    )
-                                }
+                    EntranceScope(key = shownTab) {
+                        Column(
+                            Modifier.fillMaxHeight().align(Alignment.TopCenter).hideOnScroll(hideOnScroll)
+                                .widthIn(max = TournamentColumnWidth).fillMaxWidth(),
+                        ) {
+                            MessageDialog(message)
+                            val open = navController.openingEach { table: PlayerTable -> TableRoute(tournamentId, table.roundId, table.tableId) }
+                            when (shownTab) {
+                                MainTab.ME -> MeTab(
+                                    view = view,
+                                    onOpenTable = open,
+                                    onOpenTeam = openTeam,
+                                    onSeeStats = { tab = MainTab.STATS },
+                                )
+                                // All the tables, the round in play at the top. The own seat is green in its table.
+                                MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
+                                MainTab.RANKING -> RankingTab(view, onPlayerClick = openPlayer, onTeamClick = openTeam)
+                                MainTab.PLAYERS -> RegistrationsTab(
+                                    view.tournament,
+                                    onSignIn = { navController.navigate(SignInRoute()) },
+                                    request = registrationRequest,
+                                    onRequestHandled = { registrationRequest = null },
+                                )
+                                else -> TournamentInfoTab(
+                                    view,
+                                    onOpenStatistics = navController.opening(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)),
+                                    onOpenRegistration = { request ->
+                                        registrationRequest = request
+                                        tab = MainTab.PLAYERS
+                                    },
+                                )
                             }
                         }
                     }
-                    shareSlot?.let { ShareSummaryFab(view, it, summaryLayer, Modifier.align(Alignment.BottomEnd)) }
                 }
             }
         }

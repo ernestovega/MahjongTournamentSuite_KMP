@@ -41,7 +41,7 @@ class PlayerTournamentTest : PlayerE2eTest() {
         c.waitUntil(timeoutMillis = 20_000) { c.onAllNodes(playerLine).fetchSemanticsNodes().isNotEmpty() }
         c.onAllNodes(playerLine).onFirst().performClick()
         // The player opens on its own page, with its results, its statistics and its tables.
-        c.waitForText("Rank after each round")
+        c.waitForText("RANK EVOLUTION")
         c.waitForNoText("Something went wrong. Please try again.")
         c.clickButton("Back")
         c.waitForText("Search")

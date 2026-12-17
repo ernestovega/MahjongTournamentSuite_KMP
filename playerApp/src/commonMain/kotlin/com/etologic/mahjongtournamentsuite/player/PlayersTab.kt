@@ -291,6 +291,8 @@ internal fun TournamentPlayerPage(
     onLoadingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
+    /** Above the page, such as the choice of the player in the Stats tab. */
+    top: (@Composable () -> Unit)? = null,
 ) {
     // The rounds of the player in one table, to share, from a floating button (Ernesto, 15-dic-2026).
     val withFab = !allTournaments && slotId in view.players && view.hasResultsOf(slotId)
@@ -322,6 +324,7 @@ internal fun TournamentPlayerPage(
                     places = places,
                     playerCount = view.players.size,
                     onLoadingChange = onLoadingChange,
+                    top = top,
                     // One table at a time, chosen by its round (Ernesto, 15-dic-2026: not all of them in the scroll).
                     trailing = tables.takeIf { it.isNotEmpty() }?.let {
                         { modifier ->

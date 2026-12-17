@@ -354,7 +354,9 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="tournaments_mine_empty_title">Du har inga turneringar än</string>
     <string name="tournaments_mine_empty_message">Här visas turneringarna du anmäler dig till eller spelar i.</string>
     <string name="tab_registrations">Anmälningar</string>
-    <string name="me_team">Ditt lag</string>
+    <string name="me_team">Mitt lag</string>
+    <string name="summary_my_results">Mina resultat</string>
+    <string name="me_see_more_stats">Mer statistik</string>
     <string name="me_not_drawn">Här ser du ditt bord när omgångens bord har lottats.</string>
     <string name="ranking_before_start">Rankingen börjar med första handen. Under tiden är det här spelarna.</string>
     <string name="info_tournament_stats">Turneringsstatistik</string>
