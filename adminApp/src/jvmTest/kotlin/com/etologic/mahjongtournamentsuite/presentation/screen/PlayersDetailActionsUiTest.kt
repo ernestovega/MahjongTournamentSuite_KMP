@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import co.touchlab.kermit.Logger
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.presentation.screenshots.adminModules
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
@@ -72,5 +73,22 @@ class PlayersDetailActionsUiTest {
         onAllNodes(paid).onLast().performSemanticsAction(SemanticsActions.OnClick)
         // The fake server refuses the change and the list of registrations loads again.
         waitForText("Something went wrong")
+    }
+
+    @Test
+    fun aSavedTeamClosesItsEditor() = runDesktopComposeUiTest(1440, 900) {
+        val saves = mutableListOf<String>()
+        show(
+            object : ScreenshotTournamentRepository() {
+                override suspend fun updateTournamentTeam(tournamentId: String, teamId: Int, name: String, emaIds: List<String?>): AppResult<Unit> {
+                    saves += name
+                    return AppResult.Success(Unit)
+                }
+            },
+        )
+        onAllNodes(hasText("Edit team") and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Save team") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Save team") and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = 10_000) { saves.isNotEmpty() && onAllNodes(hasText("Save team") and hasClickAction()).fetchSemanticsNodes().isEmpty() }
     }
 }
