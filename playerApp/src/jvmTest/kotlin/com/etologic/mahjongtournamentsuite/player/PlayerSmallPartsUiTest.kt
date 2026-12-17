@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -113,9 +112,7 @@ class PlayerSmallPartsUiTest {
     @Test
     fun filtersThatLeaveNoTableSaySo() = runComposeUiTest {
         setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { TableList(view(), listOf(table()), "Nothing here", {}, filterName = "small-parts") } } }
-        onNodeWithTag(TABLE_STATUS_FILTER_TAG).performSemanticsAction(SemanticsActions.OnClick)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Finished").fetchSemanticsNodes().isNotEmpty() }
-        onAllNodesWithText("Finished").onLast().performSemanticsAction(SemanticsActions.OnClick)
+        onNodeWithTag(tableStatusChipTag(TableStatus.FINISHED)).performSemanticsAction(SemanticsActions.OnClick)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("No table matches the filters").fetchSemanticsNodes().isNotEmpty() }
     }
 

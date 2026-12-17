@@ -55,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TAG
 import com.etologic.mahjongtournamentsuite.player.PenaltiesScreen
 import com.etologic.mahjongtournamentsuite.player.RANKING_KIND_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
+import com.etologic.mahjongtournamentsuite.player.RankingKind
 import com.etologic.mahjongtournamentsuite.player.RankingShareDialog
 import com.etologic.mahjongtournamentsuite.player.RoundMoment
 import com.etologic.mahjongtournamentsuite.player.SEAT_OPTION_TAG
@@ -77,6 +78,7 @@ import com.etologic.mahjongtournamentsuite.player.TournamentTeamScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentsScreen
 import com.etologic.mahjongtournamentsuite.player.WebApps
 import com.etologic.mahjongtournamentsuite.player.publishedVersions
+import com.etologic.mahjongtournamentsuite.player.rankingKindTabTag
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.STATS_ROUND_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
@@ -84,6 +86,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.roundTabTag
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.screenshots.ScreenSize
 import com.etologic.mahjongtournamentsuite.screenshots.Variant
+import com.etologic.mahjongtournamentsuite.screenshots.allVariants
 import com.etologic.mahjongtournamentsuite.screenshots.componentVariants
 import com.etologic.mahjongtournamentsuite.screenshots.dialogVariants
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
@@ -123,10 +126,20 @@ class PlayerScreensScreenshotTest {
         waitForIdle()
     }
 
-    /** Opens the ranking, then goes with the arrows to the ranking with the title [key]. */
+    /**
+     * Opens the ranking, then goes to the ranking with the title [key]: with its tab on a big screen, with the arrows on
+     * a phone.
+     */
     private fun ComposeUiTest.openRankingKind(key: String) {
         openTab(MainTab.RANKING)
         val title = playerText(key)
+        val tab = rankingKindTabTag(RankingKind.entries.first { it.title.key == key })
+        waitForIdle()
+        if (onAllNodesWithTag(tab).fetchSemanticsNodes().isNotEmpty()) {
+            onNodeWithTag(tab).performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            return
+        }
         repeat(6) {
             if (onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()) return
             // A button ignores a second press within 500 ms of real time.
@@ -385,6 +398,8 @@ class PlayerScreensScreenshotTest {
     @Test
     fun tournamentRankingKinds() = playerScreenshots(
         "tournament-ranking-kinds",
+        // Only a phone has the list: a bigger screen shows every ranking as a tab (Ernesto, 2026-12-18).
+        variants = allVariants.filter { it.size == ScreenSize.Phone },
         ready = {
             openRankingKind("ranking_chicken_hands")
             onNodeWithTag(RANKING_KIND_CHOICE_TAG).performSemanticsAction(SemanticsActions.OnClick)

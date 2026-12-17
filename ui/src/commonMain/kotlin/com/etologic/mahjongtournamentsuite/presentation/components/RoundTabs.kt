@@ -71,18 +71,53 @@ fun MtsRoundTabs(
     leading: @Composable (Int) -> Unit = {},
     trailing: @Composable (Int) -> Unit = {},
 ) {
+    val all: List<Int?> = if (allLabel != null) listOf(null) else emptyList()
+    val allLabelText = allLabel.orEmpty()
+    MtsChoiceTabs(
+        items = if (allLast) rounds + all else all + rounds,
+        selected = selected,
+        onSelect = onSelect,
+        label = { round -> if (round == null) allLabelText else stringResource(Res.string.round_n, round) },
+        tag = ::roundTabTag,
+        modifier = modifier.testTag(ROUND_TABS_TAG),
+        enabled = { round -> round == null || enabled(round) },
+        focusRequester = focusRequester,
+        leading = { round -> round?.let { leading(it) } },
+        trailing = { round -> round?.let { trailing(it) } },
+    )
+}
+
+/**
+ * Choices as tabs in the color of the top bar, joined to what is above them: the look of [MtsRoundTabs] for any kind of
+ * choice, such as the kinds of ranking of the player app on a big screen (Ernesto, 2026-12-18). They stay centered
+ * while they fit and scroll sideways when they do not; the chosen one comes into view. [label] is the name of a choice
+ * (shown in capitals, read as written), [tag] its test tag, [enabled] tells which can be chosen, and [leading] and
+ * [trailing] add icons before and after its name. [focusRequester] goes to the selected tab.
+ */
+@Composable
+fun <T> MtsChoiceTabs(
+    items: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: @Composable (T) -> String,
+    tag: (T) -> String,
+    modifier: Modifier = Modifier,
+    enabled: (T) -> Boolean = { true },
+    focusRequester: FocusRequester? = null,
+    leading: @Composable (T) -> Unit = {},
+    trailing: @Composable (T) -> Unit = {},
+) {
+    val tabs = items
     val content = mtsTabContentColor()
     val scroll = rememberScrollState()
-    val all: List<Int?> = if (allLabel != null) listOf(null) else emptyList()
-    val tabs: List<Int?> = if (allLast) rounds + all else all + rounds
-    // The chosen round comes into view, also a late one of a long tournament when the screen opens. Only the row of the
+    // The chosen tab comes into view, also a late round of a long tournament when the screen opens. Only the row of the
     // tabs scrolls: a bring-into-view would also scroll the screen around it, so a page with the tabs low down would
     // open in the middle (Stats tab, 17-dic-2026).
     var selectedSpan by remember { mutableStateOf<IntRange?>(null) }
     var viewport by remember { mutableIntStateOf(0) }
     // The tabs are placed inside the side padding of the row, which scrolls with them.
     val sidePadding = with(LocalDensity.current) { MtsTheme.spacing.sm.roundToPx() }
-    LaunchedEffect(selected, rounds, selectedSpan, viewport) {
+    LaunchedEffect(selected, tabs, selectedSpan, viewport) {
         val span = selectedSpan ?: return@LaunchedEffect
         if (selected !in tabs || viewport <= 0) return@LaunchedEffect
         val target = when {
@@ -92,7 +127,7 @@ fun MtsRoundTabs(
         }
         scroll.scrollTo(target.coerceIn(0, scroll.maxValue))
     }
-    BoxWithConstraints(modifier.fillMaxWidth().background(mtsTabRowColor()).testTag(ROUND_TABS_TAG).onSizeChanged { viewport = it.width }) {
+    BoxWithConstraints(modifier.fillMaxWidth().background(mtsTabRowColor()).onSizeChanged { viewport = it.width }) {
         Row(
             modifier = Modifier
                 .horizontalScrollWithIndicators(scroll)
@@ -103,15 +138,15 @@ fun MtsRoundTabs(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalContentColor provides content) {
-                tabs.forEach { round ->
-                    val isSelected = round == selected
-                    val canChoose = round == null || enabled(round)
+                tabs.forEach { item ->
+                    val isSelected = item == selected
+                    val canChoose = enabled(item)
                     MtsTextTab(
                         selected = isSelected,
-                        onClick = { onSelect(round) },
+                        onClick = { onSelect(item) },
                         enabled = canChoose,
                         modifier = Modifier
-                            .testTag(roundTabTag(round))
+                            .testTag(tag(item))
                             .then(if (isSelected && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                             .then(
                                 if (isSelected) {
@@ -144,9 +179,9 @@ fun MtsRoundTabs(
                                     },
                                 ),
                             ) {
-                                round?.let { leading(it) }
+                                leading(item)
                                 // In capitals, like every tab (Ernesto, 2026-11-25). Readers and tests get it as written.
-                                val title = if (round == null) allLabel.orEmpty() else stringResource(Res.string.round_n, round)
+                                val title = label(item)
                                 Text(
                                     buttonCaps(title),
                                     modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
@@ -154,7 +189,7 @@ fun MtsRoundTabs(
                                     style = MaterialTheme.typography.titleSmall.emphasized(),
                                     maxLines = 1,
                                 )
-                                round?.let { trailing(it) }
+                                trailing(item)
                             }
                         },
                     )

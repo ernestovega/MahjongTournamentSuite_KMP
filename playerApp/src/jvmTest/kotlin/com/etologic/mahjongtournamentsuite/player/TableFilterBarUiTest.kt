@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -22,9 +23,13 @@ class TableFilterBarUiTest {
 
     private var filter by mutableStateOf(TableFilter())
 
-    private fun show() = rule.setContent {
+    private fun show(phone: Boolean = true) = rule.setContent {
         MtsTheme(useDarkTheme = false) {
-            TableFilterBar(filter, { filter = it }, rounds = listOf(1, 2, 3))
+            if (phone) {
+                AsOnAPhone { TableFilterBar(filter, { filter = it }, rounds = listOf(1, 2, 3)) }
+            } else {
+                TableFilterBar(filter, { filter = it }, rounds = listOf(1, 2, 3))
+            }
         }
     }
 
@@ -50,5 +55,32 @@ class TableFilterBarUiTest {
         rule.waitForIdle()
         assertEquals(null, filter.round)
         assertEquals(TableStatus.PLAYING, filter.status)
+    }
+
+    /**
+     * On a big screen every status is a filter button in sight, under the search, and only one is chosen at a time
+     * (Ernesto, 2026-12-18): a tap on the chosen one goes back to all of them.
+     */
+    @Test
+    fun onABigScreenTheStatusesAreFilterButtonsAndOnlyOneIsChosen() {
+        show(phone = false)
+        rule.onNodeWithTag(tableStatusChipTag(null)).assertIsSelected()
+        TableStatus.entries.forEach { rule.onNodeWithTag(tableStatusChipTag(it)).assertIsDisplayed().assertIsNotSelected() }
+
+        rule.onNodeWithTag(tableStatusChipTag(TableStatus.PLAYING)).performClick()
+        rule.waitForIdle()
+        assertEquals(TableStatus.PLAYING, filter.status)
+        rule.onNodeWithTag(tableStatusChipTag(TableStatus.PLAYING)).assertIsSelected()
+        rule.onNodeWithTag(tableStatusChipTag(null)).assertIsNotSelected()
+
+        rule.onNodeWithTag(tableStatusChipTag(TableStatus.FINISHED)).performClick()
+        rule.waitForIdle()
+        assertEquals(TableStatus.FINISHED, filter.status)
+        rule.onNodeWithTag(tableStatusChipTag(TableStatus.PLAYING)).assertIsNotSelected()
+
+        rule.onNodeWithTag(tableStatusChipTag(TableStatus.FINISHED)).performClick()
+        rule.waitForIdle()
+        assertEquals(null, filter.status)
+        rule.onNodeWithTag(tableStatusChipTag(null)).assertIsSelected()
     }
 }
