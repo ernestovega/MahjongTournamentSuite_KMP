@@ -110,6 +110,43 @@ class PresenterDelegationTest {
         )
     }
 
+    @Test
+    fun createTournamentPresenterRefusesANumberOfPlayersThatCannotBeDrawn() = runTest {
+        val repository = RecordingTournamentRepository()
+        val presenter = CreateTournamentPresenter(
+            tournamentRepository = repository,
+            logger = Logger.withTag("CreateTournamentPresenterTest"),
+            generateSchedule = DrawTournamentScheduleUseCase(),
+        )
+
+        val result = presenter.createTournament(
+            name = "Odd Open",
+            shortName = "OO",
+            organizerIds = listOf("org-1"),
+            eventStartDate = "2026-10-01",
+            eventEndDate = "2026-10-01",
+            hostCountry = "ES",
+            hostCity = "Madrid",
+            venue = TournamentVenue(name = "Club", address = "Calle Mayor 1"),
+            isTeams = false,
+            countBestHands = false,
+            countChickenHands = true,
+            numPlayers = 6,
+            numRounds = 1,
+            roundSchedules = listOf(TournamentRoundSchedule(1, "2026-10-01", "09:30")),
+            agendaItems = emptyList(),
+            matchDurationMinutes = 115,
+            matchEndMode = MatchEndMode.FINISH_HAND,
+            matchExtraMinutes = 10,
+            timeZone = "Europe/Madrid",
+            computeMode = CreateTournamentPresenter.ComputeMode.LIGHT,
+            onProgress = {},
+        )
+
+        kotlin.test.assertIs<AppResult.Failure>(result)
+        assertEquals(null, repository.lastCreateRequest)
+    }
+
     private fun tournament(id: String) = Tournament(
         id = id,
         name = id,

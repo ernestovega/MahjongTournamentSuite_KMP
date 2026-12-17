@@ -176,4 +176,30 @@ class TournamentPlaceFieldsUiTest {
         onNodeWithText("City").assertIsEnabled()
         onNodeWithText("Country").assertIsEnabled()
     }
+
+    @Test
+    fun aFullLinkThatTheServerCannotOpenIsReadFromItsText() = runComposeUiTest {
+        val form = Form()
+        show(form, resolve = { AppResult.Failure(AppError.Network) })
+
+        onNodeWithText("Google Maps link").performTextInput(placeLink)
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+
+        assertEquals("Hotel Arts", form.currentVenue.name)
+        onNodeWithText("Venue name").assertIsNotEnabled()
+    }
+
+    @Test
+    fun aLinkWithoutAPlaceSaysSo() = runComposeUiTest {
+        val form = Form()
+        show(form)
+
+        onNodeWithText("Google Maps link").performTextInput("https://www.google.com/maps/@41.38,2.19,17z")
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+
+        onNodeWithText("The link has no place data. Use the link of a place, or type the place.").assertExists()
+        onNodeWithText("Venue name").assertIsEnabled()
+    }
 }

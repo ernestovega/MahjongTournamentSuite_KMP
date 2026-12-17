@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -139,5 +141,37 @@ class TournamentOrganizersFieldUiTest {
         onNodeWithTag("addCoOrganizer").performClick()
         onNodeWithTag("addCoOrganizer").assertDoesNotExist()
         onAllNodes(hasText("Add a co-organizer")).assertCountEquals(1)
+    }
+
+    @Test
+    fun aCoOrganizerChosenInTheFieldIsAddedAfterTheMainOne() = runComposeUiTest {
+        val koin = koinApplication {
+            modules(
+                module {
+                    single { OrganizationsPresenter(FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) }
+                    single { AppMemoryStore() }
+                },
+            )
+        }.koin
+        var changed: List<String>? = null
+        setContent {
+            KoinContext(koin) {
+                MtsTheme(useDarkTheme = false) {
+                    TournamentOrganizersField(
+                        organizations = listOf(Organization("org-es", "Madrid Club"), Organization("org-fr", "Paris Club")),
+                        selected = listOf("org-es"),
+                        onChange = { changed = it },
+                        enabled = true,
+                    )
+                }
+            }
+        }
+        onNodeWithTag("addCoOrganizer").performClick()
+        waitForIdle()
+        onAllNodes(hasText("Add a co-organizer")).onFirst().performClick()
+        waitForIdle()
+        onAllNodes(hasClickAction() and hasText("Paris Club")).onLast().performClick()
+        waitForIdle()
+        assertEquals(listOf("org-es", "org-fr"), changed)
     }
 }
