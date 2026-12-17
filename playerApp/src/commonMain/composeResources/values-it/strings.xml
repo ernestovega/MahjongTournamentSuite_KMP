@@ -223,7 +223,6 @@
     <string name="my_table_awaiting_gong">In attesa del gong iniziale</string>
     <string name="my_table_started">Iniziato %1$s fa</string>
     <string name="my_table_go">Vai al mio tavolo</string>
-    <string name="my_table_dismiss">Più tardi</string>
     <string name="preg_open">Iscrizioni aperte</string>
     <string name="preg_closed">Iscrizioni chiuse</string>
     <string name="preg_places">%1$d/%2$s · Lista d'attesa: %3$d</string>

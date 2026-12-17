@@ -242,7 +242,7 @@ fun ComposeTestRule.openTableOfTablesCard(text: String) {
 }
 
 fun ComposeTestRule.clickButton(text: String) {
-    if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true) && !text.equals(TABLE_REMINDER_LATER, ignoreCase = true)) closeTableReminder()
+    if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true)) closeTableReminder()
     // On a phone the keyboard can cover the button.
     runCatching { androidx.test.espresso.Espresso.closeSoftKeyboard() }
     val label = hasLabel(text)
@@ -473,18 +473,22 @@ fun ComposeTestRule.typeHandScore(score: String) {
     }
 }
 
-/** Closes the "Go to my table" notice of a player whose round plays, with its Later button, when it shows. */
+/** Closes the "Go to my table" notice of a player whose round plays, with the cross of its title, when it shows. */
 fun ComposeTestRule.closeTableReminder() {
-    // The floating button that stays while the round plays says "Go to my table" too, but has no Later next to it.
-    val later = hasText(TABLE_REMINDER_LATER, ignoreCase = true) and hasClickAction()
-    val reminder = later and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasAnyDescendant(hasText(TABLE_REMINDER_GO, ignoreCase = true) and hasClickAction()))
+    // The dialog closes with the cross of its title (no Later since 2026-12-17); the floating button that stays
+    // while the round plays says "Go to my table" too, but has no cross next to it.
+    val later = hasTestTag(TABLE_REMINDER_CLOSE_TAG) and hasClickAction()
+    val reminder = later and androidx.compose.ui.test.hasAnyAncestor(hasTestTag(TABLE_REMINDER_TAG))
     if (onAllNodes(reminder).fetchSemanticsNodes().isEmpty()) return
     onAllNodes(reminder).onLast().tap()
     runCatching { waitUntil(WAIT_MS) { onAllNodes(reminder).fetchSemanticsNodes().isEmpty() } }
 }
 
 private const val TABLE_REMINDER_GO = "Go to my table"
-private const val TABLE_REMINDER_LATER = "Later"
+
+/** The tags of the reminder dialog and of the cross of its title (MY_TABLE_REMINDER_TAG, DIALOG_CLOSE_TAG). */
+private const val TABLE_REMINDER_TAG = "myTableReminder"
+private const val TABLE_REMINDER_CLOSE_TAG = "dialogClose"
 
 /** The back of the system. */
 fun ComposeTestRule.pressBack() {

@@ -183,16 +183,20 @@ fun ComposeUiTest.signIn(email: String, password: String = E2eAccounts.PASSWORD)
  * takes every tap of a test that does not deal with it. A test that wants it presses its buttons itself.
  */
 fun ComposeUiTest.closeTableReminder() {
-    // The floating button that stays while the round plays says "Go to my table" too, but has no Later next to it.
-    val later = hasText(TABLE_REMINDER_LATER, ignoreCase = true) and hasClickAction()
-    val reminder = later and hasAnyAncestor(hasAnyDescendant(hasText(TABLE_REMINDER_GO, ignoreCase = true) and hasClickAction()))
+    // The dialog closes with the cross of its title (no Later since 2026-12-17); the floating button that stays
+    // while the round plays says "Go to my table" too, but has no cross next to it.
+    val later = hasTestTag(TABLE_REMINDER_CLOSE_TAG) and hasClickAction()
+    val reminder = later and hasAnyAncestor(hasTestTag(TABLE_REMINDER_TAG))
     if (onAllNodes(reminder).fetchSemanticsNodes().isEmpty()) return
     onAllNodes(reminder).onLast().tap()
     runCatching { waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(reminder).fetchSemanticsNodes().isEmpty() } }
 }
 
 private const val TABLE_REMINDER_GO = "Go to my table"
-private const val TABLE_REMINDER_LATER = "Later"
+
+/** The tags of the reminder dialog and of the cross of its title (MY_TABLE_REMINDER_TAG, DIALOG_CLOSE_TAG). */
+private const val TABLE_REMINDER_TAG = "myTableReminder"
+private const val TABLE_REMINDER_CLOSE_TAG = "dialogClose"
 
 /**
  * Opens the own page: the tab Stats of the tournament, between Tables and Info (2026-12-17: in place of the button
@@ -229,7 +233,7 @@ fun ComposeUiTest.openTableOfTablesCard(text: String) {
 }
 
 fun ComposeUiTest.clickButton(text: String) {
-    if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true) && !text.equals(TABLE_REMINDER_LATER, ignoreCase = true)) closeTableReminder()
+    if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true)) closeTableReminder()
     val label = hasLabel(text)
     // The screens turn their buttons off while they load. A tap on a button that is off does nothing.
     if (onAllNodes(label and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) {

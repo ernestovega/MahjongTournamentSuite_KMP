@@ -229,7 +229,6 @@
     <string name="my_table_awaiting_gong">Ожидание стартового гонга</string>
     <string name="my_table_started">Начался %1$s назад</string>
     <string name="my_table_go">К моему столу</string>
-    <string name="my_table_dismiss">Позже</string>
     <string name="preg_open">Регистрация открыта</string>
     <string name="preg_closed">Регистрация закрыта</string>
     <string name="preg_places">%1$d/%2$s · Лист ожидания: %3$d</string>

@@ -125,6 +125,24 @@ class RegistrationsPresenterTest {
     }
 
     @Test
+    fun aDrawThatCannotBeCalculatedNeverReachesTheServer() = runTest {
+        val calls = mutableListOf<String>()
+        val people = (1..16).map { person(it) }
+        val failure = presenter(calls).makeDraw(tournament.copy(numRounds = 0), list(people)) {}
+        assertIs<AppError.Unexpected>(assertIs<AppResult.Failure>(failure).error)
+        assertFalse("makeDraw" in calls, "The server got a draw: $calls")
+    }
+
+    @Test
+    fun aCompleteTeamTournamentReachesTheServerWithItsTeams() = runTest {
+        val calls = mutableListOf<String>()
+        val teams = listOf("a", "b", "c", "d").map { RegistrationTeam(id = it, name = it.uppercase(), captainEmaId = "", members = emptyList()) }
+        val people = (1..16).map { person(it, teamId = listOf("a", "b", "c", "d")[(it - 1) / 4]) }
+        assertIs<AppResult.Failure>(draw(list(people, isTeams = true, teams = teams), calls))
+        assertTrue("makeDraw" in calls, "The draw never reached the server: $calls")
+    }
+
+    @Test
     fun theEmaProblemsAreTheOnesThatLeaveAPersonWithoutANumberToPlayWith() {
         assertTrue(person(1, problems = listOf("INVALID_EMA")).hasEmaProblem)
         assertTrue(person(1, problems = listOf("DUPLICATE_EMA")).hasEmaProblem)

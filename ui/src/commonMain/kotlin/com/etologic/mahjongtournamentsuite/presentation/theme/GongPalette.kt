@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
  * The colors of the gong that starts a round and of its mallet: lacquered wood, bronze and red cloth. They are the
  * colors of the objects, the same in light and dark (Ernesto, 2026-12-01).
  */
-internal object GongPalette {
+object GongPalette {
     val WoodLight = Color(0xFF9A5530)
     val WoodMid = Color(0xFF6B3219)
     val WoodDark = Color(0xFF3F1C0C)

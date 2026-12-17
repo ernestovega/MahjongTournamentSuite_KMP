@@ -55,7 +55,7 @@ private inline fun <reified T> unused(): T = Proxy.newProxyInstance(T::class.jav
 } as T
 
 /** The roles of the server in memory. [failing] answers every change with a lost connection. */
-private class RolesServer(private val failing: Boolean = false, private val loads: Boolean = true) {
+private class RolesServer(private val failing: Boolean = false, var loads: Boolean = true) {
     private val editorDefaults = Permission.defaultsOf(GlobalUserRole.EDITOR)
     var custom = listOf(CustomRole("r1", "Referee", GlobalUserRole.EDITOR, editorDefaults + Permission.TOURNAMENT_RESET_TABLE, accounts = 0))
     val calls = mutableListOf<String>()
@@ -259,5 +259,19 @@ class RolesScreenFlowsUiTest {
         }
         waitForIdle()
         assertTrue(labels.isNotEmpty() && labels.none { it.isBlank() })
+    }
+
+    @Test
+    fun aSavedRoleWhoseListDoesNotLoadAgainShowsTheError() = runComposeUiTest {
+        val server = RolesServer()
+        showRoles(server)
+        waitFor("Referee")
+        click("Editor")
+        click("Duplicate")
+        waitFor("Editor (copy)")
+        server.loads = false
+        click("Save")
+        waitUntil(timeoutMillis = 5_000) { server.calls.isNotEmpty() }
+        waitFor("Network request failed.")
     }
 }

@@ -223,7 +223,6 @@
     <string name="my_table_awaiting_gong">Wachten op de startgong</string>
     <string name="my_table_started">%1$s geleden begonnen</string>
     <string name="my_table_go">Naar mijn tafel</string>
-    <string name="my_table_dismiss">Later</string>
     <string name="preg_open">Inschrijving geopend</string>
     <string name="preg_closed">Inschrijving gesloten</string>
     <string name="preg_places">%1$d/%2$s · Wachtlijst: %3$d</string>
