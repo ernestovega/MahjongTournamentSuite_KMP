@@ -96,12 +96,13 @@ jobs:
         run: |
           date -u +%Y-%m-%dT%H:%M:%SZ > started
           : > runs
+          # Each line of the file runs: the run id, then its label (the label has spaces, so it goes last).
           start() { # label, workflow, then its inputs as name=value
             local label=$1 workflow=$2; shift 2
             local args=(-X POST "repos/$REPO/actions/workflows/$workflow/dispatches" -f ref=develop -F return_run_details=true)
             for input in "$@"; do args+=(-f "inputs[${input%%=*}]=${input#*=}"); done
             local id
-            id=$(gh api "${args[@]}" --jq .workflow_run_id) && echo "$label $id" >> runs && echo "Started $label: run $id"
+            id=$(gh api "${args[@]}" --jq .workflow_run_id) && echo "$id $label" >> runs && echo "Started $label: run $id"
           }
           sunday=$([ "$(date -u +%u)" = 7 ] && echo true || echo false)
           # Every test of the code and the coverage, nothing deployed: a run by hand on a branch that is not main.
@@ -133,7 +134,7 @@ jobs:
           wait_all() {
             while true; do
               pending=0
-              while read -r label id; do
+              while read -r id label; do
                 status=$(gh api "repos/$REPO/actions/runs/$id" --jq .status)
                 [ "$status" = completed ] || pending=$((pending + 1))
               done < runs
@@ -145,7 +146,7 @@ jobs:
           sleep 60
           wait_all
           : > retried
-          while read -r label id; do
+          while read -r id label; do
             if [ "$(conclusion "$id")" != success ]; then
               echo "$label failed: starting its failed jobs once more"
               gh api -X POST "repos/$REPO/actions/runs/$id/rerun-failed-jobs" && echo "$id" >> retried
@@ -153,7 +154,7 @@ jobs:
           done < runs
           if [ -s retried ]; then sleep 120; wait_all; fi
           failed=0; : > summary; : > unstable
-          while read -r label id; do
+          while read -r id label; do
             read -r result sha url <<< "$(gh api "repos/$REPO/actions/runs/$id" --jq '"\(.conclusion) \(.head_sha) \(.html_url)"')"
             note=""
             if grep -qx "$id" retried; then
@@ -171,7 +172,7 @@ jobs:
         id: coverage
         if: steps.new.outputs.run == 'true'
         run: |
-          id=$(awk '$0 ~ /^Build and test/ {print $NF}' runs)
+          id=$(awk '$2 == "Build" && $3 == "and" {print $1}' runs)
           gh run download "$id" -R "$REPO" -n test-coverage -D coverage || { echo "No coverage of this night."; exit 0; }
           total=$(python3 - coverage/docs/test-coverage.json <<'PY'
           import json, sys
