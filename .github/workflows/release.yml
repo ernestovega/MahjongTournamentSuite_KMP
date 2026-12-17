@@ -7,7 +7,8 @@
 # tested again here: staging first with its smoke test, then production with its smoke test, then the stores that are
 # ticked. A green run tags the commit release/<date>. About 35 minutes for web and backend; TestFlight takes up to 80.
 #
-# - Not a candidate (an urgent fix): run Test · Nightly by hand with "force"; when it is green the commit is a candidate.
+# - Hotfix (an urgent fix): tick "hotfix" and Release also accepts a commit that passed only CI · develop (the quick
+#   tests, about 25 minutes after the push), not a whole night. Staging and the smoke tests still run.
 #   Plan B is the old gate, Deploy · Production by hand on main (every test again, about 3 hours).
 # - Rollback: put an earlier release tag in "rollback_to" (for example release/2026-12-23). It deploys that commit's web
 #   and backend to production at once, without staging, and nothing else.
@@ -51,6 +52,10 @@ on:
         type: choice
         options: ["no", "draft", "submit"]
         default: "no"
+      hotfix:
+        description: "Hotfix: accept a commit that passed only the quick tests of CI · develop (about 25 min), not a night"
+        type: boolean
+        default: false
       rollback_to:
         description: "Rollback only: an earlier release tag (release/<date>) to deploy again to production. Empty: a normal release."
         type: string
@@ -80,6 +85,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ROLLBACK_TO: ${{ inputs.rollback_to }}
+          HOTFIX: ${{ inputs.hotfix }}
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ]; then
             echo "::error::Run Release on main (Use workflow from: main). Production signs in only from main."
@@ -106,9 +112,15 @@ jobs:
           for tag in $(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/candidate/" --jq '.[].ref | sub("refs/tags/"; "")' | sort -r | head -30); do
             if [ "$(tree_of "$(commit_of "$tag")")" = "$main_tree" ]; then candidate=$tag; break; fi
           done
+          if [ -z "$candidate" ] && [ "$HOTFIX" = true ]; then
+            # A hotfix: a commit with the same files that passed CI · develop is enough.
+            for ci_sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=develop&status=success&per_page=30" --jq '.workflow_runs[].head_sha'); do
+              if [ "$(tree_of "$ci_sha")" = "$main_tree" ]; then candidate="hotfix (CI · develop passed on $ci_sha)"; break; fi
+            done
+          fi
           if [ -z "$candidate" ]; then
             {
-              echo "::error::main ($GITHUB_SHA) is not a candidate: no night tests passed on this commit."
+              echo "::error::main ($GITHUB_SHA) is not a candidate: no night tests passed on this commit$([ "$HOTFIX" = true ] && echo ', and CI · develop has not passed on it either (wait for it)')."
               echo "Move main to a candidate: git push origin \"candidate/<date>^{commit}:refs/heads/main\""
               echo "or run Test · Nightly by hand with force on develop, or use the old gate (Deploy · Production by hand on main)."
             } | tee -a "$GITHUB_STEP_SUMMARY"
@@ -221,6 +233,7 @@ jobs:
           if [ "$failed" = 1 ]; then echo "::error::Part of the release did not pass: $RESULTS"; exit 1; fi
           if [ "${{ needs.check.outputs.rollback }}" = true ]; then exit 0; fi
           name="release/$(date -u +%Y-%m-%d)"
+          case "${{ needs.check.outputs.candidate }}" in hotfix*) name="$name-hotfix" ;; esac
           if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$name" > /dev/null 2>&1; then name="$name-$(date -u +%H%M)"; fi
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$name" -f sha="${{ needs.check.outputs.sha }}" > /dev/null
           echo "Tagged **$name** (from ${{ needs.check.outputs.candidate }})." >> "$GITHUB_STEP_SUMMARY"
