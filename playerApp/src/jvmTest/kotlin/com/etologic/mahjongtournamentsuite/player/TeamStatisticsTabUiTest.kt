@@ -75,12 +75,12 @@ class TeamStatisticsTabUiTest {
         playerEastPenalty = "", playerSouthPenalty = "", playerWestPenalty = "", playerNorthPenalty = "",
     )
 
-    private fun show(test: androidx.compose.ui.test.ComposeUiTest.(opened: MutableList<Int>) -> Unit, failing: Boolean = false) = runComposeUiTest {
+    private fun show(test: androidx.compose.ui.test.ComposeUiTest.(opened: MutableList<Int>) -> Unit, failing: Boolean = false, completedTables: Boolean = true) = runComposeUiTest {
         val tournaments = answering<TournamentRepository> { name ->
             when (name) {
                 "listTournaments" -> AppResult.Success(listOf(tournament))
                 "listTournamentPlayers" -> if (failing) AppResult.Failure(AppError.Network) else AppResult.Success(slots)
-                "getAllTablesWithHands" -> AppResult.Success(listOf(table to listOf(hand)))
+                "getAllTablesWithHands" -> AppResult.Success(if (completedTables) listOf(table to listOf(hand)) else emptyList())
                 else -> Unused
             }
         }
@@ -128,6 +128,11 @@ class TeamStatisticsTabUiTest {
         test(opened)
         assertEquals(false, loading, "the tab says when it stops loading")
     }
+
+    @Test
+    fun beforeAnyCompletedTableTheStatisticsSaySo() = show({
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("The statistics show when a table of this team is completed.")).fetchSemanticsNodes().isNotEmpty() }
+    }, completedTables = false)
 
     @Test
     fun theMembersAreSortedByPointsAndATapOpensThePlayer() = show({ opened ->

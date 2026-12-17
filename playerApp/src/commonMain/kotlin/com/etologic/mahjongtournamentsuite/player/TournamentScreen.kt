@@ -305,7 +305,6 @@ internal fun TableList(
     tables: List<PlayerTable>,
     emptyText: String,
     onOpen: (PlayerTable) -> Unit,
-    stickyRounds: Boolean = true,
     filterName: String? = null,
     startAtCurrentRound: Boolean = false,
 ) {
@@ -368,12 +367,8 @@ internal fun TableList(
                 contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
             ) {
                 rounds.forEach { (roundId, roundTables) ->
-                    // In the sticky case, the title of a round stays at the top while its tables scroll under it.
-                    if (stickyRounds) {
-                        stickyHeader(key = "round_$roundId") { RoundHeader(roundId, view.roundStartOf(roundId)) }
-                    } else {
-                        item(key = "round_$roundId") { RoundHeader(roundId, view.roundStartOf(roundId)) }
-                    }
+                    // The title of a round stays at the top while its tables scroll under it.
+                    stickyHeader(key = "round_$roundId") { RoundHeader(roundId, view.roundStartOf(roundId)) }
                     items(roundTables, key = { "${it.roundId}_${it.tableId}" }) { table ->
                         ListItemMotion {
                             TableSummaryCard(view, table, highlightSlot = view.mySlotId, onClick = onOpen.forItem(table))

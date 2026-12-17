@@ -53,6 +53,14 @@ class CombinationsUiTest {
     }
 
     @Test
+    fun aSearchThatMatchesNoCombinationSaysSo() = runComposeUiTest {
+        setContent { MtsTheme(useDarkTheme = false) { CombinationsScreen(rememberNavController()) } }
+        onNodeWithTag(COMBINATIONS_SEARCH_TAG).performTextInput("zzz")
+        onAllNodesWithTag(COMBINATION_ROW_TAG).assertCountEquals(0)
+        onNodeWithText("No combination matches the search.").assertExists()
+    }
+
+    @Test
     fun aFoldedRowShowsSmallTilesOnlyOnAWideScreen() = runComposeUiTest {
         var width by mutableStateOf(1000.dp)
         setContent {
