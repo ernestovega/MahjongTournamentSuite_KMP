@@ -953,6 +953,21 @@ class HandEntryPanelUiTest {
     }
 
     @Test
+    fun aTapOutsideTheCheckOfAPenaltyClosesIt() = runComposeUiTest {
+        show(MatchEndMode.FINISH_HAND, "11:00")
+
+        onNodeWithText("Add penalty").performClick()
+        awaitText("Penalized player")
+        onAllNodesWithText("Player 2").onFirst().performClick()
+        awaitText("Points")
+        onAllNodes(hasSetTextAction()).onFirst().performTextInput("10")
+        onNodeWithText("Review").performClick()
+        awaitText("Check penalty")
+        onAllNodes(isRoot())[0].performTouchInput { click(Offset(2f, 2f)) }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Check penalty").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
     fun aNetworkErrorOnThePenaltyIsShown() = runComposeUiTest {
         val repository = RecordingHandRepository().apply { penaltyError = AppError.Network }
         show(MatchEndMode.FINISH_HAND, "11:00", repository)

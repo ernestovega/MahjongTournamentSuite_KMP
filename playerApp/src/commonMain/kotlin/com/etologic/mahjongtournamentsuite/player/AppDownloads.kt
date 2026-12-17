@@ -576,13 +576,6 @@ private fun AppTile(
                     Text(platform.title(), style = MaterialTheme.typography.titleMedium)
                     // Plain text: the whole card is the button, a tap on the version also downloads.
                     if (asSubtitle) option.version?.let { Text(versionShort(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    option.detail?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else onSurface.copy(alpha = 0.24f),
-                        )
-                    }
                 }
             }
         }

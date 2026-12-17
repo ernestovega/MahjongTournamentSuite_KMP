@@ -91,10 +91,17 @@ class AppDownloadsTest {
         assertEquals("2.0.0", newestTagVersion(json, "android-v"))
         assertEquals("1.1", newestTagVersion("""[{"ref":"refs/tags/x1.0.9"},{"ref":"refs/tags/x1.1"}]""", "x"))
         assertEquals("1.0.1", newestTagVersion("""[{"ref":"refs/tags/x1.0"},{"ref":"refs/tags/x1.0.1"}]""", "x"))
+        // The same version written two ways is the same version.
+        assertTrue(newestTagVersion("""[{"ref":"refs/tags/x1.0"},{"ref":"refs/tags/x1.0.0"}]""", "x") in setOf("1.0", "1.0.0"))
         assertNull(newestTagVersion("[]", "desktop-v"))
         assertNull(newestTagVersion("""{"message": "Not Found"}""", "desktop-v"), "an error of GitHub")
         assertNull(newestTagVersion("not json", "desktop-v"))
         assertNull(newestTagVersion(null, "desktop-v"), "a failed request")
+    }
+
+    @Test
+    fun theTagsAreReadFromTheRepositoryOfTheApp() {
+        assertEquals("https://api.github.com/repos/ernestovega/MahjongTournamentSuite_KMP/git/matching-refs/tags/desktop-v", AppDownloads.tagsUrl(AppDownloads.DESKTOP_TAG))
     }
 
     @Test
