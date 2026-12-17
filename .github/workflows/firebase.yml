@@ -1,36 +1,16 @@
-# Since 2026-12-17 (Ernesto, "CI y despliegues: auditoría y propuesta") production is published by Release (release.yml):
-# a commit that passed the night tests, without testing it again. This workflow stays as plan B and as the full test
-# run of the night:
-# - Started by hand on main: the old gate. Every test (code, coverage, screenshots, UI on Android, iOS, desktop and web,
-#   iOS build), then staging and a small game day there, then production and Google Play (deploy-production.yml).
-#   A push to main no longer starts it, so promoting a candidate to main deploys nothing by itself.
-# - Started by hand on another branch (nightly.yml does it on develop every night): every test, nothing deployed.
-# - A pull request to main: the quick tests.
-# Setup of the Google Cloud credentials: docs/ci-deploy.md
-# The name says what it does, not where: the tests run in GitHub runners, only the deploy goes to Firebase.
-name: Deploy · Production
+# Every test of the code with its coverage, nothing deployed (Ernesto, 2026-12-17: the old gate before production is
+# gone; production is published only by Release, release.yml, see docs/ci-deploy.md). nightly.yml starts it every night
+# on develop; it can be started by hand on any branch. A pull request to main runs it too.
+# The file keeps its old name (firebase.yml): nightly.yml and the history of runs know it by it.
+name: Test · Build and coverage
 
 on:
   pull_request:
-    # The work is merged into develop without a pull request. A pull request from develop to main runs the quick tests.
     branches: [main]
-  # Every night the workflow nightly.yml starts it by hand on develop: every test runs and nothing is deployed.
   workflow_dispatch:
-    inputs:
-      store_listing:
-        description: "Also upload the Play store listing (texts, screenshots, feature graphic of docs/play-store/) after the app"
-        type: boolean
-        default: false
-      play_promote:
-        description: "Also release the app's version on these Google Play tracks, comma separated (for example production,beta,alpha)"
-        type: string
-        default: ""
 
 concurrency:
-  # Never cancel a deploy halfway. A newer push waits for the running one. A run by hand on another branch only tests:
-  # it has its own group, so it never holds back a deploy of main.
-  # The nightly tests have their own group too.
-  group: firebase-${{ github.event_name == 'pull_request' && github.head_ref || github.event_name == 'schedule' && 'nightly' || github.ref != 'refs/heads/main' && github.ref || 'deploy' }}
+  group: firebase-${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -40,7 +20,7 @@ env:
   FIREBASE_PROJECT: mahjong-tournament-suite
 
 jobs:
-  # The checks below run at the same time. The job "Build and test" at the end is the one the ruleset of main requires.
+  # The checks below run at the same time. The job "Build and test" at the end fails when any of them fails.
   functions:
     name: Functions tests
     runs-on: ubuntu-latest
@@ -188,12 +168,11 @@ jobs:
       - name: Build web apps
         run: ./gradlew :adminApp:wasmJsBrowserDistribution :playerApp:wasmJsBrowserDistribution
 
-  # The UI tests do not run here until the apps are in production: they take close to an hour. Run them by hand with
-  # Actions > Test · UI (emulators) > Run workflow. See docs/instrumented-ui-tests.md.
+  # The UI tests run in their own workflows (Test · UI ...), started by nightly.yml.
 
   # Each night (Ernesto, 26-nov-2026) and before each release to production (Ernesto, 2026-12-04) the coverage of the
   # tests is measured again and the table of tests per part of the code goes to the summary of the run, with the new
-  # docs/test-coverage.json as an artifact. On main it is part of the gate: it runs every test again with coverage.
+  # docs/test-coverage.json as an artifact.
   # See scripts/test-coverage.py and docs/test-scenarios-coverage.md.
   coverage:
     name: Test coverage
@@ -243,7 +222,7 @@ jobs:
 
   check:
     name: Build and test
-    if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')) }}
+    if: always()
     needs: [functions, integration, kotlin, scripts, web]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -256,92 +235,3 @@ jobs:
           for result in $RESULTS; do
             [ "$result" = success ] || exit 1
           done
-
-  # The gate before production, always on (Ernesto, 2026-11-27; every check since 2026-12-04): a run by hand on main
-  # runs every test (the ones above, the coverage, the screenshots and the UI tests on Android, iOS,
-  # desktop and web, and the iOS build with its tests), then deploys main to staging, plays a small game day there,
-  # and only then deploys production and Google Play. Anything that fails stops it. After the deploy the production
-  # benchmark runs (benchmark.yml). See docs/ci-deploy.md.
-  screenshots:
-    name: Screenshots
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: ./.github/workflows/screenshots.yml
-    with:
-      mode: verify
-
-  ui-android:
-    name: UI tests (Android)
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: ./.github/workflows/ui-tests.yml
-    secrets: inherit
-    permissions:
-      contents: read
-      id-token: write
-
-  ui-ios:
-    name: UI tests (iOS)
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: ./.github/workflows/ios-e2e.yml
-    secrets: inherit
-
-  ui-desktop:
-    name: UI tests (desktop)
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: ./.github/workflows/desktop-e2e.yml
-    secrets: inherit
-
-  web-e2e:
-    name: Web E2E
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: ./.github/workflows/web-e2e.yml
-    secrets: inherit
-
-  ios:
-    name: iOS build
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: ./.github/workflows/ios.yml
-    secrets: inherit
-
-  staging:
-    name: Deploy to staging first
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: [functions, integration, kotlin, scripts, web, coverage, screenshots, ui-android, ui-ios, ui-desktop, web-e2e, ios]
-    uses: ./.github/workflows/staging.yml
-    with:
-      action: deploy
-    secrets: inherit
-    permissions:
-      contents: read
-      id-token: write
-
-  gameday:
-    name: Game day in staging
-    needs: staging
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    uses: ./.github/workflows/scenario.yml
-    with:
-      scenario: small
-      deploy_staging: false
-    secrets: inherit
-    permissions:
-      contents: read
-      id-token: write
-      # The game day stops its own run when the organizer fails, but only in a run of its own (scenario.yml).
-      actions: write
-
-  deploy:
-    name: Production
-    needs: [functions, integration, kotlin, scripts, web, coverage, screenshots, ui-android, ui-ios, ui-desktop, web-e2e, ios, staging, gameday]
-    # Without a status function, the job runs only when every need above succeeded.
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
-    uses: ./.github/workflows/deploy-production.yml
-    with:
-      web_backend: true
-      android: true
-      store_listing: ${{ inputs.store_listing == true }}
-      play_promote: ${{ inputs.play_promote || '' }}
-    secrets: inherit
-    permissions:
-      # write: the tag android-v<version> of Google Play.
-      contents: write
-      id-token: write

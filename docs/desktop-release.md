@@ -39,7 +39,7 @@ The installer lands in `suite/build/compose/binaries/main/<format>/`.
 
 The page of the apps of the web (`/download`, `AppDownloads.kt`) links the three files of the latest release and shows
 the version of the newest `desktop-v*` tag, which it reads from the GitHub API in the browser. The Android row shows the
-newest `android-v*` tag, which the Google Play job of Deploy · Production creates once the version is on Google Play.
+newest `android-v*` tag, which the Google Play job of Release creates once the version is on Google Play.
 The Intel DMG (`MTS-macos-x64.dmg`, built on the `macos-15-intel` runner) shows under the Mac once
 `AppDownloads.macIntel` is true: turn it on after the first release that has the file.
 

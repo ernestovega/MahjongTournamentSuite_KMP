@@ -111,7 +111,7 @@ wanted change made them fail. So:
   (`screenshots-record.yml`). It records every reference and makes the store screenshots again (`StoreScreenshotsTest`:
   Google Play phone and tablet, App Store iPhone and iPad), keeps only the images whose pixels changed
   (`scripts/screenshots-changed.py`), commits them to `develop` and lists in its summary the stores that need an upload:
-  Google Play (Deploy · Production by hand on main with *store_listing*), the App Store (Publish · App Store listing) and
+  Google Play (Release on main with *play_listing*), the App Store (Publish · App Store listing) and
   the Microsoft Store (by hand in Partner Center, the tablet images of `docs/play-store/tablet/`). Look at the changed
   screens in its summary or in the gallery, then merge `develop` into `main`.
 - **The gate before production** (`firebase.yml`) runs `screenshots.yml` in `verify`: a reference or a store screenshot

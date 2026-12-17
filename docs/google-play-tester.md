@@ -60,7 +60,7 @@ repository variable `APP_REVIEW_VIDEO_URL`. The workflow stops when it has none.
 ## Google Play account for the deletion test
 
 Like the App Store one: `GOOGLE_PLAY_DISPOSABLE_TESTER` (`mtsgoogleplaydisposable@mahjongmadrid.com`, alias PLAY STORE REVIEWER
-DISPOSABLE ACCOUNT, player, no EMA number). The job Publish to Google Play of Deploy · Production runs
+DISPOSABLE ACCOUNT, player, no EMA number). The job Publish to Google Play of Release (deploy-production.yml) runs
 `seed:google-play-tester:apply` before it uploads: each account is created only when it no longer exists (always the
 same email, never a second account), with the password of the secrets `GOOGLE_PLAY_TESTER_PASSWORD` and
 `GOOGLE_PLAY_DISPOSABLE_TESTER_PASSWORD`, the same ones that are in Play Console > App content > App access. Without a

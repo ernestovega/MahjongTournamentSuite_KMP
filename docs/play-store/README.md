@@ -47,7 +47,7 @@ and run it again; then upload the listing (below).
 
 ## Uploading to Play
 
-Run Actions > Deploy · Production > Run workflow on main with the box **Also upload the Play store listing**. After the
+Run Actions > Release > Run workflow on main with the box **play_listing**. After the
 app, the same job runs `scripts/play_listing.py upload`, which uploads everything of the 8 languages in one Play edit:
 short and full description from `listing.md`, phone screenshots, tablet screenshots (as 7-inch and 10-inch) and feature
 graphic. It replaces the images on Play; the title of a language already on Play stays. Both go one after the other

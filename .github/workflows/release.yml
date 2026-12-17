@@ -9,7 +9,6 @@
 #
 # - Hotfix (an urgent fix): tick "hotfix" and Release also accepts a commit that passed only CI · develop (the quick
 #   tests, about 25 minutes after the push), not a whole night. Staging and the smoke tests still run.
-#   Plan B is the old gate, Deploy · Production by hand on main (every test again, about 3 hours).
 # - Rollback: put an earlier release tag in "rollback_to" (for example release/2026-12-23). It deploys that commit's web
 #   and backend to production at once, without staging, and nothing else.
 # Microsoft Store stays by hand: download the .msix of the desktop job and upload it in Partner Center.
@@ -122,7 +121,7 @@ jobs:
             {
               echo "::error::main ($GITHUB_SHA) is not a candidate: no night tests passed on this commit$([ "$HOTFIX" = true ] && echo ', and CI · develop has not passed on it either (wait for it)')."
               echo "Move main to a candidate: git push origin \"candidate/<date>^{commit}:refs/heads/main\""
-              echo "or run Test · Nightly by hand with force on develop, or use the old gate (Deploy · Production by hand on main)."
+              echo "or run Test · Nightly by hand with force on develop, or tick hotfix once CI · develop passed on it."
             } | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi

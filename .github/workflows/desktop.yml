@@ -252,8 +252,8 @@ jobs:
 
   # Releases leave only from main, like the store uploads (docs/ci-deploy.md, "Branches"). From another branch the run
   # only builds the installers, which stay in the artifacts of the run.
-  # Publishing waits for the gate (Ernesto, 2026-12-04): Deploy · Production must have passed on main on this commit,
-  # with every test, the staging deploy, the game day and the production deploy.
+  # Publishing waits for production (Ernesto, 2026-12-04): Release must have passed on main on this commit,
+  # with a candidate (night tests) or a hotfix (CI · develop), staging and the production deploy.
   gate:
     name: Production deployed on this commit
     if: github.ref == 'refs/heads/main'
@@ -262,20 +262,20 @@ jobs:
     permissions:
       actions: read
     steps:
-      - name: Check the runs of Release and Deploy · Production on this commit
+      - name: Check the runs of Release on this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Release calls this workflow only after its deploy of production passed.
           if [ "${{ inputs.after_deploy == true }}" = true ]; then echo "Started by Release after the deploy."; exit 0; fi
           passed=0
-          for workflow in release.yml firebase.yml; do
+          for workflow in release.yml; do
             n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&branch=main&status=success&per_page=20" \
               --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
             passed=$((passed + n))
           done
           if [ "$passed" = 0 ]; then
-            echo "::error::Neither Release nor Deploy · Production has passed on main on $GITHUB_SHA yet. Publish after one passes."
+            echo "::error::Release has not passed on main on $GITHUB_SHA yet. Publish after it passes."
             exit 1
           fi
 

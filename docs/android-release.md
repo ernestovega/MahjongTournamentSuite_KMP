@@ -70,8 +70,8 @@ Build the bundle for Google Play by hand (CI does it on every merge to `main`, s
 
 ## Automatic upload to Google Play
 
-The job **Publish to Google Play** of the workflow **Deploy · Production** (`.github/workflows/firebase.yml`) runs when
-the workflow is started by hand on `main` (Actions > Deploy · Production > Run workflow). Since 2026-11-11 it no longer
+The job **Publish to Google Play** (`.github/workflows/deploy-production.yml`) runs when **Release** is started on
+`main` with the box **android** (Actions > Release > Run workflow, see [ci-deploy.md](ci-deploy.md)). Since 2026-11-11 it no longer
 runs on every push, so small changes do not reach Google Play. Starting the workflow also deploys Firebase. For each app it asks Google Play which version codes the app
 already has, and only builds and uploads the app when its version code in `gradle/libs.versions.toml` is new
 (see [versioning.md](versioning.md)). A merge that does not bump an app does not upload it. When the version code is
@@ -94,7 +94,7 @@ Each release carries the **What's new** text of `docs/play-store/release-notes/<
 the listing (en, es, fr, it, de, sv, nl, ru), at most 500 characters each. Update them before each release to production;
 `python3 scripts/play.py notes` shows their lengths, and the upload stops if one is too long.
 
-The script that talks to Google Play is `scripts/play.py`. The job also runs from **Actions > Deploy · Production > Run
+The script that talks to Google Play is `scripts/play.py`. The job also runs from **Actions > Release > Run
 workflow** on `main`, for example to retry a failed upload.
 
 ### Setup

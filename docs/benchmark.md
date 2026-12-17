@@ -12,7 +12,7 @@ deploy stays off, because main deploys many times a day: to turn it on, uncommen
 
 The workflow **Check · Production benchmark** (`.github/workflows/benchmark.yml`) runs:
 
-- after each successful run of **Deploy · Production** on `main` (since 2026-12-04: main changes only on a release);
+- after each successful run of **Release** on `main` (since 2026-12-17);
 - every day at 05:07 UTC (GitHub may start it hours later);
 - by hand: Actions › Benchmark › Run workflow. You can choose the web app, the tournament, and the number of calls
   and visits.

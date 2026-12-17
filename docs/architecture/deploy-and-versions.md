@@ -30,8 +30,8 @@ flowchart LR
     GP["Google Play"]
   end
   AS -- git push --> MAIN --> ACT
-  ACT -- "Deploy · Production (on every push to main)" --> FB
-  ACT -- "Deploy · Production with the Play upload (by hand)" --> GP
+  ACT -- "Release (by hand on main, a candidate)" --> FB
+  ACT -- "Release with the box android" --> GP
   ACT -- "Deploy · Staging (by hand)" --> SFB
 ```
 
@@ -41,7 +41,7 @@ The workflows are named by kind: Test, Deploy, Check and Publish.
 
 | Workflow | When | What it does |
 |---|---|---|
-| `firebase.yml` «Deploy · Production» | Push to `main` (and by hand) | every test, then a deploy of main to staging, then `firebase deploy` (only when all passed) of hosting (both webs + `/api-docs/`), functions, rules and indexes. The upload to Google Play only when it is started by hand on main, after the same tests. Started by hand on another branch, it runs every unit and integration test and deploys nothing. |
+| `release.yml` «Release» (+ `deploy-production.yml`) | By hand on `main`, when `main` is a candidate (green night) or a hotfix (green CI · develop) | staging and its smoke test, then `firebase deploy` of hosting, functions and rules with its smoke test, and the stores that are ticked (Google Play, TestFlight, App Store, desktop). See [ci-deploy.md](../ci-deploy.md). |
 | `staging.yml` «Deploy · Staging» | By hand | Deploys main on staging (`deploy`) or seeds it (`seed`). |
 | `ui-tests.yml` «Test · UI (emulators)» | By hand | Instrumented tests on a GitHub emulator or Firebase Test Lab |
 | `screenshots.yml` «Test · Screenshots» | By hand | Screenshot tests (Roborazzi): verify or record |

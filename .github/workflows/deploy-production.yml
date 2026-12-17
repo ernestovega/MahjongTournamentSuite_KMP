@@ -1,8 +1,7 @@
 # Deploys production: Firebase (web apps, functions, Firestore and Storage rules) and, when asked, the Android app on
 # Google Play. It tests nothing: its callers decide what must pass first.
-# - Release (release.yml, 2026-12-17): a commit that passed the night tests (a candidate), after staging. Also the
-#   rollback to an earlier release.
-# - Deploy · Production (firebase.yml): the old gate, every test first. Kept by hand as plan B.
+# Only Release (release.yml, 2026-12-17) calls it: a commit that passed the night tests (a candidate) or, for a hotfix,
+# CI · develop, after staging. Also the rollback to an earlier release.
 # Google Cloud lets only workflows of main sign in (scripts/setup-github-deploy.sh), so its callers run on main.
 name: Deploy production (part)
 
