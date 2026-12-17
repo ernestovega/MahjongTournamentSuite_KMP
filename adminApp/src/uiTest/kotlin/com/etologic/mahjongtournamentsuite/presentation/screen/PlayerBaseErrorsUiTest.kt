@@ -575,4 +575,15 @@ class PlayerBaseErrorsUiTest {
         onAllNodes(hasContentDescription("Close") and hasClickAction()).onFirst().pressAction()
         awaitText("20001")
     }
+
+    @Test
+    fun aNarrowWindowCountsTheOtherFiltersOnItsButton() = runComposeUiTest {
+        show(KeepingRegistry(listOf(ada, babbage)), width = 600.dp)
+        awaitText("10001")
+        onAllNodes(hasText("All countries", substring = true) and hasClickAction()).onFirst().press()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Filters") and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("With photo", substring = true) and hasClickAction() and hasAnyAncestor(isDialog())).onFirst().press()
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().press()
+        awaitText("+1")
+    }
 }
