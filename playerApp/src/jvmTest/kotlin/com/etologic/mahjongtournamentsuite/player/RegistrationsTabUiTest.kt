@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -12,15 +13,20 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.AuthSession
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
@@ -45,9 +51,13 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRankings
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
+import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalPullToRefreshEnabled
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedScreen
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.koin.compose.KoinApplication
@@ -164,6 +174,15 @@ private val paidList = publicList.copy(settings = paidSettings)
 private val guest: AuthRepository = Proxy.newProxyInstance(AuthRepository::class.java.classLoader, arrayOf(AuthRepository::class.java)) { _, method, _ ->
     when (method.name) {
         "currentSession" -> null
+        else -> error("Unexpected call ${method.name}")
+    }
+} as AuthRepository
+
+/** A signed-in account without an EMA number. */
+private val withoutEma: AuthRepository = Proxy.newProxyInstance(AuthRepository::class.java.classLoader, arrayOf(AuthRepository::class.java)) { _, method, _ ->
+    when (method.name) {
+        "currentSession" -> AuthSession("u1", "id", "r")
+        "getMe" -> AppResult.Success(UserProfile("u1", "dani@x.es", emaId = null))
         else -> error("Unexpected call ${method.name}")
     }
 } as AuthRepository
@@ -487,8 +506,8 @@ class RegistrationsTabUiTest {
     }
 
     /** Info of [shown] before the draw, recording what its registration card asks for. */
-    private fun androidx.compose.ui.test.ComposeUiTest.showInfo(repository: FakeRegistrations, shown: Tournament = tournament, requests: MutableList<RegistrationRequest>, fontScale: Float = 1f) = setContent {
-        KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(repository, guest, registry) } }) }) {
+    private fun androidx.compose.ui.test.ComposeUiTest.showInfo(repository: FakeRegistrations, shown: Tournament = tournament, requests: MutableList<RegistrationRequest>, fontScale: Float = 1f, auth: AuthRepository = guest) = setContent {
+        KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(repository, auth, registry) } }) }) {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 MtsTheme(useDarkTheme = false) {
@@ -529,6 +548,15 @@ class RegistrationsTabUiTest {
         waitUntil { onAllNodesWithTagExists(INFO_REGISTRATION_CARD_TAG) }
         onNodeWithText("2 people registered, with no limit of places").assertIsDisplayed()
         onNodeWithText("All places are taken", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun infoOffersAnAccountWithoutAnEmaNumberToRegisterWithoutIt() = runComposeUiTest {
+        val requests = mutableListOf<RegistrationRequest>()
+        showInfo(FakeRegistrations(), requests = requests, auth = withoutEma)
+        waitUntil { onAllNodes(hasTestTag(INFO_REGISTRATION_ACTION_TAG) and hasText("I have no EMA number", substring = true, ignoreCase = true)).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).performClick()
+        assertEquals(listOf(RegistrationRequest.NO_EMA), requests)
     }
 
     @Test
@@ -651,6 +679,29 @@ class RegistrationsTabUiTest {
         }
         waitForIdle()
         onNodeWithTag("registration-own-info").assertDoesNotExist()
+    }
+
+    @Test
+    fun pullingTheListDownReadsItAgain() = runDesktopComposeUiTest(412, 915) {
+        val repository = FakeRegistrations()
+        setContent {
+            KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(repository, guest, registry) } }) }) {
+                MtsTheme(useDarkTheme = false) {
+                    CompositionLocalProvider(LocalPullToRefreshEnabled provides true) {
+                        TrackedScreen("registrations") { AppScaffold(title = "Madrid Open") { Column(Modifier.fillMaxSize()) { RegistrationsTab(tournament) } } }
+                    }
+                }
+            }
+        }
+        waitUntil { onAllNodesWithTextExists("ANA LOPEZ") }
+        waitForIdle()
+        val before = repository.listReads
+        onRoot().performTouchInput {
+            down(center.copy(y = 260f))
+            repeat(20) { moveBy(Offset(0f, 12f), delayMillis = 16) }
+            up()
+        }
+        waitUntil(timeoutMillis = 10_000) { repository.listReads > before }
     }
 }
 
