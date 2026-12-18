@@ -3,7 +3,7 @@ Thank you for the review. Here is the information requested.
 1. SCREEN RECORDING
 - Video: {VIDEO_URL}
 - Recorded on a physical iPhone with the latest iOS, starting at app launch.
-- It shows: tournaments without an account, a live table, ranking, statistics, sign-in, profile, admin area and account deletion.
+- It shows: tournaments without an account, a table, ranking, statistics, registration, sign-in, Manager app, creating an account, profile and account deletion.
 - No self sign-up: tournament organizers create the accounts of their players and staff.
 - Every account can delete itself from the Profile dialog.
 - No paid content, in-app purchases, ads or subscriptions.
@@ -11,6 +11,7 @@ Thank you for the review. Here is the information requested.
   • No chat, comments or posts.
   • Players only enter the scores of their own table.
   • An account may upload its own photo: public in rankings, statistics and registrations after accepting a notice, and hideable from the profile.
+  • Food restrictions in a registration are optional, need the player's consent and are visible only to the organizers, after they commit to use them only for the food.
   • Administrators can remove any photo; anyone can report one through the in-app Contact form.
   • The optional alias of an account is visible only to that account and to the organizers.
 
@@ -22,7 +23,7 @@ Thank you for the review. Here is the information requested.
   • Automatic seating draw.
   • Players enter the hands of their table from their phone.
   • Live tables, rankings and statistics that anyone can follow.
-  • Organizer tools: printable player ID cards and table cards, final result reports for the official EMA ranking, and tools to adapt the tournament to the unexpected (substitutes, player count changes).
+  • Organizer tools: registrations, printable ID and table cards, result reports for the EMA ranking, substitutes and player count changes.
 
 3. HOW TO USE IT
 - Without an account:
@@ -31,20 +32,20 @@ Thank you for the review. Here is the information requested.
 - Demo account (credentials in Sign-in Information):
   • An administrator.
   • Tap Sign in (top right; on a phone it may be in the ⋮ menu).
-  • The ADMIN button of the top bar opens the management area (tournaments, registrations, tables, rounds).
+  • The Manager app button of the top bar opens the management area (tournaments, registrations, tables, rounds).
 - Account deletion:
-  • Please do not delete the demo account: it would really be deleted and the next review would have no demo account. You have these options instead:
+  • Please do not delete the demo account: the next review would have none. Instead:
   • Option A, a disposable account ready to delete: {DISPOSABLE_ACCOUNT_EMAIL} / {DISPOSABLE_ACCOUNT_PASSWORD}
     Sign in with it, then Profile > Delete my account > Delete.
-    We create it again for each submission when needed, so it is always there to try.
-  • Option B, your own account: with the demo account open ADMIN > Users, tap +, enter an email you can read and tap "Save and send password reset".
+    We create it again for each submission.
+  • Option B, your own account: with the demo account open Manager app > Users > New user, enter an email you can read and tap Create.
     Set the password from the email, sign in with that account, then Profile > Delete my account > Delete.
 - No sample files are needed.
 
 4. EXTERNAL SERVICES
 - Google Firebase: Authentication, Cloud Functions, Firestore, Storage, Hosting, App Check with Apple App Attest.
 - Google Analytics for Firebase: anonymous, only after consent, no IDFA, no ad tracking.
-- European Mahjong Association public player registry (names, countries, EMA numbers, photos): https://mahjong-europe.org (temporarily offline after a server problem).
+- European Mahjong Association public player registry (names, countries, EMA numbers, photos): https://mahjong-europe.org
 - Email (SMTP) for password resets and the support form.
 - Map link to open the venue address.
 - No payment processors and no AI services.
