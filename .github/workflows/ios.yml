@@ -75,8 +75,9 @@ jobs:
             for t in $TASK; do args+=("$t"); done
             for p in $ONLY; do args+=(--tests "$p"); done
             ./gradlew "${args[@]}" --continue -i > only.log 2>&1 || true
-            grep -E "STEP|PASSED|FAILED|SKIPPED|tests completed|BUILD|Exception" only.log | head -400
-            find . -path "*/build/test-results/iosSimulatorArm64Test/*.xml" -exec grep -h "STEP\|<failure" {} + | cut -c1-300 | head -200
+            # The shell runs with pipefail: a grep that finds nothing must not fail the step.
+            grep -E "STEP|PASSED|FAILED|SKIPPED|tests completed|BUILD|Exception" only.log | head -400 || true
+            find . -path "*/build/test-results/iosSimulatorArm64Test/*.xml" -exec grep -h "STEP\|<failure" {} + | cut -c1-300 | head -200 || true
             ! find . -path "*/build/test-results/iosSimulatorArm64Test/*.xml" -exec grep -l "<failure" {} +
           else
             ./gradlew iosSimulatorArm64Test --continue || ./gradlew iosSimulatorArm64Test --continue
