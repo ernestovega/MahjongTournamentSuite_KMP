@@ -5,7 +5,8 @@ object E2eRegistrationTournament {
     private val token by lazy { E2eApi.signIn(E2eAccounts.ADMIN) }
 
     /**
-     * Makes the tournament [name] with [maxPlayers] places, after removing any earlier one, and returns its id. [extras]
+     * Makes the tournament [name] with [maxPlayers] places, after removing any earlier one, accepts the food terms of its
+     * club and returns its id. [extras]
      * are the extra options of its form, as the JSON of the API, with a fee of 30 €.
      */
     fun create(name: String, maxPlayers: Int = 4, isTeams: Boolean = false, extras: List<String> = emptyList()): String {
@@ -18,6 +19,9 @@ object E2eRegistrationTournament {
         val reply = E2eApi.call("POST", "/tournaments", token, body)
         check(reply.status in 200..299) { "The tournament was not created: ${reply.status} ${reply.body}" }
         val id = reply.json().getString("id")
+        // The club accepts to use the food restrictions only for the food, or the organizers would not see them.
+        val terms = E2eApi.call("POST", "/tournaments/$id/registrations/food-terms", token, "{}")
+        check(terms.status in 200..299) { "The food terms were not accepted: ${terms.status} ${terms.body}" }
         if (extras.isNotEmpty()) {
             val options = E2eApi.call("PUT", "/tournaments/$id/registration-options", token, """{"feeCents":3000,"currency":"EUR","extras":[${extras.joinToString(",")}]}""")
             check(options.status in 200..299) { "The options were not saved: ${options.status} ${options.body}" }
