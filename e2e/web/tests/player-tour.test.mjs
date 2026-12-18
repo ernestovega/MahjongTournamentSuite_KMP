@@ -44,8 +44,11 @@ describe("Player web: every screen", () => {
     // The arrows of the ranking are named after the ranking they open: players, then teams, then the hands.
     await tapButton(page, "Teams");
     await seeText(page, "Aces");
-    // From 600 dp the rankings are tabs with short names (18-dic-2026): "Chicken" on a desktop, "Chicken hands" on a phone.
-    await button(page, /^Chicken( hands)?$/).waitFor();
+    // From 600 dp the rankings are tabs with an icon and a short name (18-dic-2026): "Chicken" on a desktop.
+    await button(page, /Chicken/).waitFor({ timeout: 15_000 }).catch(async (error) => {
+      const tabs = await page.getByRole("tab").evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-label") || n.textContent));
+      throw new Error(`No ranking Chicken among the tabs ${JSON.stringify(tabs)}: ${error.message}`);
+    });
     await tapButton(page, "Info");
     await seeText(page, "Eskalerria");
     await seeText(page, "Registration and breakfast");

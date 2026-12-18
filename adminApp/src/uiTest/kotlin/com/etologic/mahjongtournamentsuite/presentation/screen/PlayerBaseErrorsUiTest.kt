@@ -229,7 +229,9 @@ class PlayerBaseErrorsUiTest {
         editAda()
         field("First name").performTextReplacement(" ")
         saveAndExpect("First name, last name, and a three-letter EMA country code are required.")
-        field("First name").performTextReplacement("Ada")
+        // Another valid name, not "Ada" again: back to the saved player, the form had no changes and on the iOS simulator
+        // the next step never got an idle screen (the test hung for its minute).
+        field("First name").performTextReplacement("Augusta")
         // The field keeps only digits, so an empty number is the one that is not valid.
         field("EMA number").performTextReplacement("")
         saveAndExpect("EMA number must contain 1 to 8 digits.")

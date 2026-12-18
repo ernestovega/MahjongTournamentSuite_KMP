@@ -370,11 +370,12 @@ class RankingScreenUiTest {
         assertTrue(shown("PLAYER 1"))
         assertTrue(onAllNodesWithContentDescription("1st revealed").fetchSemanticsNodes().isNotEmpty())
         // A revealed place pressed hides it again, for a reveal by mistake (Ernesto, 2026-11-29).
-        onAllNodesWithContentDescription("1st revealed").onFirst().performClick()
+        // The click action and a wait for the change, not a touch and waitForIdle: on the iOS simulator, after that
+        // touch on the same button, waitForIdle never ended (the test hung for its minute).
+        onAllNodesWithContentDescription("1st revealed").onFirst().performSemanticsAction(SemanticsActions.OnClick)
         pressClock += 1.seconds
         mainClock.advanceTimeBy(600)
-        waitForIdle()
-        assertTrue(!shown("PLAYER 1"))
+        waitUntil(timeoutMillis = 5_000) { !shown("PLAYER 1") }
         click("Reveal 1st")
         assertTrue(shown("PLAYER 1"))
 
