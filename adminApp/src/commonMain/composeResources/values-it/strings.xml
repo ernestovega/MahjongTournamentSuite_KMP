@@ -1025,7 +1025,7 @@ Assegnagli un torneo come editor e verrà riattivato al salvataggio.</string>
     <string name="reg_food_terms_1">usarle solo per preparare i pasti del torneo;</string>
     <string name="reg_food_terms_2">farle vedere solo a chi organizza i pasti;</string>
     <string name="reg_food_terms_3">non copiarle altrove né darle a nessuno, salvo ciò che serve al ristorante o al catering;</string>
-    <string name="reg_food_terms_4">cancellare le copie, come il file esportato, alla fine del torneo. L\'app le cancella da sola 30 giorni dopo.</string>
+    <string name="reg_food_terms_4">cancellare le copie, come il file esportato, alla fine del torneo. L'app le cancella da sola 30 giorni dopo.</string>
     <string name="reg_food_terms_check">Accetto a nome della mia organizzazione</string>
     <string name="reg_food_terms_accept">Accetta</string>
     <string name="reg_food_of">Restrizioni alimentari:\n%1$s</string>

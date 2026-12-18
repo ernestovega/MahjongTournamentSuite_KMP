@@ -42,6 +42,8 @@ class ExplanatoryTextConventionTest {
         "draw_help_intro",
         "draw_backup_intro",
         "draw_blocks_intro",
+        // The commitment of the organizers is the dialog itself: they read it before they accept it.
+        "reg_food_terms_intro",
     )
 
     private val files: List<File> by lazy {

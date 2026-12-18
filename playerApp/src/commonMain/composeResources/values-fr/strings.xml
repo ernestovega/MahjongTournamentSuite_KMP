@@ -283,7 +283,7 @@
     <string name="preg_food_hint">Privé : seule l'organisation le voit.</string>
     <string name="preg_food_hint_profile">Privé : seule l'organisation le voit. Il reprend ce que dit votre profil ; si vous le modifiez, vous choisissez où l'enregistrer.</string>
     <string name="preg_consent">J'accepte que l'organisation conserve cette information pour préparer les repas du tournoi.</string>
-    <string name="preg_consent_profile">J\'accepte que mon profil conserve cette information pour mes prochaines inscriptions et que l\'organisation de chaque tournoi auquel je m\'inscris la voie pour préparer les repas.</string>
+    <string name="preg_consent_profile">J'accepte que mon profil conserve cette information pour mes prochaines inscriptions et que l'organisation de chaque tournoi auquel je m'inscris la voie pour préparer les repas.</string>
     <string name="preg_manage_title">Mon inscription</string>
     <string name="preg_shared_email_note">Une autre inscription à ce tournoi utilise aussi %1$s. Ce n'est pas un problème, par exemple pour un parent et son enfant.
 Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre compte a besoin de son propre email. Beaucoup de fournisseurs, comme Gmail, acceptent un alias avec +, par exemple nom+enfant@gmail.com, qui arrive dans la même boîte.</string>

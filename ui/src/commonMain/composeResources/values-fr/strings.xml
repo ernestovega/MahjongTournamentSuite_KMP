@@ -59,7 +59,7 @@
     <string name="food_scope_others">Les modifier aussi dans vos autres inscriptions :</string>
     <string name="food_scope_others_profile">Les organisateurs de ces tournois voient ce qu'indique chacune de vos inscriptions. Choisissez celles à modifier aussi :</string>
     <string name="food_scope_none">Aucune restriction</string>
-    <string name="profile_food_consent">J\'accepte que mon profil conserve cette information pour mes prochaines inscriptions et que l\'organisation de chaque tournoi auquel je m\'inscris la voie pour préparer les repas.</string>
+    <string name="profile_food_consent">J'accepte que mon profil conserve cette information pour mes prochaines inscriptions et que l'organisation de chaque tournoi auquel je m'inscris la voie pour préparer les repas.</string>
     <string name="profile_public_photo">Montrer ma photo en public</string>
     <string name="profile_public_photo_info">Votre photo est visible publiquement dans les classements, les statistiques et les listes d'inscrits.\n\nDésactivez cette option pour n'afficher aucune photo, ni la vôtre ni celle de l'EMA.</string>
     <string name="photo_public_notice_title">Bon à savoir</string>
