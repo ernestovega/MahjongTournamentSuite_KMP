@@ -59,7 +59,7 @@
     <string name="food_scope_others">Cambiarle anche nelle tue altre iscrizioni:</string>
     <string name="food_scope_others_profile">Gli organizzatori di questi tornei vedono ciò che dice ciascuna delle tue iscrizioni. Scegli in quali cambiarle:</string>
     <string name="food_scope_none">Nessuna restrizione</string>
-    <string name="profile_food_consent">Accetto che l'app conservi questa informazione per compilare le mie iscrizioni.</string>
+    <string name="profile_food_consent">Accetto che il mio profilo conservi questa informazione per le mie prossime iscrizioni e che l\'organizzazione di ogni torneo a cui mi iscrivo la veda per preparare i pasti.</string>
     <string name="profile_public_photo">Mostra la mia foto in pubblico</string>
     <string name="profile_public_photo_info">La tua foto è visibile pubblicamente in classifiche, statistiche e liste degli iscritti.\n\nDisattiva questa opzione per non mostrare nessuna foto, né la tua né quella dell'EMA.</string>
     <string name="photo_public_notice_title">Buono a sapersi</string>

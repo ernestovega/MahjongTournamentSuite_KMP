@@ -283,6 +283,7 @@
     <string name="preg_food_hint">Private: only the organization sees it.</string>
     <string name="preg_food_hint_profile">Private: only the organization sees it. It starts with what your profile says; if you change it, you choose where it is saved.</string>
     <string name="preg_consent">I agree that the organization keeps this information to prepare the food of the tournament.</string>
+    <string name="preg_consent_profile">I agree that my profile keeps this information for my next registrations, and that the organization of each tournament I register for sees it to prepare the food.</string>
     <string name="preg_manage_title">My registration</string>
     <string name="preg_shared_email_note">Another registration of this tournament also uses %1$s. That is fine, for example for a parent and a child.
 But one email can have only one account in the app: whoever wants their own account needs their own email. Many providers, such as Gmail, take an alias with +, for example name+child@gmail.com, which reaches the same inbox.</string>

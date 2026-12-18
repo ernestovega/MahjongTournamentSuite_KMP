@@ -58,7 +58,7 @@
     <string name="food_scope_others">Ook in je andere inschrijvingen wijzigen:</string>
     <string name="food_scope_others_profile">De organisatoren van deze toernooien zien wat er in elk van je inschrijvingen staat. Kies welke ook wijzigen:</string>
     <string name="food_scope_none">Geen dieetwensen</string>
-    <string name="profile_food_consent">Ik ga ermee akkoord dat de app dit bewaart om mijn inschrijvingen in te vullen.</string>
+    <string name="profile_food_consent">Ik ga ermee akkoord dat mijn profiel dit bewaart voor mijn volgende inschrijvingen en dat de organisatie van elk toernooi waarvoor ik me inschrijf het ziet om het eten te regelen.</string>
     <string name="profile_public_photo">Mijn foto openbaar tonen</string>
     <string name="profile_public_photo_info">Je foto is openbaar te zien in ranglijsten, statistieken en inschrijvingslijsten.\n\nZet dit uit om helemaal geen foto te tonen, niet die van jou en niet die van de EMA.</string>
     <string name="photo_public_notice_title">Goed om te weten</string>

@@ -58,7 +58,7 @@
     <string name="food_scope_others">Ändra dem även i dina andra anmälningar:</string>
     <string name="food_scope_others_profile">Arrangörerna av dessa turneringar ser vad som står i var och en av dina anmälningar. Välj vilka som också ska ändras:</string>
     <string name="food_scope_none">Inga restriktioner</string>
-    <string name="profile_food_consent">Jag godkänner att appen sparar uppgiften för att fylla i mina anmälningar.</string>
+    <string name="profile_food_consent">Jag godkänner att min profil sparar uppgiften till mina nästa anmälningar och att arrangören av varje turnering jag anmäler mig till ser den för att ordna maten.</string>
     <string name="profile_public_photo">Visa mitt foto offentligt</string>
     <string name="profile_public_photo_info">Ditt foto syns offentligt i rankningar, statistik och anmälningslistor.\n\nStäng av detta för att inte visa något foto alls, varken ditt eller EMA:s.</string>
     <string name="photo_public_notice_title">Bra att veta</string>

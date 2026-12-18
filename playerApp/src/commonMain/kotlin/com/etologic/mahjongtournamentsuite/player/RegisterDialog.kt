@@ -75,6 +75,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.field_search
 import mahjongtournamentsuite.playerapp.generated.resources.preg_confirm
 import mahjongtournamentsuite.playerapp.generated.resources.preg_consent
+import mahjongtournamentsuite.playerapp.generated.resources.preg_consent_profile
 import mahjongtournamentsuite.playerapp.generated.resources.preg_contact_organization
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email
@@ -326,7 +327,8 @@ private fun SignInNeededCard(person: Player, contactEmail: String) {
 
 /**
  * The private field of the food restrictions, with the consent that it needs. Only the organizers see it. With an
- * account ([toProfile]) it says that the profile keeps it for the next registrations (Ernesto, 2026-12-02).
+ * account ([toProfile]) it says that the profile keeps it for the next registrations, and the consent covers that
+ * too (Ernesto, 2026-12-02 and 2026-12-18).
  */
 @Composable
 internal fun FoodFields(food: String, onFood: (String) -> Unit, consent: Boolean, onConsent: (Boolean) -> Unit, toProfile: Boolean = false) {
@@ -341,7 +343,7 @@ internal fun FoodFields(food: String, onFood: (String) -> Unit, consent: Boolean
     )
     if (food.isNotBlank()) {
         MtsCheckboxRow(
-            text = stringResource(Res.string.preg_consent),
+            text = stringResource(if (toProfile) Res.string.preg_consent_profile else Res.string.preg_consent),
             checked = consent,
             onCheckedChange = onConsent,
             modifier = Modifier.testTag("registration-consent"),

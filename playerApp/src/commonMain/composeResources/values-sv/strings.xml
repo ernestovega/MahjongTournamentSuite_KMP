@@ -283,6 +283,7 @@
     <string name="preg_food_hint">Privat: bara arrangören ser det.</string>
     <string name="preg_food_hint_profile">Privat: bara arrangören ser det. Det börjar med det som står i din profil; om du ändrar det väljer du var det sparas.</string>
     <string name="preg_consent">Jag godkänner att arrangören sparar uppgiften för att förbereda maten på turneringen.</string>
+    <string name="preg_consent_profile">Jag godkänner att min profil sparar uppgiften till mina nästa anmälningar och att arrangören av varje turnering jag anmäler mig till ser den för att ordna maten.</string>
     <string name="preg_manage_title">Min anmälan</string>
     <string name="preg_shared_email_note">En annan anmälan till den här turneringen använder också %1$s. Det går bra, till exempel för en förälder och ett barn.
 Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto behöver en egen e-post. Många leverantörer, som Gmail, tar ett alias med +, till exempel namn+barn@gmail.com, som kommer till samma inkorg.</string>

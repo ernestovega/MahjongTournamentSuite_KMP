@@ -117,7 +117,7 @@ class PlayerProfileTest : PlayerE2eTest() {
         c.waitForText("Alias")
         c.scrollListTo("Food restrictions")
         c.onNodeWithTag("profile-food").performTextReplacementText("E2E vegetarian")
-        c.scrollListTo("I agree that the app keeps this information to fill in my registrations.")
+        c.scrollListTo("I agree that my profile keeps this information", substring = true)
         c.onNode(hasText("Save") and hasClickAction()).assertIsNotEnabled()
         c.onNodeWithTag("profile-food-consent").performClick()
         c.clickButton("Save")

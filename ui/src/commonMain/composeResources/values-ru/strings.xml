@@ -58,7 +58,7 @@
     <string name="food_scope_others">Изменить и в других ваших регистрациях:</string>
     <string name="food_scope_others_profile">Организаторы этих турниров видят то, что указано в каждой вашей регистрации. Выберите, где изменить:</string>
     <string name="food_scope_none">Без ограничений</string>
-    <string name="profile_food_consent">Я согласен, чтобы приложение хранило эти данные для заполнения моих регистраций.</string>
+    <string name="profile_food_consent">Я согласен, чтобы мой профиль хранил эти данные для моих следующих регистраций и чтобы организаторы каждого турнира, на который я регистрируюсь, видели их для подготовки питания.</string>
     <string name="profile_public_photo">Показывать моё фото публично</string>
     <string name="profile_public_photo_info">Ваше фото видно всем в рейтингах, статистике и списках участников.\n\nВыключите, чтобы не показывать никакого фото: ни вашего, ни фото EMA.</string>
     <string name="photo_public_notice_title">Полезно знать</string>

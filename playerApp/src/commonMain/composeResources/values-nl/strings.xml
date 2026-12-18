@@ -283,6 +283,7 @@
     <string name="preg_food_hint">Privé: alleen de organisatie ziet het.</string>
     <string name="preg_food_hint_profile">Privé: alleen de organisatie ziet het. Het begint met wat je profiel zegt; als je het wijzigt, kies je waar het wordt bewaard.</string>
     <string name="preg_consent">Ik ga ermee akkoord dat de organisatie dit bewaart om het eten van het toernooi voor te bereiden.</string>
+    <string name="preg_consent_profile">Ik ga ermee akkoord dat mijn profiel dit bewaart voor mijn volgende inschrijvingen en dat de organisatie van elk toernooi waarvoor ik me inschrijf het ziet om het eten te regelen.</string>
     <string name="preg_manage_title">Mijn inschrijving</string>
     <string name="preg_shared_email_note">Een andere inschrijving voor dit toernooi gebruikt ook %1$s. Dat is geen probleem, bijvoorbeeld voor een ouder en een kind.
 Maar één e-mailadres kan maar één account in de app hebben: wie een eigen account wil, heeft een eigen e-mailadres nodig. Veel providers, zoals Gmail, accepteren een alias met +, bijvoorbeeld naam+kind@gmail.com, die in dezelfde inbox komt.</string>

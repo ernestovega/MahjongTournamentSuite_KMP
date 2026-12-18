@@ -283,6 +283,7 @@
     <string name="preg_food_hint">Privat: nur die Organisation sieht es.</string>
     <string name="preg_food_hint_profile">Privat: Nur die Organisation sieht es. Es beginnt mit dem, was in deinem Profil steht; wenn du es änderst, wählst du, wo es gespeichert wird.</string>
     <string name="preg_consent">Ich bin einverstanden, dass die Organisation diese Angabe für das Essen des Turniers speichert.</string>
+    <string name="preg_consent_profile">Ich bin einverstanden, dass mein Profil diese Angabe für meine nächsten Anmeldungen speichert und dass die Organisation jedes Turniers, für das ich mich anmelde, sie für die Verpflegung sieht.</string>
     <string name="preg_manage_title">Meine Anmeldung</string>
     <string name="preg_shared_email_note">Eine andere Anmeldung für dieses Turnier nutzt auch %1$s. Das ist in Ordnung, zum Beispiel für ein Elternteil und ein Kind.
 Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möchte, braucht eine eigene E-Mail. Viele Anbieter wie Gmail nehmen einen Alias mit +, zum Beispiel name+kind@gmail.com, der im selben Postfach landet.</string>
