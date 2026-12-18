@@ -4,6 +4,7 @@ package com.etologic.mahjongtournamentsuite.player.e2e
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -62,8 +63,10 @@ class PlayerResultsTest : PlayerE2eTest() {
         openMyResults()
         c.scrollListTo("See all tournaments stats")
         c.clickButton("See all tournaments stats")
-        c.waitForNoText("RANK EVOLUTION")
-        c.waitForText("Tournaments")
+        // Since 18-dic-2026 the statistics of every tournament follow those of this one in the same page, under their
+        // title, in place of the button.
+        c.waitUntil(timeoutMillis = 45_000) { c.onAllNodes(hasTestTag("player-all-tournaments-title")).fetchSemanticsNodes().isNotEmpty() }
+        c.waitForNoText("See all tournaments stats")
     }
 
     @Test
