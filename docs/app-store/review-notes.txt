@@ -45,7 +45,7 @@ Thank you for the review. Here is the information requested.
 4. EXTERNAL SERVICES
 - Google Firebase: Authentication, Cloud Functions, Firestore, Storage, Hosting, App Check with Apple App Attest.
 - Google Analytics for Firebase: anonymous, only after consent, no IDFA, no ad tracking.
-- European Mahjong Association public player registry (names, countries, EMA numbers, photos): https://mahjong-europe.org
+- European Mahjong Association public player registry (names, countries, EMA numbers, photos): https://mahjong-europe.org (offline for maintenance at the moment; the app keeps its own copy of the registry).
 - Email (SMTP) for password resets and the support form.
 - Map link to open the venue address.
 - No payment processors and no AI services.
