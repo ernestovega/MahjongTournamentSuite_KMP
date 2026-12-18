@@ -1036,6 +1036,8 @@ class FunctionsBackendApi(
 
     suspend fun adminRemoveRegistration(idToken: String, tournamentId: String, emaId: String, notify: Boolean): OkResponseDto = delete(path = "/tournaments/$tournamentId/registrations/${emaId.encodeURLPath()}?notify=$notify", idToken = idToken)
 
+    suspend fun acceptFoodTerms(idToken: String, tournamentId: String): OkResponseDto = post(path = "/tournaments/$tournamentId/registrations/food-terms", requestBody = emptyMap<String, String>(), idToken = idToken)
+
     suspend fun updateRegistrationSettings(idToken: String, tournamentId: String, request: RegistrationSettingsRequestDto): RegistrationSettingsDto = put(path = "/tournaments/$tournamentId/registration-settings", requestBody = request, idToken = idToken)
 
     suspend fun updateRegistrationOptions(idToken: String, tournamentId: String, request: RegistrationOptionsRequestDto): RegistrationOptionsResultDto = put(path = "/tournaments/$tournamentId/registration-options", requestBody = request, idToken = idToken)

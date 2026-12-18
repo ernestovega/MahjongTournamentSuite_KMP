@@ -1018,6 +1018,16 @@ Asígnale un torneo como editor y se reactivará al guardar.</string>
     <string name="reg_no_account">Sin cuenta</string>
     <string name="reg_shared_email">Otra persona usa este email. Una cuenta no puede compartirlo.</string>
     <string name="reg_food">Restricciones alimentarias</string>
+    <string name="reg_food_terms_hidden">Las restricciones alimentarias están ocultas hasta que tu organización acepte usarlas solo para la comida.</string>
+    <string name="reg_food_terms_open">Leer y aceptar</string>
+    <string name="reg_food_terms_title">Restricciones alimentarias de los inscritos</string>
+    <string name="reg_food_terms_intro">Las restricciones alimentarias de los inscritos pueden revelar su salud o su religión. Al aceptar, tu organización se compromete a:</string>
+    <string name="reg_food_terms_1">usarlas solo para preparar la comida del torneo;</string>
+    <string name="reg_food_terms_2">que solo las vean las personas que organizan la comida;</string>
+    <string name="reg_food_terms_3">no copiarlas a otros sitios ni pasarlas a nadie, salvo lo que necesite el restaurante o catering;</string>
+    <string name="reg_food_terms_4">borrar las copias que saque, como el fichero exportado, cuando acabe el torneo. La app las borra sola 30 días después.</string>
+    <string name="reg_food_terms_check">Acepto en nombre de mi organización</string>
+    <string name="reg_food_terms_accept">Aceptar</string>
     <string name="reg_food_of">Restricciones alimentarias:\n%1$s</string>
     <string name="reg_paid">Pagado</string>
     <string name="reg_more_actions">Más acciones para %1$s</string>

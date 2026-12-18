@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Mahjong Tournament Suite API",
-  "version": "1.0.154",
+  "version": "1.0.156",
   "description": "The API of the backend: one HTTP Cloud Function (`api`, Express, Node 22, europe-southwest1).\n\n- The apps never read or write Firestore directly (the rules deny everything): everything goes through here.\n- **Authentication:** header `Authorization: Bearer <Firebase ID token>`, from `POST /auth/signIn`.\n- **App Check:** the apps send `X-Firebase-AppCheck`. Today in *monitor* mode (it is only logged).\n- **Errors:** always `{ error, message, details }` (see the `Error` schema).\n- **Limits:** 600 writes/min per address, 120 per account; 600 reads/min per address on `/public`.\n\nDocumentation with diagrams: `docs/architecture/` in the repository.\n\nOn this page «Try it out» only works for GET: changes are made from the apps."
  },
  "servers": [
@@ -7879,6 +7879,61 @@
     }
    }
   },
+  "/tournaments/{tournamentId}/registrations/food-terms": {
+   "post": {
+    "tags": [
+     "Registrations"
+    ],
+    "summary": "Accept the use of the food restrictions",
+    "description": "✏️ Admin, or an editor assigned to this tournament (`tournaments/{id}/members/{uid}`).\n\nThe organizations of the tournament commit to use them only for the food. Once per organization. Permission `tournament.playerEmails`.",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OkResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "409": {
+      "$ref": "#/components/responses/E409"
+     },
+     "429": {
+      "$ref": "#/components/responses/E429"
+     }
+    },
+    "parameters": [
+     {
+      "name": "tournamentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Id of the tournament."
+     }
+    ]
+   }
+  },
   "/tournaments/{tournamentId}/registrations/import": {
    "post": {
     "tags": [
@@ -8651,6 +8706,9 @@
       "items": {
        "$ref": "#/components/schemas/RegistrationTeam"
       }
+     },
+     "foodTermsAccepted": {
+      "type": "boolean"
      }
     }
    },
@@ -10497,6 +10555,16 @@
      },
      "canDelete": {
       "type": "boolean"
+     },
+     "disabled": {
+      "type": "boolean"
+     },
+     "tournamentCount": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int32"
      }
     },
     "required": [
@@ -12204,6 +12272,17 @@
     },
     "required": [
      "serverNowMs"
+    ]
+   },
+   "SetOrganizationDisabledRequest": {
+    "type": "object",
+    "properties": {
+     "disabled": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "disabled"
     ]
    },
    "SetUserDisabledRequest": {

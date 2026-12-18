@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.domain.repository
 
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
+import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
@@ -84,6 +85,9 @@ interface RegistrationRepository {
     suspend fun adminUpdate(tournamentId: String, emaId: String, update: RegistrationUpdate): AppResult<AdminRegistration>
 
     suspend fun adminRemove(tournamentId: String, emaId: String, notify: Boolean): AppResult<Unit>
+
+    /** The organization of the tournament commits to use the food restrictions only for the food. Once per organization. */
+    suspend fun acceptFoodTerms(tournamentId: String): AppResult<Unit> = AppResult.Failure(AppError.Unexpected("Not supported"))
 
     suspend fun updateSettings(tournamentId: String, settings: RegistrationSettings): AppResult<RegistrationSettings>
 

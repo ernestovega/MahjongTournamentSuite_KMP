@@ -51,7 +51,11 @@ the player app, and the import of the old Google Form.
 - **No EMA number:** "I have no EMA number" registers the person with the number pending (see "Without an EMA
   number"). The registrations never create accounts or EMA players.
 
-- **Food restrictions** (allergies, intolerances, diets) are private: only the organizers and the person see them.
+- **Food restrictions** (allergies, intolerances, diets) are private: only the organizers and the person see them. The
+  organizers see them only after their organization accepts, once, to use them only for the food of its tournaments
+  (`POST /tournaments/:id/registrations/food-terms`, kept as `foodTermsAcceptedAt` and `foodTermsAcceptedBy` on the
+  organization, or on a tournament without one). Until then the list sends them empty, the Manager shows a notice with
+  the commitment, and an edit never overwrites them (Ernesto, 2026-12-18).
   They can be health data, so the app asks for an explicit consent. Since 2026-12-02 (Ernesto) they belong to the
   profile of the account (`users/{uid}.foodRestrictions`, `PUT /auth/me/food-restrictions`, a field of the profile
   dialog in both apps): a new account has none; each registration of the account starts with them; the person can

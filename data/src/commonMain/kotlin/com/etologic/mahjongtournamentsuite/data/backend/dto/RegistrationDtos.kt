@@ -118,6 +118,7 @@ data class AdminRegistrationsDto(
     val publicLink: String = "",
     val registrations: List<AdminRegistrationDto> = emptyList(),
     val teams: List<RegistrationTeamDto> = emptyList(),
+    val foodTermsAccepted: Boolean = true,
 )
 
 @Serializable

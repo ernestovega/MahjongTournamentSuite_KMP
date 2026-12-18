@@ -19,7 +19,7 @@ describe("the old food restrictions of a person", () => {
   it("show in the old registrations, and move into them and into an empty profile", async () => {
     const current = `food-move-${tag}`;
     const ended = `food-ended-${tag}`;
-    await db.doc(`tournaments/${current}`).set({ name: current, eventStartDate: "2099-01-01", eventEndDate: "2099-01-02", registration: { status: "OPEN" } });
+    await db.doc(`tournaments/${current}`).set({ name: current, eventStartDate: "2099-01-01", eventEndDate: "2099-01-02", registration: { status: "OPEN" }, foodTermsAcceptedAt: new Date(0) });
     await db.doc(`tournaments/${ended}`).set({ name: ended, eventStartDate: "2000-01-01", eventEndDate: "2000-01-02" });
     const [withAccount, keepsProfile, alone, pending, registered] = ["1", "2", "3", "4", "5"].map((n) => `8${tag}${n}`);
     const rows = db.collection(`tournaments/${current}/registrations`);

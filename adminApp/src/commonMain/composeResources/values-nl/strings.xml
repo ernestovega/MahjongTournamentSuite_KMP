@@ -1018,6 +1018,16 @@ Geef het een toernooi als editor en het wordt weer ingeschakeld bij het opslaan.
     <string name="reg_no_account">Geen account</string>
     <string name="reg_shared_email">Iemand anders gebruikt dit e-mailadres. Een account kan het niet delen.</string>
     <string name="reg_food">Voedselbeperkingen</string>
+    <string name="reg_food_terms_hidden">De voedselbeperkingen blijven verborgen tot je organisatie akkoord gaat ze alleen voor het eten te gebruiken.</string>
+    <string name="reg_food_terms_open">Lezen en akkoord gaan</string>
+    <string name="reg_food_terms_title">Voedselbeperkingen van de inschrijvingen</string>
+    <string name="reg_food_terms_intro">De voedselbeperkingen van de inschrijvers kunnen hun gezondheid of geloof onthullen. Door akkoord te gaan verbindt je organisatie zich ertoe:</string>
+    <string name="reg_food_terms_1">ze alleen te gebruiken om het eten van het toernooi te regelen;</string>
+    <string name="reg_food_terms_2">ze alleen te laten zien aan de mensen die het eten regelen;</string>
+    <string name="reg_food_terms_3">ze niet elders te kopiëren of door te geven, behalve wat het restaurant of de cateraar nodig heeft;</string>
+    <string name="reg_food_terms_4">kopieën, zoals het geëxporteerde bestand, na het toernooi te verwijderen. De app verwijdert ze zelf 30 dagen later.</string>
+    <string name="reg_food_terms_check">Ik ga akkoord namens mijn organisatie</string>
+    <string name="reg_food_terms_accept">Akkoord</string>
     <string name="reg_food_of">Voedselbeperkingen:\n%1$s</string>
     <string name="reg_paid">Betaald</string>
     <string name="reg_more_actions">Meer acties voor %1$s</string>

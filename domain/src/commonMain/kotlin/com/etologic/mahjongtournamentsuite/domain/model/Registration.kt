@@ -129,6 +129,11 @@ data class AdminRegistrations(
     val publicLink: String = "",
     val registrations: List<AdminRegistration>,
     val teams: List<RegistrationTeam>,
+    /**
+     * The organization accepted to use the food restrictions only for the food of its tournaments (Ernesto,
+     * 2026-12-18). Until then the server sends none, and the app asks an organizer to accept.
+     */
+    val foodTermsAccepted: Boolean = true,
 ) {
     fun teamOf(registration: AdminRegistration): RegistrationTeam? = teams.firstOrNull { it.id == registration.teamId }
 

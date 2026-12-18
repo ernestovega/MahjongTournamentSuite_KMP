@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -260,6 +262,36 @@ class RegistrationsChangesUiTest {
         click("Save", last = true)
         waitUntil(timeoutMillis = 5_000) { registrations.calls.isNotEmpty() }
         assertEquals(listOf("add:${newcomer.emaId}"), registrations.calls)
+    }
+
+    @Test
+    fun theFoodRestrictionsStayHiddenUntilTheOrganizationAcceptsToUseThemOnlyForTheFood() = runDesktopComposeUiTest(1024, 1300) {
+        val hidden = object : ChangingRegistrations() {
+            var accepted = false
+
+            override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> {
+                val loaded = (super.loadAdminList(tournamentId) as AppResult.Success).value
+                return AppResult.Success(loaded.copy(foodTermsAccepted = accepted))
+            }
+
+            override suspend fun acceptFoodTerms(tournamentId: String): AppResult<Unit> {
+                calls += "food-terms"
+                accepted = true
+                return AppResult.Success(Unit)
+            }
+        }
+        show(hidden)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(FOOD_TERMS_NOTICE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        click("Read and accept")
+        waitForText("Food restrictions of the registrations")
+        // Accept waits for the box.
+        onNodeWithTag(FOOD_TERMS_ACCEPT_TAG).assertIsNotEnabled()
+        clock += 1.seconds
+        onNodeWithTag(FOOD_TERMS_CHECK_TAG).performClick()
+        clock += 1.seconds
+        onNodeWithTag(FOOD_TERMS_ACCEPT_TAG).assertIsEnabled().performClick()
+        waitUntil(timeoutMillis = 5_000) { hidden.calls == listOf("food-terms") }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(FOOD_TERMS_NOTICE_TAG).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test

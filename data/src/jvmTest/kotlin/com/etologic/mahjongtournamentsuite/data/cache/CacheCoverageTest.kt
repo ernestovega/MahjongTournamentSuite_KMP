@@ -177,6 +177,7 @@ class CacheCoverageTest {
         "adminAddRegistration" to Write(),
         "adminUpdateRegistration" to Write(),
         "adminRemoveRegistration" to Write(),
+        "acceptFoodTerms" to Uncached("The list of the organizers is read fresh each time, so it shows the food at once."),
         "updateRegistrationSettings" to Write(),
         "updateRegistrationOptions" to Write(),
         "importRegistrations" to Write(),

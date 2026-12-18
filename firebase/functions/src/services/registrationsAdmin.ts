@@ -40,7 +40,7 @@ import {
   type TournamentForRegistrations,
   validateRegistrationId,
 } from "./registrationsCore";
-import { foodFields } from "./registrationsFood";
+import { foodFields, foodTermsAccepted } from "./registrationsFood";
 import { adminRegistrations, legacyFoodOf } from "./registrationsLists";
 import { deleteEmaRequestPhoto, deleteNoEmaData } from "./registrationsNoEma";
 import { assertTeams, joinTeam, leaveTeamOf } from "./registrationsOwn";
@@ -126,6 +126,9 @@ export async function adminUpdateRegistration(params: {
   callerIsAdmin?: boolean;
 }): Promise<AdminRegistration> {
   const tournament = await loadTournament(params.tournamentId);
+  // Before the organization accepts the use of the food restrictions the list sends them empty: an app that saves the
+  // empty text back must not delete what the person wrote.
+  if (params.foodRestrictions !== undefined && !(await foodTermsAccepted(tournament))) params = { ...params, foodRestrictions: undefined };
   // Once the tournament has started, only an admin changes what a registration says: payment, extras and food
   // (Ernesto, 2026-11-30). Before that an editor with the permission changes them too.
   const changesTheValues = params.paid !== undefined || params.extras !== undefined || params.foodRestrictions !== undefined;

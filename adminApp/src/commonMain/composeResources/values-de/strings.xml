@@ -1018,6 +1018,16 @@ Weise ihm ein Turnier als Editor zu, dann wird es beim Speichern wieder aktivier
     <string name="reg_no_account">Kein Konto</string>
     <string name="reg_shared_email">Eine andere Person nutzt diese E-Mail. Ein Konto kann sie nicht teilen.</string>
     <string name="reg_food">Ernährungseinschränkungen</string>
+    <string name="reg_food_terms_hidden">Die Ernährungseinschränkungen bleiben verborgen, bis deine Organisation zustimmt, sie nur für die Verpflegung zu nutzen.</string>
+    <string name="reg_food_terms_open">Lesen und zustimmen</string>
+    <string name="reg_food_terms_title">Ernährungseinschränkungen der Anmeldungen</string>
+    <string name="reg_food_terms_intro">Die Ernährungseinschränkungen der Angemeldeten können ihre Gesundheit oder Religion verraten. Mit der Zustimmung verpflichtet sich deine Organisation:</string>
+    <string name="reg_food_terms_1">sie nur für die Verpflegung des Turniers zu nutzen;</string>
+    <string name="reg_food_terms_2">sie nur den Personen zu zeigen, die die Verpflegung organisieren;</string>
+    <string name="reg_food_terms_3">sie nicht woandershin zu kopieren oder weiterzugeben, außer was das Restaurant oder der Caterer braucht;</string>
+    <string name="reg_food_terms_4">Kopien, etwa die exportierte Datei, nach dem Turnier zu löschen. Die App löscht sie selbst 30 Tage später.</string>
+    <string name="reg_food_terms_check">Ich stimme im Namen meiner Organisation zu</string>
+    <string name="reg_food_terms_accept">Zustimmen</string>
     <string name="reg_food_of">Ernährungseinschränkungen:\n%1$s</string>
     <string name="reg_paid">Bezahlt</string>
     <string name="reg_more_actions">Weitere Aktionen für %1$s</string>

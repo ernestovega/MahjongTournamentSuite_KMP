@@ -181,6 +181,7 @@ fun RegistrationsScreen(
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<AdminRegistration?>(null) }
     var removing by remember { mutableStateOf<AdminRegistration?>(null) }
+    var acceptingFoodTerms by remember { mutableStateOf(false) }
     var importFile by remember { mutableStateOf<Pair<String, ByteArray>?>(null) }
     val importPicker = rememberSpreadsheetPicker(
         onSelected = { selected -> importFile = selected.fileName to selected.bytes },
@@ -356,6 +357,12 @@ fun RegistrationsScreen(
                             onSaveFee = { fee, currency -> saveOptions(current.settings, current.settings.extras, TelemetryAction.REGISTRATION_FEE_UPDATED, feeCents = fee, currency = currency) },
                         )
                     }
+                    // The food restrictions stay hidden until the organization accepts to use them only for the food.
+                    if (!current.foodTermsAccepted) {
+                        item(key = "food-terms") {
+                            FoodTermsNotice(enabled = !busy, onOpen = { acceptingFoodTerms = true })
+                        }
+                    }
                     item(key = "extras") {
                         RegistrationExtrasPanel(
                             data = current,
@@ -499,15 +506,26 @@ fun RegistrationsScreen(
                             email = email.takeIf { beforeDraw },
                             paid = paid,
                             teamName = teamName.takeIf { current?.isTeams == true && beforeDraw },
-                            foodRestrictions = food,
+                            // Hidden food restrictions come empty: saving them would delete what the person wrote.
+                            foodRestrictions = food.takeIf { current?.foodTermsAccepted != false },
                             extras = extras.takeIf { current?.settings?.extras?.isNotEmpty() == true },
                         ),
                     )
                 }
             },
             onDismiss = { editing = null },
+            showFood = current?.foodTermsAccepted != false,
             settings = current?.settings ?: RegistrationSettings(),
             afterDraw = current?.drawPending == false,
+        )
+    }
+    if (acceptingFoodTerms) {
+        FoodTermsDialog(
+            onAccept = {
+                acceptingFoodTerms = false
+                change { presenter.acceptFoodTerms(tournamentId) }
+            },
+            onDismiss = { acceptingFoodTerms = false },
         )
     }
     removing?.let { registration ->

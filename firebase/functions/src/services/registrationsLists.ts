@@ -9,6 +9,7 @@ import {
   type AccountPhoto,
 } from "./playersService";
 import type { RegistrationSettingsView } from "./registrationSettings";
+import { foodTermsAccepted } from "./registrationsFood";
 import {
   type AdminRegistration,
   answersOf,
@@ -120,17 +121,20 @@ export async function adminRegistrations(tournamentId: string): Promise<{
   drawPending: boolean;
   /** The public link of the registrations, for the organizers to share. */
   publicLink: string;
+  /** The organization accepted to use the food restrictions only for the food ([foodTermsAccepted]); before, none show. */
+  foodTermsAccepted: boolean;
   registrations: AdminRegistration[];
   teams: RegistrationTeamView[];
 }> {
   const tournament = await loadTournament(tournamentId);
   const stored = await listStored(tournament);
   const emaIds = stored.map((registration) => registration.emaId);
-  const [food, accounts, photos, docs] = await Promise.all([
+  const [food, accounts, photos, docs, termsAccepted] = await Promise.all([
     legacyFoodOf(stored.filter((registration) => registration.foodRestrictions == null).map((registration) => registration.emaId)),
     accountsOf(emaIds),
     photosOf(emaIds),
     tournament.ref.collection(REGISTRATIONS).select("createdAt", "importFood").get(),
+    foodTermsAccepted(tournament),
   ]);
   const createdAt = new Map(docs.docs.map((doc) => [doc.id, doc.get("createdAt")]));
   // An old import kept the food restrictions of a row without a valid EMA number in `importFood`.
@@ -147,6 +151,7 @@ export async function adminRegistrations(tournamentId: string): Promise<{
     isTeams: tournament.isTeams,
     drawPending: tournament.drawPending,
     publicLink: publicRegistrationLink(tournament.settings.slug),
+    foodTermsAccepted: termsAccepted,
     registrations: withPositions(stored).map((registration) => {
       const created = createdAt.get(registration.emaId);
       return {
@@ -155,7 +160,7 @@ export async function adminRegistrations(tournamentId: string): Promise<{
         status: registration.status,
         email: registration.email,
         paid: registration.paid,
-        foodRestrictions: registration.foodRestrictions ?? food.get(registration.emaId) ?? "",
+        foodRestrictions: termsAccepted ? registration.foodRestrictions ?? food.get(registration.emaId) ?? "" : "",
         source: registration.source,
         registeredAt: new Date(registration.order || (created instanceof Timestamp ? created.toMillis() : 0)).toISOString(),
         hasAccount: accounts.has(registration.emaId),

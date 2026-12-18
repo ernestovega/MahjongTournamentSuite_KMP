@@ -499,11 +499,11 @@
         <error line="60" column="58" source="standard:function-signature" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/RegistrationsChangesUiTest.kt">
-        <error line="185" column="58" source="standard:function-signature" />
-        <error line="218" column="102" source="standard:function-signature" />
-        <error line="268" column="102" source="standard:function-signature" />
-        <error line="285" column="102" source="standard:function-signature" />
-        <error line="336" column="102" source="standard:function-signature" />
+        <error line="187" column="58" source="standard:function-signature" />
+        <error line="220" column="102" source="standard:function-signature" />
+        <error line="300" column="102" source="standard:function-signature" />
+        <error line="317" column="102" source="standard:function-signature" />
+        <error line="368" column="102" source="standard:function-signature" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/RolesScreenFlowsUiTest.kt">
         <error line="90" column="19" source="standard:argument-list-wrapping" />

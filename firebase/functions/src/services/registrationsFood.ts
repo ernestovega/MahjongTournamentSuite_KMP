@@ -3,7 +3,8 @@ import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../firebase";
 import { badRequest, notFound } from "../api/httpError";
 import { normalizeFoodRestrictions } from "./registrationSettings";
-import { accountOfEma, emaIdOfUid, PERSON_PRIVATE, REGISTRATIONS } from "./registrationsCore";
+import { readOrganizerIds } from "./organizationsService";
+import { accountOfEma, emaIdOfUid, loadTournament, PERSON_PRIVATE, REGISTRATIONS, type TournamentForRegistrations } from "./registrationsCore";
 
 /** The food restrictions can tell about health (allergies, intolerances), so they need the consent of the person. */
 export function assertFoodConsent(food: string, consent: boolean): void {
@@ -158,4 +159,32 @@ export async function setProfileFood(uid: string, foodValue: unknown, consent: b
   for (const { ref: registration, registration: { tournamentId } } of await ownFoodRegistrations(uid)) {
     if (picked.has(tournamentId)) await registration.update({ ...foodFields(food), updatedAt: FieldValue.serverTimestamp() });
   }
+}
+
+/**
+ * The organizers see the food restrictions only after their organization commits to use them only for the food of the
+ * tournament (Ernesto, 2026-12-18; docs/registrations.md, "Food restrictions"). Each organization accepts once, for all
+ * its tournaments. A tournament without an organization keeps the acceptance itself.
+ */
+export async function foodTermsAccepted(tournament: TournamentForRegistrations): Promise<boolean> {
+  const organizerIds = readOrganizerIds(tournament.data.organizerIds);
+  if (organizerIds.length === 0) return tournament.data.foodTermsAcceptedAt != null;
+  const organizations = await db.getAll(...organizerIds.map((id) => db.doc(`organizations/${id}`)));
+  return organizations.some((organization) => organization.exists && organization.get("foodTermsAcceptedAt") != null);
+}
+
+/** An organizer accepts the commitment for the organizations of the tournament: who and when stay with them. */
+export async function acceptFoodTerms(tournamentId: string, uid: string): Promise<void> {
+  const tournament = await loadTournament(tournamentId);
+  const acceptance = { foodTermsAcceptedAt: FieldValue.serverTimestamp(), foodTermsAcceptedBy: uid };
+  const organizerIds = readOrganizerIds(tournament.data.organizerIds);
+  if (organizerIds.length === 0) {
+    await tournament.ref.update(acceptance);
+    return;
+  }
+  const organizations = await db.getAll(...organizerIds.map((id) => db.doc(`organizations/${id}`)));
+  const batch = db.batch();
+  organizations.filter((organization) => organization.exists && organization.get("foodTermsAcceptedAt") == null)
+    .forEach((organization) => batch.update(organization.ref, acceptance));
+  await batch.commit();
 }

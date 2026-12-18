@@ -105,6 +105,8 @@ internal fun RegistrationEditDialog(
     afterDraw: Boolean = false,
     /** The EMA numbers already in the list: the search shows them greyed out with the reason, and they cannot be picked. */
     registeredEmaIds: Set<String> = emptySet(),
+    /** False while the organization has not accepted the use of the food restrictions: the field is hidden. */
+    showFood: Boolean = true,
 ) {
     var person by remember { mutableStateOf(registration?.let { Player(it.emaId, it.name, "", it.country) }) }
     var picking by remember { mutableStateOf(false) }
@@ -183,12 +185,14 @@ internal fun RegistrationEditDialog(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
-                        MtsOutlinedTextField(
-                            value = food,
-                            onValueChange = { food = it.take(MAX_FOOD_RESTRICTIONS_LENGTH) },
-                            title = stringResource(Res.string.reg_food),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
-                        )
+                        if (showFood) {
+                            MtsOutlinedTextField(
+                                value = food,
+                                onValueChange = { food = it.take(MAX_FOOD_RESTRICTIONS_LENGTH) },
+                                title = stringResource(Res.string.reg_food),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+                            )
+                        }
                         if (settings.extras.isNotEmpty()) {
                             // The field above ends at its border, the title below keeps room over its letters: sm over
                             // the line and xs under it keep it in the middle (Ernesto, 14-dic-2026: always symmetric). Huge

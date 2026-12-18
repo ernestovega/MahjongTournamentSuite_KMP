@@ -1048,6 +1048,16 @@
     <string name="reg_no_account">Без аккаунта</string>
     <string name="reg_shared_email">Этот email у другого участника. Аккаунты не могут его делить.</string>
     <string name="reg_food">Ограничения в питании</string>
+    <string name="reg_food_terms_hidden">Пищевые ограничения скрыты, пока ваша организация не согласится использовать их только для питания.</string>
+    <string name="reg_food_terms_open">Прочитать и принять</string>
+    <string name="reg_food_terms_title">Пищевые ограничения участников</string>
+    <string name="reg_food_terms_intro">Пищевые ограничения участников могут раскрывать их здоровье или религию. Принимая, ваша организация обязуется:</string>
+    <string name="reg_food_terms_1">использовать их только для организации питания на турнире;</string>
+    <string name="reg_food_terms_2">показывать их только тем, кто организует питание;</string>
+    <string name="reg_food_terms_3">не копировать их в другие места и не передавать никому, кроме того, что нужно ресторану или кейтерингу;</string>
+    <string name="reg_food_terms_4">удалить копии, например экспортированный файл, после турнира. Приложение само удаляет их через 30 дней.</string>
+    <string name="reg_food_terms_check">Принимаю от имени моей организации</string>
+    <string name="reg_food_terms_accept">Принять</string>
     <string name="reg_food_of">Ограничения в питании:\n%1$s</string>
     <string name="reg_paid">Оплачено</string>
     <string name="reg_more_actions">Другие действия для %1$s</string>

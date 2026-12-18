@@ -11,6 +11,7 @@ import { actorFromToken } from "../../services/changeLog";
 import { pathParam } from "../pathParam";
 import { applyPlayerImport, exportPlayers, previewPlayerImport } from "../../services/playerImportService";
 import {
+  acceptFoodTerms,
   adminAddRegistration,
   adminRegistrations,
   adminRemoveRegistration,
@@ -181,6 +182,19 @@ export function registerRegistrationRoutes(router: Router): void {
       });
       await registrationActivity(res, tournamentId, `registration ${result.emaId}`, { added: true, status: result.status });
       res.status(200).json(result);
+    }),
+  );
+
+  // The organization commits to use the food restrictions only for the food of the tournament. Then the list shows them.
+  router.post(
+    "/:tournamentId/registrations/food-terms",
+    requireAuth,
+    requireTournamentPermission("tournament.playerEmails"),
+    registrationRoute(async (req, res) => {
+      const tournamentId = pathParam(req, "tournamentId");
+      await acceptFoodTerms(tournamentId, (res.locals.auth as { uid: string }).uid);
+      await registrationActivity(res, tournamentId, "food restrictions", { foodTermsAccepted: true });
+      res.status(200).json({ ok: true });
     }),
   );
 

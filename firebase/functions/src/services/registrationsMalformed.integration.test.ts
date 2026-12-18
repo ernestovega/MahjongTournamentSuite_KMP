@@ -51,7 +51,7 @@ describe("registrations with malformed documents", () => {
   before(async () => {
     setMailTransportForTests(async () => {});
     // No name, no contact email, no host country: only what makes it a tournament with open registrations.
-    await ref.set({ isTeams: true, drawPending: true, registration: { status: "OPEN" } });
+    await ref.set({ isTeams: true, drawPending: true, registration: { status: "OPEN" }, foodTermsAcceptedAt: Timestamp.fromMillis(1) });
   });
   after(() => setMailTransportForTests(null));
 
@@ -241,7 +241,7 @@ describe("registrations of an import with missing fields", () => {
 
   before(async () => {
     setMailTransportForTests(async () => {});
-    await ref.set({ isTeams: true, drawPending: true, registration: { status: "OPEN" } });
+    await ref.set({ isTeams: true, drawPending: true, registration: { status: "OPEN" }, foodTermsAcceptedAt: Timestamp.fromMillis(1) });
   });
   after(() => setMailTransportForTests(null));
 
@@ -281,7 +281,7 @@ describe("registrations of an import with missing fields", () => {
   it("lets only an admin change the payment, extras or food of a registration once the tournament has started", async () => {
     const startedId = `${tournamentId}-started`;
     const startedRef = db.doc(`tournaments/${startedId}`);
-    await startedRef.set({ isTeams: false, tablesWithProgress: 1, registration: { status: "OPEN" } });
+    await startedRef.set({ isTeams: false, tablesWithProgress: 1, registration: { status: "OPEN" }, foodTermsAcceptedAt: Timestamp.fromMillis(1) });
     await startedRef.collection("registrations").doc("07670020").set({ status: "CONFIRMED", order: 1 });
     await assert.rejects(
       adminUpdateRegistration({ tournamentId: startedId, emaId: "07670020", paid: true }),

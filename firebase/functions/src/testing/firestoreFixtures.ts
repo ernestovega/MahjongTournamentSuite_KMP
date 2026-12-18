@@ -82,7 +82,9 @@ export async function seedTournament(params: {
 }
 
 /** Writes an organization (a club or a federation) as the API stores it, and returns its id. */
-export async function seedOrganization(params: { id: string; name?: string; country?: string; primaryColor?: string }): Promise<string> {
+export async function seedOrganization(params: {
+  id: string; name?: string; country?: string; primaryColor?: string; foodTermsAccepted?: boolean;
+}): Promise<string> {
   await db.doc(`organizations/${params.id}`).set({
     name: params.name ?? params.id,
     type: "CLUB",
@@ -91,6 +93,7 @@ export async function seedOrganization(params: { id: string; name?: string; coun
     logoUrl: null,
     logoPath: null,
     logoHash: null,
+    ...(params.foodTermsAccepted === true ? { foodTermsAcceptedAt: new Date(0), foodTermsAcceptedBy: "seed" } : {}),
   });
   forgetOrganizations();
   return params.id;

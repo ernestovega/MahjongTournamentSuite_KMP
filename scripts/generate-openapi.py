@@ -515,6 +515,9 @@ ROUTES = [
      [T], None, "AdminRegistrations"),
     ("post", "/tournaments/{tournamentId}/registrations", "Registrations", "tEditor", "Add a person", "", [T],
      "AdminAddRegistrationRequest", "AdminRegistration"),
+    ("post", "/tournaments/{tournamentId}/registrations/food-terms", "Registrations", "tEditor", "Accept the use of the food restrictions",
+     "The organizations of the tournament commit to use them only for the food. Once per organization. Permission `tournament.playerEmails`.",
+     [T], None, OK),
     ("post", "/tournaments/{tournamentId}/registrations/import", "Registrations", "tEditor", "Import the Google Form",
      "CSV or Excel file of the answers. `apply: false` only checks the rows and says in `replaced` how many registrations the list has. "
      "`apply: true` REPLACES the list (registrations and teams, without emails); rows with problems (INVALID_EMA, DUPLICATE_EMA, "

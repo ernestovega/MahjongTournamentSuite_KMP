@@ -51,6 +51,7 @@ export {
   publicRegistrations,
 } from "./registrationsLists";
 export {
+  acceptFoodTerms,
   type FoodMigration,
   type FoodPlaces,
   type FoodRegistration,

@@ -43,14 +43,14 @@ describe("registrations", () => {
   let editor: TestAccount;
   const sent: OutgoingEmail[] = [];
 
-  async function createTournament(options: { isTeams?: boolean; maxPlayers?: number | null; closesOn?: string | null; slug?: string; numRounds?: number; token?: string } = {}): Promise<string> {
+  async function createTournament(options: { isTeams?: boolean; maxPlayers?: number | null; closesOn?: string | null; slug?: string; numRounds?: number; token?: string; organizerIds?: string[] } = {}): Promise<string> {
     const numRounds = options.numRounds ?? 2;
     const response = await server.request("POST", "/tournaments", {
       token: options.token ?? admin.token,
       body: {
         name: "Registration open",
         shortName: "REG",
-        organizerIds: ["org-es"],
+        organizerIds: options.organizerIds ?? ["org-es"],
         eventStartDate: "2027-02-20",
         eventEndDate: "2027-02-21",
         hostCountry: "ES",
@@ -95,7 +95,8 @@ describe("registrations", () => {
   before(async () => {
     requireAuthEmulator();
     server = await startServer();
-    await seedOrganization({ id: "org-es" });
+    await seedOrganization({ id: "org-es", foodTermsAccepted: true });
+    await seedOrganization({ id: "org-food" });
     admin = await createAccount({ role: "SUPER_ADMIN" });
     setMailTransportForTests(async (email) => {
       sent.push(email);
@@ -198,6 +199,35 @@ describe("registrations", () => {
     assert.equal(admins.registrations[0].foodRestrictions, "Celiac");
     assert.equal(admins.registrations[0].hasAccount, true);
     assert.equal(admins.settings.confirmed, 1);
+  });
+
+  it("hides the food restrictions from the organizers until their organization accepts to use them only for the food", async () => {
+    const headers = { "x-forwarded-for": "10.7.2.9" };
+    const organizer = await createAccount({ role: "SUPER_ADMIN" });
+    const tournamentId = await createTournament({ token: organizer.token, organizerIds: ["org-food"] });
+    const account = await createAccount({ role: "PLAYER" });
+    const emaId = await newEma();
+    await giveEmaIdToAccount(account.uid, emaId);
+    assert.equal((await server.request("POST", `/registrations/${tournamentId}`, { headers, token: account.token, body: { foodRestrictions: "Halal", consent: true } })).status, 200);
+    const before = (await server.request("GET", `/tournaments/${tournamentId}/registrations`, { token: organizer.token })).body as { foodTermsAccepted: boolean; registrations: Array<{ foodRestrictions: string }> };
+    assert.equal(before.foodTermsAccepted, false);
+    assert.equal(before.registrations[0].foodRestrictions, "");
+    // Saving the hidden, empty text back keeps what the person wrote.
+    assert.equal((await server.request("PUT", `/tournaments/${tournamentId}/registrations/${emaId}`, { token: organizer.token, body: { paid: true, foodRestrictions: "" } })).status, 200);
+    // A player cannot accept for the organization.
+    assert.equal((await server.request("POST", `/tournaments/${tournamentId}/registrations/food-terms`, { token: account.token })).status, 403);
+    assert.equal((await server.request("POST", `/tournaments/${tournamentId}/registrations/food-terms`, { token: organizer.token })).status, 200);
+    const after = (await server.request("GET", `/tournaments/${tournamentId}/registrations`, { token: organizer.token })).body as typeof before;
+    assert.equal(after.foodTermsAccepted, true);
+    assert.equal(after.registrations[0].foodRestrictions, "Halal");
+    const organization = await db.doc("organizations/org-food").get();
+    assert.equal(organization.get("foodTermsAcceptedBy"), organizer.uid);
+    // Once per organization: its next tournament shows them at once, and a second acceptance keeps the first.
+    const next = await createTournament({ token: organizer.token, organizerIds: ["org-food"] });
+    assert.equal(((await server.request("GET", `/tournaments/${next}/registrations`, { token: organizer.token })).body as typeof before).foodTermsAccepted, true);
+    const acceptedAt = organization.get("foodTermsAcceptedAt");
+    assert.equal((await server.request("POST", `/tournaments/${next}/registrations/food-terms`, { token: organizer.token })).status, 200);
+    assert.deepEqual((await db.doc("organizations/org-food").get()).get("foodTermsAcceptedAt"), acceptedAt);
   });
 
   it("keeps the food restrictions in each registration and the last ones the person wrote in its profile", async () => {

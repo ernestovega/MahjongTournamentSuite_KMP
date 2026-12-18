@@ -77,7 +77,7 @@ describe("registrations without an EMA number", () => {
 
   before(async () => {
     requireAuthEmulator();
-    await seedOrganization({ id: "org-es" });
+    await seedOrganization({ id: "org-es", foodTermsAccepted: true });
     admin = await createAccount({ role: "SUPER_ADMIN" });
     setMailTransportForTests(async (email) => {
       sent.push(email);

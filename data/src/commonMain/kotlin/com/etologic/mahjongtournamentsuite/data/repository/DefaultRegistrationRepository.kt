@@ -243,6 +243,7 @@ class DefaultRegistrationRepository(
                 publicLink = dto.publicLink,
                 registrations = dto.registrations.map { it.toDomain() },
                 teams = dto.teams.map { it.toDomain() },
+                foodTermsAccepted = dto.foodTermsAccepted,
             )
         }
     }
@@ -284,6 +285,11 @@ class DefaultRegistrationRepository(
     override suspend fun adminRemove(tournamentId: String, emaId: String, notify: Boolean): AppResult<Unit> = adminCall("Removing a registration") { idToken ->
         backendApi.adminRemoveRegistration(idToken, tournamentId, emaId, notify)
         countersChanged()
+    }
+
+    override suspend fun acceptFoodTerms(tournamentId: String): AppResult<Unit> = adminCall("Accepting the use of the food restrictions") { idToken ->
+        backendApi.acceptFoodTerms(idToken, tournamentId)
+        Unit
     }
 
     override suspend fun updateSettings(tournamentId: String, settings: RegistrationSettings): AppResult<RegistrationSettings> = adminCall("Changing the registration settings") { idToken ->
