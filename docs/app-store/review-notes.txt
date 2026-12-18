@@ -9,10 +9,10 @@ Thank you for the review. Here is the information requested.
 - No paid content, in-app purchases, ads or subscriptions.
 - Content created by users:
   • No chat, comments or posts.
-  • Players only enter the scores of their own table.
+  • Players only enter their own table's scores.
   • An account may upload its own photo: public in rankings, statistics and registrations after accepting a notice, and hideable from the profile.
   • Food restrictions in a registration are optional, need the player's consent and are visible only to the organizers, after they commit to use them only for the food.
-  • Administrators can remove any photo; anyone can report one through the in-app Contact form.
+  • Administrators can remove any photo; anyone can report one with the Support form (Support button at the top of a tournament).
   • The optional alias of an account is visible only to that account and to the organizers.
 
 2. PURPOSE AND AUDIENCE
@@ -31,21 +31,21 @@ Thank you for the review. Here is the information requested.
   • Tap a tournament to see its tables, hands, ranking, statistics and venue.
 - Demo account (credentials in Sign-in Information):
   • An administrator.
-  • Tap Sign in (top right; on a phone it may be in the ⋮ menu).
+  • Tap Sign in (top right; on a phone, the arrow icon).
   • The Manager app button of the top bar opens the management area (tournaments, registrations, tables, rounds).
 - Account deletion:
   • Please do not delete the demo account: the next review would have none. Instead:
   • Option A, a disposable account ready to delete: {DISPOSABLE_ACCOUNT_EMAIL} / {DISPOSABLE_ACCOUNT_PASSWORD}
-    Sign in with it, then Profile > Delete my account > Delete.
+    Sign in with it, tap your name at the top right, then Delete my account > Delete.
     We create it again for each submission.
-  • Option B, your own account: with the demo account open Manager app > Users > New user, enter an email you can read and tap Create.
-    Set the password from the email, sign in with that account, then Profile > Delete my account > Delete.
+  • Option B, your own account: with the demo account open Manager app > Users > New user, enter an email you can read, keep the role Editor, add any tournament with Change and tap Create.
+    Set its password from the email, sign in with it and delete it the same way.
 - No sample files are needed.
 
 4. EXTERNAL SERVICES
 - Google Firebase: Authentication, Cloud Functions, Firestore, Storage, Hosting, App Check with Apple App Attest.
 - Google Analytics for Firebase: anonymous, only after consent, no IDFA, no ad tracking.
-- European Mahjong Association public player registry (names, countries, EMA numbers, photos): https://mahjong-europe.org (offline for maintenance at the moment; the app keeps its own copy of the registry).
+- European Mahjong Association public player registry (names, countries, EMA numbers, photos): https://mahjong-europe.org (down for maintenance now; the app keeps its own copy).
 - Email (SMTP) for password resets and the support form.
 - Map link to open the venue address.
 - No payment processors and no AI services.
