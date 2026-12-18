@@ -91,7 +91,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.entry_total
 import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
 import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 
 /**
  * Who wins and who pays, side by side: a green box "Wins" on the left and a red box "Pays" on the right (or a

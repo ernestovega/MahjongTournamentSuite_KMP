@@ -7,7 +7,7 @@ components/tournament-standings/phone-light-font200: "Mar 7, 2026 - Mar 8, 2026"
 components/tournament-standings/phone-light-font200: "Paris Classic 2026" (text squeezed)
 sign-in/desktop-light: "Show password" (no Tab)
 tournament-admin-switch/desktop-light: "Table 2 Finished DAAN DE VRIES 4 163 #06 MATEUS SILVA 2 108 #08 FREJA NIELSEN 1 -104 #07 GIULIA ROSSI 0 -167 #05" (no Tab)
-tournament-ranking-after-round/desktop-light: "control" (no Tab)
+tournament-ranking-after-round/desktop-light: "#9 LUCÍA MARTÍN Red Dragons 37 1" (no Tab)
 tournament-ranking-kinds/phone-light: "#1 GIULIA ROSSI East Wind 6 table points · 20 score 3" (Tab leaves the dialog)
 tournament-ranking-kinds/phone-light: "#2 CLAIRE DUBOIS Bamboo Club 6 table points · 8 score 3" (Tab leaves the dialog)
 tournament-ranking-kinds/phone-light: "#3 DAAN DE VRIES Red Dragons 9 table points · 406 score 2" (Tab leaves the dialog)
