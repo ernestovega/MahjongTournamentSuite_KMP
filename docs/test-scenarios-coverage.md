@@ -13,7 +13,7 @@ untested, in order of priority. The last part lists the test tournaments of the 
 
 | Part | Code lines | Unit | UI (JVM) | Screenshot | Integration | Android E2E | Web E2E | Lines run | Branches run |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `domain`: business rules, use cases | 6,853 | 311 | – | – | – | – | – | 100 % | 95 % |
+| `domain`: business rules, use cases | 6,859 | 312 | – | – | – | – | – | 100 % | 95 % |
 | `data`: repositories, network, telemetry | 8,475 | 548 | – | – | – | – | – | 99 % | 90 % |
 | `designsystem`: theme, base components | 3,856 | 18 | 49 | 4 | – | – | – | 94 % | 61 % |
 | `ui`: shared Compose components | 24,352 | 142 | 490 | 31 | – | – | – | 97 % | 72 % |
@@ -21,12 +21,12 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | `playerApp`: player screens | 15,229 | 234 | 338 | 71 | – | 1 | 15 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
 | Backend: API routes and middleware | 4,331 | 69 | – | – | 404 | – | – | 93 % | 86 % |
-| Backend: services | 18,793 | 493 | – | – | 320 | – | – | 96 % | 88 % |
-| Backend: models, clients, setup | 320 | 37 | – | – | – | – | – | 96 % | 83 % |
-| Backend: maintenance and seed scripts | 3,993 | 19 | – | – | – | – | – | 53 % | 63 % |
+| Backend: services | 18,852 | 494 | – | – | 323 | – | – | 96 % | 88 % |
+| Backend: models, clients, setup | 340 | 38 | – | – | – | – | – | 96 % | 83 % |
+| Backend: maintenance and seed scripts | 4,126 | 18 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
 | Repository scripts (Game day, smoke, versions) | 8,145 | 132 | – | – | – | – | – | – | – |
-| **Total** | **139,812** | **2,494** | **1,701** | **239** | **724** | **2** | **24** | **95 %** | **76 %** |
+| **Total** | **140,030** | **2,496** | **1,701** | **239** | **727** | **2** | **24** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.
