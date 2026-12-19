@@ -237,7 +237,7 @@ internal fun TournamentContent(
                 val accent = MaterialTheme.colorScheme.tertiary
                 if (selectedEditor.hasUnsavedChanges) {
                     Row(
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 8.dp),
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
