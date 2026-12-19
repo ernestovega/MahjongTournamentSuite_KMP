@@ -239,7 +239,9 @@ private fun TournamentFormSaveFab(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
-    Box(modifier = modifier.padding(end = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.sm)) {
+    // The same 16 dp from the corner as the floating buttons of the Scaffold (New player, New tournament...): with 8 dp
+    // it looked cramped against the edge of the window (Ernesto, 19-dic-2026).
+    Box(modifier = modifier.padding(end = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg)) {
         AnimatedVisibility(visible = visible, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
             DebouncedExtendedFloatingActionButton(
                 onClick = { if (enabled) onClick() },
