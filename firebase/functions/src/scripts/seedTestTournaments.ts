@@ -242,6 +242,7 @@ const SEED_ORGANIZATIONS: Array<{
  * one. A missing tournament is skipped.
  */
 const PRODUCTION_ORGANIZERS: Record<string, string[]> = {
+  "legacy-madrid-2016": ["mahjong-madrid"],
   "legacy-madrid-2017": ["mahjong-madrid"],
   "legacy-madrid-2018": ["mahjong-madrid"],
   "legacy-madrid-2025": ["mahjong-madrid", "femj"],

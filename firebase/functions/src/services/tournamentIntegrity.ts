@@ -473,7 +473,7 @@ function checkTableScores(c: Collector, table: Data, hands: Array<{ id: string; 
     }
   }
   if (useTotalsOnly && handData.length > 0) {
-    c.add("info", "tables.handsIgnored", `The table uses manual totals, so its ${handData.length} hands with data are ignored.`, where);
+    c.add("info", "tables.handsIgnored", `The table uses manual totals: its scores come from the totals, and its ${handData.length} hands with data count only in the hand statistics.`, where);
   }
   if (storedValid) {
     const values = stored.map(Number);

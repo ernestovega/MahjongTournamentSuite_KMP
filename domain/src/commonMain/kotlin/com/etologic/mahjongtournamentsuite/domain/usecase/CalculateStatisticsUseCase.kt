@@ -125,8 +125,14 @@ class CalculateStatisticsUseCase {
         if (!table.isCompleted || seatIds == null || seatScores.any { it == null }) return empty
 
         val scores = seatScores.map { it!! }
-        // Only a completed table gets here, so every hand of it counts, done or not.
-        val counted = if (table.useTotalsOnly) emptyList() else countedHands(rankingTable.hands, seatIds)
+        // Only a completed table gets here, so every hand of it counts, done or not. A table with manual totals takes
+        // its scores and points from the totals (the signed score sheet wins), but its done hands still feed the hand
+        // statistics: they are what was really played (Ernesto, 19-dic-2026).
+        val counted = if (table.useTotalsOnly) {
+            countedHands(rankingTable.hands.filter { it.isDone }, seatIds)
+        } else {
+            countedHands(rankingTable.hands, seatIds)
+        }
         val hasHands = counted.isNotEmpty()
 
         val running = IntArray(4)

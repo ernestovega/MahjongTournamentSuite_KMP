@@ -1,0 +1,1869 @@
+{
+ "source": "Old app SQL (MMC16_*.sql) and Score_Tables_MMO2016.xls; EMA numbers from the EMA results page of tournament 242",
+ "teams": [
+  {
+   "id": 1,
+   "name": "Mamma Mia"
+  },
+  {
+   "id": 2,
+   "name": "Danish Red Dragons"
+  },
+  {
+   "id": 3,
+   "name": "Knitted Team"
+  },
+  {
+   "id": 4,
+   "name": "Los Tres Dragones"
+  },
+  {
+   "id": 5,
+   "name": "Mahjong Madrid"
+  },
+  {
+   "id": 6,
+   "name": "4 Orphans Team"
+  },
+  {
+   "id": 7,
+   "name": "Parrillada Team"
+  },
+  {
+   "id": 8,
+   "name": "Mahjong Valencia"
+  },
+  {
+   "id": 9,
+   "name": "Mahjong Madrid 2"
+  },
+  {
+   "id": 10,
+   "name": "Mahjong Madrid 3"
+  },
+  {
+   "id": 11,
+   "name": "Magic Mahjong Self Pick!"
+  },
+  {
+   "id": 12,
+   "name": "Chulapong"
+  },
+  {
+   "id": 13,
+   "name": "Tapas & Mahjong"
+  },
+  {
+   "id": 14,
+   "name": "Italian Dragons"
+  },
+  {
+   "id": 15,
+   "name": "Swiss Team"
+  }
+ ],
+ "players": [
+  {
+   "id": 1,
+   "team": 1,
+   "country": "FRA",
+   "emaId": "04090024"
+  },
+  {
+   "id": 2,
+   "team": 1,
+   "country": "FRA",
+   "emaId": "04040057"
+  },
+  {
+   "id": 3,
+   "team": 1,
+   "country": "FRA",
+   "emaId": "04090025"
+  },
+  {
+   "id": 4,
+   "team": 1,
+   "country": "FRA",
+   "emaId": "04040036"
+  },
+  {
+   "id": 5,
+   "team": 2,
+   "country": "DNK",
+   "emaId": "03000118"
+  },
+  {
+   "id": 6,
+   "team": 2,
+   "country": "DNK",
+   "emaId": "03000140"
+  },
+  {
+   "id": 7,
+   "team": 2,
+   "country": "DNK",
+   "emaId": null
+  },
+  {
+   "id": 8,
+   "team": 2,
+   "country": "DNK",
+   "emaId": "03000215"
+  },
+  {
+   "id": 9,
+   "team": 3,
+   "country": "CHE",
+   "emaId": "16000008"
+  },
+  {
+   "id": 10,
+   "team": 3,
+   "country": "FRA",
+   "emaId": "04990015"
+  },
+  {
+   "id": 11,
+   "team": 3,
+   "country": "FRA",
+   "emaId": null
+  },
+  {
+   "id": 12,
+   "team": 3,
+   "country": "DEU",
+   "emaId": "05100153"
+  },
+  {
+   "id": 13,
+   "team": 4,
+   "country": "ESP",
+   "emaId": "10990016"
+  },
+  {
+   "id": 14,
+   "team": 4,
+   "country": "ESP",
+   "emaId": null
+  },
+  {
+   "id": 15,
+   "team": 4,
+   "country": "ESP",
+   "emaId": "10990019"
+  },
+  {
+   "id": 16,
+   "team": 4,
+   "country": "ESP",
+   "emaId": "10990025"
+  },
+  {
+   "id": 17,
+   "team": 5,
+   "country": "ESP",
+   "emaId": "10990027"
+  },
+  {
+   "id": 18,
+   "team": 5,
+   "country": "ESP",
+   "emaId": "10990018"
+  },
+  {
+   "id": 19,
+   "team": 5,
+   "country": "ESP",
+   "emaId": "10990020"
+  },
+  {
+   "id": 20,
+   "team": 5,
+   "country": "ESP",
+   "emaId": "10990039"
+  },
+  {
+   "id": 21,
+   "team": 6,
+   "country": "DNK",
+   "emaId": "03000003"
+  },
+  {
+   "id": 22,
+   "team": 6,
+   "country": "DNK",
+   "emaId": null
+  },
+  {
+   "id": 23,
+   "team": 6,
+   "country": "ITA",
+   "emaId": "04990024"
+  },
+  {
+   "id": 24,
+   "team": 6,
+   "country": "FRA",
+   "emaId": "04030045"
+  },
+  {
+   "id": 25,
+   "team": 7,
+   "country": "FRA",
+   "emaId": "04090060"
+  },
+  {
+   "id": 26,
+   "team": 7,
+   "country": "FRA",
+   "emaId": "04090080"
+  },
+  {
+   "id": 27,
+   "team": 7,
+   "country": "FRA",
+   "emaId": "04090008"
+  },
+  {
+   "id": 28,
+   "team": 7,
+   "country": "FRA",
+   "emaId": "04290023"
+  },
+  {
+   "id": 29,
+   "team": 8,
+   "country": "ESP",
+   "emaId": "12990002"
+  },
+  {
+   "id": 30,
+   "team": 8,
+   "country": "ESP",
+   "emaId": "10990026"
+  },
+  {
+   "id": 31,
+   "team": 8,
+   "country": "ESP",
+   "emaId": "10990007"
+  },
+  {
+   "id": 32,
+   "team": 8,
+   "country": "ESP",
+   "emaId": "10990043"
+  },
+  {
+   "id": 33,
+   "team": 9,
+   "country": "ESP",
+   "emaId": null
+  },
+  {
+   "id": 34,
+   "team": 9,
+   "country": "ESP",
+   "emaId": null
+  },
+  {
+   "id": 35,
+   "team": 9,
+   "country": "ESP",
+   "emaId": "10990053"
+  },
+  {
+   "id": 36,
+   "team": 9,
+   "country": "ESP",
+   "emaId": "10990056"
+  },
+  {
+   "id": 37,
+   "team": 10,
+   "country": "CHE",
+   "emaId": "16000007"
+  },
+  {
+   "id": 38,
+   "team": 10,
+   "country": "ESP",
+   "emaId": null
+  },
+  {
+   "id": 39,
+   "team": 10,
+   "country": "ESP",
+   "emaId": "10990042"
+  },
+  {
+   "id": 40,
+   "team": 10,
+   "country": "ESP",
+   "emaId": null
+  },
+  {
+   "id": 41,
+   "team": 11,
+   "country": "FRA",
+   "emaId": "04040205"
+  },
+  {
+   "id": 42,
+   "team": 11,
+   "country": "FRA",
+   "emaId": "04990062"
+  },
+  {
+   "id": 43,
+   "team": 11,
+   "country": "FRA",
+   "emaId": null
+  },
+  {
+   "id": 44,
+   "team": 11,
+   "country": "FRA",
+   "emaId": null
+  },
+  {
+   "id": 45,
+   "team": 12,
+   "country": "ESP",
+   "emaId": null
+  },
+  {
+   "id": 46,
+   "team": 12,
+   "country": "ESP",
+   "emaId": "10990037"
+  },
+  {
+   "id": 47,
+   "team": 12,
+   "country": "ESP",
+   "emaId": "10990017"
+  },
+  {
+   "id": 48,
+   "team": 12,
+   "country": "ESP",
+   "emaId": "10990022"
+  },
+  {
+   "id": 49,
+   "team": 13,
+   "country": "ITA",
+   "emaId": "07000104"
+  },
+  {
+   "id": 50,
+   "team": 13,
+   "country": "ITA",
+   "emaId": "07000024"
+  },
+  {
+   "id": 51,
+   "team": 13,
+   "country": "ITA",
+   "emaId": "07000018"
+  },
+  {
+   "id": 52,
+   "team": 13,
+   "country": "ITA",
+   "emaId": "07000107"
+  },
+  {
+   "id": 53,
+   "team": 14,
+   "country": "ITA",
+   "emaId": "07000109"
+  },
+  {
+   "id": 54,
+   "team": 14,
+   "country": "ITA",
+   "emaId": null
+  },
+  {
+   "id": 55,
+   "team": 14,
+   "country": "ITA",
+   "emaId": "07000006"
+  },
+  {
+   "id": 56,
+   "team": 14,
+   "country": "ITA",
+   "emaId": "07000138"
+  },
+  {
+   "id": 57,
+   "team": 15,
+   "country": "CHE",
+   "emaId": "16000011"
+  },
+  {
+   "id": 58,
+   "team": 15,
+   "country": "CHE",
+   "emaId": "16000016"
+  },
+  {
+   "id": 59,
+   "team": 15,
+   "country": "CHE",
+   "emaId": "16000009"
+  },
+  {
+   "id": 60,
+   "team": 15,
+   "country": "CHE",
+   "emaId": null
+  }
+ ],
+ "tables": [
+  {
+   "roundId": 1,
+   "tableId": 1,
+   "playerIds": [
+    47,
+    56,
+    5,
+    51
+   ],
+   "scores": [
+    -14,
+    58,
+    -200,
+    156
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 2,
+   "playerIds": [
+    27,
+    53,
+    8,
+    45
+   ],
+   "scores": [
+    101,
+    -31,
+    201,
+    -275
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 3,
+   "playerIds": [
+    32,
+    54,
+    41,
+    35
+   ],
+   "scores": [
+    -66,
+    -114,
+    171,
+    9
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 4,
+   "playerIds": [
+    16,
+    60,
+    18,
+    33
+   ],
+   "scores": [
+    -35,
+    -82,
+    85,
+    32
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 5,
+   "playerIds": [
+    12,
+    28,
+    2,
+    48
+   ],
+   "scores": [
+    -4,
+    -143,
+    218,
+    -71
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 6,
+   "playerIds": [
+    37,
+    19,
+    55,
+    22
+   ],
+   "scores": [
+    -82,
+    212,
+    -127,
+    -3
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 7,
+   "playerIds": [
+    44,
+    21,
+    25,
+    52
+   ],
+   "scores": [
+    -113,
+    249,
+    -117,
+    -19
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 8,
+   "playerIds": [
+    1,
+    38,
+    24,
+    49
+   ],
+   "scores": [
+    -190,
+    -4,
+    156,
+    38
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 9,
+   "playerIds": [
+    36,
+    3,
+    29,
+    58
+   ],
+   "scores": [
+    -167,
+    100,
+    51,
+    18
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 10,
+   "playerIds": [
+    4,
+    17,
+    14,
+    10
+   ],
+   "scores": [
+    -216,
+    -19,
+    -120,
+    355
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 11,
+   "playerIds": [
+    7,
+    11,
+    23,
+    57
+   ],
+   "scores": [
+    -77,
+    53,
+    27,
+    -3
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 12,
+   "playerIds": [
+    34,
+    43,
+    46,
+    31
+   ],
+   "scores": [
+    -2,
+    54,
+    92,
+    -144
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 13,
+   "playerIds": [
+    50,
+    40,
+    13,
+    59
+   ],
+   "scores": [
+    -55,
+    -168,
+    -38,
+    251
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 14,
+   "playerIds": [
+    15,
+    39,
+    42,
+    6
+   ],
+   "scores": [
+    -198,
+    42,
+    301,
+    -145
+   ]
+  },
+  {
+   "roundId": 1,
+   "tableId": 15,
+   "playerIds": [
+    9,
+    30,
+    20,
+    26
+   ],
+   "scores": [
+    26,
+    -68,
+    -26,
+    68
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 1,
+   "playerIds": [
+    52,
+    5,
+    11,
+    27
+   ],
+   "scores": [
+    -47,
+    138,
+    102,
+    -193
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 2,
+   "playerIds": [
+    20,
+    6,
+    31,
+    41
+   ],
+   "scores": [
+    -199,
+    148,
+    -40,
+    91
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 3,
+   "playerIds": [
+    55,
+    51,
+    38,
+    34
+   ],
+   "scores": [
+    136,
+    61,
+    -128,
+    -69
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 4,
+   "playerIds": [
+    13,
+    36,
+    23,
+    54
+   ],
+   "scores": [
+    269,
+    -206,
+    103,
+    -166
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 5,
+   "playerIds": [
+    53,
+    42,
+    3,
+    24
+   ],
+   "scores": [
+    -35,
+    82,
+    -48,
+    1
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 6,
+   "playerIds": [
+    48,
+    40,
+    32,
+    44
+   ],
+   "scores": [
+    -187,
+    48,
+    176,
+    -37
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 7,
+   "playerIds": [
+    45,
+    1,
+    60,
+    29
+   ],
+   "scores": [
+    -101,
+    53,
+    15,
+    33
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 8,
+   "playerIds": [
+    2,
+    14,
+    33,
+    43
+   ],
+   "scores": [
+    54,
+    -9,
+    -74,
+    29
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 9,
+   "playerIds": [
+    30,
+    12,
+    57,
+    21
+   ],
+   "scores": [
+    -137,
+    200,
+    106,
+    -169
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 10,
+   "playerIds": [
+    18,
+    46,
+    28,
+    39
+   ],
+   "scores": [
+    68,
+    -153,
+    -24,
+    79
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 11,
+   "playerIds": [
+    10,
+    56,
+    35,
+    25
+   ],
+   "scores": [
+    1,
+    155,
+    -71,
+    -85
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 12,
+   "playerIds": [
+    19,
+    15,
+    58,
+    26
+   ],
+   "scores": [
+    -161,
+    -195,
+    -120,
+    476
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 13,
+   "playerIds": [
+    22,
+    9,
+    8,
+    17
+   ],
+   "scores": [
+    45,
+    -212,
+    161,
+    6
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 14,
+   "playerIds": [
+    16,
+    50,
+    4,
+    37
+   ],
+   "scores": [
+    -39,
+    -19,
+    -46,
+    104
+   ]
+  },
+  {
+   "roundId": 2,
+   "tableId": 15,
+   "playerIds": [
+    7,
+    49,
+    59,
+    47
+   ],
+   "scores": [
+    -16,
+    -14,
+    -94,
+    124
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 1,
+   "playerIds": [
+    41,
+    58,
+    16,
+    46
+   ],
+   "scores": [
+    176,
+    -35,
+    -71,
+    -70
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 2,
+   "playerIds": [
+    9,
+    23,
+    2,
+    40
+   ],
+   "scores": [
+    40,
+    233,
+    -16,
+    -277
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 3,
+   "playerIds": [
+    19,
+    5,
+    43,
+    24
+   ],
+   "scores": [
+    -45,
+    76,
+    -53,
+    24
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 4,
+   "playerIds": [
+    59,
+    38,
+    44,
+    33
+   ],
+   "scores": [
+    -36,
+    -249,
+    223,
+    62
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 5,
+   "playerIds": [
+    34,
+    14,
+    21,
+    45
+   ],
+   "scores": [
+    18,
+    -161,
+    23,
+    120
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 6,
+   "playerIds": [
+    6,
+    11,
+    49,
+    35
+   ],
+   "scores": [
+    -23,
+    140,
+    -61,
+    -56
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 7,
+   "playerIds": [
+    12,
+    18,
+    42,
+    29
+   ],
+   "scores": [
+    -96,
+    18,
+    76,
+    2
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 8,
+   "playerIds": [
+    7,
+    37,
+    27,
+    17
+   ],
+   "scores": [
+    -187,
+    148,
+    64,
+    -25
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 9,
+   "playerIds": [
+    1,
+    39,
+    10,
+    48
+   ],
+   "scores": [
+    -124,
+    108,
+    273,
+    -257
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 10,
+   "playerIds": [
+    53,
+    15,
+    36,
+    51
+   ],
+   "scores": [
+    -94,
+    -100,
+    -66,
+    260
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 11,
+   "playerIds": [
+    55,
+    52,
+    28,
+    4
+   ],
+   "scores": [
+    -143,
+    58,
+    94,
+    -9
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 12,
+   "playerIds": [
+    30,
+    50,
+    8,
+    3
+   ],
+   "scores": [
+    -140,
+    -41,
+    72,
+    109
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 13,
+   "playerIds": [
+    56,
+    20,
+    32,
+    60
+   ],
+   "scores": [
+    -46,
+    -147,
+    178,
+    15
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 14,
+   "playerIds": [
+    13,
+    22,
+    57,
+    25
+   ],
+   "scores": [
+    -85,
+    142,
+    112,
+    -69
+   ]
+  },
+  {
+   "roundId": 3,
+   "tableId": 15,
+   "playerIds": [
+    47,
+    54,
+    26,
+    31
+   ],
+   "scores": [
+    -38,
+    87,
+    -48,
+    -1
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 1,
+   "playerIds": [
+    57,
+    34,
+    32,
+    8
+   ],
+   "scores": [
+    38,
+    -96,
+    212,
+    -154
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 2,
+   "playerIds": [
+    7,
+    50,
+    20,
+    44
+   ],
+   "scores": [
+    -38,
+    60,
+    -128,
+    106
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 3,
+   "playerIds": [
+    11,
+    13,
+    2,
+    53
+   ],
+   "scores": [
+    -62,
+    91,
+    12,
+    -41
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 4,
+   "playerIds": [
+    6,
+    30,
+    52,
+    23
+   ],
+   "scores": [
+    -27,
+    -85,
+    109,
+    3
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 5,
+   "playerIds": [
+    25,
+    12,
+    17,
+    33
+   ],
+   "scores": [
+    -75,
+    -34,
+    162,
+    -53
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 6,
+   "playerIds": [
+    60,
+    54,
+    39,
+    43
+   ],
+   "scores": [
+    -79,
+    -62,
+    -200,
+    341
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 7,
+   "playerIds": [
+    26,
+    18,
+    37,
+    1
+   ],
+   "scores": [
+    -100,
+    52,
+    25,
+    23
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 8,
+   "playerIds": [
+    19,
+    27,
+    42,
+    56
+   ],
+   "scores": [
+    94,
+    126,
+    -251,
+    31
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 9,
+   "playerIds": [
+    58,
+    45,
+    24,
+    51
+   ],
+   "scores": [
+    11,
+    -10,
+    -48,
+    47
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 10,
+   "playerIds": [
+    41,
+    36,
+    14,
+    38
+   ],
+   "scores": [
+    72,
+    -74,
+    -45,
+    47
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 11,
+   "playerIds": [
+    10,
+    21,
+    28,
+    40
+   ],
+   "scores": [
+    -126,
+    -58,
+    140,
+    44
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 12,
+   "playerIds": [
+    15,
+    46,
+    4,
+    29
+   ],
+   "scores": [
+    -20,
+    11,
+    -109,
+    118
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 13,
+   "playerIds": [
+    9,
+    3,
+    49,
+    5
+   ],
+   "scores": [
+    12,
+    210,
+    -230,
+    8
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 14,
+   "playerIds": [
+    16,
+    47,
+    55,
+    35
+   ],
+   "scores": [
+    50,
+    -42,
+    9,
+    -17
+   ]
+  },
+  {
+   "roundId": 4,
+   "tableId": 15,
+   "playerIds": [
+    31,
+    48,
+    22,
+    59
+   ],
+   "scores": [
+    16,
+    -144,
+    8,
+    120
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 1,
+   "playerIds": [
+    32,
+    11,
+    4,
+    24
+   ],
+   "scores": [
+    377,
+    -176,
+    -159,
+    -42
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 2,
+   "playerIds": [
+    6,
+    13,
+    58,
+    48
+   ],
+   "scores": [
+    -15,
+    26,
+    76,
+    -87
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 3,
+   "playerIds": [
+    26,
+    39,
+    7,
+    34
+   ],
+   "scores": [
+    73,
+    -37,
+    -29,
+    -7
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 4,
+   "playerIds": [
+    27,
+    31,
+    3,
+    38
+   ],
+   "scores": [
+    109,
+    66,
+    59,
+    -234
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 5,
+   "playerIds": [
+    47,
+    25,
+    23,
+    50
+   ],
+   "scores": [
+    -17,
+    127,
+    -45,
+    -65
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 6,
+   "playerIds": [
+    33,
+    5,
+    45,
+    15
+   ],
+   "scores": [
+    10,
+    -20,
+    -48,
+    59
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 7,
+   "playerIds": [
+    53,
+    57,
+    40,
+    29
+   ],
+   "scores": [
+    40,
+    -262,
+    194,
+    28
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 8,
+   "playerIds": [
+    55,
+    21,
+    1,
+    59
+   ],
+   "scores": [
+    -2,
+    120,
+    -48,
+    -70
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 9,
+   "playerIds": [
+    42,
+    14,
+    22,
+    35
+   ],
+   "scores": [
+    62,
+    -9,
+    111,
+    -164
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 10,
+   "playerIds": [
+    44,
+    49,
+    10,
+    18
+   ],
+   "scores": [
+    185,
+    -50,
+    -181,
+    46
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 11,
+   "playerIds": [
+    46,
+    17,
+    60,
+    51
+   ],
+   "scores": [
+    -32,
+    -33,
+    17,
+    48
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 12,
+   "playerIds": [
+    2,
+    54,
+    19,
+    30
+   ],
+   "scores": [
+    117,
+    -76,
+    17,
+    -58
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 13,
+   "playerIds": [
+    12,
+    37,
+    8,
+    41
+   ],
+   "scores": [
+    78,
+    -131,
+    -53,
+    106
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 14,
+   "playerIds": [
+    16,
+    36,
+    20,
+    28
+   ],
+   "scores": [
+    -91,
+    -104,
+    98,
+    97
+   ]
+  },
+  {
+   "roundId": 5,
+   "tableId": 15,
+   "playerIds": [
+    56,
+    52,
+    9,
+    43
+   ],
+   "scores": [
+    -188,
+    56,
+    -38,
+    170
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 1,
+   "playerIds": [
+    45,
+    38,
+    7,
+    19
+   ],
+   "scores": [
+    -57,
+    -88,
+    -81,
+    226
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 2,
+   "playerIds": [
+    53,
+    26,
+    44,
+    17
+   ],
+   "scores": [
+    -69,
+    -145,
+    58,
+    156
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 3,
+   "playerIds": [
+    42,
+    31,
+    60,
+    23
+   ],
+   "scores": [
+    234,
+    -172,
+    -83,
+    21
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 4,
+   "playerIds": [
+    11,
+    14,
+    47,
+    30
+   ],
+   "scores": [
+    -36,
+    24,
+    184,
+    -172
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 5,
+   "playerIds": [
+    12,
+    5,
+    34,
+    13
+   ],
+   "scores": [
+    28,
+    139,
+    -69,
+    -98
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 6,
+   "playerIds": [
+    3,
+    16,
+    48,
+    21
+   ],
+   "scores": [
+    129,
+    -3,
+    -28,
+    -98
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 7,
+   "playerIds": [
+    32,
+    52,
+    59,
+    37
+   ],
+   "scores": [
+    251,
+    69,
+    -204,
+    -116
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 8,
+   "playerIds": [
+    2,
+    8,
+    18,
+    24
+   ],
+   "scores": [
+    -68,
+    50,
+    -66,
+    84
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 9,
+   "playerIds": [
+    20,
+    4,
+    58,
+    39
+   ],
+   "scores": [
+    107,
+    -115,
+    -5,
+    13
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 10,
+   "playerIds": [
+    51,
+    35,
+    27,
+    9
+   ],
+   "scores": [
+    185,
+    -191,
+    -59,
+    65
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 11,
+   "playerIds": [
+    10,
+    29,
+    55,
+    50
+   ],
+   "scores": [
+    -207,
+    8,
+    231,
+    -32
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 12,
+   "playerIds": [
+    54,
+    40,
+    49,
+    33
+   ],
+   "scores": [
+    202,
+    -83,
+    41,
+    -170
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 13,
+   "playerIds": [
+    28,
+    57,
+    43,
+    15
+   ],
+   "scores": [
+    -10,
+    -18,
+    -108,
+    134
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 14,
+   "playerIds": [
+    41,
+    56,
+    22,
+    1
+   ],
+   "scores": [
+    62,
+    53,
+    -28,
+    -87
+   ]
+  },
+  {
+   "roundId": 6,
+   "tableId": 15,
+   "playerIds": [
+    6,
+    46,
+    36,
+    25
+   ],
+   "scores": [
+    -19,
+    121,
+    -72,
+    -30
+   ]
+  }
+ ]
+}

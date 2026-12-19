@@ -91,7 +91,7 @@ export function legacyHand(row: SqlRow): Data | null {
   };
 }
 
-export type TableKind = "hands" | "totals" | "totalsWithIgnoredHands";
+export type TableKind = "hands" | "totals" | "totalsWithHands";
 
 export type TablePlan = {
   docId: string;
@@ -107,7 +107,7 @@ export type TablePlan = {
 };
 
 /** Plans one table from its rows in the old database. */
-export function planTable(table: SqlRow, handRows: SqlRow[], keepUnmatched: boolean): TablePlan {
+export function planTable(table: SqlRow, handRows: SqlRow[]): TablePlan {
   const roundId = Number(table.TableRoundId);
   const tableId = Number(table.TableId);
   const seats = SEATS.map((seat) => str(table[`Player${seat}Id`])) as Seats;
@@ -133,7 +133,6 @@ export function planTable(table: SqlRow, handRows: SqlRow[], keepUnmatched: bool
   const withRecorded = Array.from({ length: HANDS_PER_TABLE }, (_, index) => recorded.get(index + 1) ?? { ...defaultHand(index + 1) });
   const handTotals = recorded.size === 0 ? null : handScoreTotals({ ...base, useTotalsOnly: false }, withRecorded);
   const matches = handTotals != null && handTotals.every((value, seat) => String(value) === totals[seat]);
-  const empty = Array.from({ length: HANDS_PER_TABLE }, (_, index) => ({ ...defaultHand(index + 1) }));
 
   let kind: TableKind;
   let fields: Data;
@@ -148,8 +147,9 @@ export function planTable(table: SqlRow, handRows: SqlRow[], keepUnmatched: bool
       manualPlayerEastScore: "", manualPlayerSouthScore: "", manualPlayerWestScore: "", manualPlayerNorthScore: "",
     };
   } else {
-    kind = recorded.size > 0 && keepUnmatched ? "totalsWithIgnoredHands" : "totals";
-    hands = kind === "totalsWithIgnoredHands" ? withRecorded : empty;
+    // The signed totals win for scores and points; the recorded hands stay and count in the hand statistics.
+    kind = recorded.size > 0 ? "totalsWithHands" : "totals";
+    hands = withRecorded;
     fields = {
       ...base,
       useTotalsOnly: true,

@@ -46,7 +46,7 @@ describe("legacy Madrid plan", () => {
   it("counts the hands of a table whose hands add up to its totals", () => {
     // 11 wins 10 from 12 (+34, -18, -8, -8), then 13 self-draws 8 (-16, -16, +48, -16), then a draw.
     const hands = [hand(1, "11", "12", "10"), hand(2, "13", "", "8"), hand(3, "", "", "0")];
-    const plan = planTable(table(["18", "-34", "40", "-24"]), hands, false);
+    const plan = planTable(table(["18", "-34", "40", "-24"]), hands);
     assert.equal(plan.kind, "hands");
     assert.equal(plan.fields.useTotalsOnly, false);
     assert.equal(plan.hands.length, 16);
@@ -56,32 +56,27 @@ describe("legacy Madrid plan", () => {
 
   it("counts the zero sum penalties of the old app", () => {
     const hands = [hand(1, "11", "12", "10", ["10", "-30", "10", "10"])];
-    const plan = planTable(table(["44", "-48", "2", "2"]), hands, false);
+    const plan = planTable(table(["44", "-48", "2", "2"]), hands);
     assert.equal(plan.kind, "hands");
   });
 
-  it("keeps only the totals of a table whose hands do not add up to them", () => {
+  it("keeps the signed totals and the recorded hands of a table whose hands do not add up to them", () => {
     const hands = [hand(1, "11", "12", "10")];
-    const plan = planTable(table(["40", "-20", "-10", "-10"]), hands, false);
-    assert.equal(plan.kind, "totals");
+    const plan = planTable(table(["40", "-20", "-10", "-10"]), hands);
+    assert.equal(plan.kind, "totalsWithHands");
     assert.equal(plan.fields.useTotalsOnly, true);
     assert.equal(plan.fields.manualPlayerEastScore, "40");
-    assert.equal(plan.hands.some((item) => item.isDone), false);
+    assert.equal(plan.fields.playerEastPoints, "4");
+    assert.equal(plan.hands.filter((item) => item.isDone).length, 1);
     assert.equal(plan.fields.completionStatus, "partial");
   });
 
-  it("can keep those hands stored, ignored by the totals", () => {
-    const plan = planTable(table(["40", "-20", "-10", "-10"]), [hand(1, "11", "12", "10")], true);
-    assert.equal(plan.kind, "totalsWithIgnoredHands");
-    assert.equal(plan.hands.filter((item) => item.isDone).length, 1);
-  });
-
   it("keeps only the totals of a table without hands", () => {
-    const plan = planTable(table(["40", "-20", "-10", "-10"]), [], true);
+    const plan = planTable(table(["40", "-20", "-10", "-10"]), []);
     assert.equal(plan.kind, "totals");
   });
 
   it("refuses a table without totals", () => {
-    assert.throws(() => planTable(table(["", "", "", ""]), [], false), /no seats or no totals/);
+    assert.throws(() => planTable(table(["", "", "", ""]), []), /no seats or no totals/);
   });
 });

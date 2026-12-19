@@ -158,13 +158,15 @@ export function buildTableDigest(params: {
   const tablePoints = tablePointsOf(table);
   const points = [tablePoints.playerEastPoints, tablePoints.playerSouthPoints, tablePoints.playerWestPoints, tablePoints.playerNorthPoints].map(pointsOf);
 
+  // A table with manual totals takes its scores and points from the totals (the signed score sheet wins), but its done
+  // hands still feed the hand statistics: they are what was really played (Ernesto, 19-dic-2026).
   const counted: Array<{ hand: Data; change: SeatValues }> = [];
-  if (!Boolean(table.useTotalsOnly)) {
-    const sorted = [...hands].sort((a, b) => Number(a.handId) - Number(b.handId));
-    for (const hand of sorted) {
-      const change = handSeatScores(hand, seatTexts);
-      if (change != null) counted.push({ hand, change });
-    }
+  const useTotalsOnly = Boolean(table.useTotalsOnly);
+  const sorted = [...hands].sort((a, b) => Number(a.handId) - Number(b.handId));
+  for (const hand of sorted) {
+    if (useTotalsOnly && !Boolean(hand.isDone)) continue;
+    const change = handSeatScores(hand, seatTexts);
+    if (change != null) counted.push({ hand, change });
   }
   const hasHands = counted.length > 0;
   summary.hasHands = hasHands;

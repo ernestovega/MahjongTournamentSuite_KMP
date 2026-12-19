@@ -7,6 +7,9 @@ All statistics are public: every role, and a guest, sees the statistics of every
 
 ## Rules
 - A table counts when it is completed. It counts with hands or with manual totals.
+- A table with manual totals takes its scores, points and positions from the totals, because the signed score sheet
+  wins. Its done hands still count in the hand statistics (hands won, self-draws, deal-ins, best hands, rivals...),
+  even when they do not add up to the totals: they are what was really played.
 - Hand statistics use only completed tables that have entered hands. Totals-only tables have no hand data.
 - A hand counts when it is done (or its table is completed) and has a valid result. Rules match `handScoring.ts`.
 - The place at a table comes from the score. Equal scores share the place.

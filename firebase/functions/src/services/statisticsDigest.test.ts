@@ -64,6 +64,21 @@ test("a table with only totals gives results without hand values", () => {
   assert.equal(digest.tables[0].hasHands, false);
 });
 
+test("a table with only totals counts its done hands in the hand values, but its scores come from the totals", () => {
+  const digest = digestOf(table({
+    useTotalsOnly: true,
+    playerEastScore: "-30", playerSouthScore: "50", playerWestScore: "10", playerNorthScore: "-30",
+  }), [hand(1, "1", "2", "10"), hand(2, "3", "", "8"), hand(3, "1", "4", "12", { isDone: false })]);
+
+  const first = digest.results.find((result) => result.slotId === 1)!;
+  assert.equal(first.position, 3);
+  assert.equal(first.score, -30);
+  assert.equal(first.hasHands, true);
+  assert.equal(first.handsPlayed, 2);
+  assert.equal(first.handsWon, 1);
+  assert.equal(digest.tables[0].winningHands, 2);
+});
+
 test("an open table gives a table entry and no results", () => {
   const digest = digestOf(table({ isCompleted: false }), [hand(1, "1", "2", "10")]);
 

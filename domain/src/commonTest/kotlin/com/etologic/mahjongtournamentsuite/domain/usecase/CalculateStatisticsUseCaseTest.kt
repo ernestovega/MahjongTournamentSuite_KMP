@@ -118,6 +118,28 @@ class CalculateStatisticsUseCaseTest {
     }
 
     @Test
+    fun totalsOnlyTableCountsItsDoneHandsInHandStatisticsButScoresFromTheTotals() {
+        // The hands give 18, -18, ... but the signed totals win for scores, points and places.
+        val table = table(
+            completed = true,
+            totalsOnly = true,
+            scores = listOf("-30", "50", "10", "-30"),
+            points = listOf("0,5", "4", "2", "0,5"),
+        )
+        val hands = listOf(hand(1, "1", "2", "10"), hand(2, "3", "", "8"), hand(3, "1", "4", "12").copy(isDone = false))
+
+        val result = calculate(players, listOf(RankingTable(table, hands)))
+        val first = result.players.first { it.playerId == 1 }
+        val second = result.players.first { it.playerId == 2 }
+
+        assertEquals(3, first.results.single().position)
+        assertEquals(1, second.results.single().position)
+        assertEquals(2, first.handsPlayed)
+        assertEquals(1, first.handsWon)
+        assertEquals(1, result.tablesWithHands)
+    }
+
+    @Test
     fun ignoresIncompleteTablesAndInvalidHands() {
         val open = table(completed = false, scores = listOf("0", "0", "0", "0"))
         val result = calculate(players, listOf(RankingTable(open, listOf(hand(1, "1", "2", "10")))))
