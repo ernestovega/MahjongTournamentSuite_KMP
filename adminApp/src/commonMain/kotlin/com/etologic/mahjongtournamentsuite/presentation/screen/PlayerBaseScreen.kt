@@ -925,11 +925,12 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 SideEffect { autoSelect = detailBeside }
                 ScreenColumn(
                     maxWidth = 1440.dp,
-                    // With the New player floating button the panels end above it, so it covers no row.
+                    // On a phone the New player floating button sits under the list, so it covers no row.
                     contentPadding = if (compact) {
                         PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = if (canCreate && selected == null) FabClearance else 16.dp)
                     } else {
-                        PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = if (canCreate) FabClearance else 24.dp)
+                        // The side columns reach the bottom (Ernesto, 2026-12-19): only the lists keep room under the New player button.
+                        PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 24.dp)
                     },
                     // The gap under the search hides with it (HideOnScrollTabs), so the column adds none.
                     verticalArrangement = Arrangement.Top,
@@ -971,6 +972,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                         LazyColumnWithScrollbar(
                             state = playersListState,
                             modifier = modifier.hideOnScroll(hideOnScroll),
+                            contentPadding = PaddingValues(bottom = if (!narrow && canCreate) FabClearance else 0.dp),
                             scrollbar = MtsScrollbar.Overlay,
                         ) {
                             // A search or a filter that matches nobody: the same empty state as the player app (UX
@@ -1038,6 +1040,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                     disabled = false
                                     save()
                                 },
+                                bottomClearance = if (!narrow && canCreate) FabClearance else 0.dp,
                                 onClose = if (!detailBeside) {
                                     { select(null) }
                                 } else {
