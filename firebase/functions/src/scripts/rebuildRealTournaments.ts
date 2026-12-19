@@ -2,7 +2,8 @@ import { scriptTarget } from "./useScriptTarget";
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { FieldValue, type DocumentReference } from "firebase-admin/firestore";
+import { initializeApp } from "firebase-admin/app";
+import { FieldValue, getFirestore, type DocumentReference, type DocumentSnapshot } from "firebase-admin/firestore";
 import { db, firebaseProjectId, storage } from "../firebase";
 import { bumpGlobalDataVersion } from "../services/dataVersionsService";
 import { EMA_PLAYER_REGISTRY_COLLECTION } from "../services/playersService";
@@ -270,6 +271,19 @@ async function main(): Promise<ScriptSummary> {
       country: str(doc.get("country")).toUpperCase(),
     }));
   }
+  // Staging copies from production the records it lacks (Ernesto adds them in production). Production is only read.
+  const PRODUCTION_PROJECT = "mahjong-tournament-suite";
+  const fromProduction: DocumentSnapshot[] = [];
+  const lacking = emaIds.filter((id) => !registry.has(id));
+  if (lacking.length && firebaseProjectId !== PRODUCTION_PROJECT) {
+    const prodDb = getFirestore(initializeApp({ projectId: PRODUCTION_PROJECT }, "production-registry"));
+    const docs = await prodDb.getAll(...lacking.map((id) => prodDb.collection(EMA_PLAYER_REGISTRY_COLLECTION).doc(id)));
+    for (const doc of docs.filter((item) => item.exists)) {
+      fromProduction.push(doc);
+      registry.set(doc.id, { name: `${str(doc.get("firstName"))} ${str(doc.get("lastName"))}`.trim(), country: str(doc.get("country")).toUpperCase() });
+    }
+    console.log(`\nEMA registry records copied from production (${fromProduction.length}): ${fromProduction.map((doc) => doc.id).join(", ") || "none"}`);
+  }
   const problems: string[] = [];
 
   const summary: ScriptSummary = { target: scriptTarget.target, deleted: toDelete.length };
@@ -318,6 +332,11 @@ async function main(): Promise<ScriptSummary> {
   console.log(`Backup in gs://${storage.name}/${backupFolder}/.`);
   summary.backup = backupFolder;
 
+  for (const doc of fromProduction) {
+    // Without the photo: its URL points to the production bucket.
+    await db.collection(EMA_PLAYER_REGISTRY_COLLECTION).doc(doc.id).set({ ...doc.data(), photoUrl: null, photoSourceEtag: null, updatedAt: FieldValue.serverTimestamp() });
+    console.log(`  EMA registry: copied ${doc.id} from production`);
+  }
   for (const doc of toDelete) {
     if (realIds.has(doc.id)) {
       // Its logo file, if any, stays in the bucket: only the documents go.
@@ -335,6 +354,7 @@ async function main(): Promise<ScriptSummary> {
     console.log(`${item.tournament.id}: statistics rebuilt.`);
   }
   await bumpGlobalDataVersion("tournaments");
+  if (fromProduction.length) await bumpGlobalDataVersion("emaPlayers");
   return summary;
 }
 
