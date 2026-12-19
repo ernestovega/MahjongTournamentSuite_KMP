@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
@@ -505,8 +506,8 @@ private fun largeLogoSize(): Dp = CardLogoSize * (1f + (LocalDensity.current.fon
 /** The logo of the tournament. A neutral box with a trophy shows while the tournament has no logo. */
 @Composable
 private fun TournamentLogo(tournament: Tournament, size: Dp = CardLogoSize) {
-    val shape = MaterialTheme.shapes.medium
-    val modifier = Modifier.size(size).clip(shape)
+    // Logos are always round, like the photos of the players (Ernesto, 19-dic-2026).
+    val modifier = Modifier.size(size).clip(CircleShape)
     if (tournament.associationLogoUrl.isNullOrBlank()) {
         Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
             Icon(
@@ -521,7 +522,7 @@ private fun TournamentLogo(tournament: Tournament, size: Dp = CardLogoSize) {
             model = tournament.associationLogoUrl,
             contentDescription = stringResource(Res.string.tournament_logo_of, tournament.name),
             contentScale = ContentScale.Fit,
-            modifier = modifier,
+            modifier = modifier.background(Color.White),
         )
     }
 }

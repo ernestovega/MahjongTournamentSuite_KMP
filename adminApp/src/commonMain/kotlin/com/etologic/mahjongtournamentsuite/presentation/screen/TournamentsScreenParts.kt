@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -408,7 +409,8 @@ internal fun CompactTournamentCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val shape = MaterialTheme.shapes.small
+                // Logos are always round, like the photos of the players (Ernesto, 19-dic-2026).
+                val shape = CircleShape
                 if (tournament.associationLogoUrl.isNullOrBlank()) {
                     Box(
                         Modifier.size(44.dp).background(MaterialTheme.colorScheme.surfaceVariant, shape),
@@ -421,7 +423,7 @@ internal fun CompactTournamentCard(
                         model = tournament.associationLogoUrl,
                         contentDescription = stringResource(Res.string.logo_for, tournament.name),
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(44.dp).clip(shape),
+                        modifier = Modifier.size(44.dp).clip(shape).background(Color.White),
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -510,7 +512,8 @@ private fun RowScope.TournamentLogoCell(
             .height(32.dp.photoWithTextScale()),
         contentAlignment = Alignment.Center,
     ) {
-        val shape = MaterialTheme.shapes.small
+        // Logos are always round, like the photos of the players (Ernesto, 19-dic-2026).
+        val shape = CircleShape
         if (logoUrl.isNullOrBlank()) {
             Box(
                 modifier = Modifier
@@ -526,7 +529,8 @@ private fun RowScope.TournamentLogoCell(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .size(32.dp.photoWithTextScale())
-                    .clip(shape),
+                    .clip(shape)
+                    .background(Color.White),
             )
         }
     }
