@@ -109,6 +109,13 @@ class SelectOption<out K>(
 /** The menus show a search field as first item when they have more options than this. */
 const val SELECT_SEARCH_THRESHOLD = 8
 
+/**
+ * Whether the search field of a menu takes the focus when the menu opens: only where the main pointer is not a finger
+ * (the desktop app and the web with a mouse), the same places that have no pull to refresh. A phone or a tablet would
+ * open its on-screen keyboard over the options.
+ */
+internal val focusesMenuSearchOnOpen: Boolean get() = !pullToRefreshByTouch
+
 /** The test tag of the search field of a menu. */
 const val SELECT_SEARCH_TAG = "select-search"
 
@@ -567,12 +574,16 @@ private val MenuItemGap = 12.dp
 
 /**
  * The search field at the top of a long menu. It stays at the top while the options scroll below it.
- * It does not take the focus when the menu opens, so the keyboard of a phone stays closed until the user taps it.
+ * On a computer (the desktop app, and the web with a mouse) it takes the focus when the menu opens, so the user types
+ * the search at once (Ernesto, 19-dic-2026). On a phone or a tablet it does not, so the on-screen keyboard stays closed
+ * until the user taps it.
  * Enter chooses the first match; Down goes on to the options ([menuArrowKeys]).
  */
 @Composable
 private fun SelectSearchRow(query: String, onQueryChange: (String) -> Unit, scroll: ScrollState, onEnter: () -> Unit) {
     val focusManager = LocalFocusManager.current
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (focusesMenuSearchOnOpen) focus.requestFocusOnOpen() }
     Row(
         modifier = Modifier
             .zIndex(1f)
@@ -591,6 +602,7 @@ private fun SelectSearchRow(query: String, onQueryChange: (String) -> Unit, scro
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(SELECT_SEARCH_TAG)
+                .focusRequester(focus)
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (event.key) {

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,7 +25,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.getBoundsInRoot
@@ -139,10 +139,27 @@ class SelectFieldUiTest {
     }
 
     @Test
-    fun theSearchFieldDoesNotTakeTheFocusWhenTheMenuOpens() = runComposeUiTest {
+    fun onAComputerTheSearchFieldTakesTheFocusWhenTheMenuOpens() = runComposeUiTest {
+        // Ernesto, 19-dic-2026: on a computer the user types the search at once. A phone keeps its keyboard closed.
+        assertTrue(focusesMenuSearchOnOpen)
         setContent { SelectField("Player", options(players), null, {}, Modifier.testTag(FIELD)) }
         openField("Player 2")
-        onNodeWithTag(SELECT_SEARCH_TAG).assertIsNotFocused()
+        waitForIdle()
+        onNodeWithTag(SELECT_SEARCH_TAG).assertIsFocused()
+    }
+
+    @Test
+    fun onAComputerTheSearchOfAButtonMenuTakesTheFocusWhenItOpens() = runComposeUiTest {
+        setContent {
+            val state = rememberSelectMenuState()
+            Box {
+                TextButton(onClick = state::open, modifier = Modifier.testTag("open")) { Text("Open") }
+                SelectMenu(state, options(players), null, {})
+            }
+        }
+        onNodeWithTag("open").performClick()
+        waitForIdle()
+        onNodeWithTag(SELECT_SEARCH_TAG).assertIsFocused()
     }
 
     @Test
