@@ -1,5 +1,6 @@
 import { scriptTarget } from "./useScriptTarget";
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { initializeApp } from "firebase-admin/app";
@@ -51,6 +52,26 @@ const KEEP_TOURNAMENTS: Record<string, string[]> = {
   emulator: [],
 };
 const KEEP_BY_NAME = "6th MCR Mahjong Madrid Championship";
+/**
+ * With --copy-upcoming, staging gets production's 6th MMC as it is, registrations included (Ernesto, 19-dic-2026).
+ * Staging sends real emails, so every email address in it becomes one that does not exist, unless --keep-emails.
+ */
+const UPCOMING_ID = "yuOvSGF5FhALTZOvPgIv";
+const copyUpcoming = process.argv.includes("--copy-upcoming");
+const keepEmails = process.argv.includes("--keep-emails");
+const EMAIL = /[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+/g;
+
+/** The value with every email address replaced by a fixed address of the reserved .invalid domain. */
+function withoutEmails(value: unknown): unknown {
+  if (typeof value === "string") {
+    return value.replace(EMAIL, (email) => `staging-${createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 10)}@example.invalid`);
+  }
+  if (Array.isArray(value)) return value.map(withoutEmails);
+  if (value != null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withoutEmails(item)]));
+  }
+  return value;
+}
 
 /** The uid of Ernesto, owner of the old app and of these tournaments. */
 const OWNER_UID = "h0Hgasv0Y1VBOXDVnAoSq1X8RMQ2";
@@ -247,6 +268,31 @@ async function writeTournament(built: Built, registry: Map<string, EmaRecord>): 
   await ref.set(tournamentDocument(built));
 }
 
+/** Copies production's 6th MMC, with every subcollection, to this (staging) project. */
+async function copyUpcomingFromProduction(prodDb: FirebaseFirestore.Firestore, write: boolean): Promise<void> {
+  const source = prodDb.collection("tournaments").doc(UPCOMING_ID);
+  const doc = await source.get();
+  if (!doc.exists) throw new Error(`${UPCOMING_ID} does not exist in production`);
+  const target = db.collection("tournaments").doc(UPCOMING_ID);
+  const writes: Array<{ ref: DocumentReference; data: Data }> = [];
+  for (const collection of await source.listCollections()) {
+    for (const child of (await collection.get()).docs) {
+      writes.push({ ref: target.collection(collection.id).doc(child.id), data: keepEmails ? child.data() : withoutEmails(child.data()) as Data });
+    }
+  }
+  const slug = str((doc.get("registration") as Data | undefined)?.slug);
+  console.log(`\nCopied from production: ${UPCOMING_ID} | ${doc.get("name")} | ${writes.length} documents of its subcollections` +
+    `${slug ? ` | registration link ${slug}` : ""} | ${keepEmails ? "with the real email addresses" : "email addresses replaced by @example.invalid ones"}`);
+  if (!write) return;
+  for (let start = 0; start < writes.length; start += 400) {
+    const batch = db.batch();
+    writes.slice(start, start + 400).forEach((item) => batch.set(item.ref, item.data));
+    await batch.commit();
+  }
+  await target.set(keepEmails ? doc.data()! : withoutEmails(doc.data()) as Data);
+  if (slug) await db.collection("registrationSlugs").doc(slug).set({ tournamentId: UPCOMING_ID, updatedAt: FieldValue.serverTimestamp() });
+}
+
 async function main(): Promise<ScriptSummary> {
   const built = buildAll();
   const all = await db.collection("tournaments").select("name", "eventStartDate", "numPlayers").get();
@@ -279,10 +325,11 @@ async function main(): Promise<ScriptSummary> {
   }
   // Staging copies from production the records it lacks (Ernesto adds them in production). Production is only read.
   const PRODUCTION_PROJECT = "mahjong-tournament-suite";
+  const prodDb = firebaseProjectId === PRODUCTION_PROJECT ? null : getFirestore(initializeApp({ projectId: PRODUCTION_PROJECT }, "production"));
+  if (copyUpcoming && prodDb == null) throw new Error("--copy-upcoming is only for staging: production already has the 6th MMC.");
   const fromProduction: DocumentSnapshot[] = [];
   const lacking = emaIds.filter((id) => !registry.has(id));
-  if (lacking.length && firebaseProjectId !== PRODUCTION_PROJECT) {
-    const prodDb = getFirestore(initializeApp({ projectId: PRODUCTION_PROJECT }, "production-registry"));
+  if (lacking.length && prodDb != null) {
     const docs = await prodDb.getAll(...lacking.map((id) => prodDb.collection(EMA_PLAYER_REGISTRY_COLLECTION).doc(id)));
     for (const doc of docs.filter((item) => item.exists)) {
       fromProduction.push(doc);
@@ -340,6 +387,8 @@ async function main(): Promise<ScriptSummary> {
     if (applyChanges) throw new Error("Nothing was written: some players are not in the EMA registry.");
   }
 
+  if (copyUpcoming) await copyUpcomingFromProduction(prodDb!, false);
+
   if (!applyChanges) {
     console.log("\nRun again with --apply to write it. It saves a backup of every tournament first.");
     return summary;
@@ -382,6 +431,7 @@ async function main(): Promise<ScriptSummary> {
     await refreshTournamentStats(item.tournament.id);
     console.log(`${item.tournament.id}: statistics rebuilt.`);
   }
+  if (copyUpcoming) await copyUpcomingFromProduction(prodDb!, true);
   await bumpGlobalDataVersion("tournaments");
   if (fromProduction.length || fromOldRegistry.length) await bumpGlobalDataVersion("emaPlayers");
   return summary;
