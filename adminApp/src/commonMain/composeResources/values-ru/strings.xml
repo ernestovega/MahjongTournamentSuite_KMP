@@ -1363,7 +1363,7 @@
     <string name="ranking_column_place">Место</string>
     <string name="regx_section">Дополнительные опции</string>
     <string name="regx_add">Добавить опцию</string>
-    <string name="regx_empty">Спросите при регистрации то, что нужно, например обед или ужин. Каждый ответ может повысить или снизить сумму.</string>
+    <string name="regx_info">Спросите при регистрации то, что нужно, например обед или ужин. Каждый ответ может повысить или снизить сумму.</string>
     <string name="regx_new_title">Новая опция</string>
     <string name="regx_edit_title">Изменить опцию</string>
     <string name="regx_question">Вопрос</string>

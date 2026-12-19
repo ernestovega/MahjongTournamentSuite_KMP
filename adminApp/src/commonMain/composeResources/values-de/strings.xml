@@ -1305,7 +1305,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_column_place">Platz</string>
     <string name="regx_section">Zusatzoptionen</string>
     <string name="regx_add">Option hinzufügen</string>
-    <string name="regx_empty">Frag bei der Anmeldung, was du brauchst, etwa Mittag- oder Abendessen. Jede Antwort kann den Betrag erhöhen oder senken.</string>
+    <string name="regx_info">Frag bei der Anmeldung, was du brauchst, etwa Mittag- oder Abendessen. Jede Antwort kann den Betrag erhöhen oder senken.</string>
     <string name="regx_new_title">Neue Zusatzoption</string>
     <string name="regx_edit_title">Zusatzoption ändern</string>
     <string name="regx_question">Frage</string>

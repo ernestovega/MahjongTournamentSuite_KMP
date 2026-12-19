@@ -1305,7 +1305,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_column_place">Rang</string>
     <string name="regx_section">Options supplémentaires</string>
     <string name="regx_add">Ajouter une option</string>
-    <string name="regx_empty">Demandez ce dont vous avez besoin à l'inscription, comme le déjeuner ou le dîner. Chaque réponse peut augmenter ou baisser le montant.</string>
+    <string name="regx_info">Demandez ce dont vous avez besoin à l'inscription, comme le déjeuner ou le dîner. Chaque réponse peut augmenter ou baisser le montant.</string>
     <string name="regx_new_title">Nouvelle option</string>
     <string name="regx_edit_title">Modifier l'option</string>
     <string name="regx_question">Question</string>

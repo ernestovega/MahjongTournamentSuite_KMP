@@ -16,9 +16,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
@@ -137,13 +139,22 @@ class RegistrationExtrasUiTest {
         assertEquals(listOf("dinner"), removed)
     }
 
-    /** Without questions the organizer reads what they are for; a viewer who cannot add any sees no section at all. */
+    /**
+     * What the questions are for is in the tooltip of the title, not on the screen, and without questions there is no
+     * empty card; a viewer who cannot add any sees no section at all.
+     */
     @Test
-    fun withoutQuestionsTheOrganizerReadsWhatTheyAreFor() = runComposeUiTest {
+    fun withoutQuestionsTheOrganizerReadsWhatTheyAreForInTheTooltip() = runComposeUiTest {
         val data = AdminRegistrations(settings.copy(extras = emptyList()), isTeams = false, drawPending = true, registrations = emptyList(), teams = emptyList())
         var canConfigure by mutableStateOf(true)
         setContent { MtsTheme(useDarkTheme = false) { RegistrationExtrasPanel(data, canConfigure, busy = false, onAdd = {}, onEdit = {}, onMove = { _, _ -> }, onRemove = {}) } }
-        onNodeWithText("Ask what you need when people register", substring = true).assertExists()
+        val explanation = "Ask what you need when people register"
+        onNodeWithText(explanation, substring = true).assertDoesNotExist()
+        onNodeWithContentDescription("More information").performTouchInput { down(center) }
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        onNodeWithText(explanation, substring = true).assertExists()
+        onNodeWithContentDescription("More information").performTouchInput { up() }
         canConfigure = false
         waitForIdle()
         onNode(hasTestTag("registration-extras")).assertDoesNotExist()

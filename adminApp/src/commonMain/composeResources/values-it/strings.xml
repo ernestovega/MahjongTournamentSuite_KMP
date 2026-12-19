@@ -1305,7 +1305,7 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ranking_column_place">Pos.</string>
     <string name="regx_section">Opzioni extra</string>
     <string name="regx_add">Aggiungi opzione</string>
-    <string name="regx_empty">Chiedi ciò che ti serve all'iscrizione, come il pranzo o la cena. Ogni risposta può alzare o abbassare l'importo.</string>
+    <string name="regx_info">Chiedi ciò che ti serve all'iscrizione, come il pranzo o la cena. Ogni risposta può alzare o abbassare l'importo.</string>
     <string name="regx_new_title">Nuova opzione extra</string>
     <string name="regx_edit_title">Modifica opzione extra</string>
     <string name="regx_question">Domanda</string>

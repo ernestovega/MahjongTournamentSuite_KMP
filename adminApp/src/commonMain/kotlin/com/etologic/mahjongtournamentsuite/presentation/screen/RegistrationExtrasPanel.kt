@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
@@ -74,6 +76,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMe
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
+import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.extraOptionLabel
 import com.etologic.mahjongtournamentsuite.presentation.components.money
@@ -96,7 +99,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.regx_depends_on
 import mahjongtournamentsuite.adminapp.generated.resources.regx_description
 import mahjongtournamentsuite.adminapp.generated.resources.regx_edit
 import mahjongtournamentsuite.adminapp.generated.resources.regx_edit_title
-import mahjongtournamentsuite.adminapp.generated.resources.regx_empty
+import mahjongtournamentsuite.adminapp.generated.resources.regx_info
 import mahjongtournamentsuite.adminapp.generated.resources.regx_more_actions
 import mahjongtournamentsuite.adminapp.generated.resources.regx_move_down
 import mahjongtournamentsuite.adminapp.generated.resources.regx_move_up
@@ -152,7 +155,14 @@ internal fun RegistrationExtrasPanel(
     if (fields.isEmpty() && !canConfigure) return
     Column(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg).testTag("registration-extras")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.regx_section), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            // What the options are for goes in the tooltip of the title, never as a text on the screen (Ernesto, 2026-12-20).
+            TextWithInfo(
+                stringResource(Res.string.regx_section),
+                info = stringResource(Res.string.regx_info),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Start,
+            )
+            Spacer(Modifier.weight(1f))
             if (canConfigure) {
                 LabeledIconButton(
                     text = stringResource(Res.string.regx_add),
@@ -163,16 +173,9 @@ internal fun RegistrationExtrasPanel(
                 )
             }
         }
-        MtsCard(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.sm), style = MtsCardStyle.Inset) {
+        // Without options there is no card: the explanation is in the tooltip of the title.
+        if (fields.isNotEmpty()) MtsCard(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.sm), style = MtsCardStyle.Inset) {
             Column(Modifier.padding(horizontal = MtsTheme.layout.cardPadding, vertical = MtsTheme.spacing.xs)) {
-                if (fields.isEmpty()) {
-                    Text(
-                        stringResource(Res.string.regx_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = MtsTheme.spacing.md),
-                    )
-                }
                 // The counts are of the people with a place or on the waiting list: a pending email is not a registration yet.
                 val answers = data.registrations.filter { it.status != RegistrationStatus.PENDING }.map { it.extras }
                 fields.forEachIndexed { index, field ->
