@@ -92,3 +92,24 @@ export const registrationsHourRun = onRequest(
   },
   registrationsHourHandler(() => runRegistrationsHour(new Date())),
 );
+
+/**
+ * Weekly copy of the Auth accounts to backups/auth/ in the bucket of the project, on Sunday at 05:00 in Madrid. Firestore
+ * has its own weekly backup and point in time recovery; they do not cover Auth. See docs/backups.md.
+ * Cloud Scheduler does not exist in europe-southwest1, so it runs in Belgium, like registrationsHourly.
+ */
+export const authWeeklyBackup = onSchedule(
+  {
+    schedule: "0 5 * * 0",
+    timeZone: "Europe/Madrid",
+    region: "europe-west1",
+    memory: "512MiB",
+    timeoutSeconds: 540,
+    retryCount: 1,
+  },
+  async () => {
+    const { backupAuthUsers } = await import("./services/authBackupService");
+    const result = await backupAuthUsers(new Date());
+    console.log("Auth backup", JSON.stringify(result));
+  },
+);

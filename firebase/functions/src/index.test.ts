@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
 
 import * as matchTimeCloseService from "./services/matchTimeCloseService";
+import * as authBackupService from "./services/authBackupService";
 import * as registrationHourRelay from "./services/registrationHourRelay";
-import { closeRoundTablesTask, registrationsHourly } from "./index";
+import { authWeeklyBackup, closeRoundTablesTask, registrationsHourly } from "./index";
 
 type Runnable = { run: (input: unknown) => Promise<unknown> };
 
@@ -29,5 +30,15 @@ describe("background functions", () => {
     for (let run = 0; run < 3; run++) await schedule.run({});
     assert.equal(logged.length, 1);
     assert.match(String((logged[0] as unknown[])[1]), /t1/);
+  });
+
+  it("logs what the weekly Auth backup saved", async () => {
+    const logged: unknown[] = [];
+    mock.method(console, "log", (...args: unknown[]) => { logged.push(args); });
+    const result = { file: "backups/auth/auth-users-x.json", accounts: 3, removed: [] };
+    const backup = mock.method(authBackupService, "backupAuthUsers", async () => result);
+    await (authWeeklyBackup as unknown as Runnable).run({});
+    assert.equal(backup.mock.callCount(), 1);
+    assert.deepEqual(logged, [["Auth backup", JSON.stringify(result)]]);
   });
 });
