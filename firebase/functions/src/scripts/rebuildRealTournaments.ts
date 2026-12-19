@@ -75,6 +75,12 @@ const REAL_TOURNAMENTS: RealTournament[] = [
   { id: "legacy-madrid-2025", legacyId: 5, name: "5th Mahjong Madrid Championship 2025", shortName: "MMC2025", start: "2025-02-01", end: "2025-02-02", numRounds: 7, organizerIds: ["mahjong-madrid", "femj"] },
 ];
 
+/** EMA country codes, as the EMA registry stores them. */
+const EMA_COUNTRY_CODES: Record<string, string> = {
+  Belgium: "BEL", Denmark: "DEN", France: "FRA", Germany: "GER", Italy: "ITA", Netherlands: "NED", Portugal: "POR",
+  Russia: "RUS", Spain: "ESP", Switzerland: "SUI",
+};
+
 const COUNTRY_CODES: Record<string, string> = {
   Belgium: "BEL", Denmark: "DNK", France: "FRA", Germany: "DEU", Italy: "ITA", Netherlands: "NLD", Portugal: "PRT",
   Russia: "RUS", Spain: "ESP", Switzerland: "CHE",
@@ -284,6 +290,22 @@ async function main(): Promise<ScriptSummary> {
     }
     console.log(`\nEMA registry records copied from production (${fromProduction.length}): ${fromProduction.map((doc) => doc.id).join(", ") || "none"}`);
   }
+  // Players no longer active never come from the EMA website; the old app's registry has them (Ernesto, 19-dic-2026).
+  const fromOldRegistry: Array<{ emaId: string; firstName: string; lastName: string; country: string }> = [];
+  const stillLacking = emaIds.filter((id) => !registry.has(id));
+  if (stillLacking.length) {
+    const old = parseInsertRows(readSql(join(sourceDir!, "dbo.DBEmaPlayers.Table.sql")), "DBEmaPlayers");
+    for (const emaId of stillLacking) {
+      const row = old.find((item) => str(item.EmaPlayerEmaNumber).padStart(8, "0") === emaId);
+      const country = row == null ? undefined : EMA_COUNTRY_CODES[str(row.EmaPlayerCountryName)];
+      if (row == null || country == null) continue;
+      const record = { emaId, firstName: str(row.EmaPlayerName).toUpperCase(), lastName: str(row.EmaPlayerLastName).toUpperCase(), country };
+      fromOldRegistry.push(record);
+      registry.set(emaId, { name: `${record.firstName} ${record.lastName}`, country });
+    }
+    console.log(`\nEMA registry records added from the old app's registry (${fromOldRegistry.length}):`);
+    fromOldRegistry.forEach((record) => console.log(`  ${record.emaId} | ${record.firstName} ${record.lastName} | ${record.country}`));
+  }
   const problems: string[] = [];
 
   const summary: ScriptSummary = { target: scriptTarget.target, deleted: toDelete.length };
@@ -332,6 +354,13 @@ async function main(): Promise<ScriptSummary> {
   console.log(`Backup in gs://${storage.name}/${backupFolder}/.`);
   summary.backup = backupFolder;
 
+  for (const record of fromOldRegistry) {
+    await db.collection(EMA_PLAYER_REGISTRY_COLLECTION).doc(record.emaId).set({
+      firstName: record.firstName, lastName: record.lastName, country: record.country,
+      createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+    });
+    console.log(`  EMA registry: added ${record.emaId} from the old app's registry`);
+  }
   for (const doc of fromProduction) {
     // Without the photo: its URL points to the production bucket.
     await db.collection(EMA_PLAYER_REGISTRY_COLLECTION).doc(doc.id).set({ ...doc.data(), photoUrl: null, photoSourceEtag: null, updatedAt: FieldValue.serverTimestamp() });
@@ -354,7 +383,7 @@ async function main(): Promise<ScriptSummary> {
     console.log(`${item.tournament.id}: statistics rebuilt.`);
   }
   await bumpGlobalDataVersion("tournaments");
-  if (fromProduction.length) await bumpGlobalDataVersion("emaPlayers");
+  if (fromProduction.length || fromOldRegistry.length) await bumpGlobalDataVersion("emaPlayers");
   return summary;
 }
 
