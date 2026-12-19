@@ -103,7 +103,7 @@
    "id": 7,
    "team": 2,
    "country": "DNK",
-   "emaId": null
+   "emaId": "03000057"
   },
   {
    "id": 8,
@@ -127,7 +127,7 @@
    "id": 11,
    "team": 3,
    "country": "FRA",
-   "emaId": null
+   "emaId": "04130025"
   },
   {
    "id": 12,
@@ -145,7 +145,7 @@
    "id": 14,
    "team": 4,
    "country": "ESP",
-   "emaId": null
+   "emaId": "10990048"
   },
   {
    "id": 15,
@@ -193,7 +193,7 @@
    "id": 22,
    "team": 6,
    "country": "DNK",
-   "emaId": null
+   "emaId": "03000313"
   },
   {
    "id": 23,
@@ -259,13 +259,13 @@
    "id": 33,
    "team": 9,
    "country": "ESP",
-   "emaId": null
+   "emaId": "10990052"
   },
   {
    "id": 34,
    "team": 9,
    "country": "ESP",
-   "emaId": null
+   "emaId": "10990054"
   },
   {
    "id": 35,
@@ -289,7 +289,7 @@
    "id": 38,
    "team": 10,
    "country": "ESP",
-   "emaId": null
+   "emaId": "10990059"
   },
   {
    "id": 39,
@@ -301,7 +301,7 @@
    "id": 40,
    "team": 10,
    "country": "ESP",
-   "emaId": null
+   "emaId": "10990058"
   },
   {
    "id": 41,
@@ -319,19 +319,19 @@
    "id": 43,
    "team": 11,
    "country": "FRA",
-   "emaId": null
+   "emaId": "04040217"
   },
   {
    "id": 44,
    "team": 11,
    "country": "FRA",
-   "emaId": null
+   "emaId": "04040034"
   },
   {
    "id": 45,
    "team": 12,
    "country": "ESP",
-   "emaId": null
+   "emaId": "10990021"
   },
   {
    "id": 46,
@@ -385,7 +385,7 @@
    "id": 54,
    "team": 14,
    "country": "ITA",
-   "emaId": null
+   "emaId": "04090088"
   },
   {
    "id": 55,
@@ -421,7 +421,7 @@
    "id": 60,
    "team": 15,
    "country": "CHE",
-   "emaId": null
+   "emaId": "16000005"
   }
  ],
  "tables": [

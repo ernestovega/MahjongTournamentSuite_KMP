@@ -3,7 +3,7 @@ import { handScoreTotals, tablePointsOf } from "../services/handScoring";
 import { calculateTableSummary, defaultHand, HANDS_PER_TABLE } from "../services/tableManagerService";
 
 /**
- * The pure part of restoreLegacyMadrid: it reads the SQL scripts of the old app and plans every table with only what
+ * The pure part of rebuildRealTournaments: it reads the SQL scripts of the old app and plans every table with only what
  * the old app recorded. It has no Firebase import, so its tests need no project.
  */
 

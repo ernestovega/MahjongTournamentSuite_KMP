@@ -27,7 +27,7 @@
     "test:integration": "npm run build && firebase emulators:exec --config ../../firebase.json --only auth,firestore,storage --project demo-mts-tests \"node --test --test-concurrency=1 lib/services/*.integration.test.js lib/api/*.integration.test.js\"",
     "e2e:backend": "npm run build && JAVA_HOME=${E2E_JAVA_HOME:-/Library/Java/JavaVirtualMachines/zulu-21.jdk/Contents/Home} firebase emulators:exec --config ../../firebase.e2e.json --only auth,firestore --project demo-mts-e2e \"node lib/scripts/startE2eBackend.js\"",
     "seed:tournaments": "npm run build && node lib/scripts/seedTestTournaments.js",
-    "restore:legacy-madrid": "npm run build && node lib/scripts/restoreLegacyMadrid.js",
+    "rebuild:real-tournaments": "npm run build && node lib/scripts/rebuildRealTournaments.js",
     "check:integrity": "npm run build && node lib/scripts/checkTournamentIntegrity.js"
   },
   "dependencies": {

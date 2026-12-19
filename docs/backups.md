@@ -53,6 +53,6 @@ Firestore (eur3) exports only to a bucket in the EU, not to the bucket of the pr
 
 ## Copies before a script changes data
 
-`cleanup:test-data` and `restoreLegacyMadrid` save the tournaments they change (and the accounts) in `backups/` of the
+`cleanup:test-data` and `rebuildRealTournaments` save the tournaments they change (and the accounts) in `backups/` of the
 bucket first. The cleanup of staging (`staging.yml`) also exports the whole Firestore database to
 `gs://mts---staging-backups`.
