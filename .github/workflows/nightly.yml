@@ -176,8 +176,13 @@ jobs:
           : > retried
           while read -r id label; do
             if [ "$(conclusion "$id")" != success ]; then
-              echo "$label failed: starting its failed jobs once more"
-              gh api -X POST "repos/$REPO/actions/runs/$id/rerun-failed-jobs" && echo "$id" >> retried
+              # The game day starts again from its plan: a new tag and new accounts, because the accounts and emails of
+              # the first attempt already exist and its invitation links expire after an hour.
+              case "$label" in
+                "Game day"*) what=rerun; echo "$label failed: starting it again from the start" ;;
+                *) what=rerun-failed-jobs; echo "$label failed: starting its failed jobs once more" ;;
+              esac
+              gh api -X POST "repos/$REPO/actions/runs/$id/$what" && echo "$id" >> retried
             fi
           done < runs
           if [ -s retried ]; then sleep 120; wait_all; fi
