@@ -36,12 +36,15 @@ class AccountRequestsTest : AdminE2eTest() {
 
     private fun openAccount(account: String) {
         start(account, ready = PROFILE_BUTTON)
-        // Right after the sign-in a tap on Users can be lost while the tournaments load (Android, 16-dic-2026): it is
-        // pressed again until the tournaments, with their "New tournament", give way to the users.
-        // After a lost tap the next ones go as the click action of the button, which no touch can miss (Android, 20-dic-2026).
-        repeat(3) { attempt ->
-            if (c.isOnScreen("New tournament")) {
-                if (attempt == 0) {
+        // Right after the sign-in a tap on Users can be lost while the tournaments load (Android, 16-dic-2026), and the app
+        // can even go back to the tournaments once they load (Android, 20-dic-2026). So Users is pressed again whenever
+        // the tournaments, with their "New tournament", show, also between the tries of the search.
+        // After a lost tap the next ones go as the click action of the button, which no touch can miss.
+        var presses = 0
+        fun toUsers() {
+            repeat(3) {
+                if (!c.isOnScreen("New tournament")) return@repeat
+                if (presses++ == 0) {
                     c.clickButton("Users")
                 } else {
                     runCatching {
@@ -49,12 +52,14 @@ class AccountRequestsTest : AdminE2eTest() {
                             .performSemanticsAction(SemanticsActions.OnClick)
                     }
                 }
+                runCatching { c.waitForNoText("New tournament", timeoutMs = 10_000) }
             }
-            runCatching { c.waitForNoText("New tournament", timeoutMs = 10_000) }
         }
+        toUsers()
         // The search can also be lost while the users load (Android, 17-dic-2026): it is typed again until the list
         // shows the one account.
-        for (attempt in 1..3) {
+        for (attempt in 1..4) {
+            toUsers()
             runCatching { c.field("Search").performTextReplacement(email) }
             if (runCatching { c.waitForText("1 of", substring = true, timeoutMs = 20_000) }.isSuccess) break
         }
