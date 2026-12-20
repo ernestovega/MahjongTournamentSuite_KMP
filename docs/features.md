@@ -69,7 +69,7 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 - **Tabs Mine · All · Statistics** (2026-12-09: no «In play» tab; «Mine» is short so it fits with large letters; the floating «Go to my table» button takes you to your table).
   - *Mine* (signed in only): the tournaments where you are registered, waiting, playing or played. It opens by itself once if you are playing one now.
   - *All*: first the tournaments in progress where you play; then the rest by date, from the newest or upcoming to the oldest.
-- **Search and combinable filters** (My tournaments and All): status, country, year. The search folds into a magnifier button when it does not fit beside FILTERS.
+- **Search and combinable filters** (My tournaments and All): status, country, date (all, a year, a month or between dates). The search folds into a magnifier button when it does not fit beside FILTERS.
 - **The card**: status, name, dates with the flag of the country and, before the draw, the registrations with «Register». A tap opens the tournament; the venue, the schedule and the contact are in its Info tab.
 - **Corner ribbon** on your tournaments: *Playing* (pink), *Played*, *Registered* (blue) or *Waiting list* (amber).
 - **Places** in played tournaments: podium, team, best hand and chicken hand, with medal colors and a tooltip.
@@ -127,7 +127,7 @@ One page, no tabs (2026-12-09), in this order:
 
 ### 4.7 Statistics (all public)
 
-- **One screen with a row of filters**: player, tables against a rival (only players that the player met), tournament, country of the tournaments, country of the players (or «No country») and years from/to. The filters survive a reload.
+- **One screen with a row of filters**: player, tables against a rival (only players that the player met), tournament, country of the tournaments, country of the players (or «No country») and dates (all, a year, a month or between dates). The filters survive a reload.
 - **Player**
   - **Skills** radar: win rate, self-draw rate, deal-in rate and average hand value.
   - **Places**: ring, average place and a chart of the last 10/20/50/all tables, colored by tournament.

@@ -4,7 +4,7 @@ Store texts of the «MTS» app (`com.etologic.mahjongtournamentsuite`) in its 8 
 
 - App name (max 30): `MTS - Mahjong Tournament Suite`
 - Short description: max 80 characters. Full description: max 4,000.
-- Last update: 24 November 2026 (shareable ranking after any round, chart of the own place by round, web links that open in the app).
+- Last update: 20 December 2026 (tournaments and statistics filtered by year, month or between dates).
 - When a visible feature changes, update this file and [features.md](../features.md), then upload them with Actions > Release on main and its box "play_listing" (`scripts/play_listing.py`), which also uploads the screenshots and the feature graphic.
 
 ---
@@ -21,7 +21,7 @@ Follow Mahjong tournaments live: tables, hands, rankings and statistics.
 MTS (Mahjong Tournament Suite) is the app to follow, play and run Mahjong tournaments with MCR rules.
 
 FOLLOW ANY TOURNAMENT, NO ACCOUNT NEEDED
-• Tournaments in play, upcoming and past, with filters by country and year.
+• Tournaments in play, upcoming and past, with filters by country and date (year, month or between dates).
 • Tables of every round, with each hand as it is played.
 • Live rankings of players and teams, chicken hands and best hand.
 • The ranking after any round, ready to share as an image.
@@ -43,7 +43,7 @@ YOUR RESULTS AND STATISTICS
 • My results: every round of a tournament in one table, ready to share as an image.
 • A chart of your place after each round.
 • Skills, places, records and your toughest rivals.
-• Filter by tournament, rival, country and years. All statistics are public.
+• Filter by tournament, rival, country and dates. All statistics are public.
 
 RULES AT HAND
 • The 81 MCR combinations with tile pictures.
@@ -71,7 +71,7 @@ Torneos de Mahjong en directo: mesas, manos, clasificaciones y estadísticas.
 MTS (Mahjong Tournament Suite) es la app para seguir, jugar y organizar torneos de Mahjong con reglas MCR.
 
 SIGUE CUALQUIER TORNEO, SIN CUENTA
-• Torneos en juego, próximos y pasados, con filtros por país y año.
+• Torneos en juego, próximos y pasados, con filtros por país y fecha (año, mes o entre fechas).
 • Mesas de cada ronda, con cada mano según se juega.
 • Clasificaciones en directo de jugadores y equipos, manos pollo y mejor mano.
 • La clasificación tras cualquier ronda, lista para compartir como imagen.
@@ -93,7 +93,7 @@ TUS RESULTADOS Y ESTADÍSTICAS
 • Mis resultados: todas las rondas de un torneo en una tabla, lista para compartir como imagen.
 • Una gráfica de tu puesto tras cada ronda.
 • Habilidades, puestos, récords y tus rivales más duros.
-• Filtra por torneo, rival, país y años. Todas las estadísticas son públicas.
+• Filtra por torneo, rival, país y fechas. Todas las estadísticas son públicas.
 
 LAS REGLAS A MANO
 • Las 81 combinaciones MCR con dibujos de fichas.
@@ -121,7 +121,7 @@ Tournois de Mahjong en direct : tables, mains, classements et statistiques.
 MTS (Mahjong Tournament Suite) est l'application pour suivre, jouer et organiser des tournois de Mahjong aux règles MCR.
 
 SUIVEZ N'IMPORTE QUEL TOURNOI, SANS COMPTE
-• Tournois en cours, à venir et passés, avec des filtres par pays et par année.
+• Tournois en cours, à venir et passés, avec des filtres par pays et par date (année, mois ou entre deux dates).
 • Les tables de chaque manche, avec chaque main au fil du jeu.
 • Classements en direct des joueurs et des équipes, mains poulet et meilleure main.
 • Le classement après n'importe quelle manche, prêt à partager en image.
@@ -143,7 +143,7 @@ VOS RÉSULTATS ET STATISTIQUES
 • Mes résultats : toutes les manches d'un tournoi dans un tableau, prêt à partager en image.
 • Un graphique de votre place après chaque manche.
 • Compétences, places, records et vos rivaux les plus coriaces.
-• Filtrez par tournoi, rival, pays et années. Toutes les statistiques sont publiques.
+• Filtrez par tournoi, rival, pays et dates. Toutes les statistiques sont publiques.
 
 LES RÈGLES SOUS LA MAIN
 • Les 81 combinaisons MCR avec les dessins des tuiles.
@@ -171,7 +171,7 @@ Tornei di Mahjong in diretta: tavoli, mani, classifiche e statistiche.
 MTS (Mahjong Tournament Suite) è l'app per seguire, giocare e organizzare tornei di Mahjong con regole MCR.
 
 SEGUI QUALSIASI TORNEO, SENZA ACCOUNT
-• Tornei in corso, in arrivo e passati, con filtri per paese e anno.
+• Tornei in corso, in arrivo e passati, con filtri per paese e data (anno, mese o tra due date).
 • I tavoli di ogni turno, con ogni mano mentre si gioca.
 • Classifiche in diretta di giocatori e squadre, mani pollo e mano migliore.
 • La classifica dopo qualsiasi turno, pronta da condividere come immagine.
@@ -193,7 +193,7 @@ I TUOI RISULTATI E STATISTICHE
 • I miei risultati: tutti i turni di un torneo in una tabella, pronta da condividere come immagine.
 • Un grafico della tua posizione dopo ogni turno.
 • Abilità, piazzamenti, record e i tuoi rivali più duri.
-• Filtra per torneo, rivale, paese e anni. Tutte le statistiche sono pubbliche.
+• Filtra per torneo, rivale, paese e date. Tutte le statistiche sono pubbliche.
 
 LE REGOLE A PORTATA DI MANO
 • Le 81 combinazioni MCR con i disegni delle tessere.
@@ -221,7 +221,7 @@ Mahjong-Turniere live: Tische, Hände, Ranglisten und Statistiken.
 MTS (Mahjong Tournament Suite) ist die App, um Mahjong-Turniere nach MCR-Regeln zu verfolgen, zu spielen und zu organisieren.
 
 JEDES TURNIER VERFOLGEN, OHNE KONTO
-• Laufende, kommende und vergangene Turniere, mit Filtern nach Land und Jahr.
+• Laufende, kommende und vergangene Turniere, mit Filtern nach Land und Datum (Jahr, Monat oder Zeitraum).
 • Die Tische jeder Runde, mit jeder Hand, während gespielt wird.
 • Live-Ranglisten von Spielern und Teams, Chicken Hands und beste Hand.
 • Die Rangliste nach jeder beliebigen Runde, bereit zum Teilen als Bild.
@@ -243,7 +243,7 @@ DEINE ERGEBNISSE UND STATISTIKEN
 • Meine Ergebnisse: alle Runden eines Turniers in einer Tabelle, bereit zum Teilen als Bild.
 • Ein Diagramm deiner Platzierung nach jeder Runde.
 • Fähigkeiten, Platzierungen, Rekorde und deine härtesten Gegner.
-• Filtere nach Turnier, Gegner, Land und Jahren. Alle Statistiken sind öffentlich.
+• Filtere nach Turnier, Gegner, Land und Zeitraum. Alle Statistiken sind öffentlich.
 
 DIE REGELN GRIFFBEREIT
 • Die 81 MCR-Kombinationen mit Bildern der Steine.
@@ -271,7 +271,7 @@ Följ mahjongturneringar live: bord, händer, ranking och statistik.
 MTS (Mahjong Tournament Suite) är appen för att följa, spela och organisera mahjongturneringar med MCR-regler.
 
 FÖLJ VILKEN TURNERING SOM HELST, UTAN KONTO
-• Pågående, kommande och tidigare turneringar, med filter för land och år.
+• Pågående, kommande och tidigare turneringar, med filter för land och datum (år, månad eller mellan datum).
 • Borden i varje omgång, med varje hand medan den spelas.
 • Ranking live för spelare och lag, chicken hands och bästa hand.
 • Rankingen efter valfri omgång, redo att delas som bild.
@@ -293,7 +293,7 @@ DINA RESULTAT OCH DIN STATISTIK
 • Mina resultat: alla omgångar i en turnering i en tabell, redo att delas som bild.
 • Ett diagram över din placering efter varje omgång.
 • Färdigheter, placeringar, rekord och dina tuffaste rivaler.
-• Filtrera på turnering, rival, land och år. All statistik är offentlig.
+• Filtrera på turnering, rival, land och datum. All statistik är offentlig.
 
 REGLERNA NÄRA TILL HANDS
 • De 81 MCR-kombinationerna med bilder på brickorna.
@@ -321,7 +321,7 @@ Mahjongtoernooien live: tafels, handen, klassementen en statistieken.
 MTS (Mahjong Tournament Suite) is de app om mahjongtoernooien met MCR-regels te volgen, te spelen en te organiseren.
 
 VOLG ELK TOERNOOI, ZONDER ACCOUNT
-• Lopende, komende en afgelopen toernooien, met filters op land en jaar.
+• Lopende, komende en afgelopen toernooien, met filters op land en datum (jaar, maand of tussen datums).
 • De tafels van elke ronde, met elke hand terwijl er gespeeld wordt.
 • Live klassementen van spelers en teams, chicken hands en beste hand.
 • Het klassement na elke ronde, klaar om als afbeelding te delen.
@@ -343,7 +343,7 @@ JOUW RESULTATEN EN STATISTIEKEN
 • Mijn resultaten: alle rondes van een toernooi in één tabel, klaar om als afbeelding te delen.
 • Een grafiek van je plaats na elke ronde.
 • Vaardigheden, plaatsen, records en je sterkste rivalen.
-• Filter op toernooi, rivaal, land en jaren. Alle statistieken zijn openbaar.
+• Filter op toernooi, rivaal, land en datums. Alle statistieken zijn openbaar.
 
 DE REGELS BIJ DE HAND
 • De 81 MCR-combinaties met afbeeldingen van de stenen.
@@ -371,7 +371,7 @@ Beschikbaar in het Nederlands, Engels, Spaans, Frans, Italiaans, Duits, Zweeds e
 MTS (Mahjong Tournament Suite) — приложение, чтобы следить за турнирами по маджонгу по правилам MCR, играть в них и проводить их.
 
 СЛЕДИТЕ ЗА ЛЮБЫМ ТУРНИРОМ БЕЗ АККАУНТА
-• Текущие, предстоящие и прошедшие турниры с фильтрами по стране и году.
+• Текущие, предстоящие и прошедшие турниры с фильтрами по стране и дате (год, месяц или период).
 • Столы каждого раунда и каждая раздача по ходу игры.
 • Рейтинги игроков и команд в реальном времени, «цыплячьи» руки и лучшая рука.
 • Рейтинг после любого раунда, которым можно поделиться как картинкой.
@@ -393,7 +393,7 @@ MTS (Mahjong Tournament Suite) — приложение, чтобы следит
 • Мои результаты: все раунды турнира в одной таблице, которой можно поделиться как картинкой.
 • График вашего места после каждого раунда.
 • Навыки, места, рекорды и ваши самые сильные соперники.
-• Фильтры по турниру, сопернику, стране и годам. Вся статистика открыта.
+• Фильтры по турниру, сопернику, стране и датам. Вся статистика открыта.
 
 ПРАВИЛА ВСЕГДА ПОД РУКОЙ
 • 81 комбинация MCR с изображениями костей.
