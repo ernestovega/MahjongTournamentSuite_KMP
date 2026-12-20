@@ -25,6 +25,9 @@ object E2ePlatform {
     /** The swipe from the left edge. */
     const val hasSystemBack = true
 
+    /** A touch screen: the search of a select menu waits for a tap, so the keyboard stays closed. */
+    const val focusesMenuSearch = false
+
     /** Null when no backend runs, as in the normal test run: then the end-to-end tests do nothing. */
     val backendUrl: String? = getenv("E2E_BACKEND_URL")?.toKString()?.ifBlank { null }
 

@@ -2,11 +2,14 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -35,8 +38,18 @@ class AccountRequestsTest : AdminE2eTest() {
         start(account, ready = PROFILE_BUTTON)
         // Right after the sign-in a tap on Users can be lost while the tournaments load (Android, 16-dic-2026): it is
         // pressed again until the tournaments, with their "New tournament", give way to the users.
-        repeat(3) {
-            if (c.isOnScreen("New tournament")) c.clickButton("Users")
+        // After a lost tap the next ones go as the click action of the button, which no touch can miss (Android, 20-dic-2026).
+        repeat(3) { attempt ->
+            if (c.isOnScreen("New tournament")) {
+                if (attempt == 0) {
+                    c.clickButton("Users")
+                } else {
+                    runCatching {
+                        c.onAllNodes((hasText("Users") or hasContentDescription("Users")) and hasClickAction()).onFirst()
+                            .performSemanticsAction(SemanticsActions.OnClick)
+                    }
+                }
+            }
             runCatching { c.waitForNoText("New tournament", timeoutMs = 10_000) }
         }
         // The search can also be lost while the users load (Android, 17-dic-2026): it is typed again until the list

@@ -22,6 +22,9 @@ object E2ePlatform {
     /** The desktop has no back of the system: the screens go back with their own Back button. */
     const val hasSystemBack = false
 
+    /** The desktop has a mouse: the search of a long select menu takes the focus as the menu opens. */
+    const val focusesMenuSearch = true
+
     /** Null when no backend runs, as in the normal test run: then the end-to-end tests do nothing. */
     val backendUrl: String? = System.getenv("E2E_BACKEND_URL")?.ifBlank { null }
 

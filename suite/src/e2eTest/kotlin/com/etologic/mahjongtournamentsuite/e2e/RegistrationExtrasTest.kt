@@ -8,7 +8,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -75,7 +75,9 @@ class RegistrationExtrasTest : AdminE2eTest() {
     fun withoutOptionsTheTitleExplainsThemInATooltip() = e2e {
         openRegistrations()
         c.onNode(hasContentDescription("More information") and hasAnyAncestor(hasTestTag("registration-extras"))).assertExists()
-        c.onAllNodesWithText("Ask what you need when people register", substring = true).assertCountEquals(0)
+        // Not as a text of the section. On iOS the touch of the scroll can show the tooltip, which is in its own popup.
+        val inSection = hasAnyAncestor(hasTestTag("registration-extras"))
+        c.onAllNodes(hasText("Ask what you need when people register", substring = true) and inSection).assertCountEquals(0)
     }
 
     @Test

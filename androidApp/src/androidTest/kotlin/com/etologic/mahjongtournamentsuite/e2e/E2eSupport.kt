@@ -221,9 +221,28 @@ fun ComposeTestRule.signIn(email: String, password: String = E2eAccounts.PASSWOR
 fun SemanticsNodeInteraction.scrollToIfHidden() {
     val node = runCatching { fetchSemanticsNode() }.getOrNull() ?: return
     val parent = generateSequence(node.parent) { it.parent }.firstOrNull { it.config.contains(SemanticsActions.ScrollBy) } ?: return
-    if (parent.boundsInRoot.contains(node.boundsInRoot.center)) return
-    runCatching { performScrollTo() }
+    if (!parent.boundsInRoot.contains(node.boundsInRoot.center)) runCatching { performScrollTo() }
+    clearOfFloatingButton()
 }
+
+/**
+ * A scroll brings a node only just into view, at the bottom of the list, where the floating button of the screen (Add a
+ * person, New tournament...) can cover it: a tap there would press the floating button. The list has room at its end for
+ * that (FabClearance), so the node moves up out of the corner of the button.
+ */
+private fun SemanticsNodeInteraction.clearOfFloatingButton() {
+    val node = runCatching { fetchSemanticsNode() }.getOrNull() ?: return
+    val parent = generateSequence(node.parent) { it.parent }.firstOrNull { it.config.contains(SemanticsActions.ScrollBy) } ?: return
+    val zone = FloatingButtonZoneDp * node.layoutInfo.density.density
+    val overlap = node.boundsInRoot.center.y - (parent.boundsInRoot.bottom - zone)
+    if (overlap <= 0f) return
+    val scrollBy = parent.config.getOrNull(SemanticsActions.ScrollBy)?.action ?: return
+    InstrumentationRegistry.getInstrumentation().runOnMainSync { scrollBy(0f, overlap) }
+    InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+}
+
+/** The height from the bottom of a list that a floating button and its margin can cover (FabClearance is 88 dp). */
+private const val FloatingButtonZoneDp = 96f
 
 /** Presses a button by its text. A screen title can have the same text, so only nodes that click are used. */
 fun ComposeTestRule.clickButton(text: String) {

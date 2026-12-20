@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 /**
@@ -15,6 +16,10 @@ import kotlin.test.Test
  * stop before the new draw, so the seed stays as it is; the web tests make a whole draw.
  */
 class PlayerCountTest : AdminE2eTest() {
+    // Other tests change the players of this tournament (a test that fails halfway cannot undo it): start from the seed.
+    @BeforeTest
+    fun freshData() = onlyWithBackend { E2eApi.reset(UPCOMING_ID) }
+
     private fun openPlayerCount() {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(UPCOMING)
@@ -101,5 +106,6 @@ class PlayerCountTest : AdminE2eTest() {
 
     private companion object {
         const val UPCOMING = "Test - Registered, not started"
+        const val UPCOMING_ID = "test-registration-open"
     }
 }
