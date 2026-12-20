@@ -330,7 +330,6 @@ internal fun EmaPlayerProfile(
     onReactivate: () -> Unit,
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    bottomClearance: Dp = 0.dp,
 ) {
     MtsCard(modifier) {
         val scrollState = rememberScrollState()
@@ -430,8 +429,6 @@ internal fun EmaPlayerProfile(
                     )
                 }
             }
-            // Room under the last fact for the New player button, which floats over the bottom of this panel.
-            Spacer(Modifier.height(bottomClearance))
         }
     }
 }

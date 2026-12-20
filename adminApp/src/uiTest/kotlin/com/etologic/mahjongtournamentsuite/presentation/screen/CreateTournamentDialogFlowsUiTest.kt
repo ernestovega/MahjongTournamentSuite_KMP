@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -380,14 +381,15 @@ class CreateTournamentDialogFlowsUiTest {
         waitForIdle()
     }
 
-    private fun ComposeUiTest.hasCreateButton() = onAllNodesWithTag(TOURNAMENT_FORM_SAVE_TAG).fetchSemanticsNodes().isNotEmpty()
+    // Save is always in the top bar, greyed out until the form changes (Ernesto, 2026-12-20).
+    private fun ComposeUiTest.hasCreateButton() = onAllNodes(hasTestTag(TOURNAMENT_FORM_SAVE_TAG) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
 
     @Test
-    fun createShowsOnlyOnceSomethingIsTyped() = runComposeUiTest {
+    fun createWorksOnlyOnceSomethingIsTyped() = runComposeUiTest {
         show()
         // The guess of the host country from the organizer is not a change of the organizer.
         assertFalse(hasCreateButton())
-        assertEquals(0, onAllNodes(hasClickAction() and hasText("Create")).fetchSemanticsNodes().size)
+        assertEquals(0, onAllNodes(hasClickAction() and hasText("Create") and isEnabled()).fetchSemanticsNodes().size)
         field("Name").performTextInput("Open Madrid")
         waitForIdle()
         onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).assertIsDisplayed().assert(hasText("Create"))

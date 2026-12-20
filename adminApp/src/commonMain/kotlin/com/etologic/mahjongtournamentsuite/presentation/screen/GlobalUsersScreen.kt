@@ -61,6 +61,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollT
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
+import com.etologic.mahjongtournamentsuite.presentation.components.TopBarPrimaryButton
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
@@ -445,7 +446,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null,
             }
             // Every editor and admin creates player accounts. A club admin also creates editors and club admins of
             // its organizations, and a super admin any account.
-            if (canCreateUsers && !showResetFab) {
+            if (canCreateUsers && !showResetFab && LocalCompactLayout.current) {
                 ExtendedFloatingActionButton(onClick = { showCreateDialog = true }, modifier = Modifier.focusRequester(addFocusRequester)) {
                     Icon(Icons.Default.PersonAdd, contentDescription = null)
                     ButtonText(stringResource(Res.string.top_bar_new_user), Modifier.padding(start = 12.dp))
@@ -454,6 +455,18 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null,
         },
         actions = if (access?.has(Permission.PERMISSIONS_MANAGE) == true) {
             { AppTopBarActions(onRoles = navController.opening(RolesRoute)) }
+        } else {
+            null
+        },
+        primaryAction = if (canCreateUsers && !LocalCompactLayout.current) {
+            {
+                TopBarPrimaryButton(
+                    label = stringResource(Res.string.top_bar_new_user),
+                    icon = Icons.Default.PersonAdd,
+                    onClick = { showCreateDialog = true },
+                    focusRequester = addFocusRequester,
+                )
+            }
         } else {
             null
         },
@@ -564,7 +577,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null,
                         }
                         UsersTable(
                             users = filteredUsers,
-                            bottomPadding = if (canCreateUsers || compact) 88.dp else 24.dp,
+                            bottomPadding = if (compact) 88.dp else 24.dp,
                             selectable = canReset,
                             selectedUids = selectedUids,
                             selectedCount = chosenUids.size,

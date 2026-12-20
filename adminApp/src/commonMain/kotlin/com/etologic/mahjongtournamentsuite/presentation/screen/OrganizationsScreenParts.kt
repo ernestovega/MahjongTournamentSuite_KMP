@@ -79,6 +79,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationL
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.TopBarPrimaryButton
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
@@ -251,8 +252,19 @@ internal fun OrganizationsContent(
         isLoading = loading || saving,
         contentLoading = loading && organizations == null,
         onBack = onBack,
-        // The main action of the screen is a floating button, like New tournament in the tournament list.
-        floatingActionButton = if (access?.canCreateOrganizations == true) {
+        // The main action of the screen: at the right end of the top bar, a floating button on a phone.
+        primaryAction = if (access?.canCreateOrganizations == true && !LocalCompactLayout.current) {
+            {
+                TopBarPrimaryButton(
+                    label = stringResource(Res.string.organization_new),
+                    icon = Icons.Default.Add,
+                    onClick = { editing = OrganizationEditing(id = null, organization = null) },
+                )
+            }
+        } else {
+            null
+        },
+        floatingActionButton = if (access?.canCreateOrganizations == true && LocalCompactLayout.current) {
             {
                 ExtendedFloatingActionButton(onClick = { editing = OrganizationEditing(id = null, organization = null) }) {
                     Icon(Icons.Default.Add, contentDescription = null)
@@ -319,7 +331,7 @@ internal fun OrganizationsContent(
                     }
                     // The list reaches the edges of the window, so its shadows take the whole width; the margins go
                     // inside, with room under the last organization so the floating button covers none.
-                    val listPadding = screenListPadding(bottom = FabClearance)
+                    val listPadding = screenListPadding(bottom = if (LocalCompactLayout.current) FabClearance else MtsTheme.spacing.xl)
                     Column(Modifier.weight(1f).fillMaxWidth().screenFullBleed().verticalScrollWithIndicators(scroll, MtsScrollbar.Overlay).padding(listPadding)) {
                         when {
                             // The same empty states as the player app (UX review, 5-dic-2026).

@@ -5,8 +5,8 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -15,6 +15,8 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 fun AppTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** On the button itself, inside its focus ring, such as a test tag that must find the click. */
+    buttonModifier: Modifier = Modifier,
     enabled: Boolean = true,
     focusRequester: FocusRequester? = null,
     colors: ButtonColors = MtsButtons.textColors(),
@@ -25,6 +27,7 @@ fun AppTextButton(
     FocusedTextButton(
         onClick = onClick,
         modifier = modifier,
+        buttonModifier = buttonModifier,
         enabled = enabled,
         colors = colors,
         contentPadding = contentPadding,

@@ -132,6 +132,8 @@ fun AppScaffold(
      * when the screen or the role of the user has no buttons here: an empty lambda shows a menu that opens nothing.
      */
     actions: @Composable (() -> Unit)? = null,
+    /** The main action at the right end of the bar, such as Save. It never goes into a menu (proposal 2026-12-20). */
+    primaryAction: @Composable (() -> Unit)? = null,
     floatingActionButton: @Composable (() -> Unit)? = null,
     floatingActionButtonPosition: FabPosition = FabPosition.End,
     /** A short message at the bottom, such as "Link copied", in place of a dialog. Usually a SnackbarHost. */
@@ -299,6 +301,11 @@ fun AppScaffold(
                                                     actions?.invoke()
                                                 }
                                             }
+                                            if (primaryAction != null) {
+                                                Box(Modifier.padding(end = sidePadding)) {
+                                                    CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) { primaryAction() }
+                                                }
+                                            }
                                         },
                                         colors = colors,
                                         expandedHeight = barHeight,
@@ -308,7 +315,16 @@ fun AppScaffold(
                             else -> CenterAlignedTopAppBar(
                                 title = titleContent,
                                 navigationIcon = navigationContent,
-                                actions = { Row { actionsContent() } },
+                                actions = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        actionsContent()
+                                        if (primaryAction != null) {
+                                            Box(Modifier.padding(end = sidePadding)) {
+                                                CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) { primaryAction() }
+                                            }
+                                        }
+                                    }
+                                },
                                 colors = colors,
                                 expandedHeight = barHeight,
                             )

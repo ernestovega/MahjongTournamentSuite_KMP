@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -164,10 +165,12 @@ class EditTournamentDialogFlowsUiTest {
         waitForIdle()
     }
     private fun ComposeUiTest.saveButton() = onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG)
-    private fun ComposeUiTest.hasSaveButton() = onAllNodesWithTag(TOURNAMENT_FORM_SAVE_TAG).fetchSemanticsNodes().isNotEmpty()
+
+    // Save is always in the top bar, greyed out until the form changes (Ernesto, 2026-12-20).
+    private fun ComposeUiTest.hasSaveButton() = onAllNodes(hasTestTag(TOURNAMENT_FORM_SAVE_TAG) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
 
     /**
-     * Presses the floating Save. It shows only once the form changed: a test that saves the tournament as it came first
+     * Presses Save in the top bar. It shows only once the form changed: a test that saves the tournament as it came first
      * types a space after its name, which the save trims away.
      */
     private fun ComposeUiTest.save() {
@@ -372,11 +375,11 @@ class EditTournamentDialogFlowsUiTest {
     }
 
     @Test
-    fun theSaveButtonShowsOnlyWhileTheFormHasChanges() = runComposeUiTest {
+    fun theSaveButtonWorksOnlyWhileTheFormHasChanges() = runComposeUiTest {
         show()
         // Nothing changed: no Save, neither floating nor at the end of the form.
         assertFalse(hasSaveButton())
-        assertEquals(0, onAllNodes(hasClickAction() and hasText("Save")).fetchSemanticsNodes().size)
+        assertEquals(0, onAllNodes(hasClickAction() and hasText("Save") and isEnabled()).fetchSemanticsNodes().size)
         field("Short name").performTextReplacement("OPEN26")
         waitForIdle()
         saveButton().assertIsDisplayed()

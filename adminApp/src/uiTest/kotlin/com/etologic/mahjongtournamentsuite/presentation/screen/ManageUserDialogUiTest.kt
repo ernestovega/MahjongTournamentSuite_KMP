@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -125,14 +126,15 @@ class ManageUserDialogUiTest {
 
     private fun ComposeUiTest.button(text: String) = onNode(hasClickAction() and hasText(text))
 
-    /** The pink floating Save (Create in a new account), which shows only while the form has changes. */
+    /** The pink Save of the top bar (Create in a new account), which works only while the form has changes. */
     private fun ComposeUiTest.save() {
         pressClock += 1.seconds
         onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).performClick()
         waitForIdle()
     }
 
-    private fun ComposeUiTest.hasSave() = onAllNodesWithTag(TOURNAMENT_FORM_SAVE_TAG).fetchSemanticsNodes().isNotEmpty()
+    // Save is always in the top bar, greyed out until the form changes (Ernesto, 2026-12-20).
+    private fun ComposeUiTest.hasSave() = onAllNodes(hasTestTag(TOURNAMENT_FORM_SAVE_TAG) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
     private fun ComposeUiTest.field(label: String) = onNode(hasSetTextAction() and hasText(label))
     private fun ComposeUiTest.count(text: String, substring: Boolean = false) = onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().size
 

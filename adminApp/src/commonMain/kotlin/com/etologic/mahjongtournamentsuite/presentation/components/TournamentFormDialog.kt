@@ -1,13 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -54,7 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.etologic.mahjongtournamentsuite.presentation.screen.FabClearance
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -73,7 +66,7 @@ const val SECTION_ORGANIZERS = "organizers"
 const val SECTION_DATES = "dates"
 const val SECTION_DATA = "data"
 
-/** The test tag of the floating button that saves the form (Save, or Create in a new tournament). */
+/** The test tag of the button in the top bar that saves the form (Save, or Create in a new tournament). */
 const val TOURNAMENT_FORM_SAVE_TAG = "tournamentFormSave"
 
 /** How complete a section of the tournament form is, shown beside its name in the index of a wide window. */
@@ -166,6 +159,18 @@ fun TournamentFormDialog(
                         isLoading = isLoading,
                         onBack = back,
                         autoFocusFirst = false,
+                        // Save at the right end of the top bar, pink, greyed out until something changes (Ernesto, 2026-12-20).
+                        primaryAction = {
+                            TopBarPrimaryButton(
+                                label = saveLabel,
+                                icon = Icons.Default.Check,
+                                onClick = onSave,
+                                enabled = hasChanges && !isLoading,
+                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary,
+                                modifier = Modifier.testTag(TOURNAMENT_FORM_SAVE_TAG),
+                            )
+                        },
                     ) {
                         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                             if (maxWidth >= WideFormMinWidth) {
@@ -200,13 +205,6 @@ fun TournamentFormDialog(
                                     horizontalPadding = MtsTheme.spacing.lg,
                                 )
                             }
-                            TournamentFormSaveFab(
-                                visible = hasChanges,
-                                enabled = !isLoading,
-                                label = saveLabel,
-                                onClick = onSave,
-                                modifier = Modifier.align(Alignment.BottomEnd),
-                            )
                         }
                     }
                 }
@@ -226,29 +224,6 @@ fun TournamentFormDialog(
                     onCancel = { confirmLeave = false },
                 )
             }
-        }
-    }
-}
-
-/** The pink floating button that saves the form, in the bottom right corner, like the one of the table editor. */
-@Composable
-private fun TournamentFormSaveFab(
-    visible: Boolean,
-    enabled: Boolean,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier,
-) {
-    // The same 16 dp from the corner as the floating buttons of the Scaffold (New player, New tournament...): with 8 dp
-    // it looked cramped against the edge of the window (Ernesto, 19-dic-2026).
-    Box(modifier = modifier.padding(end = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg)) {
-        AnimatedVisibility(visible = visible, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
-            DebouncedExtendedFloatingActionButton(
-                onClick = { if (enabled) onClick() },
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary,
-                modifier = Modifier.testTag(TOURNAMENT_FORM_SAVE_TAG),
-            ) { ButtonText(label) }
         }
     }
 }
@@ -302,8 +277,8 @@ private fun FormSections(
                 content = footer,
             )
         }
-        // Room under the last section, so the save button covers none of it (fab-clearance).
-        Spacer(Modifier.height(FabClearance))
+        // The same room under the last section as above the first: Save is in the top bar (Ernesto, 2026-12-20).
+        Spacer(Modifier.height(MtsTheme.spacing.xl))
     }
 }
 

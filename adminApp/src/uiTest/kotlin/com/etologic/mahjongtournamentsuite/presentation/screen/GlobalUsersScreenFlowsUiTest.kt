@@ -198,7 +198,7 @@ class GlobalUsersScreenFlowsUiTest {
         onNodeWithText("Edit account").assertExists()
     }
 
-    /** The pink floating Save (Create in a new account) of the form. */
+    /** The pink Save of the top bar (Create in a new account) of the form. */
     private fun ComposeUiTest.saveForm() {
         onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).performClick()
         waitForIdle()

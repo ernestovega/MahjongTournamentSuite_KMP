@@ -53,6 +53,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
@@ -67,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableCol
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
+import com.etologic.mahjongtournamentsuite.presentation.components.TopBarPrimaryButton
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.label
@@ -357,7 +359,20 @@ fun RolesScreen(navController: NavHostController) {
         contentLoading = loading && catalog == null,
         onBack = { navController.popBackStack() },
         // The main action of the screen, like New tournament in the tournament list.
-        floatingActionButton = if (catalog != null) {
+        primaryAction = if (catalog != null && !LocalCompactLayout.current) {
+            {
+                TopBarPrimaryButton(
+                    label = stringResource(Res.string.role_new),
+                    icon = Icons.Default.Add,
+                    onClick = {
+                        draft = RoleDraft(id = null, name = "", base = GlobalUserRole.EDITOR, permissions = catalog?.standard?.get(GlobalUserRole.EDITOR).orEmpty())
+                    },
+                )
+            }
+        } else {
+            null
+        },
+        floatingActionButton = if (catalog != null && LocalCompactLayout.current) {
             {
                 ExtendedFloatingActionButton(onClick = {
                     draft = RoleDraft(id = null, name = "", base = GlobalUserRole.EDITOR, permissions = catalog?.standard?.get(GlobalUserRole.EDITOR).orEmpty())
@@ -374,7 +389,7 @@ fun RolesScreen(navController: NavHostController) {
             maxWidth = 900.dp,
             scrollable = true,
             // Room under the last card so the button covers no role.
-            contentPadding = PaddingValues(start = MtsTheme.spacing.xl, top = MtsTheme.spacing.xl, end = MtsTheme.spacing.xl, bottom = FabClearance),
+            contentPadding = PaddingValues(start = MtsTheme.spacing.xl, top = MtsTheme.spacing.xl, end = MtsTheme.spacing.xl, bottom = if (LocalCompactLayout.current) FabClearance else MtsTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             error?.let { AppErrorDialog(message = it, onDismiss = { error = null }) }

@@ -77,6 +77,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTe
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.TopBarPrimaryButton
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
@@ -897,8 +898,18 @@ fun PlayerBaseScreen(navController: NavHostController) {
         contentLoading = loading && players.isEmpty(),
         autoFocusFirst = false,
         onBack = { navController.popBackStack() },
-        // Only super admins and club admins add players, with a floating button like New tournament.
-        floatingActionButton = if (canCreate) {
+        primaryAction = if (canCreate && !LocalCompactLayout.current) {
+            {
+                TopBarPrimaryButton(
+                    label = stringResource(Res.string.new_player),
+                    icon = Icons.Default.PersonAdd,
+                    onClick = ::openNewPlayerDialog,
+                )
+            }
+        } else {
+            null
+        },
+        floatingActionButton = if (canCreate && LocalCompactLayout.current) {
             {
                 ExtendedFloatingActionButton(onClick = ::openNewPlayerDialog) {
                     Icon(Icons.Default.PersonAdd, contentDescription = null)
@@ -972,7 +983,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                         LazyColumnWithScrollbar(
                             state = playersListState,
                             modifier = modifier.hideOnScroll(hideOnScroll),
-                            contentPadding = PaddingValues(bottom = if (!narrow && canCreate) FabClearance else 0.dp),
                             scrollbar = MtsScrollbar.Overlay,
                         ) {
                             // A search or a filter that matches nobody: the same empty state as the player app (UX
@@ -1040,7 +1050,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                     disabled = false
                                     save()
                                 },
-                                bottomClearance = if (!narrow && canCreate) FabClearance else 0.dp,
                                 onClose = if (!detailBeside) {
                                     { select(null) }
                                 } else {

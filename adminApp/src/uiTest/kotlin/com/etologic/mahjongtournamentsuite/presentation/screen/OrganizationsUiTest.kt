@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -197,8 +198,8 @@ class OrganizationsUiTest {
 
         assertEquals(0, onAllNodesWithText("Save").fetchSemanticsNodes().size)
         assertEquals(0, onAllNodesWithText("Delete").fetchSemanticsNodes().size, "a new organization has no data section")
-        // Create shows only once something is typed.
-        assertEquals(0, onAllNodesWithText("Create").fetchSemanticsNodes().size)
+        // Create works only once something is typed: until then it is greyed out in the top bar.
+        assertEquals(0, onAllNodes(hasText("Create") and isEnabled()).fetchSemanticsNodes().size)
         typeInto("Name", " ")
         onNodeWithText("Create").scrollToAndClick()
         awaitText("Write the name of the organization.")

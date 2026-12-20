@@ -77,6 +77,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
+import com.etologic.mahjongtournamentsuite.presentation.components.TopBarPrimaryButton
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
@@ -277,7 +278,18 @@ fun RegistrationsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         // Add a person is the main action of the screen, so it is a floating button, like New tournament. After the draw
         // nobody is added.
-        floatingActionButton = if (current?.drawPending == true) {
+        primaryAction = if (current?.drawPending == true && !LocalCompactLayout.current) {
+            {
+                TopBarPrimaryButton(
+                    label = stringResource(Res.string.reg_add),
+                    icon = Icons.Default.PersonAdd,
+                    onClick = { if (!saving && drawTries == null) adding = true },
+                )
+            }
+        } else {
+            null
+        },
+        floatingActionButton = if (current?.drawPending == true && LocalCompactLayout.current) {
             {
                 ExtendedFloatingActionButton(onClick = { if (!saving && drawTries == null) adding = true }) {
                     Icon(Icons.Default.PersonAdd, contentDescription = null)
@@ -335,7 +347,7 @@ fun RegistrationsScreen(
                     // Room under the last person for the floating Add a person.
                     contentPadding = screenListPadding(
                         top = MtsTheme.layout.screenGutter,
-                        bottom = MtsTheme.layout.screenGutter + if (current.drawPending) FabClearance else 0.dp,
+                        bottom = MtsTheme.layout.screenGutter + if (current.drawPending && LocalCompactLayout.current) FabClearance else 0.dp,
                     ),
                     scrollbar = MtsScrollbar.Overlay,
                 ) {

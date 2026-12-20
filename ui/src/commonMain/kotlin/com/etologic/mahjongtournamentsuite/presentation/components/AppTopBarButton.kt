@@ -57,6 +57,8 @@ fun AppTopBarButton(
      * keeps the button flat on the top bar.
      */
     containerColor: Color = Color.Unspecified,
+    /** On the clickable button itself, such as a test tag. */
+    modifier: Modifier = Modifier,
 ) {
     val filled = containerColor.isSpecified
     val buttonEnabled = enabled && LocalAppButtonsEnabled.current
@@ -85,7 +87,7 @@ fun AppTopBarButton(
                 }
             },
             enabled = buttonEnabled,
-            modifier = dim.then(newTab),
+            modifier = modifier.then(dim).then(newTab),
             onClick = {
                 menu.dismiss()
                 onClick()
@@ -103,7 +105,7 @@ fun AppTopBarButton(
             } else {
                 IconButtonDefaults.iconButtonColors()
             },
-            modifier = (if (focusRequester == null) Modifier else Modifier.focusRequester(focusRequester)).then(dim).then(newTab),
+            modifier = modifier.then(if (focusRequester == null) Modifier else Modifier.focusRequester(focusRequester)).then(dim).then(newTab),
         ) {
             if (iconContent == null) {
                 Icon(imageVector = icon, contentDescription = text, tint = textColor)
@@ -125,6 +127,7 @@ fun AppTopBarButton(
         // A filled button keeps a gap above and below inside the top bar.
         contentPadding = if (filled) FilledContentPadding else ButtonDefaults.TextButtonContentPadding,
         modifier = (if (filled) Modifier.padding(vertical = MtsTheme.spacing.xs) else Modifier).then(newTab),
+        buttonModifier = modifier,
         // A filled button is a rounded rectangle, not a pill (Ernesto, 2026-11-27).
         shape = if (filled) MaterialTheme.shapes.small else ButtonDefaults.textShape,
     ) {

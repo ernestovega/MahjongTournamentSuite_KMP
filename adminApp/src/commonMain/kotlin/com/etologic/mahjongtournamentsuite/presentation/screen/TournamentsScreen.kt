@@ -90,6 +90,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactL
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
+import com.etologic.mahjongtournamentsuite.presentation.components.TopBarPrimaryButton
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
@@ -424,9 +425,24 @@ fun TournamentsScreen(
                 CreditsTopBarButton(onClick = { creditsOpen = true })
             }
         },
-        // New tournament is the main action of the list, so it is a floating button at the bottom right and not one
-        // more button of the top bar.
-        floatingActionButton = if (adminStatus?.canCreateTournaments == true) {
+        primaryAction = if (adminStatus?.canCreateTournaments == true && !LocalCompactLayout.current) {
+            {
+                TopBarPrimaryButton(
+                    label = stringResource(Res.string.new_tournament),
+                    icon = Icons.Default.Add,
+                    onClick = {
+                        lastFocusedControl = "new-tournament"
+                        showCreateTournamentDialog = true
+                    },
+                    focusRequester = newTournamentFocusRequester,
+                )
+            }
+        } else {
+            null
+        },
+        // New tournament, the main action of the list: at the right end of the top bar, a floating button on a phone
+        // (Ernesto, 2026-12-20).
+        floatingActionButton = if (adminStatus?.canCreateTournaments == true && LocalCompactLayout.current) {
             {
                 ExtendedFloatingActionButton(
                     onClick = {
@@ -480,7 +496,7 @@ fun TournamentsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             // The first card keeps its space under the top bar, and it scrolls away with the list.
                             // The floating button must not cover the last tournament.
-                            contentPadding = PaddingValues(start = sideMargin, top = 12.dp, end = sideMargin, bottom = FabClearance),
+                            contentPadding = PaddingValues(start = sideMargin, top = 12.dp, end = sideMargin, bottom = if (LocalCompactLayout.current) FabClearance else 24.dp),
                         ) {
                             itemsIndexed(tournaments, key = { _, tournament -> tournament.id }) { index, tournament ->
                                 ListItemMotion {
@@ -554,7 +570,7 @@ fun TournamentsScreen(
                                                     // The draggable scrollbar is the scrollbar of this list.
                                                     modifier = modifier.scrollIndicators(listState, scrollbar = MtsScrollbar.None),
                                                     // The floating button must not cover the last tournament.
-                                                    contentPadding = PaddingValues(bottom = FabClearance),
+                                                    contentPadding = PaddingValues(bottom = if (LocalCompactLayout.current) FabClearance else 24.dp),
                                                 ) {
                                                     stickyHeader {
                                                         // The background takes the whole width, so the rows go out of sight under it.
