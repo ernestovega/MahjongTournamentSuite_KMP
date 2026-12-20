@@ -1305,7 +1305,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_column_place">Puesto</string>
     <string name="regx_section">Opciones extra</string>
     <string name="regx_add">Añadir opción</string>
-    <string name="regx_empty">Pregunta lo que necesites al inscribirse, como la comida o la cena. Cada respuesta puede subir o bajar el importe.</string>
+    <string name="regx_info">Pregunta lo que necesites al inscribirse, como la comida o la cena. Cada respuesta puede subir o bajar el importe.</string>
     <string name="regx_new_title">Nueva opción extra</string>
     <string name="regx_edit_title">Cambiar opción extra</string>
     <string name="regx_question">Pregunta</string>

@@ -3,8 +3,12 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -68,9 +72,10 @@ class RegistrationExtrasTest : AdminE2eTest() {
     private fun clickTag(tag: String) = c.onNodeWithTag(tag).performScrollTo().performClick()
 
     @Test
-    fun withoutOptionsTheSectionSaysWhatTheyAreFor() = e2e {
+    fun withoutOptionsTheTitleExplainsThemInATooltip() = e2e {
         openRegistrations()
-        c.waitForText("Ask what you need when people register", substring = true)
+        c.onNode(hasContentDescription("More information") and hasAnyAncestor(hasTestTag("registration-extras"))).assertExists()
+        c.onAllNodesWithText("Ask what you need when people register", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -185,7 +190,7 @@ class RegistrationExtrasTest : AdminE2eTest() {
         c.clickButton("Remove")
         c.onNodeWithTag("registration-extra-remove-confirm").performClick()
         c.waitUntil(timeoutMillis = 30_000) { extras().isEmpty() }
-        c.waitForText("Ask what you need when people register", substring = true)
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasContentDescription("More actions for Lunch")).fetchSemanticsNodes().isEmpty() }
     }
 
     private companion object {

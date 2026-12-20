@@ -1305,7 +1305,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_column_place">Plats</string>
     <string name="regx_section">Extraval</string>
     <string name="regx_add">Lägg till val</string>
-    <string name="regx_empty">Fråga det du behöver vid anmälan, som lunch eller middag. Varje svar kan höja eller sänka avgiften.</string>
+    <string name="regx_info">Fråga det du behöver vid anmälan, som lunch eller middag. Varje svar kan höja eller sänka avgiften.</string>
     <string name="regx_new_title">Nytt extraval</string>
     <string name="regx_edit_title">Ändra extraval</string>
     <string name="regx_question">Fråga</string>
