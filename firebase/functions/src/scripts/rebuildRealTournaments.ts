@@ -394,6 +394,8 @@ async function main(): Promise<ScriptSummary> {
     return summary;
   }
 
+  console.log(`\nWriting. It takes several minutes (the backup and the statistics are the slow part): wait for the prompt and do not run it again.`);
+  console.log("Saving the backup…");
   const backupFolder = `backups/rebuild-real-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   for (const doc of all.docs) {
     const json = JSON.stringify(await documentTree(doc.ref));
@@ -415,6 +417,7 @@ async function main(): Promise<ScriptSummary> {
     await db.collection(EMA_PLAYER_REGISTRY_COLLECTION).doc(doc.id).set({ ...doc.data(), photoUrl: null, photoSourceEtag: null, updatedAt: FieldValue.serverTimestamp() });
     console.log(`  EMA registry: copied ${doc.id} from production`);
   }
+  console.log("Deleting…");
   for (const doc of toDelete) {
     if (realIds.has(doc.id)) {
       // Its logo file, if any, stays in the bucket: only the documents go.
@@ -426,6 +429,7 @@ async function main(): Promise<ScriptSummary> {
     console.log(`  deleted ${doc.id}`);
   }
   for (const item of built) {
+    console.log(`${item.tournament.id}: writing…`);
     await writeTournament(item, registry);
     console.log(`${item.tournament.id}: written. Rebuilding its statistics…`);
     await refreshTournamentStats(item.tournament.id);
