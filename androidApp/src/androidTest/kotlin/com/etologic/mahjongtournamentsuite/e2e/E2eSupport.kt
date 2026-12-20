@@ -612,6 +612,9 @@ object E2ePlatform {
     /** The back button of Android. */
     const val hasSystemBack = true
 
+    /** A touch screen: the search of a select menu waits for a tap, so the keyboard stays closed. */
+    const val focusesMenuSearch = false
+
     val backendUrl: String = E2E_BACKEND_URL
 
     val waitMs: Long = WAIT_MS
