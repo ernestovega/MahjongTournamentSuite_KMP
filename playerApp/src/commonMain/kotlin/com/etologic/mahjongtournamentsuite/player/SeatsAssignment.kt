@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
@@ -152,8 +153,9 @@ internal fun SeatsAssignment(
             confirmButton = {
                 MtsDialogButtons {
                     Button(
-                        enabled = complete && !busy,
-                        onClick = {
+                        enabled = complete,
+                        onClick = onClick@{
+                            if (busy) return@onClick
                             busy = true
                             scope.launch {
                                 val result = presenter.assignSeats(tournamentId, table.roundId, table.tableId, picks.toList(), table.table.version)
@@ -164,7 +166,7 @@ internal fun SeatsAssignment(
                                 close()
                             }
                         },
-                    ) { ButtonText(stringResource(Res.string.seats_save)) }
+                    ) { BusyButtonText(stringResource(Res.string.seats_save), busy = busy) }
 
                     if (picks.isNotEmpty()) OutlinedButton(enabled = !busy, onClick = { picks.clear() }) { ButtonText(stringResource(Res.string.seats_restart)) }
                 }

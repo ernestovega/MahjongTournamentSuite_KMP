@@ -43,6 +43,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.currencySymbol
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
@@ -144,7 +145,7 @@ internal fun PlayersSendConfirmDialog(
             },
             confirmButton = {
                 MtsDialogButtons {
-                    Button(enabled = !busy && total > 0, onClick = onConfirm) { ButtonText(stringResource(Res.string.players_send_confirm, total)) }
+                    Button(enabled = total > 0, onClick = { if (!busy) onConfirm() }) { BusyButtonText(stringResource(Res.string.players_send_confirm, total), busy = busy) }
                 }
             },
         )

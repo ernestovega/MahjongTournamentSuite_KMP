@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -19,6 +20,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImportRow
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.BUSY_BUTTON_PROGRESS_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalPickedSpreadsheetForTests
@@ -30,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotRegistrationRepository
+import kotlinx.coroutines.CompletableDeferred
 import org.koin.compose.KoinContext
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -44,6 +47,9 @@ import kotlin.time.TestTimeSource
 /** The registrations of the screenshots, with an import of the Google Form that reads two rows. */
 private class ImportingRegistrations : ScreenshotRegistrationRepository() {
     val calls = mutableListOf<String>()
+
+    /** Holds the import until it completes, so a test sees the dialog while the server works. */
+    var applyGate: CompletableDeferred<Unit>? = null
 
     private val read = RegistrationImport(
         rows = listOf(
@@ -60,6 +66,7 @@ private class ImportingRegistrations : ScreenshotRegistrationRepository() {
 
     override suspend fun applyImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport> {
         calls += "apply:$fileName"
+        applyGate?.await()
         return AppResult.Success(read.copy(imported = 2))
     }
 }
@@ -121,6 +128,27 @@ class RegistrationsImportUiTest {
 
         assertEquals(listOf("preview:form.csv", "apply:form.csv"), registrations.calls)
         onNodeWithText("2 people were imported.").assertDoesNotExist()
+    }
+
+    @Test
+    fun whileImportingTheButtonShowsASpinnerAndTheResultHasATitle() = runDesktopComposeUiTest(1024, 1300) {
+        // Ernesto, 19-dic-2026: after the press nothing showed that it was working, and the result had only the cross.
+        val registrations = ImportingRegistrations().apply { applyGate = CompletableDeferred() }
+        show(registrations) { SelectedSpreadsheet("form.csv", "a,b".encodeToByteArray()) }
+
+        click("Import")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("2 rows will be imported.").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(BUSY_BUTTON_PROGRESS_TAG, useUnmergedTree = true).assertDoesNotExist()
+        click("Import 2")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(BUSY_BUTTON_PROGRESS_TAG, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        // A second press while it works sends nothing more.
+        onNodeWithTag("registrations-import-apply").performClick()
+        waitForIdle()
+        assertEquals(listOf("preview:form.csv", "apply:form.csv"), registrations.calls)
+
+        registrations.applyGate!!.complete(Unit)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("2 people were imported.").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Done").assertExists()
     }
 
     @Test

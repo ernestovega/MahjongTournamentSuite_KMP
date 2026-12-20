@@ -43,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RolesCatalog
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
@@ -542,9 +543,9 @@ internal fun RoleEditorDialog(
                                 FocusedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
                             } else {
                                 FocusedButton(
-                                    onClick = { onSave(trimmed, base, selected + catalog.required) },
-                                    enabled = !saving && trimmed.isNotEmpty() && !taken,
-                                ) { ButtonText(stringResource(Res.string.save)) }
+                                    onClick = { if (!saving) onSave(trimmed, base, selected + catalog.required) },
+                                    enabled = trimmed.isNotEmpty() && !taken,
+                                ) { BusyButtonText(stringResource(Res.string.save), busy = saving) }
                                 if (draft.id != null) {
                                     FocusedOutlinedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
                                     FocusedOutlinedButton(
@@ -582,8 +583,8 @@ internal fun DeleteRoleDialog(role: CustomRole, saving: Boolean, onDismiss: () -
             },
             confirmButton = {
                 MtsDialogButtons {
-                    FocusedButton(onClick = onConfirm, enabled = !saving, colors = MtsButtons.destructiveColors()) {
-                        ButtonText(stringResource(Res.string.role_delete))
+                    FocusedButton(onClick = { if (!saving) onConfirm() }, colors = MtsButtons.destructiveColors()) {
+                        BusyButtonText(stringResource(Res.string.role_delete), busy = saving)
                     }
                 }
             },
@@ -686,11 +687,12 @@ internal fun AccountPermissionsDialog(
                     }
                     MtsDialogScrollButtons {
                         FocusedButton(
-                            onClick = {
+                            onClick = onClick@{
+                                if (saving) return@onClick
                                 onSave(levels.associateWith { level -> LevelPermissions(roleIds[level], if (managesPermissions) permissions[level] else null) })
                             },
-                            enabled = !saving && choosesRole,
-                        ) { ButtonText(stringResource(Res.string.save)) }
+                            enabled = choosesRole,
+                        ) { BusyButtonText(stringResource(Res.string.save), busy = saving) }
                     }
                 }
             },
@@ -735,7 +737,7 @@ internal fun NewRoleNameDialog(
                 },
                 confirmButton = {
                     MtsDialogButtons {
-                        FocusedButton(onClick = { onConfirm(trimmed) }, enabled = !saving && trimmed.isNotEmpty() && !taken) { ButtonText(stringResource(Res.string.save)) }
+                        FocusedButton(onClick = { if (!saving) onConfirm(trimmed) }, enabled = trimmed.isNotEmpty() && !taken) { BusyButtonText(stringResource(Res.string.save), busy = saving) }
                     }
                 },
             )

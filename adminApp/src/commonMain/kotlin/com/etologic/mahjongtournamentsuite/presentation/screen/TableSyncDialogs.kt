@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryDialogChoice
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
@@ -300,11 +301,10 @@ internal fun ResetTableDialog(
             confirmButton = {
                 MtsDialogButtons {
                     Button(
-                        enabled = !busy,
-                        onClick = onConfirm,
+                        onClick = { if (!busy) onConfirm() },
                         modifier = Modifier.testTag("resetTableConfirm"),
                         colors = MtsButtons.destructiveColors(),
-                    ) { ButtonText(stringResource(Res.string.reset_table)) }
+                    ) { BusyButtonText(stringResource(Res.string.reset_table), busy = busy) }
                 }
             },
         )

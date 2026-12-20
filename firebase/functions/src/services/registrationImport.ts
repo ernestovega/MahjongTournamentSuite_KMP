@@ -82,13 +82,35 @@ export function normalizeFormEmaId(value: string): string {
   return /^\d{1,8}$/.test(text) ? text.padStart(8, "0") : text;
 }
 
-/** Reads "15/09/2026 18:28:56", "2026-09-15 18:28:56" or an ISO time. Local times are read as UTC. */
-export function parseFormTime(value: string): number | null {
+const SLASH_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/;
+
+/**
+ * Whether the dates of a column with slashes put the month first, as a Google Sheet in English exports them
+ * ("9/15/2026 18:28:56"). A first number over 12 says day first; a second one over 12 says month first. Without either,
+ * day first, as in Spanish. Read wrong, the days became months and the list came out of order (Ernesto, 19-dic-2026).
+ */
+export function slashDatesMonthFirst(values: string[]): boolean {
+  let monthFirst = false;
+  for (const value of values) {
+    const found = value.trim().match(SLASH_DATE);
+    if (found == null) continue;
+    if (Number(found[1]) > 12) return false;
+    if (Number(found[2]) > 12) monthFirst = true;
+  }
+  return monthFirst;
+}
+
+/**
+ * Reads "15/09/2026 18:28:56", "9/15/2026 18:28:56" with [monthFirst], "2026-09-15 18:28:56" or an ISO time. Local
+ * times are read as UTC.
+ */
+export function parseFormTime(value: string, monthFirst = false): number | null {
   const text = value.trim();
-  const european = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-  if (european) {
-    const [, day, month, year, hour, minute, second] = european;
-    return Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour ?? 0), Number(minute ?? 0), Number(second ?? 0));
+  const slashed = text.match(SLASH_DATE);
+  if (slashed) {
+    const [, first, second, year, hour, minute, seconds] = slashed;
+    const [day, month] = monthFirst ? [second, first] : [first, second];
+    return Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour ?? 0), Number(minute ?? 0), Number(seconds ?? 0));
   }
   const iso = Date.parse(text.includes("T") || text.endsWith("Z") ? text : `${text.replace(" ", "T")}Z`);
   return Number.isNaN(iso) ? null : iso;
@@ -119,6 +141,7 @@ export function readFormRows(input: string | string[][]): FormRow[] {
   if (indexes.emaId < 0) throw badRequest("The file has no column with the EMA number", { code: "NO_EMA_COLUMN" });
   const cell = (cells: string[], index: number) => (index < 0 ? "" : withoutFormulaGuard((cells[index] ?? "").trim()));
   const seenEma = new Set<string>();
+  const monthFirst = indexes.time >= 0 && slashDatesMonthFirst(rows.slice(1).map((cells) => cell(cells, indexes.time)));
   return rows.slice(1).map((cells, offset) => {
     const problems: string[] = [];
     const emaId = normalizeFormEmaId(cell(cells, indexes.emaId));
@@ -135,7 +158,7 @@ export function readFormRows(input: string | string[][]): FormRow[] {
     }
     return {
       line: offset + 2,
-      registeredAt: indexes.time < 0 ? null : parseFormTime(cell(cells, indexes.time)),
+      registeredAt: indexes.time < 0 ? null : parseFormTime(cell(cells, indexes.time), monthFirst),
       email,
       firstName: cell(cells, indexes.firstName),
       lastName: cell(cells, indexes.lastName),

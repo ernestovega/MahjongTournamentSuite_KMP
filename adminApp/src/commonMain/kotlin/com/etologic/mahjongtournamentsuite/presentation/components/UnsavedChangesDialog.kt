@@ -60,16 +60,18 @@ fun UnsavedChangesDialog(
             text = { MtsDialogText(stringResource(Res.string.you_have_unsaved_changes_save_them)) },
             confirmButton = {
                 MtsDialogButtons {
+                    // While it saves, the button keeps its color with a spinner and ignores another press (busy-confirm-buttons).
                     FocusedButton(
-                        enabled = !isSaving,
                         onClick = {
-                            choose(TelemetryDialogChoice.SAVE)
-                            onSave()
+                            if (!isSaving) {
+                                choose(TelemetryDialogChoice.SAVE)
+                                onSave()
+                            }
                         },
                         focusRequester = saveFocusRequester,
                         buttonModifier = Modifier.focusLoop(previous = cancelFocusRequester, next = discardFocusRequester),
                     ) {
-                        ButtonText(saveLabel ?: stringResource(Res.string.save))
+                        BusyButtonText(saveLabel ?: stringResource(Res.string.save), busy = isSaving)
                     }
                     // Discarding loses the changes: a secondary destructive action, red and outlined.
                     FocusedOutlinedButton(

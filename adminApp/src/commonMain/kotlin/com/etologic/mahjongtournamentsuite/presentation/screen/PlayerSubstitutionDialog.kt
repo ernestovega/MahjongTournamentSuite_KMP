@@ -21,7 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
@@ -69,6 +69,7 @@ fun PlayerSubstitutionDialog(
     var fromRound by remember { mutableStateOf(current?.fromRound ?: defaultRound) }
     var duringSession by remember { mutableStateOf(current?.duringSession ?: false) }
     var excluded by remember { mutableStateOf(current?.excludedFromEma ?: false) }
+    var pressed by remember { mutableStateOf<String?>(null) }
 
     TrackedDialog("SubstitutePlayerQuestion") {
         AlertDialog(
@@ -155,17 +156,28 @@ fun PlayerSubstitutionDialog(
                         )
                     }
                     MtsDialogScrollButtons {
+                        // The pressed button shows the spinner; the other one waits, off (busy-confirm-buttons).
                         Button(
-                            enabled = !busy,
-                            onClick = { onSave(PlayerSubstitution(reason, fromRound, duringSession, excluded)) },
-                        ) { ButtonText(stringResource(if (current == null) Res.string.substitute else Res.string.save)) }
+                            enabled = !busy || pressed == "save",
+                            onClick = {
+                                if (!busy) {
+                                    pressed = "save"
+                                    onSave(PlayerSubstitution(reason, fromRound, duringSession, excluded))
+                                }
+                            },
+                        ) { BusyButtonText(stringResource(if (current == null) Res.string.substitute else Res.string.save), busy = busy && pressed == "save") }
                         if (current != null) {
                             OutlinedButton(
-                                enabled = !busy,
-                                onClick = onRemove,
+                                enabled = !busy || pressed == "remove",
+                                onClick = {
+                                    if (!busy) {
+                                        pressed = "remove"
+                                        onRemove()
+                                    }
+                                },
                                 colors = MtsButtons.destructiveOutlinedColors(),
-                                border = MtsButtons.destructiveBorder(!busy),
-                            ) { ButtonText(stringResource(Res.string.remove_substitution)) }
+                                border = MtsButtons.destructiveBorder(!busy || pressed == "remove"),
+                            ) { BusyButtonText(stringResource(Res.string.remove_substitution), busy = busy && pressed == "remove") }
                         }
                     }
                 }

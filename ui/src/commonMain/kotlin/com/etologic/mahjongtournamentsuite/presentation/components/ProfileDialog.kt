@@ -456,7 +456,11 @@ fun ProfileDialog(
                     // It has as much room above as below, where the line of the account actions has its own padding
                     // (Ernesto, 2026-11-26).
                     MtsDialogButtons(Modifier.padding(top = MtsTheme.spacing.sm)) {
-                        FocusedButton(enabled = canSave, onClick = { save() }) { ButtonText(stringResource(Res.string.action_save)) }
+                        // While it saves, the button keeps its color with a spinner; save() ignores another press (busy-confirm-buttons).
+                        val savingProfile = saving && !confirmingDelete
+                        FocusedButton(enabled = canSave || savingProfile, onClick = { save() }) {
+                            BusyButtonText(stringResource(Res.string.action_save), busy = savingProfile)
+                        }
                     }
                     // The actions on the account, apart from the form: all of them are secondary destructive buttons.
                     // The anonymous analytics are one of them, not a switch in the form (Ernesto, 2026-11-27): the button opens
@@ -582,12 +586,11 @@ private fun DeleteOwnAccountDialog(
             confirmButton = {
                 MtsDialogButtons {
                     FocusedButton(
-                        onClick = onConfirm,
-                        enabled = !deleting,
+                        onClick = { if (!deleting) onConfirm() },
                         focusRequester = deleteFocus,
                         buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                         colors = MtsButtons.destructiveColors(),
-                    ) { ButtonText(stringResource(Res.string.profile_delete_account_confirm)) }
+                    ) { BusyButtonText(stringResource(Res.string.profile_delete_account_confirm), busy = deleting) }
                 }
             },
         )

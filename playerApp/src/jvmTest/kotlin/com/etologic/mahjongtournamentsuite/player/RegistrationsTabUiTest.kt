@@ -56,6 +56,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.BUSY_BUTTON_PROGRESS_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPullToRefreshEnabled
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedScreen
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -304,7 +305,9 @@ class RegistrationsTabUiTest {
         // While the server answers, the confirmation stays, busy, and the form stays behind it: nothing opens again.
         waitUntil { onAllNodesWithTagExists("registration-cancelling") }
         onNodeWithText("Cancel your registration?").assertIsDisplayed()
-        onNodeWithTag("registration-cancel-confirm").assertIsNotEnabled()
+        // The button keeps its color with a spinner, and another press does nothing (busy-confirm-buttons).
+        onNodeWithTag(BUSY_BUTTON_PROGRESS_TAG, useUnmergedTree = true).assertExists()
+        onNodeWithTag("registration-cancel-confirm").performClick()
         onNodeWithTag("registration-save").assertExists()
         gate.complete(Unit)
         waitUntil { repository.cancelled == 1 }
@@ -312,6 +315,7 @@ class RegistrationsTabUiTest {
         onNodeWithTag("registration-save").assertDoesNotExist()
         onNodeWithTag("registration-cancel").assertDoesNotExist()
         waitUntil { onAllNodesWithTagExists("registration-register") }
+        assertEquals(1, repository.cancelled)
     }
 
     @Test

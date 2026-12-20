@@ -59,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
@@ -557,8 +558,8 @@ internal fun DeleteOrganizationDialog(organization: Organization, saving: Boolea
             text = { MtsDialogText(stringResource(Res.string.organization_delete_text)) },
             confirmButton = {
                 MtsDialogButtons {
-                    FocusedButton(onClick = onConfirm, enabled = !saving, colors = MtsButtons.destructiveColors()) {
-                        ButtonText(stringResource(Res.string.delete))
+                    FocusedButton(onClick = { if (!saving) onConfirm() }, colors = MtsButtons.destructiveColors()) {
+                        BusyButtonText(stringResource(Res.string.delete), busy = saving)
                     }
                 }
             },

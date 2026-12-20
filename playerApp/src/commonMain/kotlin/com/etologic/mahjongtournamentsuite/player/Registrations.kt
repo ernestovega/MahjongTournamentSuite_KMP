@@ -100,6 +100,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.preg_account_without_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
+import mahjongtournamentsuite.playerapp.generated.resources.preg_done_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed_detail
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closes_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closes_until
@@ -230,8 +231,9 @@ internal fun RegistrationsTab(
         TrackedDialog("RegistrationDone") {
             AlertDialog(
                 onDismissRequest = { done = null },
-                // Only the cross in its corner closes it, with no Close button (Ernesto, 2026-12-15).
-                title = { ClosableDialogTitle(onClose = { done = null }) },
+                // Only the cross in its corner closes it, with no Close button (Ernesto, 2026-12-15). It has a title, so
+                // the cross does not stand alone over an empty gap (Ernesto, 2026-12-19).
+                title = { ClosableDialogTitle(stringResource(Res.string.preg_done_title), onClose = { done = null }) },
                 text = { MtsDialogText(message.asString()) },
                 confirmButton = NoDialogButtons,
             )

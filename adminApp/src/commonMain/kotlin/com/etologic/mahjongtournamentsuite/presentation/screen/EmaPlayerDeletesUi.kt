@@ -24,6 +24,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.EmaPlayerDeleteResult
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
@@ -143,12 +144,11 @@ internal fun EmaPlayerDeletesConfirmDialog(
                     }
                     MtsDialogScrollButtons {
                         FocusedButton(
-                            onClick = onConfirm,
-                            enabled = !busy,
+                            onClick = { if (!busy) onConfirm() },
                             focusRequester = deleteFocus,
                             buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                             colors = MtsButtons.destructiveColors(),
-                        ) { ButtonText(stringResource(Res.string.delete_players_count, count)) }
+                        ) { BusyButtonText(stringResource(Res.string.delete_players_count, count), busy = busy) }
                     }
                 }
             },

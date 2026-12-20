@@ -41,6 +41,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
@@ -140,14 +141,17 @@ internal fun ManageRegistrationDialog(
     var teamName by remember(own.teamId) { mutableStateOf(list?.teams?.firstOrNull { it.id == own.teamId }?.name.orEmpty()) }
     var member by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    // The button that waits for the server: it shows the spinner, the others wait off (busy-confirm-buttons).
+    var pressed by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<UiText?>(null) }
     var confirmCancel by remember { mutableStateOf(false) }
     var cancelling by remember { mutableStateOf(false) }
     val team = list?.teams?.firstOrNull { it.id == own.teamId }
     val isCaptain = team?.captainEmaId == own.emaId
 
-    fun run(block: suspend () -> AppResult<OwnRegistration>) = scope.launch {
+    fun run(key: String, block: suspend () -> AppResult<OwnRegistration>) = scope.launch {
         busy = true
+        pressed = key
         when (val result = block()) {
             is AppResult.Success -> onChanged(result.value)
             is AppResult.Failure -> error = result.error.toUiText()
@@ -208,12 +212,18 @@ internal fun ManageRegistrationDialog(
                             modifier = Modifier.fillMaxWidth(),
                         )
                         if (team == null) {
-                            TextButton(enabled = !busy && teamName.isNotBlank(), onClick = { run { presenter.createTeam(tournamentId, teamName) } }) {
-                                ButtonText(stringResource(Res.string.preg_create_team))
+                            TextButton(
+                                enabled = (!busy || pressed == "create") && teamName.isNotBlank(),
+                                onClick = { if (!busy) run("create") { presenter.createTeam(tournamentId, teamName) } },
+                            ) {
+                                BusyButtonText(stringResource(Res.string.preg_create_team), busy = busy && pressed == "create")
                             }
                         } else {
                             if (isCaptain && teamName.isNotBlank() && teamName != team.name) {
-                                TextButton(enabled = !busy, onClick = { run { presenter.renameTeam(tournamentId, teamName) } }) { ButtonText(stringResource(Res.string.preg_rename_team)) }
+                                TextButton(
+                                    enabled = !busy || pressed == "rename",
+                                    onClick = { if (!busy) run("rename") { presenter.renameTeam(tournamentId, teamName) } },
+                                ) { BusyButtonText(stringResource(Res.string.preg_rename_team), busy = busy && pressed == "rename") }
                             }
                             team.members.forEach { emaId ->
                                 val name = list.registrations.firstOrNull { it.emaId == emaId }?.name ?: emaId
@@ -223,8 +233,11 @@ internal fun ManageRegistrationDialog(
                                         Modifier.weight(1f),
                                     )
                                     if (isCaptain && emaId != own.emaId) {
-                                        TextButton(enabled = !busy, onClick = { run { presenter.removeMember(tournamentId, emaId) } }) {
-                                            ButtonText(stringResource(Res.string.preg_remove_member))
+                                        TextButton(
+                                            enabled = !busy || pressed == "remove-$emaId",
+                                            onClick = { if (!busy) run("remove-$emaId") { presenter.removeMember(tournamentId, emaId) } },
+                                        ) {
+                                            BusyButtonText(stringResource(Res.string.preg_remove_member), busy = busy && pressed == "remove-$emaId")
                                         }
                                     }
                                 }
@@ -238,39 +251,50 @@ internal fun ManageRegistrationDialog(
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
-                                TextButton(enabled = !busy && member.length == 8, onClick = {
-                                    val emaId = member
-                                    member = ""
-                                    run { presenter.addMember(tournamentId, emaId) }
-                                }) { ButtonText(stringResource(Res.string.preg_add_member)) }
+                                TextButton(
+                                    enabled = (!busy || pressed == "add") && (busy || member.length == 8),
+                                    onClick = onClick@{
+                                        if (busy) return@onClick
+                                        val emaId = member
+                                        member = ""
+                                        run("add") { presenter.addMember(tournamentId, emaId) }
+                                    },
+                                ) { BusyButtonText(stringResource(Res.string.preg_add_member), busy = busy && pressed == "add") }
                             }
-                            TextButton(enabled = !busy, onClick = { run { presenter.leaveTeam(tournamentId) } }) { ButtonText(stringResource(Res.string.preg_leave_team)) }
+                            TextButton(
+                                enabled = !busy || pressed == "leave",
+                                onClick = { if (!busy) run("leave") { presenter.leaveTeam(tournamentId) } },
+                            ) { BusyButtonText(stringResource(Res.string.preg_leave_team), busy = busy && pressed == "leave") }
                         }
                     }
                     // The buttons go at the end of the form, inside its scroll (Ernesto, 29-nov).
                     MtsDialogScrollButtons {
                         Button(
-                            enabled = !busy &&
+                            enabled = (!busy || pressed == "save") &&
                                 (food.isBlank() || consent) &&
                                 (food != own.foodRestrictions || extrasChanged) &&
                                 RegistrationExtras.firstMissing(fields, extras) == null,
-                            onClick = {
+                            onClick = onClick@{
+                                if (busy) return@onClick
+                                // While the question of where the food goes is open, the button waits off, without a spinner.
                                 busy = true
+                                pressed = null
                                 val changed = signedIn && food.trim() != own.foodRestrictions.trim()
                                 askFoodScope.ask(food, changed, cancel = { busy = false }) { where ->
-                                    run {
+                                    run("save") {
                                         presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null, where.profile)
                                             .also { if (it is AppResult.Success) presenter.copyFood(food, consent, where.tournaments) }
                                     }
                                 }
                             },
                             modifier = Modifier.testTag("registration-save"),
-                        ) { ButtonText(stringResource(Res.string.preg_save)) }
+                        ) { BusyButtonText(stringResource(Res.string.preg_save), busy = busy && pressed == "save") }
                         if (!afterDraw) {
                             OutlinedButton(
+                                enabled = !busy,
                                 onClick = { confirmCancel = true },
                                 colors = MtsButtons.destructiveOutlinedColors(),
-                                border = MtsButtons.destructiveBorder(),
+                                border = MtsButtons.destructiveBorder(!busy),
                                 modifier = Modifier.testTag("registration-cancel"),
                             ) { ButtonText(stringResource(Res.string.preg_cancel)) }
                         }
@@ -298,8 +322,8 @@ internal fun ManageRegistrationDialog(
                     MtsDialogButtons {
                         Button(
                             colors = MtsButtons.destructiveColors(),
-                            enabled = !cancelling,
-                            onClick = {
+                            onClick = onClick@{
+                                if (cancelling) return@onClick
                                 cancelling = true
                                 scope.launch {
                                     when (val result = presenter.cancel(tournamentId)) {
@@ -313,7 +337,7 @@ internal fun ManageRegistrationDialog(
                                 }
                             },
                             modifier = Modifier.testTag("registration-cancel-confirm"),
-                        ) { ButtonText(stringResource(Res.string.preg_cancel_confirm)) }
+                        ) { BusyButtonText(stringResource(Res.string.preg_cancel_confirm), busy = cancelling) }
                     }
                 },
             )
@@ -477,8 +501,9 @@ internal fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave
                     }
                     MtsDialogScrollButtons {
                         Button(
-                            enabled = !busy && emaId.isNotEmpty(),
-                            onClick = {
+                            enabled = emaId.isNotEmpty(),
+                            onClick = onClick@{
+                                if (busy) return@onClick
                                 busy = true
                                 scope.launch {
                                     error = onSave(emaId)
@@ -486,7 +511,7 @@ internal fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave
                                 }
                             },
                             modifier = Modifier.testTag("registration-ema-number-save"),
-                        ) { ButtonText(stringResource(Res.string.preg_save)) }
+                        ) { BusyButtonText(stringResource(Res.string.preg_save), busy = busy) }
                     }
                 }
             },

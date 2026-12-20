@@ -96,6 +96,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.dialog_done_title
 import mahjongtournamentsuite.adminapp.generated.resources.reg_add
 import mahjongtournamentsuite.adminapp.generated.resources.reg_add_title
 import mahjongtournamentsuite.adminapp.generated.resources.reg_confirm_remove_message
@@ -317,8 +318,9 @@ fun RegistrationsScreen(
                 TrackedDialog("RegistrationsInfo") {
                     AlertDialog(
                         onDismissRequest = { info = null },
-                        // Only the cross in its corner closes it, with no OK button (Ernesto, 2026-12-15).
-                        title = { ClosableDialogTitle(onClose = { info = null }) },
+                        // Only the cross in its corner closes it, with no OK button (Ernesto, 2026-12-15). It has a title, so
+                        // the cross does not stand alone over an empty gap (Ernesto, 2026-12-19).
+                        title = { ClosableDialogTitle(stringResource(Res.string.dialog_done_title), onClose = { info = null }) },
                         text = { MtsDialogText(message.asString()) },
                         confirmButton = NoDialogButtons,
                     )

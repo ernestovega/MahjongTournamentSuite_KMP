@@ -56,6 +56,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
@@ -680,9 +681,9 @@ internal fun TeamEditorDialog(
                 confirmButton = {
                     MtsDialogButtons {
                         FocusedButton(
-                            onClick = { onSave(name.trim(), selectedEmaIds.toList()) },
-                            enabled = !saving && name.trim().isNotEmpty() && (!assignmentsLocked || !membershipChanged),
-                        ) { ButtonText(stringResource(Res.string.save_team)) }
+                            onClick = { if (!saving) onSave(name.trim(), selectedEmaIds.toList()) },
+                            enabled = name.trim().isNotEmpty() && (!assignmentsLocked || !membershipChanged),
+                        ) { BusyButtonText(stringResource(Res.string.save_team), busy = saving) }
                     }
                 },
             )

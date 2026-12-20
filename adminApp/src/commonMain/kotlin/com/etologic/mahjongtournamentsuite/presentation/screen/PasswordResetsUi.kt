@@ -22,6 +22,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetFailure
 import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetResult
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ListSelectionHeader
@@ -124,7 +125,7 @@ internal fun PasswordResetsConfirmDialog(count: Int, busy: Boolean, onConfirm: (
             text = { MtsDialogText(pluralStringResource(Res.plurals.password_resets_confirm_text, count, count)) },
             confirmButton = {
                 MtsDialogButtons {
-                    Button(enabled = !busy, onClick = onConfirm) { ButtonText(stringResource(Res.string.send_password_reset_count, count)) }
+                    Button(onClick = { if (!busy) onConfirm() }) { BusyButtonText(stringResource(Res.string.send_password_reset_count, count), busy = busy) }
                 }
             },
         )

@@ -10,7 +10,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteFailure
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteResult
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
@@ -46,12 +46,11 @@ internal fun UserDeletesConfirmDialog(count: Int, busy: Boolean, onConfirm: () -
             confirmButton = {
                 MtsDialogButtons {
                     FocusedButton(
-                        onClick = onConfirm,
-                        enabled = !busy,
+                        onClick = { if (!busy) onConfirm() },
                         focusRequester = deleteFocus,
                         buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                         colors = MtsButtons.destructiveColors(),
-                    ) { ButtonText(stringResource(Res.string.delete_selected_count, count)) }
+                    ) { BusyButtonText(stringResource(Res.string.delete_selected_count, count), busy = busy) }
                 }
             },
         )

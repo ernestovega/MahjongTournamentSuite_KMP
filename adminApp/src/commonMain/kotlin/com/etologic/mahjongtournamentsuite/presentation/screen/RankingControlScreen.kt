@@ -483,13 +483,16 @@ private fun PlayersAppCard(
     var confirm by remember { mutableStateOf<Boolean?>(null) }
     val fromRound = tournament.hideResultsFromRound
     val lastRound = tournament.numRounds.coerceAtLeast(1)
-    fun run(action: suspend () -> AppResult<*>) {
+
+    /** [after] runs once the server answers, as closing the confirmation that stayed open with its spinner. */
+    fun run(after: () -> Unit = {}, action: suspend () -> AppResult<*>) {
         busy = true
         scope.launch {
             when (val result = action()) {
                 is AppResult.Success -> reload()
                 is AppResult.Failure -> error = result.error.toUiText()
             }
+            after()
             busy = false
         }
     }
@@ -548,22 +551,20 @@ private fun PlayersAppCard(
             title = stringResource(Res.string.reveal_results_confirm_title),
             message = stringResource(Res.string.reveal_results_confirm_message),
             confirm = stringResource(Res.string.reveal_results),
-            onConfirm = {
-                confirm = null
-                run { setResultsRevealed(true) }
-            },
-            onDismiss = { confirm = null },
+            // It stays open, with a spinner in the button, until the server answers (busy-confirm-buttons, 19-dic-2026).
+            onConfirm = { if (!busy) run(after = { confirm = null }) { setResultsRevealed(true) } },
+            onDismiss = { if (!busy) confirm = null },
+            busy = busy,
         )
         false -> ConfirmDialog(
             name = "RankingControlConfirmHideAgain",
             title = stringResource(Res.string.hide_results_again_confirm_title),
             message = stringResource(Res.string.hide_results_again_confirm_message),
             confirm = stringResource(Res.string.hide_results_again),
-            onConfirm = {
-                confirm = null
-                run { setResultsRevealed(false) }
-            },
-            onDismiss = { confirm = null },
+            // It stays open, with a spinner in the button, until the server answers (busy-confirm-buttons, 19-dic-2026).
+            onConfirm = { if (!busy) run(after = { confirm = null }) { setResultsRevealed(false) } },
+            onDismiss = { if (!busy) confirm = null },
+            busy = busy,
         )
         null -> Unit
     }

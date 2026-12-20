@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { describe, it } from "node:test";
 
 import { readSpreadsheetRecords } from "./playerImport";
-import { normalizeFormEmaId, parseCsv, parseFormTime, readFormRows, withoutFormulaGuard } from "./registrationImport";
+import { normalizeFormEmaId, parseCsv, parseFormTime, readFormRows, slashDatesMonthFirst, withoutFormulaGuard } from "./registrationImport";
 
 const FORM = [
   "Marca temporal,Dirección de correo electrónico,First name,Last name,EMA number,Country,Team,Food restrictions",
@@ -32,6 +32,20 @@ describe("import of the old Google Form", () => {
     assert.equal(parseFormTime("15/09/2026 18:28:56"), Date.UTC(2026, 8, 15, 18, 28, 56));
     assert.equal(parseFormTime("2026-09-15 18:28:56"), Date.UTC(2026, 8, 15, 18, 28, 56));
     assert.equal(parseFormTime("nonsense"), null);
+  });
+
+  it("reads the month first when the dates of the column say so, as a sheet in English exports them", () => {
+    assert.equal(slashDatesMonthFirst(["9/5/2026 10:00:00", "9/15/2026 18:28:56"]), true);
+    assert.equal(slashDatesMonthFirst(["9/5/2026 10:00:00", "15/9/2026 18:28:56", "9/15/2026"]), false);
+    assert.equal(slashDatesMonthFirst(["9/5/2026", "", "2026-09-15 18:28:56"]), false);
+    assert.equal(parseFormTime("9/15/2026 18:28:56", true), Date.UTC(2026, 8, 15, 18, 28, 56));
+    const rows = readFormRows([
+      "Timestamp,Email,EMA number",
+      "9/15/2026 18:28:56,a@example.test,10990039",
+      "10/2/2026 9:00:00,b@example.test,10990133",
+      "9/5/2026 12:00:00,c@example.test,04290023",
+    ].join("\n"));
+    assert.deepEqual(rows.map((row) => row.registeredAt), [Date.UTC(2026, 8, 15, 18, 28, 56), Date.UTC(2026, 9, 2, 9), Date.UTC(2026, 8, 5, 12)]);
   });
 
   it("reads every row, cleans the values and lists the problems", () => {

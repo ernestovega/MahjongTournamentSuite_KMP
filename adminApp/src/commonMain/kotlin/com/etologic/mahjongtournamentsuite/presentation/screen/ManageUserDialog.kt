@@ -47,6 +47,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
@@ -718,12 +719,11 @@ internal fun DeleteUserDialog(
             confirmButton = {
                 MtsDialogButtons {
                     FocusedButton(
-                        onClick = onConfirm,
-                        enabled = !saving,
+                        onClick = { if (!saving) onConfirm() },
                         focusRequester = deleteFocus,
                         buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                         colors = MtsButtons.destructiveColors(),
-                    ) { ButtonText(stringResource(Res.string.delete)) }
+                    ) { BusyButtonText(stringResource(Res.string.delete), busy = saving) }
                 }
             },
         )
@@ -749,11 +749,10 @@ internal fun DisableUserDialog(
             confirmButton = {
                 MtsDialogButtons {
                     FocusedButton(
-                        onClick = onConfirm,
-                        enabled = !saving,
+                        onClick = { if (!saving) onConfirm() },
                         focusRequester = disableFocus,
                         buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
-                    ) { ButtonText(stringResource(Res.string.disable)) }
+                    ) { BusyButtonText(stringResource(Res.string.disable), busy = saving) }
                 }
             },
         )

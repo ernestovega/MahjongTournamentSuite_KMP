@@ -34,6 +34,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
@@ -304,7 +305,9 @@ internal fun RegistrationImportDialog(
             text = {
                 // The rows and the buttons scroll together (Ernesto, 29-nov-2026).
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    // The bar is for reading the file. Importing shows its spinner in the button, at the end of the list,
+                    // where the bar is out of sight (Ernesto, 19-dic-2026: the press seemed to do nothing).
+                    if (busy && result == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                     result?.let { read ->
                         if (read.replaced > 0) {
                             Text(
@@ -340,8 +343,8 @@ internal fun RegistrationImportDialog(
                         val ready = result?.rows?.size ?: 0
                         if (ready > 0) {
                             FocusedButton(
-                                enabled = !busy,
-                                onClick = {
+                                onClick = onClick@{
+                                    if (busy) return@onClick
                                     busy = true
                                     scope.launch {
                                         when (val done = apply(chosen.first, chosen.second)) {
@@ -351,7 +354,8 @@ internal fun RegistrationImportDialog(
                                         busy = false
                                     }
                                 },
-                            ) { ButtonText(stringResource(Res.string.reg_import_apply, ready)) }
+                                modifier = Modifier.testTag("registrations-import-apply"),
+                            ) { BusyButtonText(stringResource(Res.string.reg_import_apply, ready), busy = busy && result != null) }
                         }
                     }
                 }

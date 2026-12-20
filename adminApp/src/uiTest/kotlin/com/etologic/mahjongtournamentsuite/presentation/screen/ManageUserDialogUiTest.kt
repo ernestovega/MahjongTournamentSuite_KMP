@@ -37,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
+import com.etologic.mahjongtournamentsuite.presentation.components.BUSY_BUTTON_PROGRESS_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
@@ -532,7 +533,8 @@ class ManageUserDialogUiTest {
     @Test
     fun whileSavingTheConfirmDialogsDoNothing() = runComposeUiTest {
         val host = showConfirm(delete = true, saving = true)
-        button("Delete").assertIsNotEnabled()
+        // The button keeps its color with a spinner, and a press does nothing (busy-confirm-buttons).
+        onNodeWithTag(BUSY_BUTTON_PROGRESS_TAG, useUnmergedTree = true).assertExists()
         onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().assertIsNotEnabled()
         button("Delete").scrollToAndClick()
         waitForIdle()
@@ -541,8 +543,11 @@ class ManageUserDialogUiTest {
 
     @Test
     fun whileSavingTheDisableDialogDoesNothing() = runComposeUiTest {
-        showConfirm(delete = false, saving = true)
-        button("Disable").assertIsNotEnabled()
+        val host = showConfirm(delete = false, saving = true)
+        onNodeWithTag(BUSY_BUTTON_PROGRESS_TAG, useUnmergedTree = true).assertExists()
+        button("Disable").scrollToAndClick()
+        waitForIdle()
+        assertEquals(0, host.confirmed)
         onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().assertIsNotEnabled()
     }
 }

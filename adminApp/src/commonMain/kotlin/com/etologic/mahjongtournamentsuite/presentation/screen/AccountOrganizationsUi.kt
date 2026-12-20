@@ -28,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AccountRequestKind
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
@@ -203,12 +204,11 @@ internal fun RemoveFromOrganizationsDialog(
                     }
                     MtsDialogScrollButtons {
                         FocusedButton(
-                            onClick = { onConfirm(kind, reason.trim()) },
-                            enabled = !saving,
+                            onClick = { if (!saving) onConfirm(kind, reason.trim()) },
                             focusRequester = confirmFocus,
                             buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
                             colors = MtsButtons.destructiveColors(),
-                        ) { ButtonText(stringResource(Res.string.remove_from_organizations_action)) }
+                        ) { BusyButtonText(stringResource(Res.string.remove_from_organizations_action), busy = saving) }
                     }
                 }
             },

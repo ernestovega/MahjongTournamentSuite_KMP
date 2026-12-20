@@ -1,6 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
@@ -69,6 +69,7 @@ internal fun SlotEmailDialog(
     onDismiss: () -> Unit,
 ) {
     var email by remember { mutableStateOf(currentEmail.orEmpty()) }
+    var pressed by remember { mutableStateOf<String?>(null) }
     val focus = remember { FocusRequester() }
     val valid = email.trim().matches(EMAIL_PATTERN)
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -98,14 +99,28 @@ internal fun SlotEmailDialog(
             },
             confirmButton = {
                 MtsDialogButtons {
-                    Button(enabled = valid && !busy, onClick = { onSave(email.trim()) }) { ButtonText(confirmLabel) }
+                    // The pressed button shows the spinner; the other one waits, off (busy-confirm-buttons).
+                    Button(
+                        enabled = valid && (!busy || pressed == "save"),
+                        onClick = {
+                            if (!busy) {
+                                pressed = "save"
+                                onSave(email.trim())
+                            }
+                        },
+                    ) { BusyButtonText(confirmLabel, busy = busy && pressed == "save") }
                     if (hasEmail) {
                         OutlinedButton(
-                            enabled = !busy,
-                            onClick = onRemove,
+                            enabled = !busy || pressed == "remove",
+                            onClick = {
+                                if (!busy) {
+                                    pressed = "remove"
+                                    onRemove()
+                                }
+                            },
                             colors = MtsButtons.destructiveOutlinedColors(),
-                            border = MtsButtons.destructiveBorder(!busy),
-                        ) { ButtonText(stringResource(Res.string.remove_email)) }
+                            border = MtsButtons.destructiveBorder(!busy || pressed == "remove"),
+                        ) { BusyButtonText(stringResource(Res.string.remove_email), busy = busy && pressed == "remove") }
                     }
                 }
             },
@@ -169,8 +184,8 @@ internal fun MissingEmailsDialog(
                         }
                         item {
                             MtsDialogScrollButtons {
-                                Button(enabled = filled.isNotEmpty() && allValid && !busy, onClick = { onConfirm(filled) }) {
-                                    ButtonText("$confirmLabel (${filled.size})")
+                                Button(enabled = filled.isNotEmpty() && allValid, onClick = { if (!busy) onConfirm(filled) }) {
+                                    BusyButtonText("$confirmLabel (${filled.size})", busy = busy)
                                 }
                             }
                         }
