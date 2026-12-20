@@ -374,12 +374,12 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.waitForText("$count rows will be imported.", timeoutMs = 60_000)
         c.clickButton("Import $count")
         c.waitForText("$count people were imported.", timeoutMs = 60_000)
-        // The result stays until OK closes it: the organizer taps OK again while it shows.
+        // The result stays until its cross closes it (no OK button since 15-dic): the organizer taps it again while it shows.
         for (attempt in 1..4) {
             if (!c.isOnScreen("$count people were imported.")) break
             c.settle()
             runCatching {
-                c.onAllNodes(hasLabel("OK") and hasClickAction()).onLast()
+                c.onAllNodes(hasTestTag("dialogClose") and hasClickAction()).onLast()
                     .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             }
             runCatching { c.waitForNoText("$count people were imported.", timeoutMs = 10_000) }
