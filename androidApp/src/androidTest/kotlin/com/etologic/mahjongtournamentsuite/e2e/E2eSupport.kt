@@ -149,6 +149,11 @@ fun hasClickLabel(label: String): SemanticsMatcher =
 internal fun hasLabel(text: String, substring: Boolean = false): SemanticsMatcher =
     hasText(text, substring = substring) or hasContentDescription(text, substring = substring) or hasClickLabel(text)
 
+/** No enabled button with this label: the Save and Create of the forms stay in the top bar, disabled (e14d809bc). */
+fun ComposeTestRule.assertNoEnabledButton(text: String) {
+    onAllNodes(hasLabel(text) and hasClickAction() and isEnabled()).assertCountEquals(0)
+}
+
 @OptIn(ExperimentalTestApi::class)
 fun ComposeTestRule.waitForText(text: String, substring: Boolean = false, timeoutMs: Long = WAIT_MS) {
     waitUntilAtLeastOneExists(hasLabel(text, substring), timeoutMs)
