@@ -1320,6 +1320,14 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                 check(System.currentTimeMillis() < until) { "Table $table of round $round did not open again" }
                 if (System.currentTimeMillis() - pressedAt > 15_000) {
                     runCatching { dismissTableUpdated() }
+                    // The marks of each table are in the dialog of Manage tables (audit 16-dic: no whole list in a card).
+                    if (c.onAllNodes(hasTestTag("table_${table}_in_play")).fetchSemanticsNodes().isEmpty()) {
+                        runCatching {
+                            c.onNodeWithTag("round_control_open_tables").apply { runCatching { performScrollTo() } }
+                                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                            c.waitUntil(30_000) { c.onAllNodes(hasTestTag("table_${table}_in_play")).fetchSemanticsNodes().isNotEmpty() }
+                        }
+                    }
                     runCatching {
                         c.onNodeWithTag("table_${table}_in_play").apply { runCatching { performScrollTo() } }
                             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
@@ -1329,6 +1337,13 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                 idle(2_000)
             }
             log("round $round: table $table is open again")
+            if (c.onAllNodes(hasTestTag("round_control_tables_dialog")).fetchSemanticsNodes().isNotEmpty()) {
+                runCatching {
+                    c.onAllNodes(hasTestTag("dialogClose") and hasClickAction()).onLast()
+                        .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                }
+                c.waitForIdle()
+            }
         }
         backToTheTournament()
         return stop != null
