@@ -207,7 +207,8 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             chooseCountry("Spain")
             // The form of a new organization saves with Create (1 December).
             c.clickLastButton("Create")
-            c.waitUntil(60_000) { c.onAllNodes(hasText("Create") and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+            // Create is in the top bar of the form (only its icon on a phone): it goes away with the form.
+            c.waitUntil(60_000) { c.onAllNodes(hasLabel("Create") and hasClickAction()).fetchSemanticsNodes().isEmpty() }
             c.waitForText(name, timeoutMs = 30_000)
             log("organization $name created")
         }
@@ -305,11 +306,11 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             c.onAllNodes(choice).onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             c.waitUntil(10_000) { c.onAllNodes(hasContentDescription("Remove $ORGANIZATION", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         }
-        // Save shows only with a change: an account that was already Club Admin of the club (an earlier game day) has
-        // none, and its untouched form closes with Back.
+        // Save (the check of the top bar, only its icon on a phone) works only with a change: an account that was already
+        // Club Admin of the club (an earlier game day) has none, and its untouched form closes with Back.
         c.settle()
-        if (c.onAllNodes(hasText("Save") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) {
-            c.clickLastButton("Save")
+        if (c.onAllNodes(hasLabel("Save") and hasClickAction() and isEnabled()).fetchSemanticsNodes().isNotEmpty()) {
+            c.clickButton("Save")
         } else {
             c.clickBackOf("Edit account")
         }

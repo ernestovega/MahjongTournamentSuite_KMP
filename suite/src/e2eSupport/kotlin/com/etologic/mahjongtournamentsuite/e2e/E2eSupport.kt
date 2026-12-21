@@ -473,6 +473,12 @@ fun ComposeUiTest.assertNoText(text: String, substring: Boolean = false) {
     onAllNodes(hasLabel(text, substring)).assertCountEquals(0)
 }
 
+/** No button with this label works: a Save or Create of a form stays greyed out in the top bar until the form changes. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.assertNoEnabledButton(text: String) {
+    onAllNodes(hasLabel(text) and androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.isEnabled()).assertCountEquals(0)
+}
+
 /** The editable field that has this label. */
 fun ComposeUiTest.field(label: String): SemanticsNodeInteraction = onNode(hasSetTextAction() and hasText(label))
 

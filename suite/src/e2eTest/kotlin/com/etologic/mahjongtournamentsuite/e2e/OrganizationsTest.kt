@@ -62,8 +62,8 @@ class OrganizationsTest : AdminE2eTest() {
         openOrganizations()
         c.clickButton("New organization")
         c.waitForText("Federation")
-        // Create shows once the form has a change.
-        c.assertNoText("Create")
+        // Create works once the form has a change.
+        c.assertNoEnabledButton("Create")
         c.clickButton("Federation")
         c.clickButton("Create")
         c.waitForText("Write the name of the organization.")
@@ -120,7 +120,7 @@ class OrganizationsTest : AdminE2eTest() {
     fun anUntouchedFormClosesWithoutAsking() = e2e {
         openOrganizations()
         openEditorOf("Test Mahjong Club")
-        c.assertNoText("Save")
+        c.assertNoEnabledButton("Save")
         c.clickBackOf("Edit organization")
         closePageOf("Test Mahjong Club")
         c.assertNoText("Unsaved changes")

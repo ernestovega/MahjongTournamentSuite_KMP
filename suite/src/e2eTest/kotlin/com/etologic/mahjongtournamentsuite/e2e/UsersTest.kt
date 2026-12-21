@@ -64,9 +64,9 @@ class UsersTest : AdminE2eTest() {
     @Test
     fun anEmptyNewAccountHasNoCreateButtonAndSaysWhatIsMissing() = e2e {
         openNewAccountForm()
-        // The sections of the form say what is missing; Create shows once the form has a change.
+        // The sections of the form say what is missing; Create works once the form has a change.
         c.waitForText("Missing")
-        c.assertNoText("Create")
+        c.assertNoEnabledButton("Create")
     }
 
     @Test

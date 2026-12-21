@@ -95,7 +95,7 @@ class EditTournamentDialogPublicUiTest {
         switch.scrollToAndClick()
         waitForIdle()
         switch.assertIsOff()
-        onNodeWithText("Save").scrollToAndClick()
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).performClick()
         waitForIdle()
         assertEquals(false, server.savedIsPublic)
     }
@@ -114,7 +114,7 @@ class EditTournamentDialogPublicUiTest {
         waitForIdle()
         onAllNodesWithText("Round 2").onLast().scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Save").scrollToAndClick()
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).performClick()
         waitForIdle()
         assertEquals(2, server.savedHideResultsFromRound)
     }

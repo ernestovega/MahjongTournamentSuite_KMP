@@ -56,8 +56,8 @@ class EmaPlayersTest : AdminE2eTest() {
     fun anEmptyNewPlayerSaysWhatIsMissing() = e2e {
         openNewPlayerForm()
         c.waitForText("Missing")
-        // Create shows once the form has a change.
-        c.assertNoText("Create")
+        // Create works once the form has a change.
+        c.assertNoEnabledButton("Create")
     }
 
     @Test
