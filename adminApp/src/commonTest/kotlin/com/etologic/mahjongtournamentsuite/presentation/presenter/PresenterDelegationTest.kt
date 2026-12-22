@@ -173,6 +173,8 @@ private class RecordingTournamentRepository(
     }
 
     override suspend fun renameTournament(tournamentId: String, name: String) = unusedResult<Unit>()
+    override suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray) = unusedResult<String>()
+    override suspend fun removeTournamentPoster(tournamentId: String) = unusedResult<Unit>()
 
     override suspend fun updateTournamentSettings(
         tournamentId: String,

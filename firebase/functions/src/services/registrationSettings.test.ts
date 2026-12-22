@@ -66,11 +66,11 @@ describe("registration settings", () => {
     assert.equal(readRegistrationSettings(null), null);
     assert.deepEqual(readRegistrationSettings({ status: "OPEN", maxPlayers: 64, closesOn: "2027-01-31", slug: "mmc-2027", confirmed: 3, waiting: 1 }), {
       status: "OPEN", maxPlayers: 64, closesOn: "2027-01-31", slug: "mmc-2027", confirmed: 3, waiting: 1,
-      feeCents: null, currency: "EUR", extras: [],
+      feeCents: null, currency: "EUR", extras: [], includes: [],
     });
     assert.deepEqual(readRegistrationSettings({ status: "X", maxPlayers: -1, closesOn: "bad" }), {
       status: "CLOSED", maxPlayers: null, closesOn: null, slug: "", confirmed: 0, waiting: 0,
-      feeCents: null, currency: "EUR", extras: [],
+      feeCents: null, currency: "EUR", extras: [], includes: [],
     });
     const withFee = readRegistrationSettings({ status: "OPEN", feeCents: 6000, currency: "GBP", extras: [{ type: "TEXT", title: "Arrival" }, { type: "X" }] });
     assert.equal(withFee?.feeCents, 6000);

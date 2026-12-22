@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.TableRestaurant
@@ -89,7 +88,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.scope_player
 import mahjongtournamentsuite.playerapp.generated.resources.stats_title
 import mahjongtournamentsuite.playerapp.generated.resources.tab_info
 import mahjongtournamentsuite.playerapp.generated.resources.tab_ranking
-import mahjongtournamentsuite.playerapp.generated.resources.tab_registrations
 import mahjongtournamentsuite.playerapp.generated.resources.tab_tables
 import mahjongtournamentsuite.playerapp.generated.resources.tables_empty_title
 import mahjongtournamentsuite.playerapp.generated.resources.tables_player_empty_message
@@ -477,9 +475,6 @@ internal fun TournamentTeamScreen(navController: NavHostController, route: Tourn
 internal object MainTab {
     const val TABLES = 0
     const val RANKING = 1
-
-    /** The registrations, before the draw. The players of a drawn tournament are in the ranking. */
-    const val PLAYERS = 2
     const val INFO = 4
 
     /** What the signed-in player has in the tournament: the own table, place, rounds and team. */
@@ -493,10 +488,10 @@ internal object MainTab {
      * A player of the tournament gets Me first, and the own Stats between Tables and Info (Ernesto, 17-dic-2026: in place
      * of the button "See all your stats" of Me, one click less). Anyone else gets Info first. Before the draw, while the tournament takes
      * registrations, only Info and the registrations have content. The teams are a ranking and the statistics of the
-     * tournament are at the end of Info.
+     * tournament are at the end of Info. Before the draw the tournament has one page without tabs (Ernesto, 22-dic-2026).
      */
     fun visible(plays: Boolean, inRegistration: Boolean = false): List<Int> = when {
-        inRegistration -> listOf(INFO, PLAYERS)
+        inRegistration -> listOf(INFO)
         plays -> listOf(ME, RANKING, TABLES, STATS, INFO)
         else -> listOf(INFO, RANKING, TABLES)
     }
@@ -509,7 +504,6 @@ internal object MainTab {
         TABLES -> Res.string.tab_tables
         RANKING -> Res.string.tab_ranking
         STATS -> Res.string.stats_title
-        PLAYERS -> Res.string.tab_registrations
         else -> Res.string.tab_info
     }
 
@@ -519,7 +513,6 @@ internal object MainTab {
         TABLES -> Icons.Default.TableRestaurant
         RANKING -> Icons.Default.Leaderboard
         STATS -> StatisticsIcon
-        PLAYERS -> Icons.Default.HowToReg
         // Outlined, so the round "i" reads lighter than a full circle (Ernesto, 2026-11-26).
         else -> Icons.Outlined.Info
     }
@@ -530,7 +523,6 @@ internal object MainTab {
         TABLES -> "Tables"
         RANKING -> "Ranking"
         STATS -> "Stats"
-        PLAYERS -> "Registrations"
         else -> "Info"
     }
 }

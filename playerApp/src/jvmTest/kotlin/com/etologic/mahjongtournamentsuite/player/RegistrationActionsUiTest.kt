@@ -388,8 +388,9 @@ class RegistrationActionsUiTest {
         waitFor("Your account has no EMA number.")
         waitFor("ask the organization to add it to your account")
         onNodeWithTag("registration-register").assertDoesNotExist()
-        onNodeWithTag("registration-no-ema").assertExists()
-        onNodeWithTag("registration-contact").assertExists()
+        // "I have no EMA number" is the pink button of the page; the contact goes under the state.
+        onNodeWithTag("registration-no-ema-action").assertExists()
+        onNodeWithTag("registration-contact-organization").assertExists()
     }
 
     @Test

@@ -7,6 +7,7 @@ import { DEFAULT_PRIMARY_COLOR, organizersOf, readOrganizerIds, type OrganizerVi
 import { badRequest, notFound } from "../api/httpError";
 import { isValidIsoDateRange } from "./tournamentDates";
 import { drawProblem } from "./tournamentDraw";
+import { readPosterUrl } from "./tournamentPoster";
 import { readRegistrationSettings, type RegistrationSettingsView } from "./registrationSettings";
 import { getUserProfile } from "./usersService";
 import { bumpGlobalDataVersion, bumpTournamentDataVersion } from "./dataVersionsService";
@@ -106,6 +107,8 @@ export type Tournament = {
   drawPending: boolean;
   /** The registrations of the tournament, or null for a tournament that never had them. */
   registration: RegistrationSettingsView | null;
+  /** The poster of the tournament, an image that the organizer uploads (tournamentPoster.ts). Null: none. */
+  posterUrl: string | null;
   createdByUid: string | null;
   createdByName: string | null;
   createdAt: string | null;
@@ -201,6 +204,7 @@ export async function mapTournamentDoc(d: FirebaseFirestore.DocumentSnapshot): P
     resultsHiddenFromRound: hiddenFromRound({ hideResultsFromRound: d.get("hideResultsFromRound"), resultsRevealed: d.get("resultsRevealed") }),
     drawPending: d.get("drawPending") === true,
     registration: readRegistrationSettings(d.get("registration")),
+    posterUrl: readPosterUrl(d.get("posterUrl")),
     createdByUid,
     createdByName,
     createdAt: toIsoString(d.get("createdAt")),
@@ -619,6 +623,9 @@ export async function deleteTournament(tournamentId: string): Promise<void> {
   const snap = await ref.get();
   if (!snap.exists) throw notFound("Tournament not found");
 
+  // The poster goes with it.
+  const posterPath = String(snap.get("posterPath") ?? "").trim();
+  if (posterPath !== "") await storage.file(posterPath).delete({ ignoreNotFound: true }).catch(() => undefined);
   await deleteTournamentResources({
     logoPath: String(snap.get("associationLogoPath") ?? ""),
     deleteLogo: async (logoPath) => {

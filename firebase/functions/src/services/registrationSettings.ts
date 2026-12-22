@@ -1,5 +1,5 @@
 import { badRequest, conflict } from "../api/httpError";
-import { DEFAULT_CURRENCY, readExtraFields, type ExtraField } from "./registrationExtras";
+import { DEFAULT_CURRENCY, readExtraFields, readFeeIncludes, type ExtraField } from "./registrationExtras";
 import { isValidIsoDate } from "./tournamentDates";
 
 /**
@@ -27,6 +27,8 @@ export type RegistrationSettingsView = {
   currency: string;
   /** The extra options of the form, such as the lunch or the dinner (registrationExtras.ts). */
   extras: ExtraField[];
+  /** What the fee includes, one line each, as the organizer wrote it. */
+  includes: string[];
 };
 
 export const MAX_REGISTRATION_PLAYERS = 1000;
@@ -56,6 +58,7 @@ export function readRegistrationSettings(value: unknown): RegistrationSettingsVi
     feeCents: Number.isInteger(data.feeCents) && Number(data.feeCents) >= 0 ? Number(data.feeCents) : null,
     currency: typeof data.currency === "string" && /^[A-Z]{3}$/.test(data.currency) ? data.currency : DEFAULT_CURRENCY,
     extras: readExtraFields(data.extras),
+    includes: readFeeIncludes(data.includes),
   };
 }
 

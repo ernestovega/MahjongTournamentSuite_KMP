@@ -77,6 +77,7 @@ class DefaultTournamentRepositoryWritesTest {
                 path.endsWith("/settings") ->
                     jsonResponse("""{"id":"t1","name":"Madrid Open","shortName":"MO","isTeams":false,"numPlayers":4,"numRounds":1,"hostCountry":"ES"}""")
                 path == "/tournaments" -> jsonResponse("""{"tournaments":[]}""")
+                path.endsWith("/poster") && request.method.value == "PUT" -> jsonResponse("""{"posterUrl":"https://cdn.test/p.png"}""")
                 else -> jsonResponse("""{"ok":true}""")
             }
         },
@@ -224,6 +225,17 @@ class DefaultTournamentRepositoryWritesTest {
     }
 
     @Test
+    fun thePosterGoesUpInBase64AndComesDown() = runTest {
+        val server = Server()
+        val repository = repository(server)
+
+        assertEquals("https://cdn.test/p.png", (repository.setTournamentPoster("t1", "image/png", byteArrayOf(1, 2, 3)) as AppResult.Success).value)
+        assertEquals(listOf("""PUT /tournaments/t1/poster {"contentType":"image/png","dataBase64":"AQID"}"""), server.requests.filter { it.startsWith("PUT") })
+        assertIs<AppResult.Success<Unit>>(repository.removeTournamentPoster("t1"))
+        assertEquals(1, server.count("DELETE /tournaments/t1/poster"))
+    }
+
+    @Test
     fun aRefusedWriteIsAFailureAndChangesNothing() = runTest {
         val server = Server().apply { failWith = HttpStatusCode.Forbidden }
         val repository = repository(server)
@@ -233,6 +245,8 @@ class DefaultTournamentRepositoryWritesTest {
         assertIs<AppResult.Failure>(repository.updateTournamentTeam("t1", 2, "Bamboo", emptyList()))
         assertIs<AppResult.Failure>(repository.assignTournamentPlayer("t1", 5, "10000005"))
         assertIs<AppResult.Failure>(repository.renameTournament("t1", "X"))
+        assertIs<AppResult.Failure>(repository.setTournamentPoster("t1", "image/png", byteArrayOf(1)))
+        assertIs<AppResult.Failure>(repository.removeTournamentPoster("t1"))
         assertIs<AppResult.Failure>(repository.deleteTournament("t1"))
         assertIs<AppResult.Failure>(repository.completeTables("t1", emptyList()))
     }

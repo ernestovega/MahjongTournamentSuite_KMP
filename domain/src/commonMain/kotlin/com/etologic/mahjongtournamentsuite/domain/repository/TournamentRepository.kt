@@ -44,6 +44,12 @@ interface TournamentRepository {
         name: String,
     ): AppResult<Unit>
 
+    /** Uploads the poster of the tournament, a JPEG or PNG of up to 4 MB. Gives its address. */
+    suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray): AppResult<String>
+
+    /** Takes the poster of the tournament away. */
+    suspend fun removeTournamentPoster(tournamentId: String): AppResult<Unit>
+
     suspend fun updateTournamentSettings(
         tournamentId: String,
         name: String,
@@ -81,8 +87,7 @@ interface TournamentRepository {
     /**
      * Reveals the hidden results of the tournament at the prize giving, or hides them again after a reveal by mistake.
      */
-    suspend fun setResultsRevealed(tournamentId: String, revealed: Boolean): AppResult<Unit> =
-        AppResult.Failure(AppError.Unexpected("Revealing results is not supported"))
+    suspend fun setResultsRevealed(tournamentId: String, revealed: Boolean): AppResult<Unit> = AppResult.Failure(AppError.Unexpected("Revealing results is not supported"))
 
     /** Hides the results of the tournament from [round] on, or shows them all with 0 (Ernesto, 2026-11-30). */
     suspend fun setHideResultsFromRound(tournamentId: String, round: Int): AppResult<Unit> = AppResult.Failure(AppError.Unexpected("Hiding results is not supported"))

@@ -36,6 +36,7 @@ class RegistrationSettingsPanelUiTest {
     private var draws = 0
 
     private val fees = mutableListOf<Pair<Long?, String>>()
+    private val includes = mutableListOf<List<String>>()
 
     private fun ComposeUiTest.show(settings: RegistrationSettings, drawPending: Boolean = true) {
         setContent {
@@ -55,7 +56,8 @@ class RegistrationSettingsPanelUiTest {
                         },
                         onCopyLink = {},
                         onDraw = { draws += 1 },
-                        onSaveFee = { cents, currency ->
+                        onSaveFee = { cents, currency, lines ->
+                            includes += lines
                             fees += cents to currency
                             editing = null
                         },
@@ -125,6 +127,16 @@ class RegistrationSettingsPanelUiTest {
         onNode(hasTestTag("registrations-fee-field") and hasSetTextAction()).performTextReplacement("")
         tap("Save")
         assertEquals(null to "EUR", fees.last())
+    }
+
+    @Test
+    fun whatTheFeeIncludesIsSavedOneLineEachAndShown() = runComposeUiTest {
+        show(RegistrationSettings(feeCents = 6000, includes = listOf("Lunch")))
+        onNode(hasTestTag("registrations-includes-value")).assertTextEquals("• Lunch")
+        tapTag("registrations-edit-fee")
+        onNode(hasTestTag("registrations-includes-field") and hasSetTextAction()).performTextReplacement("Lunch on Saturday\n\n  Coffee breaks  ")
+        tap("Save")
+        assertEquals(listOf("Lunch on Saturday", "Coffee breaks"), includes.last())
     }
 
     @Test

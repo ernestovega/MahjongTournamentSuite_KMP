@@ -1457,6 +1457,15 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="organization_no_admins">Noch keine Club-Administratoren.</string>
     <string name="organization_no_editors">Seine Turniere haben keine Editoren.</string>
     <string name="organization_no_tournaments">Noch keine Turniere.</string>
+    <string name="regx_includes_field">Was die Gebühr enthält (eins pro Zeile)</string>
+    <string name="regx_includes_info">Die Spieler sehen diese Zeilen unter der Gebühr, etwa Mittagessen, Kaffeepausen oder Pokale.</string>
+    <string name="regx_includes_label">Enthält</string>
+    <string name="form_section_poster">Plakat</string>
+    <string name="poster_hint">Das Plakat des Turniers, ein JPEG oder PNG bis 4 MB. Die Spieler sehen es bei der Anmeldung und unter Info.</string>
+    <string name="poster_choose">Plakat wählen</string>
+    <string name="poster_change">Plakat ändern</string>
+    <string name="poster_must_be_jpeg_png">Das Plakat muss ein JPEG- oder PNG-Bild sein.</string>
+    <string name="poster_must_be_4mb">Das Plakat darf höchstens 4 MB groß sein.</string>
     <string name="form_section_prizes">Preise</string>
     <string name="prizes_info">Wähle die Kategorien mit Preisen und wie viele Plätze in jeder einen bekommen. Eine Wertung, die das Turnier zählt, vergibt nicht immer Preise.</string>
     <string name="prize_category_ranking">Einzelwertung</string>

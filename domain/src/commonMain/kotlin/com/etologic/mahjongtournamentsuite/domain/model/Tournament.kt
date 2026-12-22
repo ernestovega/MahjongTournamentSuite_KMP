@@ -90,6 +90,11 @@ data class Tournament(
     val drawPending: Boolean = false,
     /** The registrations of the tournament, or null when it never had them. */
     val registration: RegistrationSettings? = null,
+    /**
+     * The poster of the tournament: an image that the organizer uploads in its settings (Ernesto, 22-dic-2026). The
+     * player app shows it on the page of the registrations and in Info. Null: none.
+     */
+    val posterUrl: String? = null,
 ) {
     /** The registrations are part of the tournament now: before its draw. */
     val inRegistration: Boolean get() = drawPending && registration != null

@@ -99,6 +99,7 @@ internal fun TournamentDto.toDomain(): Tournament = Tournament(
     updatedAt = updatedAt.normalizedOrNull(),
     drawPending = drawPending,
     registration = registration?.toDomain(),
+    posterUrl = posterUrl?.takeIf(String::isNotBlank),
 )
 
 private fun String?.normalizedOrNull(): String? = this?.let { it.trim().takeIf(String::isNotBlank) }

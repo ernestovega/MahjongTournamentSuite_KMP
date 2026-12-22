@@ -1457,6 +1457,15 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="organization_no_admins">Nog geen clubbeheerders.</string>
     <string name="organization_no_editors">Zijn toernooien hebben geen redacteurs.</string>
     <string name="organization_no_tournaments">Nog geen toernooien.</string>
+    <string name="regx_includes_field">Wat het inschrijfgeld omvat (één per regel)</string>
+    <string name="regx_includes_info">Spelers zien deze regels onder het inschrijfgeld, zoals lunch, koffiepauzes of trofeeën.</string>
+    <string name="regx_includes_label">Inclusief</string>
+    <string name="form_section_poster">Poster</string>
+    <string name="poster_hint">De poster van het toernooi, een JPEG of PNG van maximaal 4 MB. Spelers zien hem bij de inschrijvingen en in Info.</string>
+    <string name="poster_choose">Poster kiezen</string>
+    <string name="poster_change">Poster wijzigen</string>
+    <string name="poster_must_be_jpeg_png">De poster moet een JPEG- of PNG-afbeelding zijn.</string>
+    <string name="poster_must_be_4mb">De poster mag maximaal 4 MB zijn.</string>
     <string name="form_section_prizes">Prijzen</string>
     <string name="prizes_info">Kies de categorieën met prijzen en hoeveel plaatsen er in elke een krijgen. Een ranglijst die het toernooi telt, geeft niet altijd prijzen.</string>
     <string name="prize_category_ranking">Individuele ranglijst</string>

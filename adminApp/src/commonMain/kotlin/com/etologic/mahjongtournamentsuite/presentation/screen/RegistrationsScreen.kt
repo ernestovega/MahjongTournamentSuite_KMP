@@ -231,11 +231,12 @@ fun RegistrationsScreen(
         notify: Boolean = false,
         feeCents: Long? = settings.feeCents,
         currency: String = settings.currency,
+        includes: List<String> = settings.includes,
     ) {
         editingSetting = null
         scope.launch {
             saving = true
-            when (val result = presenter.saveOptions(tournamentId, RegistrationOptions(feeCents, currency, extras, notify), action)) {
+            when (val result = presenter.saveOptions(tournamentId, RegistrationOptions(feeCents = feeCents, currency = currency, extras = extras, includes = includes, notify = notify), action)) {
                 is AppResult.Success -> {
                     refresh()
                     val notified = result.value.notified
@@ -368,7 +369,9 @@ fun RegistrationsScreen(
                                 }
                             },
                             onDraw = { drawConfirm = true },
-                            onSaveFee = { fee, currency -> saveOptions(current.settings, current.settings.extras, TelemetryAction.REGISTRATION_FEE_UPDATED, feeCents = fee, currency = currency) },
+                            onSaveFee = { fee, currency, includes ->
+                                saveOptions(current.settings, current.settings.extras, TelemetryAction.REGISTRATION_FEE_UPDATED, feeCents = fee, currency = currency, includes = includes)
+                            },
                         )
                     }
                     // The food restrictions stay hidden until the organization accepts to use them only for the food.

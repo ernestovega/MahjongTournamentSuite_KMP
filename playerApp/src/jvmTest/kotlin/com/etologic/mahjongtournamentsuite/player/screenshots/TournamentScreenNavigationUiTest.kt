@@ -20,9 +20,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
-import com.etologic.mahjongtournamentsuite.player.INFO_REGISTRATION_ACTION_TAG
 import com.etologic.mahjongtournamentsuite.player.PlayerSlotStatisticsTab
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
+import com.etologic.mahjongtournamentsuite.player.REGISTRATION_ACTION_TAG
+import com.etologic.mahjongtournamentsuite.player.REGISTRATION_INFO_CARD_TAG
 import com.etologic.mahjongtournamentsuite.player.RankingKind
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
@@ -129,18 +130,18 @@ class TournamentScreenNavigationUiTest {
         waitForText("The last card")
     }
 
-    /** Before the draw the tournament opens on Info, and the card on top takes a guest to the form to register in one tap. */
+    /** Before the draw the tournament is one page without tabs, and its pink button takes a guest to the form in one tap. */
     @Test
-    fun theRegistrationCardOfInfoOpensTheFormInTheRegistrationsTab() = runComposeUiTest {
+    fun theMainButtonOfThePageOpensTheFormToRegister() = runComposeUiTest {
         setContent {
             PlayerFrame(modules = { playerModules(account = null, tournaments = RegistrationTournamentRepository()) }, dark = false) { nav ->
                 TournamentScreen(nav, UPCOMING)
             }
         }
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(INFO_REGISTRATION_ACTION_TAG).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).performClick()
-        // The form of the registration, over the list of the Registrations tab.
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(REGISTRATION_ACTION_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(REGISTRATION_INFO_CARD_TAG).assertExists()
+        onNodeWithTag(REGISTRATION_ACTION_TAG).performClick()
+        // The form of the registration, over the page.
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-ema-search").fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag("registration-summary").assertExists()
     }
 }

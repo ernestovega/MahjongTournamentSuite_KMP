@@ -94,6 +94,16 @@ describe("registration fee and extra options", () => {
     assert.equal(shown.feeCents, 6000);
     assert.deepEqual(shown.extras.map((field) => field.title), ["Lunch", "Dinner", "Menu", "Arrival"]);
 
+    // What the fee includes stays when a call leaves it out, and changes when it comes.
+    const includes = await asAdmin("PUT", `/tournaments/${id}/registration-options`, { feeCents: 6000, currency: "EUR", extras, includes: ["Lunch", " ", "Trophies"] });
+    assert.deepEqual((includes.body as { settings: Settings & { includes: string[] } }).settings.includes, ["Lunch", "Trophies"]);
+    const kept = await asAdmin("PUT", `/tournaments/${id}/registration-options`, { feeCents: 6000, currency: "EUR", extras });
+    assert.deepEqual((kept.body as { settings: Settings & { includes: string[] } }).settings.includes, ["Lunch", "Trophies"]);
+    const shownIncludes = ((await server.request("GET", `/public/tournaments/${id}`)).body as { registration: { includes: string[] } }).registration;
+    assert.deepEqual(shownIncludes.includes, ["Lunch", "Trophies"]);
+    const badIncludes = await asAdmin("PUT", `/tournaments/${id}/registration-options`, { feeCents: 6000, currency: "EUR", extras, includes: "Lunch" });
+    assert.equal(codeOf(badIncludes.body), "INVALID_FEE_INCLUDES");
+
     const bad = await asAdmin("PUT", `/tournaments/${id}/registration-options`, { feeCents: -1, currency: "EUR", extras: [] });
     assert.equal(codeOf(bad.body), "INVALID_FEE");
     const orphan = await asAdmin("PUT", `/tournaments/${id}/registration-options`, { feeCents: null, currency: "EUR", extras: [{ title: "Menu", type: "TEXT", dependsOn: "nobody" }] });

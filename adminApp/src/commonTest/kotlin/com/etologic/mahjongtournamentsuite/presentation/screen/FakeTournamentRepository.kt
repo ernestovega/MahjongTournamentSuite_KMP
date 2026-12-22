@@ -316,6 +316,8 @@ internal class FakeTournamentRepository : TournamentRepository {
     override suspend fun createTournament(request: CreateTournamentRequest) = unusedFakeResult<Tournament>()
 
     override suspend fun renameTournament(tournamentId: String, name: String) = writeResult(Unit)
+    override suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray) = writeResult("https://example.test/poster.png")
+    override suspend fun removeTournamentPoster(tournamentId: String) = writeResult(Unit)
 
     override suspend fun setResultsRevealed(tournamentId: String, revealed: Boolean) = writeResult(Unit)
     override suspend fun setHideResultsFromRound(tournamentId: String, round: Int) = writeResult(Unit)

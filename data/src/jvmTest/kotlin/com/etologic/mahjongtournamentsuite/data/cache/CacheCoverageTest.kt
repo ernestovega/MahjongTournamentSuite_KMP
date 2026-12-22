@@ -95,6 +95,8 @@ class CacheCoverageTest {
         "listTournaments" to Cached,
         "createTournament" to Write(),
         "renameTournament" to Write(),
+        "setTournamentPoster" to Write(),
+        "removeTournamentPoster" to Write(),
         "updateTournamentSettings" to Write(),
         "setResultsRevealed" to Write(),
         "setHideResultsFromRound" to Write(),

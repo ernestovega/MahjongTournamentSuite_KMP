@@ -304,6 +304,7 @@ class DefaultRegistrationRepository(
                 feeCents = options.feeCents,
                 currency = options.currency,
                 extras = options.extras.map { it.toDto() },
+                includes = options.includes.map(String::trim).filter(String::isNotEmpty),
                 notify = options.notify,
             ),
         )
@@ -424,6 +425,7 @@ internal fun RegistrationSettingsDto.toDomain() = RegistrationSettings(
     feeCents = feeCents?.takeIf { it >= 0 },
     currency = currency.ifBlank { DEFAULT_REGISTRATION_CURRENCY },
     extras = extras.mapNotNull { it.toDomain() },
+    includes = includes.map(String::trim).filter(String::isNotEmpty),
 )
 
 internal fun RegistrationExtraDto.toDomain(): RegistrationExtra? {

@@ -139,6 +139,8 @@ private class GatedTournamentRepository(private val server: GatedServer) : Tourn
     override suspend fun createTournament(request: CreateTournamentRequest) = unusedFakeResult<Tournament>()
 
     override suspend fun renameTournament(tournamentId: String, name: String) = unusedFakeResult<Unit>()
+    override suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray) = unusedFakeResult<String>()
+    override suspend fun removeTournamentPoster(tournamentId: String) = unusedFakeResult<Unit>()
 
     override suspend fun updateTournamentSettings(
         tournamentId: String,

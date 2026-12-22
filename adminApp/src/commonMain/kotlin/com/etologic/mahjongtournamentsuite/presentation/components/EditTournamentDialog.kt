@@ -222,6 +222,8 @@ fun EditTournamentDialog(
     var settingsAgendaRows by remember(tournament.id) {
         mutableStateOf(tournament.agendaItems.map { it.toEditorRow() })
     }
+    // The poster: a new image or its removal is saved after the settings (Ernesto, 22-dic-2026).
+    val poster = rememberTournamentPosterState(tournament.id, tournament.posterUrl)
     var pendingSection by remember { mutableStateOf<String?>(null) }
     var pendingFocusField by remember { mutableStateOf<TournamentEditField?>(null) }
     var showDateRangePicker by remember { mutableStateOf(false) }
@@ -412,6 +414,11 @@ fun EditTournamentDialog(
                 is AppResult.Success -> {
                     showDateRangePicker = false
                     store.updateTournament(result.value)
+                    (poster.save(presenter, tournament.id) as? AppResult.Failure)?.let { failure ->
+                        errorMessage = failure.error.toUiText()
+                        isLoading = false
+                        return@launch
+                    }
                     // A non-forced refresh serves the stale cached list while it revalidates
                     // in the background, which would overwrite the saved schedule.
                     refreshTournaments()
@@ -453,6 +460,7 @@ fun EditTournamentDialog(
         settingsFinishHand,
         settingsRoundScheduleRows,
         settingsAgendaRows,
+        poster.change,
     )
     val openedWith = remember(tournament.id) { formSnapshot() }
     val hasChanges = formSnapshot() != openedWith
@@ -516,6 +524,7 @@ fun EditTournamentDialog(
                     },
                 )
             },
+            TournamentPosterSection(poster, enabled = !isLoading, onError = { errorMessage = it }),
             TournamentFormSection(
                 key = SECTION_FORMAT,
                 title = stringResource(Res.string.form_section_format),

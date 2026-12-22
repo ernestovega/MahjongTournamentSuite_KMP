@@ -70,6 +70,7 @@ data class TournamentDto(
     /** True before the draw of a tournament with registrations. */
     val drawPending: Boolean = false,
     val registration: RegistrationSettingsDto? = null,
+    val posterUrl: String? = null,
 )
 
 /** A category with prizes and how many places get one. [category] is a PrizeCategory name. */
@@ -121,6 +122,17 @@ data class CreateTournamentRequestDto(
 @Serializable
 data class RenameTournamentRequestDto(
     val name: String,
+)
+
+@Serializable
+data class TournamentPosterRequestDto(
+    val contentType: String,
+    val dataBase64: String,
+)
+
+@Serializable
+data class TournamentPosterResponseDto(
+    val posterUrl: String = "",
 )
 
 @Serializable

@@ -810,6 +810,19 @@ class DefaultRegistrationRepositoryTest {
     }
 
     @Test
+    fun whatTheFeeIncludesGoesTrimmedAlsoWhenEmptyAndComesBack() = runTest {
+        val repository = repository { ok("""{"settings":{"status":"OPEN","includes":[" Lunch ",""]},"notified":0}""") }
+        val saved = assertIs<AppResult.Success<RegistrationOptionsResult>>(
+            repository.updateOptions("t-1", RegistrationOptions(includes = listOf(" Lunch ", " ", "Trophies"))),
+        ).value
+        assertEquals(listOf("Lunch", "Trophies"), requests.single().json["includes"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(listOf("Lunch"), saved.settings.includes)
+        // An emptied list still goes, so the server takes the lines away.
+        repository.updateOptions("t-1", RegistrationOptions())
+        assertEquals(0, requests.last().json["includes"]!!.jsonArray.size)
+    }
+
+    @Test
     fun theOrganizerSendsTheAnswersOfAPersonOnlyWhenTheyChange() = runTest {
         val repository = repository { ok("""{"emaId":"1","name":"A","country":"ES","status":"CONFIRMED","position":1,"extras":{"lunch":{"optionIds":["yes"]}}}""") }
         val saved = assertIs<AppResult.Success<*>>(

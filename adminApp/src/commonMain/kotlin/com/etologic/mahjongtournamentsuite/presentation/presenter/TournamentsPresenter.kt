@@ -58,6 +58,12 @@ class TournamentsPresenter(
     suspend fun renameTournament(tournamentId: String, name: String): AppResult<Unit> = tournamentRepository.renameTournament(tournamentId, name)
         .trackAction(telemetry, TelemetryAction.TOURNAMENT_RENAMED)
 
+    /** Uploads the poster of the tournament (Ernesto, 22-dic-2026). */
+    suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray): AppResult<String> = tournamentRepository.setTournamentPoster(tournamentId, contentType, bytes)
+
+    /** Takes the poster of the tournament away. */
+    suspend fun removeTournamentPoster(tournamentId: String): AppResult<Unit> = tournamentRepository.removeTournamentPoster(tournamentId)
+
     suspend fun updateTournamentSettings(
         tournamentId: String,
         name: String,

@@ -1457,6 +1457,15 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="organization_no_admins">No club admins yet.</string>
     <string name="organization_no_editors">No editors in its tournaments.</string>
     <string name="organization_no_tournaments">No tournaments yet.</string>
+    <string name="regx_includes_field">What the fee includes (one per line)</string>
+    <string name="regx_includes_info">Players see these lines under the fee, such as lunch, coffee breaks or trophies.</string>
+    <string name="regx_includes_label">Includes</string>
+    <string name="form_section_poster">Poster</string>
+    <string name="poster_hint">The poster of the tournament, a JPEG or PNG of up to 4 MB. Players see it in the registrations and in Info.</string>
+    <string name="poster_choose">Choose poster</string>
+    <string name="poster_change">Change poster</string>
+    <string name="poster_must_be_jpeg_png">The poster must be a JPEG or PNG image.</string>
+    <string name="poster_must_be_4mb">The poster must be 4 MB or smaller.</string>
     <string name="form_section_prizes">Prizes</string>
     <string name="prizes_info">Choose the categories with prizes and how many places get one in each. A ranking that the tournament counts does not always give prizes.</string>
     <string name="prize_category_ranking">Individual ranking</string>

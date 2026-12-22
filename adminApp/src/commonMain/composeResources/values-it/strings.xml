@@ -1457,6 +1457,15 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="organization_no_admins">Ancora nessun amministratore di club.</string>
     <string name="organization_no_editors">I suoi tornei non hanno editor.</string>
     <string name="organization_no_tournaments">Ancora nessun torneo.</string>
+    <string name="regx_includes_field">Cosa include la quota (uno per riga)</string>
+    <string name="regx_includes_info">I giocatori vedono queste righe sotto la quota, come pranzo, pause caffè o trofei.</string>
+    <string name="regx_includes_label">Include</string>
+    <string name="form_section_poster">Locandina</string>
+    <string name="poster_hint">La locandina del torneo, un JPEG o PNG fino a 4 MB. I giocatori la vedono nelle iscrizioni e in Info.</string>
+    <string name="poster_choose">Scegli locandina</string>
+    <string name="poster_change">Cambia locandina</string>
+    <string name="poster_must_be_jpeg_png">La locandina deve essere un'immagine JPEG o PNG.</string>
+    <string name="poster_must_be_4mb">La locandina deve essere di 4 MB o meno.</string>
     <string name="form_section_prizes">Premi</string>
     <string name="prizes_info">Scegli le categorie con premi e quanti posti li ricevono in ciascuna. Una classifica che il torneo conta non sempre dà premi.</string>
     <string name="prize_category_ranking">Classifica individuale</string>

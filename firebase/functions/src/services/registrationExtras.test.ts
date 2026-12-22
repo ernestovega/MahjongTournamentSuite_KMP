@@ -11,6 +11,9 @@ import {
   parseExtraAnswers,
   parseExtraFields,
   parseFee,
+  parseFeeIncludes,
+  MAX_FEE_INCLUDES,
+  readFeeIncludes,
   readExtraAnswers,
   readExtraFields,
   totalCents,
@@ -178,5 +181,22 @@ describe("extra options of the registrations", () => {
     const fields = form();
     assert.deepEqual(newFields(fields.slice(0, 2), fields).map((field) => field.id), ["menu", "days", "arrival"]);
     assert.deepEqual(newFields(fields, fields.slice(0, 1)), []);
+  });
+});
+
+describe("what the fee includes", () => {
+  it("keeps the written lines, without empty ones, and refuses a list that is too long", () => {
+    assert.deepEqual(parseFeeIncludes(undefined), []);
+    assert.deepEqual(parseFeeIncludes(["  Lunch on  Saturday ", "", "Coffee breaks"]), ["Lunch on Saturday", "Coffee breaks"]);
+    assert.throws(() => parseFeeIncludes("Lunch"), (error: HttpError) => error.status === 400);
+    assert.throws(() => parseFeeIncludes(Array.from({ length: MAX_FEE_INCLUDES + 1 }, (_, i) => `Line ${i}`)), (error: HttpError) => error.status === 400);
+    assert.throws(() => parseFeeIncludes(["x".repeat(81)]), (error: HttpError) => error.status === 400);
+  });
+
+  it("reads stored lines and never throws", () => {
+    assert.deepEqual(readFeeIncludes(null), []);
+    assert.deepEqual(readFeeIncludes([" Trophies ", 7, ""]), ["Trophies", "7"]);
+    assert.equal(readFeeIncludes(["y".repeat(200)])[0].length, 80);
+    assert.equal(readFeeIncludes(Array.from({ length: 20 }, (_, i) => `L${i}`)).length, MAX_FEE_INCLUDES);
   });
 });

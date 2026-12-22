@@ -48,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
@@ -88,6 +89,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_detail
 import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_field
 import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_label
 import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_none
+import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_field
+import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_info
+import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_label
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 
@@ -106,7 +110,7 @@ internal fun RegistrationSettingsPanel(
     onSave: (RegistrationSettings) -> Unit,
     onCopyLink: () -> Unit,
     onDraw: () -> Unit,
-    onSaveFee: (feeCents: Long?, currency: String) -> Unit = { _, _ -> },
+    onSaveFee: (feeCents: Long?, currency: String, includes: List<String>) -> Unit = { _, _, _ -> },
 ) {
     val settings = data.settings
     val compact = LocalCompactLayout.current
@@ -266,7 +270,7 @@ private fun FeeRow(
     settings: RegistrationSettings,
     editing: Boolean,
     onCancel: () -> Unit,
-    onSave: (Long?, String) -> Unit,
+    onSave: (Long?, String, List<String>) -> Unit,
     actions: @Composable () -> Unit,
 ) {
     SettingRow(label = stringResource(Res.string.regx_fee_label), actions = actions) {
@@ -274,9 +278,12 @@ private fun FeeRow(
             val separator = moneyDecimalSeparator()
             var amount by remember { mutableStateOf(settings.feeCents?.let { moneyInput(it, separator) }.orEmpty()) }
             var currency by remember { mutableStateOf(settings.currency) }
+            // What the fee includes, one line each (Ernesto, 22-dic-2026): the players see it under the fee.
+            var includes by remember { mutableStateOf(settings.includes.joinToString("\n")) }
             val cents = parseMoneyCents(amount)
-            val valid = amount.isBlank() || (cents != null && cents >= 0)
-            InlineEditor(onCancel = onCancel, saveEnabled = valid, onSave = { onSave(if (amount.isBlank()) null else cents, currency) }) {
+            val lines = feeIncludeLines(includes)
+            val valid = (amount.isBlank() || (cents != null && cents >= 0)) && lines.size <= MAX_FEE_INCLUDES && lines.all { it.length <= MAX_FEE_INCLUDE_LENGTH }
+            InlineEditor(onCancel = onCancel, saveEnabled = valid, onSave = { onSave(if (amount.isBlank()) null else cents, currency, lines) }) {
                 Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.Top) {
                     OutlinedTextField(
                         value = amount,
@@ -295,6 +302,15 @@ private fun FeeRow(
                         modifier = Modifier.width(140.dp).testTag("registrations-currency-field"),
                     )
                 }
+                OutlinedTextField(
+                    value = includes,
+                    onValueChange = { includes = it },
+                    label = { Text(stringResource(Res.string.regx_includes_field)) },
+                    isError = lines.size > MAX_FEE_INCLUDES || lines.any { it.length > MAX_FEE_INCLUDE_LENGTH },
+                    trailingIcon = { InfoTip(stringResource(Res.string.regx_includes_info)) },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth().testTag("registrations-includes-field"),
+                )
             }
         } else {
             val fee = settings.feeCents
@@ -304,6 +320,16 @@ private fun FeeRow(
                 modifier = Modifier.testTag("registrations-fee-value"),
             )
             SettingDetail(stringResource(Res.string.regx_fee_detail))
+            if (settings.includes.isNotEmpty()) {
+                Text(
+                    stringResource(Res.string.regx_includes_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = MtsTheme.spacing.sm),
+                )
+                settings.includes.forEach { line ->
+                    Text("• $line", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("registrations-includes-value"))
+                }
+            }
         }
     }
 }
@@ -412,3 +438,12 @@ private fun InlineEditor(onCancel: () -> Unit, onSave: () -> Unit, saveEnabled: 
         }
     }
 }
+
+/** At most this many lines say what the fee includes, as the server takes them. */
+internal const val MAX_FEE_INCLUDES = 12
+
+/** The longest line of what the fee includes. */
+internal const val MAX_FEE_INCLUDE_LENGTH = 80
+
+/** The lines of what the fee includes, as the organizer typed them: one per line, without the empty ones. */
+internal fun feeIncludeLines(text: String): List<String> = text.lines().map { it.trim().replace(Regex("\\s+"), " ") }.filter(String::isNotEmpty)

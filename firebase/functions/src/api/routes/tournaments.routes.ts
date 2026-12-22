@@ -23,6 +23,7 @@ import { parseOrganizerIds } from "../../services/organizationsService";
 import { listVisibleTournaments, tournamentHasResults, tournamentIsPast } from "../../services/tournamentScope";
 import { applyLostAssignments } from "../../services/membersService";
 import { createTournament, deleteTournament, renameTournament, updateTournamentSettings } from "../../services/tournamentsService";
+import { removeTournamentPoster, saveTournamentPoster } from "../../services/tournamentPoster";
 import { actorFromToken } from "../../services/changeLog";
 import { isValidPlayerCount, MIN_TOURNAMENT_PLAYERS } from "../../services/tournamentContentRules";
 import { isValidIsoDate, isValidIsoDateRange } from "../../services/tournamentDates";
@@ -398,6 +399,36 @@ export function tournamentsRouter(): Router {
       await recordActivity({
         action: "tournament.rename", actor: actorFromToken(res.locals.auth), tournamentId: pathParam(req, "tournamentId"),
         target: name,
+      });
+      res.status(200).json({ ok: true });
+    } catch (e) {
+      next(e);
+    }
+  });
+
+  // The poster of the tournament (tournamentPoster.ts): a JPEG or PNG of up to 4 MB, or none.
+  router.put("/:tournamentId/poster", requireAuth, requireTournamentPermission("tournament.configure"), async (req, res, next) => {
+    try {
+      const tournamentId = pathParam(req, "tournamentId");
+      const body = (req.body != null && typeof req.body === "object") ? req.body as Record<string, unknown> : {};
+      const posterUrl = await saveTournamentPoster(tournamentId, body.contentType, body.dataBase64);
+      await recordActivity({
+        action: "tournament.update", actor: actorFromToken(res.locals.auth), tournamentId,
+        target: await tournamentNameOf(tournamentId), details: { poster: "changed" },
+      });
+      res.status(200).json({ posterUrl });
+    } catch (e) {
+      next(e);
+    }
+  });
+
+  router.delete("/:tournamentId/poster", requireAuth, requireTournamentPermission("tournament.configure"), async (req, res, next) => {
+    try {
+      const tournamentId = pathParam(req, "tournamentId");
+      await removeTournamentPoster(tournamentId);
+      await recordActivity({
+        action: "tournament.update", actor: actorFromToken(res.locals.auth), tournamentId,
+        target: await tournamentNameOf(tournamentId), details: { poster: "removed" },
       });
       res.status(200).json({ ok: true });
     } catch (e) {

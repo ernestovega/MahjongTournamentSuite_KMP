@@ -120,6 +120,7 @@ import org.jetbrains.compose.resources.stringResource
 internal val TournamentColumnWidth = 720.dp
 
 @Composable
+@Suppress("UNUSED_PARAMETER") // [registrations] opened the tab of the registrations; the page has no tabs now.
 fun TournamentScreen(navController: NavHostController, tournamentId: String, myTables: Boolean = false, registrations: Boolean = false) {
     val (view, message) = rememberTournamentView(tournamentId)
     // The chosen tab. A negative value means that the player did not choose one: the tournament shows its start tab.
@@ -130,7 +131,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     val openPlayer = navController.openingEach { slot: Int -> TournamentPlayerRoute(tournamentId, slot) }
     val openTeam = navController.openingEach { teamId: Int -> TournamentTeamRoute(tournamentId, teamId) }
     // One row of tabs (navigation review, 9-dic-2026): Me (a player of the tournament), Ranking, Tables, the own Stats
-    // and Info. Before the draw, Info and the registrations.
+    // and Info. Before the draw, one page without tabs.
     val inRegistration = view?.tournament?.inRegistration == true
     val mainTabs = MainTab.visible(plays = view?.mySlotId != null, inRegistration = inRegistration)
     val startTab = MainTab.start(mainTabs)
@@ -145,16 +146,10 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
             myTablesOpened = true
         }
     }
-    // The Register button of a tournament card opens its registrations, one time.
-    var registrationsOpened by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(registrations) {
-        if (registrations && !registrationsOpened) {
-            tab = MainTab.PLAYERS
-            registrationsOpened = true
-        }
-    }
-    // The dialog that the registration card of Info asks the Registrations tab to open, once.
-    var registrationRequest by remember { mutableStateOf<RegistrationRequest?>(null) }
+    // Before the draw the tournament is one page without tabs, and its main action goes in the top bar on a wide
+    // screen and in a floating button on a phone (Ernesto, 22-dic-2026).
+    val registrationAction = remember(tournamentId) { RegistrationActionHolder() }
+    val compact = MtsTheme.windowWidth.isCompact
     // The own statistics tell this screen when they load, so the progress bar stays until they show.
     var statisticsLoading by remember { mutableStateOf(false) }
     // The tab row hides when the content scrolls down and shows when it scrolls up.
@@ -178,6 +173,16 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
         onBack = { navController.popBackStack() },
         // The same buttons as the list of tournaments. On a phone they go into the menu.
         actions = { InfoTopBarButtons(navController, infoDialogs) },
+        primaryAction = if (inRegistration && !compact) {
+            registrationAction.kind?.let { kind -> { RegistrationActionTopBarButton(kind, onClick = registrationAction::click) } }
+        } else {
+            null
+        },
+        floatingActionButton = if (inRegistration && compact) {
+            registrationAction.kind?.let { kind -> { RegistrationActionFab(kind, onClick = registrationAction::click) } }
+        } else {
+            null
+        },
     ) {
         // The tab row touches the top bar, so the screen has no padding. The content under the tabs has its own.
         // The provider is outside the column, so all the rows that hide use the same state.
@@ -185,6 +190,18 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
             ScreenColumn(maxWidth = Dp.Infinity, contentPadding = PaddingValues(0.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 if (view == null) {
                     MessageDialog(message)
+                    return@ScreenColumn
+                }
+                if (inRegistration) {
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        Column(Modifier.fillMaxHeight().align(Alignment.TopCenter).widthIn(max = TournamentColumnWidth).fillMaxWidth()) {
+                            MessageDialog(message)
+                            // The floating button covers the end of the list on a phone: the list leaves room for it.
+                            CompositionLocalProvider(LocalFabClearance provides if (compact && registrationAction.kind != null) FabClearance else LocalFabClearance.current) {
+                                RegistrationPage(view.tournament, registrationAction, onSignIn = { navController.navigate(SignInRoute()) })
+                            }
+                        }
+                    }
                     return@ScreenColumn
                 }
                 HideOnScrollTabs(shownTab) {
@@ -250,19 +267,9 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                 // All the tables, the round in play at the top. The own seat is green in its table.
                                 MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
                                 MainTab.RANKING -> RankingTab(view, onPlayerClick = openPlayer, onTeamClick = openTeam)
-                                MainTab.PLAYERS -> RegistrationsTab(
-                                    view.tournament,
-                                    onSignIn = { navController.navigate(SignInRoute()) },
-                                    request = registrationRequest,
-                                    onRequestHandled = { registrationRequest = null },
-                                )
                                 else -> TournamentInfoTab(
                                     view,
                                     onOpenStatistics = navController.opening(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)),
-                                    onOpenRegistration = { request ->
-                                        registrationRequest = request
-                                        tab = MainTab.PLAYERS
-                                    },
                                 )
                             }
                         }
