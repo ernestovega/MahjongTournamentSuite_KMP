@@ -211,6 +211,8 @@ class AdminActionTrackingTest {
         Case(TelemetryAction.REGISTRATION_EXTRA_MOVED) { it.registrationsPresenter.saveOptions("t1", RegistrationOptions(), TelemetryAction.REGISTRATION_EXTRA_MOVED) },
         Case(TelemetryAction.REGISTRATION_EXTRA_REMOVED) { it.registrationsPresenter.saveOptions("t1", RegistrationOptions(), TelemetryAction.REGISTRATION_EXTRA_REMOVED) },
         Case(TelemetryAction.REGISTRATIONS_IMPORTED) { it.registrationsPresenter.applyImport("t1", "form.csv", ByteArray(1)) },
+        Case(TelemetryAction.FOOD_TERMS_ACCEPTED) { it.registrationsPresenter.acceptFoodTerms("t1") },
+        Case(TelemetryAction.POSTER_UPDATED) { it.tournamentsPresenter.setTournamentPoster("t1", "image/png", ByteArray(1)) },
         Case(TelemetryAction.REGISTRATIONS_EXPORTED) {
             it.registrationsPresenter.exportCsv("Open", RegistrationFakes.CONFIRMED, emptyList()) { _, _ -> if (!it.works) error("Disk full") }
         },
@@ -262,6 +264,15 @@ class AdminActionTrackingTest {
             val world = World(works)
             world.tournamentsPresenter.setHideResultsFromRound("t1", round = 2)
             assertEquals(listOf(expected(TelemetryAction.RESULTS_VISIBILITY_CHANGED, outcome)), world.telemetry.events)
+        }
+    }
+
+    @Test
+    fun removingThePosterCountsTheSameActionAsUploadingIt() = runTest {
+        listOf(true to TelemetryOutcome.OK, false to TelemetryOutcome.FAILED).forEach { (works, outcome) ->
+            val world = World(works)
+            world.tournamentsPresenter.removeTournamentPoster("t1")
+            assertEquals(listOf(expected(TelemetryAction.POSTER_UPDATED, outcome)), world.telemetry.events)
         }
     }
 
