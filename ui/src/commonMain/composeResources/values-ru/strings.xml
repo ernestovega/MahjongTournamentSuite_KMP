@@ -877,4 +877,10 @@
     <string name="month_12">Декабрь</string>
     <string name="sign_in_enter_email">Сначала введите адрес эл. почты.</string>
     <string name="sign_in_reset_sent">Если аккаунт существует, мы отправили инструкции по сбросу пароля на вашу почту.</string>
+    <string name="region_world">Весь мир</string>
+    <string name="region_africa">Африка</string>
+    <string name="region_america">Америка</string>
+    <string name="region_asia">Азия</string>
+    <string name="region_europe">Европа</string>
+    <string name="region_oceania">Океания</string>
 </resources>

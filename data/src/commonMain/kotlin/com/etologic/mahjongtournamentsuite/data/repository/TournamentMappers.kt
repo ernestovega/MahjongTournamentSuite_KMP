@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.data.repository
 
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPrizeDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RoundClockActionRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RoundClockDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RoundClocksResponseDto
@@ -19,6 +20,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
@@ -32,6 +35,7 @@ internal fun TournamentDto.toDomain(): Tournament = Tournament(
     countChickenHands = countChickenHands,
     countBestTableScores = countBestTableScores,
     countBestHandScores = countBestHandScores,
+    prizes = prizes?.toDomainPrizes(),
     numPlayers = numPlayers,
     numRounds = numRounds,
     shortName = shortName,
@@ -145,3 +149,11 @@ internal fun RoundClockAction.toDto(): RoundClockActionRequestDto = when (this) 
     is RoundClockAction.SetRemaining -> RoundClockActionRequestDto(action = "setRemaining", remainingSeconds = remainingSeconds)
     RoundClockAction.Stop -> RoundClockActionRequestDto(action = "stop")
 }
+
+/** A category that this version of the app does not know is left out. */
+internal fun List<TournamentPrizeDto>.toDomainPrizes(): List<TournamentPrize> = mapNotNull { prize ->
+    val category = PrizeCategory.entries.firstOrNull { it.name == prize.category } ?: return@mapNotNull null
+    TournamentPrize(category = category, places = prize.places)
+}
+
+internal fun List<TournamentPrize>.toPrizeDtos(): List<TournamentPrizeDto> = map { TournamentPrizeDto(category = it.category.name, places = it.places) }

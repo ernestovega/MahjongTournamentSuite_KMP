@@ -875,4 +875,10 @@ The first one that works wins</string>
     <string name="month_12">December</string>
     <string name="sign_in_enter_email">Enter your email address first.</string>
     <string name="sign_in_reset_sent">If an account exists, we sent password reset instructions to your email.</string>
+    <string name="region_world">World</string>
+    <string name="region_africa">Africa</string>
+    <string name="region_america">America</string>
+    <string name="region_asia">Asia</string>
+    <string name="region_europe">Europe</string>
+    <string name="region_oceania">Oceania</string>
 </resources>

@@ -119,7 +119,8 @@ internal val DefaultTournamentHsv = RgbColor(2, 177, 107).toHsvColor()
 @Composable
 fun TournamentOptionSwitch(
     label: String,
-    description: String,
+    /** What the option does, in the tooltip of the info icon. Null: no icon. */
+    description: String?,
     checked: Boolean,
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -141,7 +142,7 @@ fun TournamentOptionSwitch(
                 Text(text = label, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
             }
         }
-        InfoTip(description, Modifier.padding(start = 4.dp))
+        if (description != null) InfoTip(description, Modifier.padding(start = 4.dp))
     }
 }
 

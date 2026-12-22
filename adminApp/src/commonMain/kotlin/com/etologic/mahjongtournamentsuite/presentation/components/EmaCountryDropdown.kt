@@ -25,6 +25,7 @@ fun EmaCountryDropdown(
     twoLetterCodes: Boolean = false,
     allowNoCountry: Boolean = false,
     allowedCountries: Set<String>? = null,
+    allowRegions: Boolean = false,
 ) = CountrySelectField(
     selectedCode = selectedCode,
     onCountrySelected = onCountrySelected,
@@ -38,4 +39,5 @@ fun EmaCountryDropdown(
     twoLetterCodes = twoLetterCodes,
     allowNoCountry = allowNoCountry,
     allowedCountries = allowedCountries,
+    allowRegions = allowRegions,
 )

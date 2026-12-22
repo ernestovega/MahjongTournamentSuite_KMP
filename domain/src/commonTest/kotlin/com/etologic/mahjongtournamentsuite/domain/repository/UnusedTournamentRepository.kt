@@ -26,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentManifest
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentMember
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRound
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
@@ -39,7 +40,7 @@ open class UnusedTournamentRepository : TournamentRepository {
     override suspend fun renameTournament(tournamentId: String, name: String): AppResult<Unit> = error("Not used by this test")
     override suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray): AppResult<String> = error("Not used by this test")
     override suspend fun removeTournamentPoster(tournamentId: String): AppResult<Unit> = error("Not used by this test")
-    override suspend fun updateTournamentSettings(tournamentId: String, name: String, shortName: String, organizerIds: List<String>?, eventStartDate: String, eventEndDate: String, hostCountry: String, hostCity: String, venue: TournamentVenue, roundSchedules: List<TournamentRoundSchedule>, agendaItems: List<TournamentAgendaItem>, countBestHands: Boolean?, countChickenHands: Boolean?, matchDurationMinutes: Int?, matchEndMode: MatchEndMode?, matchExtraMinutes: Int?, timeZone: String?, isPublic: Boolean?, showTableDiffs: Boolean?, hideResultsFromRound: Int?, countBestTableScores: Boolean?, countBestHandScores: Boolean?): AppResult<Tournament> = error("Not used by this test")
+    override suspend fun updateTournamentSettings(tournamentId: String, name: String, shortName: String, organizerIds: List<String>?, eventStartDate: String, eventEndDate: String, hostCountry: String, hostCity: String, venue: TournamentVenue, roundSchedules: List<TournamentRoundSchedule>, agendaItems: List<TournamentAgendaItem>, countBestHands: Boolean?, countChickenHands: Boolean?, matchDurationMinutes: Int?, matchEndMode: MatchEndMode?, matchExtraMinutes: Int?, timeZone: String?, isPublic: Boolean?, showTableDiffs: Boolean?, hideResultsFromRound: Int?, countBestTableScores: Boolean?, countBestHandScores: Boolean?, prizes: List<TournamentPrize>?): AppResult<Tournament> = error("Not used by this test")
     override suspend fun generateTournamentIdCards(tournamentId: String, sheet: IdCardSheetLayout?): AppResult<ByteArray> = error("Not used by this test")
     override suspend fun generateIdCardProof(request: IdCardProofRequest): AppResult<ByteArray> = error("Not used by this test")
     override suspend fun loadIdCardStaffNames(tournamentId: String): AppResult<List<String>> = error("Not used by this test")

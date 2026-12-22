@@ -112,6 +112,42 @@ class EmaCountryDropdownUiTest {
     }
 
     @Test
+    fun anOrganizationFieldOffersTheWorldAndTheContinentsFirst() = runComposeUiTest {
+        var code by mutableStateOf("")
+        setContent {
+            EmaCountryDropdown(selectedCode = code, onCountrySelected = { code = it }, twoLetterCodes = true, allowRegions = true, modifier = Modifier.testTag(FIELD))
+        }
+        openField("World")
+        listOf("Africa", "America", "Asia", "Europe", "Oceania").forEach { assertEquals(1, count(it), it) }
+        item("Europe").performClick()
+        waitForIdle()
+        assertEquals("EUROPE", code)
+        assertEquals(1, count("Europe"))
+    }
+
+    @Test
+    fun theSearchFindsTheWorld() = runComposeUiTest {
+        var code by mutableStateOf("")
+        setContent {
+            EmaCountryDropdown(selectedCode = code, onCountrySelected = { code = it }, twoLetterCodes = true, allowRegions = true, modifier = Modifier.testTag(FIELD))
+        }
+        openField("World")
+        onNodeWithTag(SELECT_SEARCH_TAG).performTextInput("worl")
+        waitForIdle()
+        item("World").performClick()
+        waitForIdle()
+        assertEquals("WORLD", code)
+    }
+
+    @Test
+    fun aHostCountryFieldHasNoContinents() = runComposeUiTest {
+        setContent { EmaCountryDropdown(selectedCode = "", onCountrySelected = {}, twoLetterCodes = true, modifier = Modifier.testTag(FIELD)) }
+        openField("Spain")
+        assertEquals(0, count("World"))
+        assertEquals(0, count("Europe"))
+    }
+
+    @Test
     fun anOldIsoCodeShowsItsCountry() = runComposeUiTest {
         setContent { EmaCountryDropdown(selectedCode = "DEU", onCountrySelected = {}, modifier = Modifier.testTag(FIELD)) }
         assertEquals(1, count("Germany"))

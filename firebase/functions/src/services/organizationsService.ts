@@ -8,6 +8,12 @@ import { bumpGlobalDataVersion } from "./dataVersionsService";
 import { normalizeMapUrl } from "./tournamentVenue";
 
 /**
+ * An organization of a whole continent or of the world (the EMA is EUROPE, the World Mahjong Organization is WORLD)
+ * has one of these codes instead of a country (Ernesto, 2026-12-22). Players and tournaments keep real countries.
+ */
+export const ORGANIZATION_REGION_CODES: ReadonlySet<string> = new Set(["WORLD", "AFRICA", "AMERICA", "ASIA", "EUROPE", "OCEANIA"]);
+
+/**
  * A club or a federation. Organizations own the tournaments: each tournament has one or more organizers
  * (`tournaments/{id}.organizerIds`, the first one is the main organizer). The logo and the color of a tournament are
  * the ones of its main organizer. The club admins of an organization manage its tournaments.
@@ -274,7 +280,9 @@ export function parseOrganizationInput(body: unknown): OrganizationInput {
   const type = record.type === "FEDERATION" ? "FEDERATION" : record.type === "CLUB" ? "CLUB" : null;
   if (type == null) throw badRequest("type must be CLUB or FEDERATION");
   const country = String(record.country ?? "").trim().toUpperCase();
-  if (!WORLD_COUNTRY_CODES.has(country)) throw badRequest("country must be the two-letter code of a real country");
+  if (!WORLD_COUNTRY_CODES.has(country) && !ORGANIZATION_REGION_CODES.has(country)) {
+    throw badRequest("country must be the two-letter code of a real country, or WORLD or a continent");
+  }
   const primaryColor = String(record.primaryColor ?? DEFAULT_PRIMARY_COLOR).trim().toUpperCase();
   if (!/^#[0-9A-F]{6}$/.test(primaryColor)) throw badRequest("primaryColor must use #RRGGBB format");
   const contentType = record.logoContentType == null ? null : String(record.logoContentType).trim();

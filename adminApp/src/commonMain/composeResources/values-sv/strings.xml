@@ -1466,4 +1466,11 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="poster_change">Byt affisch</string>
     <string name="poster_must_be_jpeg_png">Affischen måste vara en JPEG- eller PNG-bild.</string>
     <string name="poster_must_be_4mb">Affischen får vara högst 4 MB.</string>
+    <string name="form_section_prizes">Priser</string>
+    <string name="prizes_info">Välj kategorierna med priser och hur många placeringar som får ett i varje. En ranking som turneringen räknar ger inte alltid priser.</string>
+    <string name="prize_category_ranking">Individuell ranking</string>
+    <string name="prize_category_teams">Lagranking</string>
+    <string name="prize_places">Placeringar med pris</string>
+    <string name="prize_places_first_only">Bara 1:an</string>
+    <string name="prize_places_first_n">De %1$d första</string>
 </resources>

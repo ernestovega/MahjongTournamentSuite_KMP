@@ -24,6 +24,9 @@ internal class FakeTournamentRepository : TournamentRepository {
     var savedIsPublic: Boolean? = null
     var savedHideResultsFromRound: Int? = null
 
+    /** The prizes of the last saved settings (null: kept). */
+    var savedPrizes: List<TournamentPrize>? = null
+
     /** When true, the write methods (settings, players, teams, files) work. Otherwise they fail, like an unused method. */
     var writesSucceed = false
 
@@ -342,9 +345,11 @@ internal class FakeTournamentRepository : TournamentRepository {
         hideResultsFromRound: Int?,
         countBestTableScores: Boolean?,
         countBestHandScores: Boolean?,
+        prizes: List<TournamentPrize>?,
     ): AppResult<Tournament> {
         savedIsPublic = isPublic
         savedHideResultsFromRound = hideResultsFromRound
+        savedPrizes = prizes
         return writeResult(Tournament(id = tournamentId, name = name, isTeams = false, numPlayers = 0, numRounds = 0, isPublic = isPublic ?: true))
     }
 

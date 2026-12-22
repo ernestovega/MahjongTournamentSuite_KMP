@@ -1524,4 +1524,11 @@
     <string name="poster_change">Сменить афишу</string>
     <string name="poster_must_be_jpeg_png">Афиша должна быть изображением JPEG или PNG.</string>
     <string name="poster_must_be_4mb">Афиша должна быть не больше 4 МБ.</string>
+    <string name="form_section_prizes">Призы</string>
+    <string name="prizes_info">Выберите категории с призами и сколько мест получают приз в каждой. Рейтинг, который ведёт турнир, не всегда даёт призы.</string>
+    <string name="prize_category_ranking">Личный рейтинг</string>
+    <string name="prize_category_teams">Командный рейтинг</string>
+    <string name="prize_places">Призовые места</string>
+    <string name="prize_places_first_only">Только 1-е</string>
+    <string name="prize_places_first_n">Первые %1$d</string>
 </resources>

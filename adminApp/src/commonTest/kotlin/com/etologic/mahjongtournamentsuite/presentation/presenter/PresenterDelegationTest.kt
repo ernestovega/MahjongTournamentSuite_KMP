@@ -199,6 +199,7 @@ private class RecordingTournamentRepository(
         hideResultsFromRound: Int?,
         countBestTableScores: Boolean?,
         countBestHandScores: Boolean?,
+        prizes: List<TournamentPrize>?,
     ) = unusedResult<Tournament>()
 
     override suspend fun generateTournamentIdCards(tournamentId: String, sheet: IdCardSheetLayout?) = unusedResult<ByteArray>()

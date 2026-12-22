@@ -61,6 +61,30 @@ describe("tournament match settings", () => {
     assert.equal(shown.showTableDiffs, true);
   });
 
+  it("keeps the prizes unsaid until an edit sets them, keeps them on later edits and takes none", async () => {
+    const tournament = await createTournament(createRequest());
+    assert.equal(tournament.prizes, null);
+
+    const set = await updateTournamentSettings(updateRequest(tournament.id, {
+      prizes: [{ category: "CHICKEN_HANDS", places: 1 }, { category: "RANKING", places: 3 }],
+    }));
+    assert.deepEqual(set.prizes, [{ category: "RANKING", places: 3 }, { category: "CHICKEN_HANDS", places: 1 }]);
+
+    const kept = await updateTournamentSettings(updateRequest(tournament.id));
+    assert.deepEqual(kept.prizes, set.prizes);
+
+    const none = await updateTournamentSettings(updateRequest(tournament.id, { prizes: [] }));
+    assert.deepEqual(none.prizes, []);
+
+    await badRequest(updateTournamentSettings(updateRequest(tournament.id, { prizes: [{ category: "RANKING", places: 0 }] })));
+  });
+
+  it("creates a tournament with its prizes", async () => {
+    const tournament = await createTournament(createRequest({ prizes: [{ category: "RANKING", places: 1 }] }));
+    assert.deepEqual(tournament.prizes, [{ category: "RANKING", places: 1 }]);
+    await badRequest(createTournament(createRequest({ prizes: [{ category: "TEAM_LADIES", places: 1 }] })));
+  });
+
   it("uses the defaults when the request has no match settings", async () => {
     const tournament = await createTournament(createRequest());
 

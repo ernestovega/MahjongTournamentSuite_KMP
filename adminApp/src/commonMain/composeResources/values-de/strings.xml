@@ -1466,4 +1466,11 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="poster_change">Plakat ändern</string>
     <string name="poster_must_be_jpeg_png">Das Plakat muss ein JPEG- oder PNG-Bild sein.</string>
     <string name="poster_must_be_4mb">Das Plakat darf höchstens 4 MB groß sein.</string>
+    <string name="form_section_prizes">Preise</string>
+    <string name="prizes_info">Wähle die Kategorien mit Preisen und wie viele Plätze in jeder einen bekommen. Eine Wertung, die das Turnier zählt, vergibt nicht immer Preise.</string>
+    <string name="prize_category_ranking">Einzelwertung</string>
+    <string name="prize_category_teams">Teamwertung</string>
+    <string name="prize_places">Plätze mit Preis</string>
+    <string name="prize_places_first_only">Nur der 1.</string>
+    <string name="prize_places_first_n">Die ersten %1$d</string>
 </resources>

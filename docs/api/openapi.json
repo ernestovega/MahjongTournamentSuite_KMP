@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Mahjong Tournament Suite API",
-  "version": "1.0.156",
+  "version": "1.0.163",
   "description": "The API of the backend: one HTTP Cloud Function (`api`, Express, Node 22, europe-southwest1).\n\n- The apps never read or write Firestore directly (the rules deny everything): everything goes through here.\n- **Authentication:** header `Authorization: Bearer <Firebase ID token>`, from `POST /auth/signIn`.\n- **App Check:** the apps send `X-Firebase-AppCheck`. Today in *monitor* mode (it is only logged).\n- **Errors:** always `{ error, message, details }` (see the `Error` schema).\n- **Limits:** 600 writes/min per address, 120 per account; 600 reads/min per address on `/public`.\n\nDocumentation with diagrams: `docs/architecture/` in the repository.\n\nOn this page «Try it out» only works for GET: changes are made from the apps."
  },
  "servers": [
@@ -8899,6 +8899,15 @@
      "countBestHandScores": {
       "type": "boolean"
      },
+     "prizes": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "$ref": "#/components/schemas/TournamentPrize"
+      }
+     },
      "players": {
       "type": "array",
       "items": {
@@ -12925,6 +12934,16 @@
      "countBestHandScores": {
       "type": "boolean"
      },
+     "prizes": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "$ref": "#/components/schemas/TournamentPrize"
+      },
+      "description": "Null: the organizer did not say which prizes there are."
+     },
      "shortName": {
       "type": "string"
      },
@@ -13325,6 +13344,22 @@
      "players"
     ]
    },
+   "TournamentPrize": {
+    "type": "object",
+    "properties": {
+     "category": {
+      "type": "string"
+     },
+     "places": {
+      "type": "integer",
+      "format": "int32"
+     }
+    },
+    "required": [
+     "category",
+     "places"
+    ]
+   },
    "TournamentRound": {
     "type": "object",
     "properties": {
@@ -13692,6 +13727,16 @@
        "boolean",
        "null"
       ]
+     },
+     "prizes": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "$ref": "#/components/schemas/TournamentPrize"
+      },
+      "description": "Null keeps the stored prizes; an empty list says that there are none."
      },
      "isPublic": {
       "type": [

@@ -25,6 +25,8 @@ data class TournamentDto(
     val countChickenHands: Boolean = true,
     val countBestTableScores: Boolean = false,
     val countBestHandScores: Boolean = false,
+    /** Null: the organizer did not say which prizes there are. */
+    val prizes: List<TournamentPrizeDto>? = null,
     val shortName: String = "",
     val organizerIds: List<String> = emptyList(),
     val organizers: List<TournamentOrganizerDto> = emptyList(),
@@ -71,6 +73,13 @@ data class TournamentDto(
     val posterUrl: String? = null,
 )
 
+/** A category with prizes and how many places get one. [category] is a PrizeCategory name. */
+@Serializable
+data class TournamentPrizeDto(
+    val category: String,
+    val places: Int,
+)
+
 @Serializable
 data class TournamentsResponseDto(
     val tournaments: List<TournamentDto>,
@@ -89,6 +98,7 @@ data class CreateTournamentRequestDto(
     val countChickenHands: Boolean = true,
     val countBestTableScores: Boolean = false,
     val countBestHandScores: Boolean = false,
+    val prizes: List<TournamentPrizeDto>? = null,
     val players: List<TournamentPlayerDto>,
     val tables: List<TournamentTableDto>,
     val shortName: String,
@@ -144,6 +154,8 @@ data class UpdateTournamentSettingsRequestDto(
     val countChickenHands: Boolean? = null,
     val countBestTableScores: Boolean? = null,
     val countBestHandScores: Boolean? = null,
+    /** Null keeps the stored prizes; an empty list says that there are none. */
+    val prizes: List<TournamentPrizeDto>? = null,
     val isPublic: Boolean? = null,
     val showTableDiffs: Boolean? = null,
     /** 0 turns the hidden results off, null keeps the setting. */

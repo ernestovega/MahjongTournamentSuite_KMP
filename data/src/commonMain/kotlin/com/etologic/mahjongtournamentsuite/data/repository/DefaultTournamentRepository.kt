@@ -68,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentManifest
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentMember
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRound
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
@@ -137,6 +138,7 @@ class DefaultTournamentRepository(
                 countChickenHands = request.countChickenHands,
                 countBestTableScores = request.countBestTableScores,
                 countBestHandScores = request.countBestHandScores,
+                prizes = request.prizes?.toPrizeDtos(),
                 numPlayers = request.numPlayers,
                 numRounds = request.numRounds,
                 numTries = request.numTries,
@@ -251,6 +253,7 @@ class DefaultTournamentRepository(
         hideResultsFromRound: Int?,
         countBestTableScores: Boolean?,
         countBestHandScores: Boolean?,
+        prizes: List<TournamentPrize>?,
     ): AppResult<Tournament> = runCatching {
         withFreshIdToken { idToken ->
             val dto = backendApi.updateTournamentSettings(
@@ -281,6 +284,7 @@ class DefaultTournamentRepository(
                     hideResultsFromRound = hideResultsFromRound,
                     countBestTableScores = countBestTableScores,
                     countBestHandScores = countBestHandScores,
+                    prizes = prizes?.toPrizeDtos(),
                 ),
             )
             val tournament = dto.toDomain()
