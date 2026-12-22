@@ -595,7 +595,7 @@ class AdminScreensScreenshotTest {
             waitForText("bs99", substring = true)
             // A slow swipe of the height of the settings, so it does not fling to the end.
             onNodeWithTag("registrations-list").performTouchInput {
-                swipeUp(startY = bottom - 60f, endY = bottom - 620f, durationMillis = 1_000)
+                swipeUp(startY = bottom - 60f, endY = bottom - 720f, durationMillis = 1_000)
             }
             waitForText("04010001", substring = true)
         },

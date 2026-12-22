@@ -94,6 +94,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_info
 import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_label
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.tabMovesFocus
 
 /**
  * The settings of the registrations as the rows of one card: status (with Close/Open and Make the draw), places, last
@@ -309,7 +310,7 @@ private fun FeeRow(
                     isError = lines.size > MAX_FEE_INCLUDES || lines.any { it.length > MAX_FEE_INCLUDE_LENGTH },
                     trailingIcon = { InfoTip(stringResource(Res.string.regx_includes_info)) },
                     minLines = 3,
-                    modifier = Modifier.fillMaxWidth().testTag("registrations-includes-field"),
+                    modifier = Modifier.fillMaxWidth().tabMovesFocus().testTag("registrations-includes-field"),
                 )
             }
         } else {
