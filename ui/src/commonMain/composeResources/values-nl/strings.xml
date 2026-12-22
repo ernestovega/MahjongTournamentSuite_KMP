@@ -873,4 +873,10 @@ De eerste die lukt, wint</string>
     <string name="month_12">December</string>
     <string name="sign_in_enter_email">Voer eerst je e-mailadres in.</string>
     <string name="sign_in_reset_sent">Als er een account bestaat, hebben we instructies voor een nieuw wachtwoord naar je e-mail gestuurd.</string>
+    <string name="region_world">Wereld</string>
+    <string name="region_africa">Afrika</string>
+    <string name="region_america">Amerika</string>
+    <string name="region_asia">Azië</string>
+    <string name="region_europe">Europa</string>
+    <string name="region_oceania">Oceanië</string>
 </resources>

@@ -874,4 +874,10 @@ La première qui marche gagne</string>
     <string name="month_12">Décembre</string>
     <string name="sign_in_enter_email">Saisissez d'abord votre adresse e-mail.</string>
     <string name="sign_in_reset_sent">Si un compte existe, nous avons envoyé les instructions de réinitialisation du mot de passe à votre e-mail.</string>
+    <string name="region_world">Monde</string>
+    <string name="region_africa">Afrique</string>
+    <string name="region_america">Amérique</string>
+    <string name="region_asia">Asie</string>
+    <string name="region_europe">Europe</string>
+    <string name="region_oceania">Océanie</string>
 </resources>

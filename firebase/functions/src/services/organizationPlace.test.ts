@@ -60,6 +60,10 @@ test("reads organizer ids without blanks or repeats, and refuses an organization
   assert.throws(() => parseOrganizationInput({ name: "Club", country: "ES" }), /type must be CLUB or FEDERATION/);
   assert.throws(() => parseOrganizationInput({ name: "Club", type: "CLUB" }), /country must be the two-letter code/);
   assert.equal(parseOrganizationInput({ name: "Club", type: "CLUB", country: "es" }).type, "CLUB");
+  // The EMA is Europe and the WMO is the world: a continent or WORLD instead of a country, never a made-up word.
+  assert.equal(parseOrganizationInput({ name: "EMA", type: "FEDERATION", country: "europe" }).country, "EUROPE");
+  assert.equal(parseOrganizationInput({ name: "WMO", type: "FEDERATION", country: "WORLD" }).country, "WORLD");
+  assert.throws(() => parseOrganizationInput({ name: "Club", type: "CLUB", country: "ATLANTIS" }), /country must be the two-letter code/);
 });
 
 test("a web site is an http or https link, with https added when it has no scheme", () => {

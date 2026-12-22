@@ -52,6 +52,7 @@ fun CountryFlag(
     val normalizedCode = normalizedFlagCountryCode(code)
     val countryName = when {
         isGuestCountryCode(code) -> stringResource(Res.string.no_country)
+        isWorldRegionCode(code) -> stringResource(worldRegionOf(code)!!.name)
         normalizedCode != null -> countryDisplayName(normalizedCode, fallback = "").ifEmpty { null }
         else -> null
     }
@@ -77,7 +78,15 @@ private fun FlagBox(
         contentAlignment = Alignment.Center,
     ) {
         val resource = normalizedCode?.let(::flagResourceFor)
+        val region = worldRegionOf(code)
         when {
+            region != null -> Image(
+                painter = painterResource(region.icon),
+                contentDescription = contentDescription,
+                modifier = Modifier.fillMaxSize(),
+                // The globes are round, like the one of the guests.
+                contentScale = ContentScale.Fit,
+            )
             isGuestCountryCode(code) -> Image(
                 painter = painterResource(Res.drawable.icon_globe),
                 contentDescription = contentDescription,
@@ -160,6 +169,8 @@ fun isGuestCountryCode(code: String?): Boolean {
 /** The two-letter code of a country from its two-letter or three-letter (EMA, IOC or ISO) code. */
 fun normalizedFlagCountryCode(code: String): String? {
     val normalized = code.trim().uppercase()
+    // A region (WORLD, ASIA...) is not a country, though its code has letters only.
+    if (isWorldRegionCode(normalized)) return null
     if (normalized.length == 2 && normalized.all { character -> character in 'A'..'Z' }) {
         return normalized
     }
@@ -170,13 +181,22 @@ fun normalizedFlagCountryCode(code: String): String? {
 private val countryNames: Map<String, StringResource> =
     WorldCountries.associate { it.code to it.name } + ("EU" to EuropeanUnionName)
 
-/** The name of a country in the language of the app. It gives [fallback] for a code without a name. */
+/** The name of a country, or of a region (World, Europe...), in the language of the app. It gives [fallback] for a code without a name. */
 @Composable
-fun countryDisplayName(code: String, fallback: String = code): String = normalizedFlagCountryCode(code)?.let(countryNames::get)?.let { stringResource(it) } ?: fallback
+fun countryDisplayName(code: String, fallback: String = code): String {
+    val name = worldRegionOf(code)?.name ?: normalizedFlagCountryCode(code)?.let(countryNames::get)
+    return name?.let { stringResource(it) } ?: fallback
+}
 
-/** A function that gives the name of a country by its two letter code. It uses [fallback] for a code without a name. */
+/**
+ * A function that gives the name of a country by its two letter code, or of a region (World, Europe...) by its code.
+ * It uses [fallback] for a code without a name.
+ */
 @Composable
 fun rememberCountryNames(): (code: String, fallback: String) -> String {
     val resolved = countryNames.mapValues { stringResource(it.value) }
-    return remember(resolved) { { code, fallback -> normalizedFlagCountryCode(code)?.let(resolved::get) ?: fallback } }
+    val regions = WorldRegions.associate { it.code to stringResource(it.name) }
+    return remember(resolved, regions) {
+        { code, fallback -> regions[code.trim().uppercase()] ?: normalizedFlagCountryCode(code)?.let(resolved::get) ?: fallback }
+    }
 }

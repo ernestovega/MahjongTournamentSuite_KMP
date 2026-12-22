@@ -82,6 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.adjustedEndDa
 import com.etologic.mahjongtournamentsuite.presentation.components.compactDateTextStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.contactEmailRequiredError
 import com.etologic.mahjongtournamentsuite.presentation.components.deviceTimeZoneId
+import com.etologic.mahjongtournamentsuite.presentation.components.isWorldRegionCode
 import com.etologic.mahjongtournamentsuite.presentation.components.isTimeZoneIdShape
 import com.etologic.mahjongtournamentsuite.presentation.components.matchDurationOrNull
 import com.etologic.mahjongtournamentsuite.presentation.components.matchExtraMinutesOrNull
@@ -360,7 +361,11 @@ fun CreateTournamentDialog(
                 // The country of the main organizer is a good first guess for the host country. The guess is not a
                 // change of the organizer: an untouched form stays untouched.
                 val untouched = formSnapshot() == openedWith
-                if (hostCountry.isBlank()) hostCountry = result.value.firstOrNull { it.id == organizerIds.firstOrNull() }?.country.orEmpty()
+                // An organizer of a continent or of the world (the EMA, the WMO) gives no guess.
+                if (hostCountry.isBlank()) {
+                    hostCountry = result.value.firstOrNull { it.id == organizerIds.firstOrNull() }?.country
+                        ?.takeUnless(::isWorldRegionCode).orEmpty()
+                }
                 if (untouched) openedWith = formSnapshot()
             }
             is AppResult.Failure -> errorMessage = result.error.toUiText()

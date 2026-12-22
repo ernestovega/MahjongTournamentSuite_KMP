@@ -377,6 +377,8 @@ internal fun OrganizationEditorDialog(
                         label = stringResource(Res.string.country),
                         required = true,
                         twoLetterCodes = true,
+                        // The EMA is Europe and the World Mahjong Organization is World (Ernesto, 2026-12-22).
+                        allowRegions = true,
                         isError = triedSave && countryError,
                         errorMessage = if (triedSave && countryError) stringResource(Res.string.organization_country_needed) else null,
                         modifier = Modifier.fillMaxWidth(),

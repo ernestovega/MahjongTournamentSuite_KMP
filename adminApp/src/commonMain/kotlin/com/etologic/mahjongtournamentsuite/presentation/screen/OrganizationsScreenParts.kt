@@ -84,6 +84,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnt
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
+import com.etologic.mahjongtournamentsuite.presentation.components.isWorldRegionCode
 import com.etologic.mahjongtournamentsuite.presentation.components.organizationColor
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentScrollState
@@ -289,7 +290,9 @@ internal fun OrganizationsContent(
                 // The gap under the search hides with it (HideOnScrollTabs), so the section adds none.
                 SectionCard(container = false, verticalSpacing = 0.dp) {
                     val all = organizations
-                    val countryCodes = all.orEmpty().map { it.country.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
+                    // The world and the continents (EMA, WMO) go first, then the countries by their code.
+                    val countryCodes = all.orEmpty().map { it.country.uppercase() }.filter { it.isNotBlank() }.distinct()
+                        .sortedWith(compareBy<String> { !isWorldRegionCode(it) }.thenBy { it })
                     val query = searchQuery.trim()
                     val list = all?.filter { organization ->
                         (selectedCountryCodes.isEmpty() || organization.country.uppercase() in selectedCountryCodes) &&
@@ -319,9 +322,11 @@ internal fun OrganizationsContent(
                                                 colors = MtsButtons.toggleColors(isSelected),
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
                                             ) {
-                                                CountryFlag(code = code, contentDescription = stringResource(Res.string.filter_by_code, code), tooltip = false)
+                                                // A country shows its code; the world or a continent, its name (Europe, not EUROPE).
+                                                val label = if (isWorldRegionCode(code)) countryNameOf(code, code) else code
+                                                CountryFlag(code = code, contentDescription = stringResource(Res.string.filter_by_code, label), tooltip = false)
                                                 Spacer(Modifier.width(4.dp))
-                                                ButtonText("$code ($count)")
+                                                ButtonText("$label ($count)")
                                             }
                                         }
                                     }

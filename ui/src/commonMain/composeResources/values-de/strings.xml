@@ -873,4 +873,10 @@ Die erste, die klappt, gewinnt</string>
     <string name="month_12">Dezember</string>
     <string name="sign_in_enter_email">Gib zuerst deine E-Mail-Adresse ein.</string>
     <string name="sign_in_reset_sent">Falls ein Konto existiert, haben wir dir eine Anleitung zum Zurücksetzen des Passworts per E-Mail geschickt.</string>
+    <string name="region_world">Welt</string>
+    <string name="region_africa">Afrika</string>
+    <string name="region_america">Amerika</string>
+    <string name="region_asia">Asien</string>
+    <string name="region_europe">Europa</string>
+    <string name="region_oceania">Ozeanien</string>
 </resources>
