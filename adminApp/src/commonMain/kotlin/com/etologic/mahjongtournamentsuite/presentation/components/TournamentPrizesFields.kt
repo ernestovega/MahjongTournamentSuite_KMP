@@ -28,9 +28,12 @@ fun prizeSwitchTag(category: PrizeCategory): String = "prize_switch_${category.n
 /** The test tag of the places field of a prize category. */
 fun prizePlacesTag(category: PrizeCategory): String = "prize_places_${category.name}"
 
-/** The places that a category gets when its prize is turned on: the podium in the rankings, the winner elsewhere. */
+/**
+ * The places that a category gets when its prize is turned on: the podium in the individual ranking, only the winner in
+ * the others, teams included (Ernesto, 22-dic-2026).
+ */
 fun PrizeCategory.defaultPrizePlaces(): Int = when (this) {
-    PrizeCategory.RANKING, PrizeCategory.TEAMS -> 3
+    PrizeCategory.RANKING -> 3
     else -> 1
 }
 

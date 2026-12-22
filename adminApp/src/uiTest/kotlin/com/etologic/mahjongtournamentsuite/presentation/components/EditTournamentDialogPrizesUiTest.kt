@@ -119,6 +119,20 @@ class EditTournamentDialogPrizesUiTest {
     }
 
     @Test
+    fun theTeamsStartWithOnlyTheWinner() = runSkikoComposeUiTest(size = Size(380f, 900f)) {
+        open(tournament(isTeams = true))
+        onNodeWithTag(prizeSwitchTag(PrizeCategory.RANKING)).scrollToAndClick()
+        waitForIdle()
+        onNodeWithTag(prizeSwitchTag(PrizeCategory.TEAMS)).scrollToAndClick()
+        waitForIdle()
+        save()
+        assertEquals(
+            listOf(TournamentPrize(PrizeCategory.RANKING, 3), TournamentPrize(PrizeCategory.TEAMS, 1)),
+            server.savedPrizes,
+        )
+    }
+
+    @Test
     fun aTournamentThatDidNotSayKeepsItWhenThePrizesDoNotChange() = runSkikoComposeUiTest(size = Size(380f, 900f)) {
         open(tournament())
         onNodeWithText("Public tournament").performScrollTo()
