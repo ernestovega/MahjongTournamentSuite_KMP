@@ -22,7 +22,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The buttons of the venue on the Info tab open its map and the directions to it. */
+/** The venue on the Info tab opens its map: only Google Maps, no Directions (Ernesto, 22-dic-2026). */
 @OptIn(ExperimentalTestApi::class)
 class VenueButtonsUiTest {
     private val original = Locale.getDefault()
@@ -34,7 +34,7 @@ class VenueButtonsUiTest {
     fun restoreLocale() = Locale.setDefault(original)
 
     @Test
-    fun theMapAndTheDirectionsOpenTheirLinks() = runComposeUiTest {
+    fun onlyGoogleMapsOpensTheMapOfTheVenue() = runComposeUiTest {
         val opened = mutableListOf<String>()
         val uris = object : UriHandler {
             override fun openUri(uri: String) {
@@ -57,9 +57,8 @@ class VenueButtonsUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Google Maps").fetchSemanticsNodes().isNotEmpty() }
 
         onNode(hasClickAction() and (hasText("Google Maps") or hasContentDescription("Open the venue in Google Maps"))).performScrollTo().performClick()
-        onNode(hasClickAction() and (hasText("Directions") or hasContentDescription("Directions", substring = true))).performScrollTo().performClick()
         waitForIdle()
-        assertEquals(2, opened.size)
-        assertEquals("https://maps.example/club", opened.first())
+        assertEquals(listOf("https://maps.example/club"), opened)
+        onNode(hasText("Directions") or hasContentDescription("Directions", substring = true)).assertDoesNotExist()
     }
 }
