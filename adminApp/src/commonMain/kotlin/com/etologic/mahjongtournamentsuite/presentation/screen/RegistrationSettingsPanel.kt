@@ -56,6 +56,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.moneyDecimalSeparator
+import com.etologic.mahjongtournamentsuite.presentation.components.tabMovesFocus
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -94,7 +95,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_info
 import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_label
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.tabMovesFocus
 
 /**
  * The settings of the registrations as the rows of one card: status (with Close/Open and Make the draw), places, last
