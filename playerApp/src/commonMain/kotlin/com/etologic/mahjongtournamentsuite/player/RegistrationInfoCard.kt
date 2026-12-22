@@ -528,7 +528,8 @@ private fun FoldRow(
         Row(
             Modifier.fillMaxWidth()
                 .then(if (content != null) Modifier.clickable(role = Role.Button) { open = !open } else Modifier)
-                .heightIn(min = 56.dp)
+                // No minimum height: the 24 dp of the icon and the padding make 48 dp, and every row keeps the same
+                // space above and below its separators (UX audit).
                 .padding(vertical = MtsTheme.spacing.md)
                 .testTag(registrationFoldTag(key)),
             verticalAlignment = Alignment.CenterVertically,
@@ -541,7 +542,8 @@ private fun FoldRow(
                     it,
                     style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
                     textAlign = TextAlign.End,
-                    modifier = if (valueTag != null) Modifier.testTag(valueTag) else Modifier,
+                    // With big letters the value wraps before a word of the title breaks ("Last day" at 200 %).
+                    modifier = Modifier.weight(1f, fill = false).then(if (valueTag != null) Modifier.testTag(valueTag) else Modifier),
                 )
             }
             if (content != null) {

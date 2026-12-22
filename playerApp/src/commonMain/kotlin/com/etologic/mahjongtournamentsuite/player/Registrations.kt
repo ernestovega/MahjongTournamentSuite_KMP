@@ -303,7 +303,8 @@ internal fun RegistrationPage(
 private fun SecondaryRegistrationButtons(tournament: Tournament, noEma: (() -> Unit)?, withoutEma: Boolean) {
     val contact = tournament.venue.contactEmail.takeIf { withoutEma && it.isNotBlank() }
     if (noEma == null && !withoutEma) return
-    Column(Modifier.fillMaxWidth().padding(bottom = MtsTheme.spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
+    // No space under the buttons: their own touch area already keeps the separator in the middle (UX audit).
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (withoutEma) Text(stringResource(Res.string.preg_account_without_ema), style = MaterialTheme.typography.bodyMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             noEma?.let { TextButton(onClick = it, modifier = Modifier.testTag("registration-no-ema")) { ButtonText(stringResource(Res.string.preg_no_ema)) } }

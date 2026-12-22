@@ -174,25 +174,27 @@ internal fun RegistrationExtrasPanel(
             }
         }
         // Without options there is no card: the explanation is in the tooltip of the title.
-        if (fields.isNotEmpty()) MtsCard(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.sm), style = MtsCardStyle.Inset) {
-            Column(Modifier.padding(horizontal = MtsTheme.layout.cardPadding, vertical = MtsTheme.spacing.xs)) {
-                // The counts are of the people with a place or on the waiting list: a pending email is not a registration yet.
-                val answers = data.registrations.filter { it.status != RegistrationStatus.PENDING }.map { it.extras }
-                fields.forEachIndexed { index, field ->
-                    if (index > 0) MtsDivider()
-                    ExtraRow(
-                        field = field,
-                        fields = fields,
-                        counts = extraCountsText(field, fields, answers),
-                        currency = data.settings.currency,
-                        canConfigure = canConfigure,
-                        busy = busy,
-                        first = index == 0,
-                        last = index == fields.lastIndex,
-                        onEdit = { onEdit(field) },
-                        onMove = { onMove(field, it) },
-                        onRemove = { onRemove(field) },
-                    )
+        if (fields.isNotEmpty()) {
+            MtsCard(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.sm), style = MtsCardStyle.Inset) {
+                Column(Modifier.padding(horizontal = MtsTheme.layout.cardPadding, vertical = MtsTheme.spacing.xs)) {
+                    // The counts are of the people with a place or on the waiting list: a pending email is not a registration yet.
+                    val answers = data.registrations.filter { it.status != RegistrationStatus.PENDING }.map { it.extras }
+                    fields.forEachIndexed { index, field ->
+                        if (index > 0) MtsDivider()
+                        ExtraRow(
+                            field = field,
+                            fields = fields,
+                            counts = extraCountsText(field, fields, answers),
+                            currency = data.settings.currency,
+                            canConfigure = canConfigure,
+                            busy = busy,
+                            first = index == 0,
+                            last = index == fields.lastIndex,
+                            onEdit = { onEdit(field) },
+                            onMove = { onMove(field, it) },
+                            onRemove = { onRemove(field) },
+                        )
+                    }
                 }
             }
         }
