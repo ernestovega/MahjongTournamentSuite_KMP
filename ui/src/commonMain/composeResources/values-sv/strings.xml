@@ -873,4 +873,10 @@ Den första som fungerar vinner</string>
     <string name="month_12">December</string>
     <string name="sign_in_enter_email">Ange din e-postadress först.</string>
     <string name="sign_in_reset_sent">Om kontot finns har vi skickat instruktioner för att återställa lösenordet till din e-post.</string>
+    <string name="region_world">Världen</string>
+    <string name="region_africa">Afrika</string>
+    <string name="region_america">Amerika</string>
+    <string name="region_asia">Asien</string>
+    <string name="region_europe">Europa</string>
+    <string name="region_oceania">Oceanien</string>
 </resources>

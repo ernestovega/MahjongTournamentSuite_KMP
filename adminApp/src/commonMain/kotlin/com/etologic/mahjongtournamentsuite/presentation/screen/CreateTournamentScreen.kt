@@ -46,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentDateRangeValidator
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentPlayerCountValidator
+import com.etologic.mahjongtournamentsuite.presentation.components.isWorldRegionCode
 import com.etologic.mahjongtournamentsuite.presentation.components.AgendaItemEditorRow
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.CreateProgressDialog
@@ -341,7 +342,11 @@ fun CreateTournamentDialog(
                 // The country of the main organizer is a good first guess for the host country. The guess is not a
                 // change of the organizer: an untouched form stays untouched.
                 val untouched = formSnapshot() == openedWith
-                if (hostCountry.isBlank()) hostCountry = result.value.firstOrNull { it.id == organizerIds.firstOrNull() }?.country.orEmpty()
+                // An organizer of a continent or of the world (the EMA, the WMO) gives no guess.
+                if (hostCountry.isBlank()) {
+                    hostCountry = result.value.firstOrNull { it.id == organizerIds.firstOrNull() }?.country
+                        ?.takeUnless(::isWorldRegionCode).orEmpty()
+                }
                 if (untouched) openedWith = formSnapshot()
             }
             is AppResult.Failure -> errorMessage = result.error.toUiText()

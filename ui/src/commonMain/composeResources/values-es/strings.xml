@@ -874,4 +874,10 @@ Gana el primero que sale bien</string>
     <string name="month_12">Diciembre</string>
     <string name="sign_in_enter_email">Escribe primero tu correo electrónico.</string>
     <string name="sign_in_reset_sent">Si existe una cuenta, hemos enviado las instrucciones para restablecer la contraseña a tu correo electrónico.</string>
+    <string name="region_world">Mundo</string>
+    <string name="region_africa">África</string>
+    <string name="region_america">América</string>
+    <string name="region_asia">Asia</string>
+    <string name="region_europe">Europa</string>
+    <string name="region_oceania">Oceanía</string>
 </resources>
