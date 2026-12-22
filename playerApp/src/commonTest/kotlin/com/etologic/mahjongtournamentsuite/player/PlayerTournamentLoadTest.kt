@@ -22,6 +22,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentManifest
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentMember
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRound
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
@@ -162,6 +163,7 @@ private class GatedTournamentRepository(private val server: GatedServer) : Tourn
         hideResultsFromRound: Int?,
         countBestTableScores: Boolean?,
         countBestHandScores: Boolean?,
+        prizes: List<TournamentPrize>?,
     ) = unusedFakeResult<Tournament>()
 
     override suspend fun generateTournamentIdCards(tournamentId: String, sheet: IdCardSheetLayout?) = unusedFakeResult<ByteArray>()

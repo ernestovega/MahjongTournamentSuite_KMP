@@ -1457,4 +1457,11 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="organization_no_admins">No club admins yet.</string>
     <string name="organization_no_editors">No editors in its tournaments.</string>
     <string name="organization_no_tournaments">No tournaments yet.</string>
+    <string name="form_section_prizes">Prizes</string>
+    <string name="prizes_info">Choose the categories with prizes and how many places get one in each. A ranking that the tournament counts does not always give prizes.</string>
+    <string name="prize_category_ranking">Individual ranking</string>
+    <string name="prize_category_teams">Team ranking</string>
+    <string name="prize_places">Places with a prize</string>
+    <string name="prize_places_first_only">Only the 1st</string>
+    <string name="prize_places_first_n">The first %1$d</string>
 </resources>

@@ -61,6 +61,7 @@ import org.jetbrains.compose.resources.stringResource
 const val SECTION_TOURNAMENT = "tournament"
 const val SECTION_FORMAT = "format"
 const val SECTION_SCORING = "scoring"
+const val SECTION_PRIZES = "prizes"
 const val SECTION_VENUE = "venue"
 const val SECTION_ORGANIZERS = "organizers"
 const val SECTION_DATES = "dates"

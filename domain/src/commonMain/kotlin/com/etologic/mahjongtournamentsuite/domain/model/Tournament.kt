@@ -21,6 +21,11 @@ data class Tournament(
      * ([countBestHands]) are the best hand values: only the value of the hand. Off by default.
      */
     val countBestHandScores: Boolean = false,
+    /**
+     * The prizes that the organizer gives: for which categories and to how many places in each (Ernesto, 22-dic-2026).
+     * An active ranking does not mean a prize. Null: the organizer did not say. Empty: no prizes. See [awardedPrizes].
+     */
+    val prizes: List<TournamentPrize>? = null,
     val shortName: String = "",
     /** The organizations that own the tournament. The first one is the main organizer. */
     val organizerIds: List<String> = emptyList(),
@@ -102,6 +107,8 @@ data class CreateTournamentRequest(
     val countChickenHands: Boolean = true,
     val countBestTableScores: Boolean = false,
     val countBestHandScores: Boolean = false,
+    /** See [Tournament.prizes]. */
+    val prizes: List<TournamentPrize>? = null,
     val players: List<TournamentPlayer>,
     val tables: List<TournamentTable>,
     val shortName: String,
@@ -122,6 +129,67 @@ data class CreateTournamentRequest(
      */
     val registration: RegistrationSettings? = null,
 )
+
+/** A category with prizes: a ranking of the tournament. In the order of the rankings. */
+enum class PrizeCategory {
+    /** The individual ranking. */
+    RANKING,
+    TEAMS,
+    CHICKEN_HANDS,
+
+    /** The highest hands (only the value of the hand), [Tournament.countBestHands]. */
+    BEST_HANDS,
+
+    /** The biggest payouts, [Tournament.countBestHandScores]. */
+    BEST_HAND_SCORES,
+    BEST_TABLE_SCORES,
+}
+
+/** The first [places] of [category] get a prize: 1 is only the winner, 3 the first three. */
+data class TournamentPrize(val category: PrizeCategory, val places: Int)
+
+/** The most places with a prize in one category. The lists of the best hands and tables hold 10. */
+fun PrizeCategory.maxPrizePlaces(): Int = when (this) {
+    PrizeCategory.RANKING -> MAX_RANKING_PRIZE_PLACES
+    else -> MAX_LIST_PRIZE_PLACES
+}
+
+const val MAX_RANKING_PRIZE_PLACES = 20
+const val MAX_LIST_PRIZE_PLACES = 10
+
+/** The categories that the tournament counts now, so they can have a prize, in the order of the rankings. */
+fun Tournament.prizeCategories(): List<PrizeCategory> = prizeCategories(
+    isTeams = isTeams,
+    countChickenHands = countChickenHands,
+    countBestHands = countBestHands,
+    countBestHandScores = countBestHandScores,
+    countBestTableScores = countBestTableScores,
+)
+
+fun prizeCategories(
+    isTeams: Boolean,
+    countChickenHands: Boolean,
+    countBestHands: Boolean,
+    countBestHandScores: Boolean,
+    countBestTableScores: Boolean,
+): List<PrizeCategory> = buildList {
+    add(PrizeCategory.RANKING)
+    if (isTeams) add(PrizeCategory.TEAMS)
+    if (countChickenHands) add(PrizeCategory.CHICKEN_HANDS)
+    if (countBestHands) add(PrizeCategory.BEST_HANDS)
+    if (countBestHandScores) add(PrizeCategory.BEST_HAND_SCORES)
+    if (countBestTableScores) add(PrizeCategory.BEST_TABLE_SCORES)
+}
+
+/**
+ * The prizes to show: those of [Tournament.prizes] whose category the tournament still counts, in the order of the
+ * rankings. Empty when the organizer did not say or gives none.
+ */
+val Tournament.awardedPrizes: List<TournamentPrize>
+    get() {
+        val configured = prizes ?: return emptyList()
+        return prizeCategories().mapNotNull { category -> configured.firstOrNull { it.category == category && it.places > 0 } }
+    }
 
 /** One organizer of a tournament: a club or a federation, see [Organization]. */
 data class TournamentOrganizer(

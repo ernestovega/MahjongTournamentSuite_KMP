@@ -10,11 +10,14 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_data
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_dates
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_format
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_prizes
+import mahjongtournamentsuite.adminapp.generated.resources.prizes_info
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_organizers
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_scoring_visibility
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_tournament
@@ -46,6 +49,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
+import com.etologic.mahjongtournamentsuite.domain.model.prizeCategories
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentDateRangeValidator
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
@@ -190,6 +195,8 @@ fun EditTournamentDialog(
     var settingsCountChickenHands by remember(tournament.id) { mutableStateOf(tournament.countChickenHands) }
     var settingsCountBestTableScores by remember(tournament.id) { mutableStateOf(tournament.countBestTableScores) }
     var settingsCountBestHandScores by remember(tournament.id) { mutableStateOf(tournament.countBestHandScores) }
+    // The places of each category with a prize. Sent only when they change: an old tournament keeps «not said».
+    var settingsPrizePlaces by remember(tournament.id) { mutableStateOf(tournament.prizes.toPrizePlaces()) }
     var settingsIsPublic by remember(tournament.id) { mutableStateOf(tournament.isPublic) }
     var settingsShowTableDiffs by remember(tournament.id) { mutableStateOf(tournament.showTableDiffs) }
     var settingsHideResults by remember(tournament.id) { mutableStateOf(tournament.hideResultsFromRound != null) }
@@ -279,6 +286,14 @@ fun EditTournamentDialog(
         invalidEditFields.any { it.section() == section }
     }
 
+    fun settingsPrizeCategories(): List<PrizeCategory> = prizeCategories(
+        isTeams = tournament.isTeams,
+        countChickenHands = settingsCountChickenHands,
+        countBestHands = settingsCountBestHands,
+        countBestHandScores = settingsCountBestHandScores,
+        countBestTableScores = settingsCountBestTableScores,
+    )
+
     fun save() {
         if (isLoading) return
         val newName = renameValue.text.trim()
@@ -361,6 +376,8 @@ fun EditTournamentDialog(
             renameError = UiText.of(Res.string.match_extra_invalid, MAX_MATCH_EXTRA_MINUTES)
             return
         }
+        val editedPrizes = settingsPrizePlaces.toTournamentPrizes(settingsPrizeCategories())
+            .takeUnless { tournament.prizes == null && settingsPrizePlaces.isEmpty() }
         coroutineScope.launch {
             isLoading = true
             invalidEditFields = emptySet()
@@ -389,6 +406,7 @@ fun EditTournamentDialog(
                     hideResultsFromRound = if (settingsHideResults) settingsHideFromRound else 0,
                     countBestTableScores = settingsCountBestTableScores,
                     countBestHandScores = settingsCountBestHandScores,
+                    prizes = editedPrizes.takeIf { it != tournament.prizes },
                 )
             ) {
                 is AppResult.Success -> {
@@ -424,6 +442,7 @@ fun EditTournamentDialog(
         settingsCountChickenHands,
         settingsCountBestTableScores,
         settingsCountBestHandScores,
+        settingsPrizePlaces,
         settingsIsPublic,
         settingsShowTableDiffs,
         settingsHideResults,
@@ -585,6 +604,19 @@ fun EditTournamentDialog(
                         modifier = Modifier.fillMaxWidth().testTag("hide_results_from_round"),
                     )
                 }
+            },
+            TournamentFormSection(
+                key = SECTION_PRIZES,
+                title = stringResource(Res.string.form_section_prizes),
+                icon = Icons.Default.MilitaryTech,
+                info = stringResource(Res.string.prizes_info),
+            ) {
+                TournamentPrizesFields(
+                    categories = settingsPrizeCategories(),
+                    places = settingsPrizePlaces,
+                    onPlacesChange = { settingsPrizePlaces = it },
+                    enabled = !isLoading,
+                )
             },
             TournamentFormSection(
                 key = SECTION_VENUE,

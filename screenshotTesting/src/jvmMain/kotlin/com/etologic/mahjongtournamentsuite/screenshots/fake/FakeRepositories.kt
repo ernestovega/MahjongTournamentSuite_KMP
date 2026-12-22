@@ -62,6 +62,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentManifest
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentMember
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRound
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
@@ -126,6 +127,7 @@ open class ScreenshotTournamentRepository(
         hideResultsFromRound: Int?,
         countBestTableScores: Boolean?,
         countBestHandScores: Boolean?,
+        prizes: List<TournamentPrize>?,
     ): AppResult<Tournament> = noWrite()
 
     override suspend fun generateTournamentIdCards(tournamentId: String, sheet: IdCardSheetLayout?): AppResult<ByteArray> = noWrite()

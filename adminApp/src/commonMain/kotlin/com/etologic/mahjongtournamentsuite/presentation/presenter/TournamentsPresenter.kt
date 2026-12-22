@@ -11,6 +11,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
@@ -80,6 +81,7 @@ class TournamentsPresenter(
         hideResultsFromRound: Int? = null,
         countBestTableScores: Boolean? = null,
         countBestHandScores: Boolean? = null,
+        prizes: List<TournamentPrize>? = null,
     ): AppResult<Tournament> = tournamentRepository.updateTournamentSettings(
         tournamentId = tournamentId,
         name = name,
@@ -103,6 +105,7 @@ class TournamentsPresenter(
         hideResultsFromRound = hideResultsFromRound,
         countBestTableScores = countBestTableScores,
         countBestHandScores = countBestHandScores,
+        prizes = prizes,
     ).trackAction(telemetry, TelemetryAction.TOURNAMENT_SETTINGS_UPDATED)
 
     /** The prize giving: reveals the hidden results of the tournament, or hides them again after a reveal by mistake. */

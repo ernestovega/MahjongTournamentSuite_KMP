@@ -1457,4 +1457,11 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="organization_no_admins">Ancora nessun amministratore di club.</string>
     <string name="organization_no_editors">I suoi tornei non hanno editor.</string>
     <string name="organization_no_tournaments">Ancora nessun torneo.</string>
+    <string name="form_section_prizes">Premi</string>
+    <string name="prizes_info">Scegli le categorie con premi e quanti posti li ricevono in ciascuna. Una classifica che il torneo conta non sempre dà premi.</string>
+    <string name="prize_category_ranking">Classifica individuale</string>
+    <string name="prize_category_teams">Classifica a squadre</string>
+    <string name="prize_places">Posti premiati</string>
+    <string name="prize_places_first_only">Solo il 1º</string>
+    <string name="prize_places_first_n">I primi %1$d</string>
 </resources>

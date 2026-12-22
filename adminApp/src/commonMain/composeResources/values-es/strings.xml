@@ -1457,4 +1457,11 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="organization_no_admins">Aún no tiene administradores de club.</string>
     <string name="organization_no_editors">Sus torneos no tienen editores.</string>
     <string name="organization_no_tournaments">Aún no tiene torneos.</string>
+    <string name="form_section_prizes">Premios</string>
+    <string name="prizes_info">Elige las categorías con premio y cuántos puestos lo reciben en cada una. Que el torneo cuente un ranking no significa que dé premios por él.</string>
+    <string name="prize_category_ranking">Ranking individual</string>
+    <string name="prize_category_teams">Ranking por equipos</string>
+    <string name="prize_places">Puestos con premio</string>
+    <string name="prize_places_first_only">Solo el 1º</string>
+    <string name="prize_places_first_n">Los %1$d primeros</string>
 </resources>

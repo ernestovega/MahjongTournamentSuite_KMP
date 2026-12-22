@@ -29,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.MyTournamentSlot
 import com.etologic.mahjongtournamentsuite.domain.model.MyTournaments
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentManifest
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
@@ -73,6 +74,8 @@ interface TournamentRepository {
         countBestTableScores: Boolean? = null,
         /** See [Tournament.countBestHandScores]. Null keeps the stored value. */
         countBestHandScores: Boolean? = null,
+        /** See [Tournament.prizes]. Null keeps the stored prizes; an empty list says that there are none. */
+        prizes: List<TournamentPrize>? = null,
     ): AppResult<Tournament>
 
     /**

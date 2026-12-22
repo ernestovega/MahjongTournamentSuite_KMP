@@ -1457,4 +1457,11 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="organization_no_admins">Pas encore d'administrateurs de club.</string>
     <string name="organization_no_editors">Ses tournois n'ont pas d'éditeurs.</string>
     <string name="organization_no_tournaments">Pas encore de tournois.</string>
+    <string name="form_section_prizes">Prix</string>
+    <string name="prizes_info">Choisissez les catégories avec des prix et combien de places en reçoivent dans chacune. Un classement que le tournoi compte ne donne pas toujours de prix.</string>
+    <string name="prize_category_ranking">Classement individuel</string>
+    <string name="prize_category_teams">Classement par équipes</string>
+    <string name="prize_places">Places récompensées</string>
+    <string name="prize_places_first_only">Seulement le 1er</string>
+    <string name="prize_places_first_n">Les %1$d premiers</string>
 </resources>

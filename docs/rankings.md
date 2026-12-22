@@ -85,6 +85,17 @@ not count for the person replaced. The order is the hand score, then the total t
 of the winner. The player app shows the round and the table of each hand. The projected Timer has its own alert, "New
 biggest payout", with its switch in Timer control.
 
+## Prizes
+
+A ranking that the tournament counts does not always give prizes (Ernesto, 2026-12-22). The section **Prizes** of
+Create and Edit tournament (Manager) has a switch for each category that the tournament counts (individual ranking,
+teams, chicken hands, highest hands, biggest payouts, best table scores) and, when it is on, how many places get a
+prize: only the 1st, the first 3... (up to 20 in the individual ranking, 10 in the others). It is stored as
+`Tournament.prizes` (`[{category, places}]`, backend `tournamentPrizes.ts`): missing means that the organizer did not
+say, and an empty list that there are no prizes. An edit sends the prizes only when they change. The apps show
+`Tournament.awardedPrizes` (domain): the prizes whose category the tournament still counts, in the order of the
+rankings.
+
 Every tie of every ranking goes by table points, then score (Ernesto, 2026-11-29): no special tiebreak, so the apps
 do not explain them.
 

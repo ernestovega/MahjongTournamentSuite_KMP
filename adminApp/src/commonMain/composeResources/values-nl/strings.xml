@@ -1457,4 +1457,11 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="organization_no_admins">Nog geen clubbeheerders.</string>
     <string name="organization_no_editors">Zijn toernooien hebben geen redacteurs.</string>
     <string name="organization_no_tournaments">Nog geen toernooien.</string>
+    <string name="form_section_prizes">Prijzen</string>
+    <string name="prizes_info">Kies de categorieën met prijzen en hoeveel plaatsen er in elke een krijgen. Een ranglijst die het toernooi telt, geeft niet altijd prijzen.</string>
+    <string name="prize_category_ranking">Individuele ranglijst</string>
+    <string name="prize_category_teams">Teamranglijst</string>
+    <string name="prize_places">Plaatsen met een prijs</string>
+    <string name="prize_places_first_only">Alleen de 1e</string>
+    <string name="prize_places_first_n">De eerste %1$d</string>
 </resources>

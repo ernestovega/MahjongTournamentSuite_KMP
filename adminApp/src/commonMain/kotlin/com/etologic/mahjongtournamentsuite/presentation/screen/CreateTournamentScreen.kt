@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -43,6 +44,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RepeatFreeRounds
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
+import com.etologic.mahjongtournamentsuite.domain.model.prizeCategories
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentDateRangeValidator
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentPlayerCountValidator
@@ -60,6 +63,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_DATES
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_FORMAT
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_ORGANIZERS
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_SCORING
+import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_PRIZES
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_TOURNAMENT
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_VENUE
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDateRangePickerDialog
@@ -70,6 +74,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TournamentIdC
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOptionSwitch
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOrganizersField
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentPlaceFields
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentPrizesFields
+import com.etologic.mahjongtournamentsuite.presentation.components.toTournamentPrizes
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentScheduleEditor
 import com.etologic.mahjongtournamentsuite.presentation.components.VenueTimeZoneField
 import com.etologic.mahjongtournamentsuite.presentation.components.adjustedEndDate
@@ -136,6 +142,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.form_section_dates
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_format
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_organizers
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_scoring
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_prizes
+import mahjongtournamentsuite.adminapp.generated.resources.prizes_info
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_venue
 import mahjongtournamentsuite.adminapp.generated.resources.from
@@ -249,6 +257,8 @@ fun CreateTournamentDialog(
     var countChickenHands by remember { mutableStateOf(true) }
     var countBestTableScores by remember { mutableStateOf(false) }
     var countBestHandScores by remember { mutableStateOf(false) }
+    // The places of each category with a prize (Ernesto, 22-dic-2026). None chosen: the tournament does not say.
+    var prizePlaces by remember { mutableStateOf(emptyMap<PrizeCategory, Int>()) }
     var matchDurationText by remember { mutableStateOf("") }
     var finishHandInPlay by remember { mutableStateOf(false) }
     var matchExtraText by remember { mutableStateOf(DEFAULT_MATCH_EXTRA_MINUTES.toString()) }
@@ -280,6 +290,14 @@ fun CreateTournamentDialog(
             CreateTournamentPresenter.ComputeMode.LIGHT
         }
     }
+
+    fun prizeCategoriesNow(): List<PrizeCategory> = prizeCategories(
+        isTeams = isTeams,
+        countChickenHands = countChickenHands,
+        countBestHands = countBestHands,
+        countBestHandScores = countBestHandScores,
+        countBestTableScores = countBestTableScores,
+    )
 
     fun clearError(vararg fields: CreateField) {
         fieldErrorTexts = fieldErrorTexts - fields.toSet()
@@ -317,6 +335,7 @@ fun CreateTournamentDialog(
         countChickenHands,
         countBestTableScores,
         countBestHandScores,
+        prizePlaces,
         matchDurationText,
         finishHandInPlay,
         matchExtraText,
@@ -454,6 +473,7 @@ fun CreateTournamentDialog(
                         countChickenHands = countChickenHands,
                         countBestTableScores = countBestTableScores,
                         countBestHandScores = countBestHandScores,
+                        prizes = prizePlaces.toTournamentPrizes(prizeCategoriesNow()).takeIf { it.isNotEmpty() },
                         numPlayers = numPlayers ?: 0,
                         numRounds = numRounds,
                         roundSchedules = roundScheduleRows.toTournamentRoundSchedules(),
@@ -756,6 +776,19 @@ fun CreateTournamentDialog(
                     checked = countBestTableScores,
                     enabled = !isLoading,
                     onCheckedChange = { countBestTableScores = it },
+                )
+            },
+            TournamentFormSection(
+                key = SECTION_PRIZES,
+                title = stringResource(Res.string.form_section_prizes),
+                icon = Icons.Default.MilitaryTech,
+                info = stringResource(Res.string.prizes_info),
+            ) {
+                TournamentPrizesFields(
+                    categories = prizeCategoriesNow(),
+                    places = prizePlaces,
+                    onPlacesChange = { prizePlaces = it },
+                    enabled = !isLoading,
                 )
             },
             TournamentFormSection(

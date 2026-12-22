@@ -1,3 +1,4 @@
+import { parsePrizes, readStoredPrizes, type TournamentPrize } from "./tournamentPrizes";
 import { removeTournamentStats } from "./statisticsStore";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 
@@ -64,6 +65,8 @@ export type Tournament = {
   countBestTableScores: boolean;
   /** The rankings show the best hand scores (what the winner gets paid, self-draw from three). Off when missing. */
   countBestHandScores: boolean;
+  /** The prizes that the organizer gives, by category (tournamentPrizes). Null: the organizer did not say. */
+  prizes: TournamentPrize[] | null;
   numPlayers: number;
   numRounds: number;
   eventStartDate: string | null;
@@ -175,6 +178,7 @@ export async function mapTournamentDoc(d: FirebaseFirestore.DocumentSnapshot): P
     countChickenHands: d.get("countChickenHands") !== false,
     countBestTableScores: d.get("countBestTableScores") === true,
     countBestHandScores: d.get("countBestHandScores") === true,
+    prizes: readStoredPrizes(d.get("prizes")),
     numPlayers: (d.get("numPlayers") as number) ?? 0,
     numRounds,
     eventStartDate,
@@ -225,6 +229,8 @@ export async function createTournament(params: {
   countChickenHands?: boolean;
   countBestTableScores?: boolean;
   countBestHandScores?: boolean;
+  /** Undefined: the organizer did not say. Checked by parsePrizes. */
+  prizes?: unknown;
   numPlayers: number;
   numRounds: number;
   numTries: number;
@@ -270,6 +276,7 @@ export async function createTournament(params: {
   const matchEndMode = normalizeMatchEndMode(params.matchEndMode);
   const matchExtraMinutes = normalizeMatchExtraMinutes(params.matchExtraMinutes);
   const timeZone = normalizeTimeZone(params.timeZone);
+  const prizes = params.prizes == null ? undefined : parsePrizes(params.prizes);
 
   const ref = db.collection("tournaments").doc();
 
@@ -290,6 +297,7 @@ export async function createTournament(params: {
     countChickenHands: params.countChickenHands ?? true,
     countBestTableScores: params.countBestTableScores ?? false,
     countBestHandScores: params.countBestHandScores ?? false,
+    ...(prizes === undefined ? {} : { prizes }),
     numPlayers: withRegistration ? 0 : params.numPlayers,
     numRounds: params.numRounds,
     // The players do not see the last round until the prize giving, by default (Ernesto, 2026-11-30).
@@ -508,6 +516,8 @@ export async function updateTournamentSettings(params: {
   countChickenHands?: boolean;
   countBestTableScores?: boolean;
   countBestHandScores?: boolean;
+  /** Undefined or null keeps them. An empty list says that there are none. */
+  prizes?: unknown;
   isPublic?: boolean;
   showTableDiffs?: boolean;
   /** Null turns it off. Undefined keeps it. */
@@ -561,6 +571,7 @@ export async function updateTournamentSettings(params: {
   if (params.countChickenHands !== undefined) update.countChickenHands = params.countChickenHands;
   if (params.countBestTableScores !== undefined) update.countBestTableScores = params.countBestTableScores;
   if (params.countBestHandScores !== undefined) update.countBestHandScores = params.countBestHandScores;
+  if (params.prizes != null) update.prizes = parsePrizes(params.prizes);
   if (params.isPublic !== undefined) update.isPublic = params.isPublic;
   if (params.showTableDiffs !== undefined) update.showTableDiffs = params.showTableDiffs;
   const hideBefore = hiddenFromRound({ hideResultsFromRound: before.get("hideResultsFromRound"), resultsRevealed: before.get("resultsRevealed") });

@@ -17,6 +17,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.Country
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
 import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
@@ -74,6 +75,7 @@ class CreateTournamentPresenter(
         countChickenHands: Boolean,
         countBestTableScores: Boolean = false,
         countBestHandScores: Boolean = false,
+        prizes: List<TournamentPrize>? = null,
         numPlayers: Int,
         numRounds: Int,
         roundSchedules: List<TournamentRoundSchedule>,
@@ -99,6 +101,7 @@ class CreateTournamentPresenter(
                     countChickenHands = countChickenHands,
                     countBestTableScores = countBestTableScores,
                     countBestHandScores = countBestHandScores,
+                    prizes = prizes,
                     numPlayers = 0,
                     numRounds = numRounds,
                     numTries = 0,
@@ -194,6 +197,7 @@ class CreateTournamentPresenter(
                 countChickenHands = countChickenHands,
                 countBestTableScores = countBestTableScores,
                 countBestHandScores = countBestHandScores,
+                prizes = prizes,
                 numPlayers = numPlayers,
                 numRounds = numRounds,
                 numTries = schedule.triesUsed,

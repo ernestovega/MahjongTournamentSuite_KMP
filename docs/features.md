@@ -166,6 +166,7 @@ One page, no tabs (2026-12-09), in this order:
   - Individual or teams: players, rounds, dates, schedule, venue (with Google Places), short name, contact, organizers.
   - Or **«Open registrations»**: the tournament starts with no players and the draw happens at the close.
 - **Settings**: public or not, differences at the tables, match length, schedule and agenda.
+- **Prizes**: which categories give prizes and to how many places in each (only the 1st, the first 3...).
 - **Organizations** (clubs and federations): a grid of cards with search and a country filter, logo, color and an optional club venue.
 
 ### 5.2 Draw of the pairings

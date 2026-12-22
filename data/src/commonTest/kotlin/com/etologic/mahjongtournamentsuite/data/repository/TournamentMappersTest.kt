@@ -4,13 +4,16 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.DataVersionsManifest
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RoundControlDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TableControlDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPrizeDto
 import com.etologic.mahjongtournamentsuite.domain.model.ControlMode
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentManifest
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,6 +36,18 @@ class TournamentMappersTest {
         assertEquals("https://logo", tournament.organizers[0].logoUrl)
         assertNull(tournament.organizers[1].logoUrl)
         assertEquals(RegistrationPhase.CLOSED, tournament.registration?.status)
+    }
+
+    @Test
+    fun thePrizesKeepTheKnownCategoriesAndMissingMeansNotSaid() {
+        val head = """{"id":"t1","name":"Open","isTeams":false,"numPlayers":4,"numRounds":1"""
+        assertNull(json.decodeFromString<TournamentDto>("$head}").toDomain().prizes)
+        assertEquals(emptyList(), json.decodeFromString<TournamentDto>("""$head,"prizes":[]}""").toDomain().prizes)
+        val prizes = json.decodeFromString<TournamentDto>(
+            """$head,"prizes":[{"category":"RANKING","places":3},{"category":"SOMETHING_NEW","places":1}]}""",
+        ).toDomain().prizes
+        assertEquals(listOf(TournamentPrize(PrizeCategory.RANKING, 3)), prizes)
+        assertEquals(listOf(TournamentPrizeDto("RANKING", 3)), listOf(TournamentPrize(PrizeCategory.RANKING, 3)).toPrizeDtos())
     }
 
     @Test
