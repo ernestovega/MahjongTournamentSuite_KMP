@@ -1043,6 +1043,83 @@ const PRODUCTION_TOURNAMENTS: TournamentSpec[] = [
   },
 ];
 
+// -- App Review demo -----------------------------------------------------------------------------
+
+/**
+ * Two tournaments for the screen recording that App Review asks for (docs/app-store/review-notes.txt), apart from the
+ * real ones, so they can be deleted afterwards without touching anything else (cleanup:test-data --target=prod removes
+ * them, as they are not in its keep list). They run only with --only, never with --set=production:
+ * `npm run seed:tournaments -- --target=prod --only=segovia-mcr-open-2026,granada-mahjong-open-2027 --apply`.
+ * - Segovia: started yesterday, 7 rounds a day like the series, so a whole day of hands, ranking and statistics, and a
+ *   round in play.
+ * - Granada: registrations open, 30 of 40 places taken, so the form to register can be shown.
+ */
+const DEMO_START = addDays(TESTER_START, -1);
+const demoSchedule = spread(SERIES_ROUNDS, DEMO_START, SERIES_TIMES.length, SERIES_TIMES);
+
+const DEMO_TOURNAMENTS: TournamentSpec[] = [
+  {
+    id: "segovia-mcr-open-2026",
+    name: "Segovia MCR Open 2026",
+    shortName: "SMO 2026",
+    organizerIds: ["femj"],
+    startDate: DEMO_START, endDate: addDays(DEMO_START, SERIES_DAYS - 1),
+    hostCountry: "ES", hostCity: "Segovia",
+    venue: {
+      venueName: "Centro Cívico San José",
+      venueAddress: "Calle Tejedores 2, 40004 Segovia",
+      venueMapUrl: "https://www.google.com/maps/search/?api=1&query=Segovia",
+    },
+    contactEmail: "info@segoviamcropen.example",
+    isTeams: false,
+    numRounds: SERIES_ROUNDS,
+    players: playersFrom([["ESP", 36], ["FRA", 8], ["ITA", 8], ["GER", 4], ["NED", 4], ["POR", 4]]),
+    countBestHands: true, countChickenHands: true,
+    schedule: demoSchedule,
+    agenda: [
+      { title: "Registration and welcome coffee", date: DEMO_START, startTime: "06:30" },
+      { title: "Lunch break", date: DEMO_START, startTime: "14:05" },
+      { title: "Lunch break", date: addDays(DEMO_START, 1), startTime: "14:05" },
+    ],
+    mode: (round, table) => (seriesRoundIsOver(demoSchedule[round - 1])
+      ? { kind: "full", style: table % 11 === 0 ? "draws" : table % 7 === 0 ? "penalties" : "normal" }
+      : { kind: "empty" }),
+    match: SERIES_MATCH,
+    production: true,
+    avoidEmaIds: TESTER_EMA_IDS,
+    avoidPlayersOf: ["madrid-open-2026"],
+  },
+  {
+    id: "granada-mahjong-open-2027",
+    name: "Granada Mahjong Open 2027",
+    shortName: "GMO 2027",
+    organizerIds: ["femj"],
+    startDate: "2027-02-20", endDate: "2027-02-21",
+    hostCountry: "ES", hostCity: "Granada",
+    venue: {
+      venueName: "Centro Cívico Zaidín",
+      venueAddress: "Calle Andrés Segovia 60, 18007 Granada",
+      venueMapUrl: "https://www.google.com/maps/search/?api=1&query=Granada",
+    },
+    contactEmail: "inscripciones@granadamahjongopen.example",
+    isTeams: false, numRounds: 7,
+    players: playersFrom([["ESP", 20], ["FRA", 4], ["ITA", 3], ["POR", 3]]),
+    registrations: { maxPlayers: 40, closesOn: "2027-02-06", slug: "gmo-2027" },
+    countBestHands: true, countChickenHands: true,
+    schedule: spread(7, "2027-02-20", 4, PROD_TIMES),
+    agenda: [
+      { title: "Registration and welcome coffee", date: "2027-02-20", startTime: "08:15" },
+      { title: "Lunch break", date: "2027-02-20", startTime: "13:30" },
+      { title: "Awards ceremony", date: "2027-02-21", startTime: "17:30" },
+    ],
+    mode: () => ({ kind: "empty" }),
+    match: { durationMinutes: 120, endMode: "FINISH_HAND", extraMinutes: 15, timeZone: "Europe/Madrid" },
+    production: true,
+    avoidEmaIds: TESTER_EMA_IDS,
+  },
+];
+const DEMO_IDS = new Set(DEMO_TOURNAMENTS.map((spec) => spec.id));
+
 // -- Text helpers ----------------------------------------------------------------------------
 
 function hashText(value: string): number {
@@ -1722,13 +1799,14 @@ function scheduleProblem(spec: TournamentSpec): string | null {
 
 async function main(): Promise<void> {
   console.log(`${applyChanges ? "Applying" : "Previewing"} test tournaments for ${firebaseProjectId}.`);
-  const everySpec = [...TOURNAMENTS, ...TESTER_TOURNAMENTS, ...PRODUCTION_TOURNAMENTS];
+  const everySpec = [...TOURNAMENTS, ...TESTER_TOURNAMENTS, ...PRODUCTION_TOURNAMENTS, ...DEMO_TOURNAMENTS];
   const unscheduled = everySpec.find((spec) => scheduleProblem(spec) != null);
   if (unscheduled) throw new Error(`Test tournament ${unscheduled.id}: ${scheduleProblem(unscheduled)}`);
   const registry = await loadRegistry();
   console.log(`EMA registry: ${registry.length} players.`);
   const specs = everySpec.filter((spec) => {
     if (only != null) return only.includes(spec.id);
+    if (DEMO_IDS.has(spec.id)) return false;
     if (onlyProduction) return spec.production === true;
     if (onlyTesters) return spec.testers === true && spec.production !== true;
     return spec.testers !== true && spec.production !== true;
