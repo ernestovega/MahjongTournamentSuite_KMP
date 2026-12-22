@@ -5,7 +5,7 @@ Everything that goes into the Play Console store listing of the «MTS» app, in 
 | Path | What | Size |
 |---|---|---|
 | [listing.md](listing.md) | Name, short and full description of each language | |
-| `phone/<lang>/` | Phone screenshots, 8 per language | 1080 × 1920 |
+| `phone/<lang>/` | Phone screenshots, 8 per language | 1080 × 2160 |
 | `tablet/<lang>/` | Tablet and Chromebook screenshots, 8 per language | 1920 × 1080 |
 | `feature-graphic/<lang>.png` | Feature graphic (made by hand on 16 November 2026) | 1024 × 500 |
 | `release-notes/<lang>.txt` | "What's new" of the next release, sent with the app by `scripts/play.py` | ≤ 500 characters |

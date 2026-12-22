@@ -90,7 +90,7 @@ def check_local() -> dict[str, tuple[str, str]]:
             problems.append(f"{code}: short description has {len(short)} characters (max {SHORT_MAX})")
         if len(full) > FULL_MAX:
             problems.append(f"{code}: full description has {len(full)} characters (max {FULL_MAX})")
-        for folder, size in (("phone", (1080, 1920)), ("tablet", (1920, 1080))):
+        for folder, size in (("phone", (1080, 2160)), ("tablet", (1920, 1080))):
             shots = images(folder, language)
             if not 2 <= len(shots) <= SCREENSHOTS_MAX:
                 problems.append(f"{folder}/{language}: {len(shots)} screenshots (Play takes 2 to {SCREENSHOTS_MAX})")
