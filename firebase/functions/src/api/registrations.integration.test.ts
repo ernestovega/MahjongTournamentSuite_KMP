@@ -116,7 +116,7 @@ describe("registrations", () => {
     assert.equal(tournament.drawPending, true);
     assert.equal(tournament.numPlayers, 0);
     assert.deepEqual(tournament.registration, { status: "OPEN", maxPlayers: 64, closesOn: "2027-01-31", slug: `mmc-${tag}`, confirmed: 0, waiting: 0,
-      feeCents: null, currency: "EUR", extras: [],
+      feeCents: null, currency: "EUR", extras: [], includes: [],
     });
     assert.equal((await db.collection(`tournaments/${id}/players`).get()).size, 0);
     assert.equal((await db.collection(`tournaments/${id}/tables`).get()).size, 0);

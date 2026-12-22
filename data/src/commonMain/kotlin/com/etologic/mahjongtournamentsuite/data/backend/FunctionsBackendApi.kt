@@ -69,6 +69,8 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationTeamMemberRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationTeamNameRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RenameTournamentRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPosterRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPosterResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.ResolveVenueLinkRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.ResolveVenueLinkResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.ResultsVisibilityDto
@@ -457,6 +459,24 @@ class FunctionsBackendApi(
     ): OkResponseDto = put(
         path = "/tournaments/$tournamentId",
         requestBody = RenameTournamentRequestDto(name),
+        idToken = idToken,
+    )
+
+    suspend fun setTournamentPoster(
+        idToken: String,
+        tournamentId: String,
+        request: TournamentPosterRequestDto,
+    ): TournamentPosterResponseDto = put(
+        path = "/tournaments/$tournamentId/poster",
+        requestBody = request,
+        idToken = idToken,
+    )
+
+    suspend fun removeTournamentPoster(
+        idToken: String,
+        tournamentId: String,
+    ): OkResponseDto = delete(
+        path = "/tournaments/$tournamentId/poster",
         idToken = idToken,
     )
 

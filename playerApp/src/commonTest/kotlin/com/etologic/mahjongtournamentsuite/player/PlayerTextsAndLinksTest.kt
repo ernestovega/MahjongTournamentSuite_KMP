@@ -38,26 +38,19 @@ class PlayerTextsAndLinksTest {
     }
 
     @Test
-    fun theVenueOpensTheMapOfTheOrganizersOrDirectionsToItsNameAndAddress() {
+    fun theVenueOpensTheMapOfTheOrganizersOrTheMapOfItsNameAndAddress() {
         val withMap = tournament.copy(venue = TournamentVenue(name = "Hotel", mapUrl = "https://maps.app.goo.gl/abc"))
         assertEquals("https://maps.app.goo.gl/abc", venueMapLink(withMap))
 
         val withAddress = tournament.copy(hostCity = "Madrid", venue = TournamentVenue(name = "Hotel Ñ & Co", address = "Calle Mayor 1"))
         val expected = "https://www.google.com/maps/dir/?api=1&destination=Hotel%20%C3%91%20%26%20Co%2C%20Calle%20Mayor%201%2C%20Madrid"
         assertEquals(expected, venueMapLink(withAddress))
-        // The Directions button always asks for directions, even when the organizers gave a map link.
-        assertEquals(
-            "https://www.google.com/maps/dir/?api=1&destination=Hotel",
-            venueDirectionsLink(withMap),
-        )
-        assertEquals(expected, venueDirectionsLink(withAddress))
     }
 
     @Test
     fun aVenueWithoutNameAndAddressHasNoLinkEvenWithACity() {
         val onlyCity = tournament.copy(hostCity = "Madrid")
         assertNull(venueMapLink(onlyCity))
-        assertNull(venueDirectionsLink(onlyCity))
     }
 
     @Test

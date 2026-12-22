@@ -14,6 +14,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.EmaReportRankingRowD
 import com.etologic.mahjongtournamentsuite.data.backend.dto.EmaReportRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.IdCardProofRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.PlayerCountRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPosterRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.PlayerSubstitutionDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RoundTablesWithHandsResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SaveTableStateRequestDto
@@ -197,6 +198,32 @@ class DefaultTournamentRepository(
         onSuccess = { AppResult.Success(Unit) },
         onFailure = { throwable ->
             logger.w(throwable) { "Renaming tournament failed." }
+            AppResult.Failure(throwable.toTournamentAppError())
+        },
+    )
+
+    override suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray): AppResult<String> = runCatching {
+        withFreshIdToken { idToken ->
+            backendApi.setTournamentPoster(idToken, tournamentId, TournamentPosterRequestDto(contentType, Base64.Default.encode(bytes))).posterUrl
+                .also { cache.markStale(GLOBAL_TOURNAMENTS_CACHE_KEY) }
+        }
+    }.fold(
+        onSuccess = { AppResult.Success(it) },
+        onFailure = { throwable ->
+            logger.w(throwable) { "Uploading the tournament poster failed." }
+            AppResult.Failure(throwable.toTournamentAppError())
+        },
+    )
+
+    override suspend fun removeTournamentPoster(tournamentId: String): AppResult<Unit> = runCatching {
+        withFreshIdToken { idToken ->
+            backendApi.removeTournamentPoster(idToken, tournamentId)
+            cache.markStale(GLOBAL_TOURNAMENTS_CACHE_KEY)
+        }
+    }.fold(
+        onSuccess = { AppResult.Success(Unit) },
+        onFailure = { throwable ->
+            logger.w(throwable) { "Removing the tournament poster failed." }
             AppResult.Failure(throwable.toTournamentAppError())
         },
     )

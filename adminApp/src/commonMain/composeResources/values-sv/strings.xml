@@ -1457,4 +1457,13 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="organization_no_admins">Inga klubbadministratörer ännu.</string>
     <string name="organization_no_editors">Dess turneringar har inga redaktörer.</string>
     <string name="organization_no_tournaments">Inga turneringar ännu.</string>
+    <string name="regx_includes_field">Vad avgiften inkluderar (en per rad)</string>
+    <string name="regx_includes_info">Spelarna ser raderna under avgiften, till exempel lunch, fikapauser eller troféer.</string>
+    <string name="regx_includes_label">Inkluderar</string>
+    <string name="form_section_poster">Affisch</string>
+    <string name="poster_hint">Turneringens affisch, en JPEG eller PNG på högst 4 MB. Spelarna ser den i anmälan och under Info.</string>
+    <string name="poster_choose">Välj affisch</string>
+    <string name="poster_change">Byt affisch</string>
+    <string name="poster_must_be_jpeg_png">Affischen måste vara en JPEG- eller PNG-bild.</string>
+    <string name="poster_must_be_4mb">Affischen får vara högst 4 MB.</string>
 </resources>

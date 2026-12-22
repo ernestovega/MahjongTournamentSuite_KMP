@@ -278,6 +278,8 @@ export async function updateRegistrationOptions(params: {
   feeCents: number | null;
   currency: string;
   extras: ExtraField[];
+  /** What the fee includes. Undefined keeps what the tournament has (an older Manager does not send it). */
+  includes?: string[];
   notify: boolean;
 }): Promise<{ settings: RegistrationSettingsView; notified: number }> {
   const tournament = await loadTournament(params.tournamentId);
@@ -285,6 +287,7 @@ export async function updateRegistrationOptions(params: {
     "registration.feeCents": params.feeCents,
     "registration.currency": params.currency,
     "registration.extras": params.extras,
+    ...(params.includes !== undefined ? { "registration.includes": params.includes } : {}),
     updatedAt: FieldValue.serverTimestamp(),
   });
   await bumpGlobalDataVersion("tournaments");
@@ -299,7 +302,10 @@ export async function updateRegistrationOptions(params: {
       if (sent) notified += 1;
     }
   }
-  const settings = { ...tournament.settings, feeCents: params.feeCents, currency: params.currency, extras: params.extras };
+  const settings = {
+    ...tournament.settings, feeCents: params.feeCents, currency: params.currency, extras: params.extras,
+    includes: params.includes ?? tournament.settings.includes,
+  };
   return { settings, notified };
 }
 

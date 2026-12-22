@@ -78,6 +78,8 @@ data class RegistrationOptions(
     val feeCents: Long? = null,
     val currency: String = DEFAULT_REGISTRATION_CURRENCY,
     val extras: List<RegistrationExtra> = emptyList(),
+    /** What the fee includes, one line each, such as "Lunch on Saturday" (Ernesto, 22-dic-2026). */
+    val includes: List<String> = emptyList(),
     /** The people already registered get an email with the new options. */
     val notify: Boolean = false,
 )

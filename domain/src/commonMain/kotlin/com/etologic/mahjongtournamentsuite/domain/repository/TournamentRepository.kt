@@ -43,6 +43,12 @@ interface TournamentRepository {
         name: String,
     ): AppResult<Unit>
 
+    /** Uploads the poster of the tournament, a JPEG or PNG of up to 4 MB. Gives its address. */
+    suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray): AppResult<String>
+
+    /** Takes the poster of the tournament away. */
+    suspend fun removeTournamentPoster(tournamentId: String): AppResult<Unit>
+
     suspend fun updateTournamentSettings(
         tournamentId: String,
         name: String,

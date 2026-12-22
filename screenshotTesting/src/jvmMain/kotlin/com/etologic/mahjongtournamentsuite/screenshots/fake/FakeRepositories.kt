@@ -103,6 +103,8 @@ open class ScreenshotTournamentRepository(
     override suspend fun listTournaments(refreshMode: RefreshMode) = ok(tournaments)
     override suspend fun createTournament(request: CreateTournamentRequest): AppResult<Tournament> = noWrite()
     override suspend fun renameTournament(tournamentId: String, name: String): AppResult<Unit> = noWrite()
+    override suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray): AppResult<String> = noWrite()
+    override suspend fun removeTournamentPoster(tournamentId: String): AppResult<Unit> = noWrite()
     override suspend fun updateTournamentSettings(
         tournamentId: String,
         name: String,

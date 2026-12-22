@@ -24,6 +24,11 @@ data class RegistrationSettings(
     val currency: String = DEFAULT_REGISTRATION_CURRENCY,
     /** The extra options of the form, such as the lunch or the dinner. See [RegistrationExtras]. */
     val extras: List<RegistrationExtra> = emptyList(),
+    /**
+     * What the fee includes, one line each, as the organizer writes it: "Lunch on Saturday", "Coffee breaks", "Trophies"
+     * (Ernesto, 22-dic-2026). The player app shows it under the fee; nothing when it is empty.
+     */
+    val includes: List<String> = emptyList(),
 ) {
     val isOpen: Boolean get() = status == RegistrationPhase.OPEN
     val isFull: Boolean get() = maxPlayers != null && confirmed >= maxPlayers

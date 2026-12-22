@@ -65,6 +65,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_VENUE
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDateRangePickerDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentPosterSection
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentPosterState
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentIdCardPreview
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOptionSwitch
@@ -90,6 +92,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.toTournamentR
 import com.etologic.mahjongtournamentsuite.presentation.components.tournamentScheduleEditorError
 import com.etologic.mahjongtournamentsuite.presentation.components.venueRequiredError
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter
+import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -261,6 +264,9 @@ fun CreateTournamentDialog(
 
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<UiText?>(null) }
+    // The poster goes up once the tournament exists (Ernesto, 22-dic-2026).
+    val tournamentsPresenter = koinInject<TournamentsPresenter>()
+    val poster = rememberTournamentPosterState(Unit, null)
     var fieldErrorTexts by remember { mutableStateOf<Map<CreateField, UiText>>(emptyMap()) }
     val fieldErrors = fieldErrorTexts.mapValues { it.value.asString() }
     var progress by remember { mutableStateOf<CreateTournamentPresenter.Progress?>(null) }
@@ -325,6 +331,7 @@ fun CreateTournamentDialog(
         withRegistration,
         maxPlayersText,
         closesOn,
+        poster.change,
     )
     var openedWith by remember { mutableStateOf(formSnapshot()) }
     val hasChanges = formSnapshot() != openedWith
@@ -472,9 +479,14 @@ fun CreateTournamentDialog(
                     )
                 ) {
                     is AppResult.Success -> {
-                        store.addTournament(result.value)
+                        // A poster that fails to go up does not undo the tournament: the organizer adds it again in
+                        // Edit tournament, where the poster shows missing.
+                        val posterUrl = poster.picked?.let { image ->
+                            (tournamentsPresenter.setTournamentPoster(result.value.id, image.contentType, image.bytes) as? AppResult.Success)?.value
+                        }
+                        store.addTournament(result.value.copy(posterUrl = posterUrl))
                         // The creation resumes on the UI thread of the scope, where the navigation of onCreated must run.
-                        onCreated(result.value)
+                        onCreated(result.value.copy(posterUrl = posterUrl))
                     }
 
                     is AppResult.Failure -> {
@@ -590,6 +602,7 @@ fun CreateTournamentDialog(
                     keyboardActions = KeyboardActions(onNext = { playersFocusRequester.requestFocus() }),
                 )
             },
+            TournamentPosterSection(poster, enabled = !isLoading, onError = { errorMessage = it }),
             TournamentFormSection(
                 key = SECTION_FORMAT,
                 title = stringResource(Res.string.form_section_format),

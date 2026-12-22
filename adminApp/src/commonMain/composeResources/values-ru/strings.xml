@@ -1515,4 +1515,13 @@
     <string name="organization_no_admins">Пока нет администраторов клуба.</string>
     <string name="organization_no_editors">У его турниров нет редакторов.</string>
     <string name="organization_no_tournaments">Пока нет турниров.</string>
+    <string name="regx_includes_field">Что входит во взнос (по одному в строке)</string>
+    <string name="regx_includes_info">Игроки видят эти строки под взносом: обед, кофе-брейки, призы.</string>
+    <string name="regx_includes_label">Включает</string>
+    <string name="form_section_poster">Афиша</string>
+    <string name="poster_hint">Афиша турнира, JPEG или PNG до 4 МБ. Игроки видят её в регистрации и в разделе «Инфо».</string>
+    <string name="poster_choose">Выбрать афишу</string>
+    <string name="poster_change">Сменить афишу</string>
+    <string name="poster_must_be_jpeg_png">Афиша должна быть изображением JPEG или PNG.</string>
+    <string name="poster_must_be_4mb">Афиша должна быть не больше 4 МБ.</string>
 </resources>

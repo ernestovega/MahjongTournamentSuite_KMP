@@ -20,7 +20,7 @@ import {
   updateRegistrationOptions,
   updateRegistrationSettings,
 } from "../../services/registrationsService";
-import { parseCurrency, parseExtraFields, parseFee } from "../../services/registrationExtras";
+import { parseCurrency, parseExtraFields, parseFee, parseFeeIncludes } from "../../services/registrationExtras";
 import { makeDrawFromRegistrations } from "../../services/registrationDraw";
 import { changePlayerCount } from "../../services/playerCountChange";
 import { withdrawPlayers } from "../../services/playerCountDuring";
@@ -286,11 +286,12 @@ export function registerRegistrationRoutes(router: Router): void {
         feeCents: parseFee(body.feeCents),
         currency: parseCurrency(body.currency),
         extras: parseExtraFields(body.extras),
+        includes: body.includes === undefined ? undefined : parseFeeIncludes(body.includes),
         notify: body.notify === true,
       });
       await registrationActivity(res, tournamentId, "registration options", {
         feeCents: result.settings.feeCents, currency: result.settings.currency,
-        extras: result.settings.extras.map((field) => field.title), notified: result.notified,
+        extras: result.settings.extras.map((field) => field.title), includes: result.settings.includes, notified: result.notified,
       });
       res.status(200).json(result);
     }),

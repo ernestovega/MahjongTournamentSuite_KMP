@@ -1457,4 +1457,13 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="organization_no_admins">Pas encore d'administrateurs de club.</string>
     <string name="organization_no_editors">Ses tournois n'ont pas d'éditeurs.</string>
     <string name="organization_no_tournaments">Pas encore de tournois.</string>
+    <string name="regx_includes_field">Ce que comprend l'inscription (un par ligne)</string>
+    <string name="regx_includes_info">Les joueurs voient ces lignes sous l'inscription : repas, pauses café ou trophées.</string>
+    <string name="regx_includes_label">Comprend</string>
+    <string name="form_section_poster">Affiche</string>
+    <string name="poster_hint">L'affiche du tournoi, un JPEG ou PNG de 4 Mo au plus. Les joueurs la voient dans les inscriptions et dans Infos.</string>
+    <string name="poster_choose">Choisir l'affiche</string>
+    <string name="poster_change">Changer l'affiche</string>
+    <string name="poster_must_be_jpeg_png">L'affiche doit être une image JPEG ou PNG.</string>
+    <string name="poster_must_be_4mb">L'affiche doit faire 4 Mo au plus.</string>
 </resources>

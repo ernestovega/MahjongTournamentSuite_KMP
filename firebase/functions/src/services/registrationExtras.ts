@@ -90,6 +90,32 @@ export function parseFee(value: unknown): number | null {
   return number;
 }
 
+/** At most this many lines say what the fee includes. */
+export const MAX_FEE_INCLUDES = 12;
+/** The longest line of what the fee includes. */
+export const MAX_FEE_INCLUDE_LENGTH = 80;
+
+/**
+ * What the fee includes, as the organizer writes it, one line each: "Lunch on Saturday", "Coffee breaks", "Trophies"
+ * (Ernesto, 22-dic-2026). Empty lines are left out. Throws INVALID_FEE_INCLUDES for a list that is too long.
+ */
+export function parseFeeIncludes(value: unknown): string[] {
+  if (value == null) return [];
+  if (!Array.isArray(value)) throw badRequest("What the fee includes must be a list", { code: "INVALID_FEE_INCLUDES" });
+  const lines = value.map(text).filter((line) => line !== "");
+  if (lines.length > MAX_FEE_INCLUDES) throw badRequest(`At most ${MAX_FEE_INCLUDES} lines`, { code: "INVALID_FEE_INCLUDES" });
+  if (lines.some((line) => line.length > MAX_FEE_INCLUDE_LENGTH)) {
+    throw badRequest(`A line has at most ${MAX_FEE_INCLUDE_LENGTH} characters`, { code: "INVALID_FEE_INCLUDES" });
+  }
+  return lines;
+}
+
+/** What the fee includes, as the tournament keeps it. Never throws. */
+export function readFeeIncludes(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map(text).filter((line) => line !== "").slice(0, MAX_FEE_INCLUDES).map((line) => line.slice(0, MAX_FEE_INCLUDE_LENGTH));
+}
+
 /** A currency code of three letters, such as EUR or GBP. EUR when there is none. */
 export function parseCurrency(value: unknown): string {
   const code = text(value).toUpperCase();

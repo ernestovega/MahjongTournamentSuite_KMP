@@ -15,6 +15,7 @@ data class RegistrationSettingsDto(
     val feeCents: Long? = null,
     val currency: String = "EUR",
     val extras: List<RegistrationExtraDto> = emptyList(),
+    val includes: List<String> = emptyList(),
 )
 
 @Serializable
@@ -52,6 +53,10 @@ data class RegistrationOptionsRequestDto(
     val feeCents: Long? = null,
     val currency: String = "EUR",
     val extras: List<RegistrationExtraDto> = emptyList(),
+    // Always sent: without it the server keeps the lines it has, so an emptied list must still go.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault
+    val includes: List<String> = emptyList(),
     val notify: Boolean = false,
 )
 

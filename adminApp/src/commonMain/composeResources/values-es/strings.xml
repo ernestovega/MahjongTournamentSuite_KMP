@@ -1457,4 +1457,13 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="organization_no_admins">Aún no tiene administradores de club.</string>
     <string name="organization_no_editors">Sus torneos no tienen editores.</string>
     <string name="organization_no_tournaments">Aún no tiene torneos.</string>
+    <string name="regx_includes_field">Qué incluye la cuota (uno por línea)</string>
+    <string name="regx_includes_info">Los jugadores ven estas líneas bajo la cuota, como la comida, los cafés o los trofeos.</string>
+    <string name="regx_includes_label">Incluye</string>
+    <string name="form_section_poster">Cartel</string>
+    <string name="poster_hint">El cartel del torneo, un JPEG o PNG de hasta 4 MB. Los jugadores lo ven en las inscripciones y en Info.</string>
+    <string name="poster_choose">Elegir cartel</string>
+    <string name="poster_change">Cambiar cartel</string>
+    <string name="poster_must_be_jpeg_png">El cartel debe ser una imagen JPEG o PNG.</string>
+    <string name="poster_must_be_4mb">El cartel debe ocupar 4 MB o menos.</string>
 </resources>
