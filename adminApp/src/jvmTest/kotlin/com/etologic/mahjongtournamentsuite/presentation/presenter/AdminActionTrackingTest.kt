@@ -16,6 +16,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.OrganizationDraft
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
@@ -27,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
 import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
@@ -267,10 +269,38 @@ class AdminActionTrackingTest {
     fun theCasesCoverEveryActionWord() {
         // A new word in TelemetryAction needs a case here, so its write is tracked and tested.
         // REGISTRATION_EXTRAS_NOTIFIED is not a write of its own: it follows a saved option that emailed the people
-        // (RegistrationOptionsTrackingTest).
+        // (RegistrationOptionsTrackingTest). PRIZES_UPDATED follows saved settings that changed the prizes
+        // (theSettingsCountTheirPrizesOnlyWhenTheyChanged).
         val covered = cases.map { it.action }.toSet()
-        assertEquals(TELEMETRY_ACTION_WORDS, covered + TelemetryAction.REGISTRATION_EXTRAS_NOTIFIED)
+        assertEquals(TELEMETRY_ACTION_WORDS, covered + TelemetryAction.REGISTRATION_EXTRAS_NOTIFIED + TelemetryAction.PRIZES_UPDATED)
         assertEquals(cases.size, covered.size)
+    }
+
+    @Test
+    fun theSettingsCountTheirPrizesOnlyWhenTheyChanged() = runTest {
+        suspend fun World.save(prizes: List<TournamentPrize>?) = tournamentsPresenter.updateTournamentSettings(
+            tournamentId = "t1",
+            name = "Open",
+            shortName = "O",
+            organizerIds = null,
+            eventStartDate = "2026-01-01",
+            eventEndDate = "2026-01-02",
+            hostCountry = "ES",
+            hostCity = "Madrid",
+            venue = TournamentVenue(),
+            roundSchedules = emptyList(),
+            agendaItems = emptyList(),
+            prizes = prizes,
+        )
+        val changed = World(works = true).apply { save(listOf(TournamentPrize(PrizeCategory.RANKING, 3))) }
+        assertEquals(
+            listOf(expected(TelemetryAction.TOURNAMENT_SETTINGS_UPDATED, TelemetryOutcome.OK), expected(TelemetryAction.PRIZES_UPDATED, TelemetryOutcome.OK)),
+            changed.telemetry.events,
+        )
+        val kept = World(works = true).apply { save(null) }
+        assertEquals(listOf(expected(TelemetryAction.TOURNAMENT_SETTINGS_UPDATED, TelemetryOutcome.OK)), kept.telemetry.events)
+        val failed = World(works = false).apply { save(emptyList()) }
+        assertEquals(listOf(expected(TelemetryAction.TOURNAMENT_SETTINGS_UPDATED, TelemetryOutcome.FAILED)), failed.telemetry.events)
     }
 
     @Test

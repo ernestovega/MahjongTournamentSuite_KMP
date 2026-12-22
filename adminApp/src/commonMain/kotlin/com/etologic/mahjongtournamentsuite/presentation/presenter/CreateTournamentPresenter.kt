@@ -2,9 +2,11 @@ package com.etologic.mahjongtournamentsuite.presentation.presenter
 
 import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.track
+import com.etologic.mahjongtournamentsuite.domain.telemetry.trackAction
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.data.platform.platformCpuCount
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -124,7 +126,7 @@ class CreateTournamentPresenter(
                 telemetry,
                 TelemetryEvent.TOURNAMENT_CREATED,
                 mapOf(TelemetryParam.PLAYERS to 0, TelemetryParam.ROUNDS to numRounds, TelemetryParam.IS_TEAMS to isTeams),
-            )
+            ).trackPrizes(prizes)
         }
         logger.i { "Calculating tournament schedule." }
 
@@ -229,7 +231,7 @@ class CreateTournamentPresenter(
                     }
                     if (candidates.size == 1) {
                         logger.w { "Create tournament failed with connection drop, but tournament is visible after retry. Treating as success." }
-                        return AppResult.Success(candidates.single()).track(telemetry, TelemetryEvent.TOURNAMENT_CREATED, createdParams)
+                        return AppResult.Success(candidates.single()).track(telemetry, TelemetryEvent.TOURNAMENT_CREATED, createdParams).trackPrizes(prizes)
                     }
                 }
 
@@ -237,8 +239,11 @@ class CreateTournamentPresenter(
             }
         }
 
-        return result.track(telemetry, TelemetryEvent.TOURNAMENT_CREATED, createdParams)
+        return result.track(telemetry, TelemetryEvent.TOURNAMENT_CREATED, createdParams).trackPrizes(prizes)
     }
+
+    /** A tournament created with its prizes counts as a change of the prizes too (Ernesto, 22-dic-2026). */
+    private fun <T> AppResult<T>.trackPrizes(prizes: List<TournamentPrize>?): AppResult<T> = if (this is AppResult.Success && !prizes.isNullOrEmpty()) trackAction(telemetry, TelemetryAction.PRIZES_UPDATED) else this
 
     private fun calculateMaxConcurrency(
         cpuCount: Int,

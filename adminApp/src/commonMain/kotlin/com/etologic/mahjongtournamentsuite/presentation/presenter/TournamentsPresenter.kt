@@ -112,7 +112,10 @@ class TournamentsPresenter(
         countBestTableScores = countBestTableScores,
         countBestHandScores = countBestHandScores,
         prizes = prizes,
-    ).trackAction(telemetry, TelemetryAction.TOURNAMENT_SETTINGS_UPDATED)
+    ).trackAction(telemetry, TelemetryAction.TOURNAMENT_SETTINGS_UPDATED).let {
+        // A change of the prizes is counted on its own too (Ernesto, 22-dic-2026): only sent when they changed.
+        if (it is AppResult.Success && prizes != null) it.trackAction(telemetry, TelemetryAction.PRIZES_UPDATED) else it
+    }
 
     /** The prize giving: reveals the hidden results of the tournament, or hides them again after a reveal by mistake. */
     suspend fun setResultsRevealed(tournamentId: String, revealed: Boolean): AppResult<Unit> = tournamentRepository.setResultsRevealed(tournamentId, revealed).trackAction(telemetry, TelemetryAction.RESULTS_VISIBILITY_CHANGED)
