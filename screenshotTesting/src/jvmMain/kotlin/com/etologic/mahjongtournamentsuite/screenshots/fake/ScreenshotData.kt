@@ -10,6 +10,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.PermissionChange
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
@@ -20,7 +21,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.RolesCatalog
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TablePoints
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
-import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer

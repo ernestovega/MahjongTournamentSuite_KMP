@@ -6,8 +6,6 @@
     <string name="info_venue">Venue</string>
     <string name="info_google_maps">Google Maps</string>
     <string name="info_open_venue">Open the venue in Google Maps</string>
-    <string name="info_directions">Directions</string>
-    <string name="info_open_directions">Open directions in Google Maps</string>
     <string name="info_contact">Contact</string>
     <string name="info_organizers">Organizers</string>
     <string name="info_main_organizer">Main organizer</string>
@@ -226,25 +224,14 @@
     <string name="preg_closed">Registrations are closed</string>
     <string name="preg_places">%1$d/%2$s · Waiting list: %3$d</string>
     <string name="preg_status_pending">Open the link of the email we sent you to confirm your registration.</string>
-    <string name="preg_status_label">Status</string>
     <string name="preg_places_label">Places</string>
     <string name="preg_closes_label">Last day</string>
     <string name="preg_open_detail">Anyone with an EMA number can register.</string>
     <string name="preg_closed_detail">Nobody can register now.\nThe organization will publish the draw here.</string>
-    <string name="preg_places_value">%1$d of %2$d places taken</string>
-    <plurals name="preg_places_value_no_limit">
-        <item quantity="one">%1$d person registered, with no limit of places</item>
-        <item quantity="other">%1$d people registered, with no limit of places</item>
-    </plurals>
-    <string name="preg_waiting_value">%1$d on the waiting list</string>
-    <string name="preg_waiting_none">Nobody on the waiting list</string>
-    <string name="preg_closes_until">Until %1$s, included</string>
     <string name="preg_mine_place">You have place %1$d</string>
     <string name="preg_mine_waiting">You are number %1$d on the waiting list</string>
     <string name="preg_mine_waiting_detail">When a place frees up, it goes to the first of the list at once, and you get an email.</string>
     <string name="preg_mine_pending">Confirm your email</string>
-    <string name="preg_join_title">Do you want to play?</string>
-    <string name="preg_join_detail">Register with your EMA number.\nYou will get an email with the link to manage your registration.</string>
     <string name="preg_team_missing_title">Your team is missing</string>
     <string name="preg_team_missing_detail">Create your team, or ask your captain to add you.\nDo it before the registrations close: after that, the organization chooses your team.</string>
     <string name="preg_team_missing_action">Set up my team</string>
@@ -253,8 +240,6 @@
     <string name="preg_edit">Edit</string>
     <string name="preg_register">Register</string>
     <string name="info_registration_full">All places are taken: you will go on the waiting list.</string>
-    <string name="info_registration_last_day">Last day to register: %1$s</string>
-    <string name="info_registration_see">See registrations</string>
     <string name="preg_no_ema">I have no EMA number</string>
     <string name="preg_account_without_ema">Your account has no EMA number. Register with “I have no EMA number”.\nIf you already have one, ask the organization to add it to your account.</string>
     <string name="preg_search_ema">Search</string>
@@ -331,7 +316,6 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="ranking_frozen_notice">Ranking frozen after round %1$d. The final results come at the prize giving.</string>
     <string name="table_results_hidden_title">Results hidden until the prize giving</string>
     <string name="table_results_hidden_message">Only the players of this table see its hands until the organizer reveals the results.</string>
-    <string name="preg_fee_label">Fee</string>
     <string name="preg_extras_until">You can change your options until %1$s.</string>
     <string name="preg_own_title">Your registration</string>
     <string name="preg_no_ema_other_title">Ask your federation for your EMA number</string>
@@ -354,7 +338,6 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="table_mistake_hint">Made a mistake? Tell the staff</string>
     <string name="tournaments_mine_empty_title">You have no tournaments yet</string>
     <string name="tournaments_mine_empty_message">The tournaments where you register or play show here.</string>
-    <string name="tab_registrations">Registrations</string>
     <string name="me_team">My team</string>
     <string name="summary_my_results">My results</string>
     <string name="me_see_more_stats">See more stats</string>

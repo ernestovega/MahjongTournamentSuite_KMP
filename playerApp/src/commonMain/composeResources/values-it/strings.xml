@@ -6,8 +6,6 @@
     <string name="info_venue">Sede</string>
     <string name="info_google_maps">Google Maps</string>
     <string name="info_open_venue">Apri la sede in Google Maps</string>
-    <string name="info_directions">Indicazioni</string>
-    <string name="info_open_directions">Apri le indicazioni in Google Maps</string>
     <string name="info_contact">Contatto</string>
     <string name="info_organizers">Organizzatori</string>
     <string name="info_main_organizer">Organizzatore principale</string>
@@ -226,25 +224,14 @@
     <string name="preg_closed">Iscrizioni chiuse</string>
     <string name="preg_places">%1$d/%2$s · Lista d'attesa: %3$d</string>
     <string name="preg_status_pending">Apri il link dell'email che ti abbiamo inviato per confermare l'iscrizione.</string>
-    <string name="preg_status_label">Stato</string>
     <string name="preg_places_label">Posti</string>
     <string name="preg_closes_label">Ultimo giorno</string>
     <string name="preg_open_detail">Può iscriversi chiunque abbia un numero EMA.</string>
     <string name="preg_closed_detail">Ora nessuno può iscriversi.\nL'organizzazione pubblicherà qui il sorteggio.</string>
-    <string name="preg_places_value">%1$d posti occupati su %2$d</string>
-    <plurals name="preg_places_value_no_limit">
-        <item quantity="one">%1$d persona iscritta, senza limite di posti</item>
-        <item quantity="other">%1$d persone iscritte, senza limite di posti</item>
-    </plurals>
-    <string name="preg_waiting_value">%1$d in lista d'attesa</string>
-    <string name="preg_waiting_none">Nessuno in lista d'attesa</string>
-    <string name="preg_closes_until">Fino al %1$s incluso</string>
     <string name="preg_mine_place">Hai il posto %1$d</string>
     <string name="preg_mine_waiting">Sei il numero %1$d della lista d'attesa</string>
     <string name="preg_mine_waiting_detail">Quando si libera un posto, va subito al primo della lista, e ricevi un'email.</string>
     <string name="preg_mine_pending">Conferma la tua email</string>
-    <string name="preg_join_title">Vuoi giocare?</string>
-    <string name="preg_join_detail">Iscriviti con il tuo numero EMA.\nRiceverai un'email con il link per gestire l'iscrizione.</string>
     <string name="preg_team_missing_title">Ti manca la squadra</string>
     <string name="preg_team_missing_detail">Crea la tua squadra o chiedi al tuo capitano di aggiungerti.\nFallo prima della chiusura delle iscrizioni: dopo, l'organizzazione sceglierà la tua squadra.</string>
     <string name="preg_team_missing_action">Configura la mia squadra</string>
@@ -253,8 +240,6 @@
     <string name="preg_edit">Modifica</string>
     <string name="preg_register">Iscrivimi</string>
     <string name="info_registration_full">Tutti i posti sono occupati: entrerai in lista d'attesa.</string>
-    <string name="info_registration_last_day">Ultimo giorno per iscriversi: %1$s</string>
-    <string name="info_registration_see">Vedi le iscrizioni</string>
     <string name="preg_no_ema">Non ho un numero EMA</string>
     <string name="preg_account_without_ema">Il tuo account non ha un numero EMA. Iscriviti con «Non ho un numero EMA».\nSe ne hai già uno, chiedi all'organizzazione di aggiungerlo al tuo account.</string>
     <string name="preg_search_ema">Cerca</string>
@@ -331,7 +316,6 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="ranking_frozen_notice">Classifica bloccata dopo il turno %1$d. I risultati finali arriveranno alla premiazione.</string>
     <string name="table_results_hidden_title">Risultati nascosti fino alla premiazione</string>
     <string name="table_results_hidden_message">Solo i giocatori di questo tavolo vedono le sue mani finché l'organizzazione non rivela i risultati.</string>
-    <string name="preg_fee_label">Quota</string>
     <string name="preg_extras_until">Puoi cambiare le tue opzioni fino al %1$s.</string>
     <string name="preg_own_title">La tua iscrizione</string>
     <string name="preg_no_ema_other_title">Chiedi il tuo numero EMA alla tua federazione</string>
@@ -354,7 +338,6 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="table_mistake_hint">Hai sbagliato? Avvisa lo staff</string>
     <string name="tournaments_mine_empty_title">Non hai ancora tornei</string>
     <string name="tournaments_mine_empty_message">Qui compaiono i tornei a cui ti iscrivi o in cui giochi.</string>
-    <string name="tab_registrations">Iscrizioni</string>
     <string name="me_team">La mia squadra</string>
     <string name="summary_my_results">I miei risultati</string>
     <string name="me_see_more_stats">Altre statistiche</string>

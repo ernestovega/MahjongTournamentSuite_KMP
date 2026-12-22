@@ -6,8 +6,6 @@
     <string name="info_venue">Spelplats</string>
     <string name="info_google_maps">Google Maps</string>
     <string name="info_open_venue">Öppna spelplatsen i Google Maps</string>
-    <string name="info_directions">Vägbeskrivning</string>
-    <string name="info_open_directions">Öppna vägbeskrivningen i Google Maps</string>
     <string name="info_contact">Kontakt</string>
     <string name="info_organizers">Arrangörer</string>
     <string name="info_main_organizer">Huvudarrangör</string>
@@ -226,25 +224,14 @@
     <string name="preg_closed">Anmälan är stängd</string>
     <string name="preg_places">%1$d/%2$s · Väntelista: %3$d</string>
     <string name="preg_status_pending">Öppna länken i e-postmeddelandet vi skickade för att bekräfta din anmälan.</string>
-    <string name="preg_status_label">Status</string>
     <string name="preg_places_label">Platser</string>
     <string name="preg_closes_label">Sista dag</string>
     <string name="preg_open_detail">Alla med ett EMA-nummer kan anmäla sig.</string>
     <string name="preg_closed_detail">Just nu kan ingen anmäla sig.\nOrganisationen publicerar lottningen här.</string>
-    <string name="preg_places_value">%1$d av %2$d platser tagna</string>
-    <plurals name="preg_places_value_no_limit">
-        <item quantity="one">%1$d person anmäld, utan platsgräns</item>
-        <item quantity="other">%1$d personer anmälda, utan platsgräns</item>
-    </plurals>
-    <string name="preg_waiting_value">%1$d på väntelistan</string>
-    <string name="preg_waiting_none">Ingen på väntelistan</string>
-    <string name="preg_closes_until">Till och med %1$s</string>
     <string name="preg_mine_place">Du har plats %1$d</string>
     <string name="preg_mine_waiting">Du är nummer %1$d på väntelistan</string>
     <string name="preg_mine_waiting_detail">När en plats blir ledig går den direkt till den första på listan, och du får ett mejl.</string>
     <string name="preg_mine_pending">Bekräfta din e-post</string>
-    <string name="preg_join_title">Vill du spela?</string>
-    <string name="preg_join_detail">Anmäl dig med ditt EMA-nummer.\nDu får ett e-postmeddelande med länken för att hantera din anmälan.</string>
     <string name="preg_team_missing_title">Du saknar lag</string>
     <string name="preg_team_missing_detail">Skapa ditt lag eller be din kapten lägga till dig.\nGör det innan anmälan stänger: därefter väljer organisationen ditt lag.</string>
     <string name="preg_team_missing_action">Ställ in mitt lag</string>
@@ -253,8 +240,6 @@
     <string name="preg_edit">Redigera</string>
     <string name="preg_register">Anmäl mig</string>
     <string name="info_registration_full">Alla platser är tagna: du hamnar på väntelistan.</string>
-    <string name="info_registration_last_day">Sista dagen att anmäla sig: %1$s</string>
-    <string name="info_registration_see">Se anmälningar</string>
     <string name="preg_no_ema">Jag har inget EMA-nummer</string>
     <string name="preg_account_without_ema">Ditt konto har inget EMA-nummer. Anmäl dig med ”Jag har inget EMA-nummer”.\nOm du redan har ett, be organisationen lägga till det på ditt konto.</string>
     <string name="preg_search_ema">Sök</string>
@@ -331,7 +316,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="ranking_frozen_notice">Rankingen är fryst efter omgång %1$d. Slutresultaten kommer vid prisutdelningen.</string>
     <string name="table_results_hidden_title">Resultaten är dolda till prisutdelningen</string>
     <string name="table_results_hidden_message">Bara spelarna vid det här bordet ser dess händer tills arrangören visar resultaten.</string>
-    <string name="preg_fee_label">Avgift</string>
     <string name="preg_extras_until">Du kan ändra dina val till och med %1$s.</string>
     <string name="preg_own_title">Din anmälan</string>
     <string name="preg_no_ema_other_title">Be ditt förbund om ditt EMA-nummer</string>
@@ -354,7 +338,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="table_mistake_hint">Blev det fel? Säg till personalen</string>
     <string name="tournaments_mine_empty_title">Du har inga turneringar än</string>
     <string name="tournaments_mine_empty_message">Här visas turneringarna du anmäler dig till eller spelar i.</string>
-    <string name="tab_registrations">Anmälningar</string>
     <string name="me_team">Mitt lag</string>
     <string name="summary_my_results">Mina resultat</string>
     <string name="me_see_more_stats">Mer statistik</string>

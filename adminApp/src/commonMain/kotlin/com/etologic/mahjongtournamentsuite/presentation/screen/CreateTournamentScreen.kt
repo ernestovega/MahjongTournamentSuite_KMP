@@ -170,6 +170,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.teams
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_main_organizer_needed
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_organizers_need_yours
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import kotlin.time.Clock
 import kotlin.time.TimeMark
@@ -276,7 +277,8 @@ fun CreateTournamentDialog(
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<UiText?>(null) }
     // The poster goes up once the tournament exists (Ernesto, 22-dic-2026).
-    val tournamentsPresenter = koinInject<TournamentsPresenter>()
+    // Taken only when a poster was chosen: the screen works without it (and its tests give none).
+    val koin = getKoin()
     val poster = rememberTournamentPosterState(Unit, null)
     var fieldErrorTexts by remember { mutableStateOf<Map<CreateField, UiText>>(emptyMap()) }
     val fieldErrors = fieldErrorTexts.mapValues { it.value.asString() }
@@ -507,7 +509,7 @@ fun CreateTournamentDialog(
                         // A poster that fails to go up does not undo the tournament: the organizer adds it again in
                         // Edit tournament, where the poster shows missing.
                         val posterUrl = poster.picked?.let { image ->
-                            (tournamentsPresenter.setTournamentPoster(result.value.id, image.contentType, image.bytes) as? AppResult.Success)?.value
+                            (koin.get<TournamentsPresenter>().setTournamentPoster(result.value.id, image.contentType, image.bytes) as? AppResult.Success)?.value
                         }
                         store.addTournament(result.value.copy(posterUrl = posterUrl))
                         // The creation resumes on the UI thread of the scope, where the navigation of onCreated must run.

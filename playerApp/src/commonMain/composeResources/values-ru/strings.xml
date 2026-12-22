@@ -6,8 +6,6 @@
     <string name="info_venue">Место проведения</string>
     <string name="info_google_maps">Google Maps</string>
     <string name="info_open_venue">Открыть место проведения в Google Maps</string>
-    <string name="info_directions">Маршрут</string>
-    <string name="info_open_directions">Открыть маршрут в Google Maps</string>
     <string name="info_contact">Контакты</string>
     <string name="info_organizers">Организаторы</string>
     <string name="info_main_organizer">Главный организатор</string>
@@ -232,27 +230,14 @@
     <string name="preg_closed">Регистрация закрыта</string>
     <string name="preg_places">%1$d/%2$s · Лист ожидания: %3$d</string>
     <string name="preg_status_pending">Откройте ссылку из письма, чтобы подтвердить регистрацию.</string>
-    <string name="preg_status_label">Статус</string>
     <string name="preg_places_label">Места</string>
     <string name="preg_closes_label">Последний день</string>
     <string name="preg_open_detail">Зарегистрироваться может любой человек с номером EMA.</string>
     <string name="preg_closed_detail">Сейчас регистрация недоступна.\nОрганизаторы опубликуют здесь жеребьёвку.</string>
-    <string name="preg_places_value">Занято %1$d из %2$d мест</string>
-    <plurals name="preg_places_value_no_limit">
-        <item quantity="one">Зарегистрирован %1$d человек, без ограничения мест</item>
-        <item quantity="few">Зарегистрировано %1$d человека, без ограничения мест</item>
-        <item quantity="many">Зарегистрировано %1$d человек, без ограничения мест</item>
-        <item quantity="other">Зарегистрировано %1$d человека, без ограничения мест</item>
-    </plurals>
-    <string name="preg_waiting_value">В листе ожидания: %1$d</string>
-    <string name="preg_waiting_none">Лист ожидания пуст</string>
-    <string name="preg_closes_until">До %1$s включительно</string>
     <string name="preg_mine_place">Ваше место: %1$d</string>
     <string name="preg_mine_waiting">Ваш номер в листе ожидания: %1$d</string>
     <string name="preg_mine_waiting_detail">Освободившееся место сразу получает первый в листе, и ему приходит письмо.</string>
     <string name="preg_mine_pending">Подтвердите e-mail</string>
-    <string name="preg_join_title">Хотите играть?</string>
-    <string name="preg_join_detail">Зарегистрируйтесь с вашим номером EMA.\nВы получите письмо со ссылкой для управления регистрацией.</string>
     <string name="preg_team_missing_title">У вас нет команды</string>
     <string name="preg_team_missing_detail">Создайте команду или попросите капитана добавить вас.\nСделайте это до закрытия регистрации: после этого команду выберут организаторы.</string>
     <string name="preg_team_missing_action">Настроить команду</string>
@@ -261,8 +246,6 @@
     <string name="preg_edit">Изменить</string>
     <string name="preg_register">Записаться</string>
     <string name="info_registration_full">Все места заняты: вы попадёте в лист ожидания.</string>
-    <string name="info_registration_last_day">Последний день регистрации: %1$s</string>
-    <string name="info_registration_see">Список регистраций</string>
     <string name="preg_no_ema">У меня нет номера EMA</string>
     <string name="preg_account_without_ema">У твоего аккаунта нет номера EMA. Зарегистрируйся через «У меня нет номера EMA».\nЕсли номер у тебя уже есть, попроси организаторов добавить его в аккаунт.</string>
     <string name="preg_search_ema">Поиск</string>
@@ -339,7 +322,6 @@
     <string name="ranking_frozen_notice">Рейтинг заморожен после раунда %1$d. Итоги объявят на награждении.</string>
     <string name="table_results_hidden_title">Результаты скрыты до награждения</string>
     <string name="table_results_hidden_message">Только игроки этого стола видят его раздачи, пока организаторы не откроют результаты.</string>
-    <string name="preg_fee_label">Взнос</string>
     <string name="preg_extras_until">Ты можешь изменить свои опции до %1$s.</string>
     <string name="preg_own_title">Твоя регистрация</string>
     <string name="preg_no_ema_other_title">Запросите номер EMA у своей федерации</string>
@@ -362,7 +344,6 @@
     <string name="table_mistake_hint">Ошиблись? Сообщите организаторам</string>
     <string name="tournaments_mine_empty_title">У вас пока нет турниров</string>
     <string name="tournaments_mine_empty_message">Здесь появятся турниры, на которые вы записались или в которых играете.</string>
-    <string name="tab_registrations">Регистрация</string>
     <string name="me_team">Моя команда</string>
     <string name="summary_my_results">Мои результаты</string>
     <string name="me_see_more_stats">Больше статистики</string>

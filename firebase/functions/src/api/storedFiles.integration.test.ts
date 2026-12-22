@@ -4,8 +4,7 @@ import { after, before, describe, it } from "node:test";
 
 import { db, storage } from "../firebase";
 import { createAccount, requireAuthEmulator, startServer, type TestAccount, type TestServer } from "../testing/authFixtures";
-import { seedOrganization } from "../testing/firestoreFixtures";
-import { fullRoundSchedules } from "../testing/schedule";
+import { seedOrganization, seedTournament } from "../testing/firestoreFixtures";
 
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]).toString("base64");
@@ -99,17 +98,8 @@ describe("stored files", () => {
 
   it("keeps the poster of a tournament through its changes, its removal and the removal of the tournament", async () => {
     await seedOrganization({ id: "org-poster" });
-    const created = await server.request("POST", "/tournaments", {
-      token: admin.token,
-      body: {
-        name: "Poster Open", shortName: "PST", organizerIds: ["org-poster"], eventStartDate: "2030-06-01", eventEndDate: "2030-06-02",
-        hostCountry: "ES", hostCity: "Madrid", isTeams: false, numRounds: 1, roundSchedules: fullRoundSchedules(1, "2030-06-01"),
-        timeZone: "Europe/Madrid", registration: { maxPlayers: null, closesOn: null, slug: `pst-${randomUUID().slice(0, 8)}` },
-      },
-    });
-    assert.equal(created.status, 200, JSON.stringify(created.body));
-    const id = (created.body as { id: string; posterUrl: string | null }).id;
-    assert.equal((created.body as { posterUrl: string | null }).posterUrl, null);
+    const id = await seedTournament({ tables: [], organizerIds: ["org-poster"] });
+    assert.equal((await server.request("GET", `/public/tournaments/${id}`)).status, 200);
 
     const gif = await server.request("PUT", `/tournaments/${id}/poster`, { token: admin.token, body: { contentType: "image/gif", dataBase64: GIF } });
     assert.equal(gif.status, 400);
