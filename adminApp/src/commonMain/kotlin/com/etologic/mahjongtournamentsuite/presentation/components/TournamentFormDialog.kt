@@ -173,7 +173,21 @@ fun TournamentFormDialog(
                         },
                     ) {
                         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                            if (maxWidth >= WideFormMinWidth) {
+                            // With a single section the index has nothing to choose: the form goes alone, centred
+                            // (Ernesto, 2026-12-22).
+                            if (maxWidth >= WideFormMinWidth && sections.size <= 1) {
+                                FormSections(
+                                    state = state,
+                                    sections = sections,
+                                    header = header,
+                                    footer = footer,
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .widthIn(max = FormMaxWidth + MtsTheme.spacing.lg * 2)
+                                        .fillMaxHeight(),
+                                    horizontalPadding = MtsTheme.spacing.lg,
+                                )
+                            } else if (maxWidth >= WideFormMinWidth) {
                                 Row(
                                     modifier = Modifier
                                         .align(Alignment.TopCenter)
