@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -69,8 +70,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.etologic.mahjongtournamentsuite.domain.model.prizeCutAfter
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
+import com.etologic.mahjongtournamentsuite.presentation.components.PrizeCutDivider
 import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -89,6 +92,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.table_points
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 /*
  * The look of the projected ranking (Ernesto, 2026-11-29, design 4 of the proposals): the first part of each list shows
@@ -349,7 +353,26 @@ private fun RankingRowsColumn(page: RankingPage, rows: List<RankingRow>, sizes: 
                 )
             }
         }
-        rows.forEachIndexed { index, row -> RankingCardRow(page, row, sizes, textStyle, lead, values, valueWidths, appearOrder = index) }
+        // The prize line goes in the gap under the last place with a prize, without taking room: the rows that fit stay.
+        val prizeCutKey = prizeCutAfter(page.rows.map { it.position }, page.prizePlaces)?.let { page.rows[it].key }
+        rows.forEachIndexed { index, row ->
+            if (row.key == prizeCutKey && index < rows.lastIndex) {
+                Box {
+                    RankingCardRow(page, row, sizes, textStyle, lead, values, valueWidths, appearOrder = index)
+                    // Read from the back of the room: a thick line and the label in proportion to the names, on the colour
+                    // of the page where it crosses the rows.
+                    PrizeCutDivider(
+                        Modifier.align(Alignment.BottomCenter).inGapBelow(sizes.gap),
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = sizes.fontSize * 0.55f).emphasized(),
+                        lineHeight = if (sizes.compact) 2.dp else 3.dp,
+                        labelBackground = MaterialTheme.colorScheme.background,
+                        iconSize = with(LocalDensity.current) { (sizes.fontSize * 0.62f).toDp() },
+                    )
+                }
+            } else {
+                RankingCardRow(page, row, sizes, textStyle, lead, values, valueWidths, appearOrder = index)
+            }
+        }
     }
 }
 
@@ -429,6 +452,12 @@ private fun RankingCardRow(
             )
         }
     }
+}
+
+/** Takes no room and centres the content on the gap of [gap] under its parent. */
+private fun Modifier.inGapBelow(gap: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    layout(placeable.width, 0) { placeable.place(0, (gap.toPx() / 2 - placeable.height / 2f).roundToInt()) }
 }
 
 /** The room between the columns of a row: more on a wide screen, where the names leave room (Ernesto, 2026-12-01). */

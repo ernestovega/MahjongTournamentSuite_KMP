@@ -42,11 +42,13 @@ import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerWithdrawal
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
 import com.etologic.mahjongtournamentsuite.domain.model.TeamRanking
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.domain.model.prizePlacesOf
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
@@ -340,6 +342,8 @@ internal data class RankingPage(
     val podiumMode: RankingPodiumMode = RankingPodiumMode.WITH_LIST,
     /** The one place of the podium that celebrates, or null: see [shownBy]. */
     val celebrate: Int? = null,
+    /** The places with a prize: a line goes under the last of them (Ernesto, 22-dic-2026). Null: no prize. */
+    val prizePlaces: Int? = null,
 )
 
 /**
@@ -428,6 +432,7 @@ internal fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
     if (rankings.players.isNotEmpty()) {
         pages += RankingPage(
             key = "players",
+            prizePlaces = tournament.prizePlacesOf(PrizeCategory.RANKING),
             title = labels.players,
             nameHeader = labels.player,
             // A tournament without teams shows no team: its players are all in "team 0" (Ernesto, 2026-11-30).
@@ -440,6 +445,7 @@ internal fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
     if (isTeams && rankings.teams.isNotEmpty()) {
         pages += RankingPage(
             key = "teams",
+            prizePlaces = tournament.prizePlacesOf(PrizeCategory.TEAMS),
             title = labels.teams,
             nameHeader = labels.team,
             showCountry = false,
@@ -449,6 +455,7 @@ internal fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
     if (tournament.countChickenHands && rankings.chickenHands.isNotEmpty()) {
         pages += RankingPage(
             key = "chicken-hands",
+            prizePlaces = tournament.prizePlacesOf(PrizeCategory.CHICKEN_HANDS),
             title = labels.chickenHands,
             nameHeader = labels.player,
             extraHeader = labels.chickenHands,
@@ -460,6 +467,7 @@ internal fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
     if (tournament.countBestHands && rankings.bestHands.isNotEmpty()) {
         pages += RankingPage(
             key = "best-hands",
+            prizePlaces = tournament.prizePlacesOf(PrizeCategory.BEST_HANDS),
             title = labels.bestHands,
             nameHeader = labels.player,
             extraHeader = labels.handValue,
@@ -473,6 +481,7 @@ internal fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
     if (tournament.countBestHandScores && rankings.bestHandScores.isNotEmpty()) {
         pages += RankingPage(
             key = "best-hand-scores",
+            prizePlaces = tournament.prizePlacesOf(PrizeCategory.BEST_HAND_SCORES),
             title = labels.bestHandScores,
             nameHeader = labels.player,
             extraHeader = labels.handScore,
@@ -486,6 +495,7 @@ internal fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
     if (tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) {
         pages += RankingPage(
             key = "best-table-scores",
+            prizePlaces = tournament.prizePlacesOf(PrizeCategory.BEST_TABLE_SCORES),
             title = labels.bestTableScores,
             nameHeader = labels.player,
             extraHeader = labels.tableScore,

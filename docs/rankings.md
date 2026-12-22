@@ -96,6 +96,11 @@ say, and an empty list that there are no prizes. An edit sends the prizes only w
 `Tournament.awardedPrizes` (domain): the prizes whose category the tournament still counts, in the order of the
 rankings.
 
+The rankings draw a line with a trophy and «Prizes» under the last place with a prize (`PrizeCutDivider`, ui; Ernesto,
+2026-12-22): in the Player ranking (inside the card of the lines, or under the podium) and in the projected ranking
+(in the gap between two rows, without taking room). A tie at the last prize place stays above the line. A search hides
+it, and a podium is never cut in two.
+
 Every tie of every ranking goes by table points, then score (Ernesto, 2026-11-29): no special tiebreak, so the apps
 do not explain them.
 

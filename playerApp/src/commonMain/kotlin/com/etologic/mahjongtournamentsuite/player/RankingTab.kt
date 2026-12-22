@@ -48,6 +48,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
+import com.etologic.mahjongtournamentsuite.domain.model.prizeCutAfter
+import com.etologic.mahjongtournamentsuite.domain.model.prizePlacesOf
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
@@ -70,6 +73,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
+import com.etologic.mahjongtournamentsuite.presentation.components.PrizeCutDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.label
@@ -124,13 +128,13 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** [short] is the label of the tab of the ranking. It is short because the tabs share one row. */
-internal enum class RankingKind(val title: StringResource, val short: StringResource) {
-    PLAYERS(Res.string.scope_players, Res.string.scope_players),
-    TEAMS(Res.string.ranking_teams, Res.string.ranking_teams),
-    CHICKEN(Res.string.ranking_chicken_hands, Res.string.ranking_chicken_short),
-    BEST(Res.string.ranking_best_hands, Res.string.ranking_best_short),
-    HAND_SCORE(Res.string.ranking_best_hand_scores, Res.string.ranking_hand_score_short),
-    TABLE_SCORE(Res.string.ranking_best_table_scores, Res.string.ranking_table_score_short),
+internal enum class RankingKind(val title: StringResource, val short: StringResource, val prizeCategory: PrizeCategory) {
+    PLAYERS(Res.string.scope_players, Res.string.scope_players, PrizeCategory.RANKING),
+    TEAMS(Res.string.ranking_teams, Res.string.ranking_teams, PrizeCategory.TEAMS),
+    CHICKEN(Res.string.ranking_chicken_hands, Res.string.ranking_chicken_short, PrizeCategory.CHICKEN_HANDS),
+    BEST(Res.string.ranking_best_hands, Res.string.ranking_best_short, PrizeCategory.BEST_HANDS),
+    HAND_SCORE(Res.string.ranking_best_hand_scores, Res.string.ranking_hand_score_short, PrizeCategory.BEST_HAND_SCORES),
+    TABLE_SCORE(Res.string.ranking_best_table_scores, Res.string.ranking_table_score_short, PrizeCategory.BEST_TABLE_SCORES),
 }
 
 /** One line of a ranking list. The chip is the main number, outlined. The score is the plain number next to it. */
@@ -340,6 +344,8 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
         // The first three players stand on a podium (Ernesto, 2026-12-14): only the players have photos, and only while
         // the ranking shows; while the results are hidden the top three is the secret of the prize giving.
         podium = kind == RankingKind.PLAYERS && hiddenFrom == null,
+        // A line under the last place with a prize, as the tournament set its prizes (Ernesto, 22-dic-2026).
+        prizePlaces = view.tournament.prizePlacesOf(kind.prizeCategory),
         tabs = {
             // The rounds as tabs, joined to the tabs of the tournament as in Tables (Ernesto, 2026-12-14): Now, or the
             // ranking at the end of a past round. They show once a round has a ranking.
@@ -401,6 +407,8 @@ private fun RankingRows(
     onShare: (() -> Unit)? = null,
     /** The first three lines stand on a podium above the others, unless a search filters the lines. */
     podium: Boolean = false,
+    /** The places with a prize: a line goes under the last of them, unless a search filters the lines. */
+    prizePlaces: Int? = null,
 ) {
     if (rows.isEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -426,6 +434,11 @@ private fun RankingRows(
             val onPodium = if (podium && query.isBlank() && !(bigText && maxWidth < RANKING_PODIUM_ROWS_MAX_WIDTH)) minOf(RANKING_PODIUM_PLACES, visible.size) else 0
             val podiumRows = visible.take(onPodium)
             val lines = visible.drop(onPodium)
+            // The prize line goes under the last place with a prize: after the podium, or between two lines. A podium
+            // is not cut in two.
+            val prizeCut = (if (query.isBlank()) prizeCutAfter(visible.map { it.position }, prizePlaces) else null)?.takeIf { it >= onPodium - 1 }
+            val prizeCutAfterPodium = onPodium > 0 && prizeCut == onPodium - 1
+            val prizeCutAboveLine = prizeCut?.takeIf { !prizeCutAfterPodium }?.let { it - onPodium + 1 }
             // The lines start after the controls and the podium.
             val firstLine = if (onPodium > 0) 2 else 1
             val myItem = when {
@@ -495,9 +508,12 @@ private fun RankingRows(
                         }
                     }
                 }
+                if (prizeCutAfterPodium) {
+                    item(key = "prize-cut") { PrizeCutDivider(Modifier.padding(bottom = 8.dp)) }
+                }
                 itemsIndexed(lines, key = { _, row -> row.key }) { index, row ->
                     ListItemMotion {
-                        RankingGroupedLine(row, first = index == 0, last = index == lines.lastIndex, onPlayerClick, onTeamClick, narrow)
+                        RankingGroupedLine(row, first = index == 0, last = index == lines.lastIndex, onPlayerClick, onTeamClick, narrow, prizeCutAbove = index == prizeCutAboveLine)
                     }
                 }
             }
@@ -518,6 +534,8 @@ private fun RankingGroupedLine(
     onPlayerClick: (Int) -> Unit,
     onTeamClick: (Int) -> Unit,
     narrow: Boolean = false,
+    /** The prize line goes above this line, in place of the plain line between rows. */
+    prizeCutAbove: Boolean = false,
 ) {
     val playerId = row.playerId
     val teamId = row.teamId
@@ -555,7 +573,11 @@ private fun RankingGroupedLine(
             .background(fill)
             .then(if (onClick != null) Modifier.opensInNewTab(onClick.screenRoute).clickable(onClick = onClick) else Modifier),
     ) {
-        if (!first) MtsDivider()
+        if (prizeCutAbove) {
+            PrizeCutDivider(Modifier.padding(vertical = 4.dp))
+        } else if (!first) {
+            MtsDivider()
+        }
         RankingLine(row, narrow = narrow)
     }
 }

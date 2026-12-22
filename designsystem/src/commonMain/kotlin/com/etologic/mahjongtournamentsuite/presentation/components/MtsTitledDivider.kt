@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 
@@ -30,13 +31,15 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 fun MtsTitledDivider(
     modifier: Modifier = Modifier,
     color: Color = MtsDividerDefaults.lineColor(),
+    /** The thickness of the lines: thicker where it is read from afar, as on a projected ranking. */
+    lineHeight: Dp = MtsDividerDefaults.LineHeight,
     title: @Composable RowScope.() -> Unit,
 ) {
     // A separator for the checks of the screenshots too: the same space above and below its title (SeparatorAudit).
     Row(modifier.fillMaxWidth().semantics { this[MtsSeparator] = Unit }, verticalAlignment = Alignment.CenterVertically) {
-        TitleLine(color, fadeAtStart = true)
+        TitleLine(color, fadeAtStart = true, lineHeight)
         Box(Modifier.padding(horizontal = MtsTheme.spacing.md)) { Row(content = title) }
-        TitleLine(color, fadeAtStart = false)
+        TitleLine(color, fadeAtStart = false, lineHeight)
     }
 }
 
@@ -69,13 +72,13 @@ fun MtsTitledDivider(
 }
 
 @Composable
-private fun RowScope.TitleLine(color: Color, fadeAtStart: Boolean) {
-    Canvas(Modifier.weight(1f).height(MtsDividerDefaults.LineHeight)) {
+private fun RowScope.TitleLine(color: Color, fadeAtStart: Boolean, lineHeight: Dp = MtsDividerDefaults.LineHeight) {
+    Canvas(Modifier.weight(1f).height(lineHeight)) {
         val brush = if (fadeAtStart) {
             Brush.horizontalGradient(0f to Color.Transparent, 0.5f to color, 1f to color)
         } else {
             Brush.horizontalGradient(0f to color, 0.5f to color, 1f to Color.Transparent)
         }
-        drawLine(brush, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), MtsDividerDefaults.LineHeight.toPx())
+        drawLine(brush, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), lineHeight.toPx())
     }
 }

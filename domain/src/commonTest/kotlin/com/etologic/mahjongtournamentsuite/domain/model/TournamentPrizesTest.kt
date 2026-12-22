@@ -50,4 +50,20 @@ class TournamentPrizesTest {
         assertEquals(MAX_RANKING_PRIZE_PLACES, PrizeCategory.RANKING.maxPrizePlaces())
         assertEquals(MAX_LIST_PRIZE_PLACES, PrizeCategory.BEST_HANDS.maxPrizePlaces())
     }
+
+    @Test
+    fun thePrizeLineGoesUnderTheLastPrizePlaceTiesIncluded() {
+        assertEquals(2, prizeCutAfter(listOf(1, 2, 3, 4), 3))
+        assertEquals(3, prizeCutAfter(listOf(1, 2, 3, 3, 5), 3))
+        assertEquals(null, prizeCutAfter(listOf(1, 2, 3), 3))
+        assertEquals(null, prizeCutAfter(listOf(1, 2, 3), null))
+        assertEquals(null, prizeCutAfter(listOf(2, 3), 1))
+    }
+
+    @Test
+    fun thePlacesOfACategoryAreThoseOfItsAwardedPrize() {
+        val tournament = base.copy(prizes = listOf(TournamentPrize(PrizeCategory.RANKING, 3), TournamentPrize(PrizeCategory.TEAMS, 1)))
+        assertEquals(3, tournament.prizePlacesOf(PrizeCategory.RANKING))
+        assertEquals(null, tournament.prizePlacesOf(PrizeCategory.TEAMS))
+    }
 }

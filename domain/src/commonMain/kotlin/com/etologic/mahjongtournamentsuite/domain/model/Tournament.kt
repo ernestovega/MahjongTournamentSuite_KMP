@@ -191,6 +191,19 @@ val Tournament.awardedPrizes: List<TournamentPrize>
         return prizeCategories().mapNotNull { category -> configured.firstOrNull { it.category == category && it.places > 0 } }
     }
 
+/** The places with a prize in [category], or null when it gives none (see [awardedPrizes]). */
+fun Tournament.prizePlacesOf(category: PrizeCategory): Int? = awardedPrizes.firstOrNull { it.category == category }?.places
+
+/**
+ * Where a ranking draws its prize line (Ernesto, 22-dic-2026): the index of the last row whose place gets a prize, so the
+ * line goes under it. A tie at the last prize place is inside. Null when there is no prize, or no row after the line.
+ */
+fun prizeCutAfter(positions: List<Int>, places: Int?): Int? {
+    if (places == null || places <= 0) return null
+    val last = positions.indexOfLast { it in 1..places }
+    return last.takeIf { it >= 0 && it < positions.lastIndex }
+}
+
 /** One organizer of a tournament: a club or a federation, see [Organization]. */
 data class TournamentOrganizer(
     val id: String,

@@ -880,4 +880,5 @@ La première qui marche gagne</string>
     <string name="region_asia">Asie</string>
     <string name="region_europe">Europe</string>
     <string name="region_oceania">Océanie</string>
+    <string name="prize_cut">Prix</string>
 </resources>
