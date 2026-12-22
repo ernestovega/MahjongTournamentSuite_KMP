@@ -183,8 +183,10 @@ private val countryNames: Map<String, StringResource> =
 
 /** The name of a country, or of a region (World, Europe...), in the language of the app. It gives [fallback] for a code without a name. */
 @Composable
-fun countryDisplayName(code: String, fallback: String = code): String =
-    (worldRegionOf(code)?.name ?: normalizedFlagCountryCode(code)?.let(countryNames::get))?.let { stringResource(it) } ?: fallback
+fun countryDisplayName(code: String, fallback: String = code): String {
+    val name = worldRegionOf(code)?.name ?: normalizedFlagCountryCode(code)?.let(countryNames::get)
+    return name?.let { stringResource(it) } ?: fallback
+}
 
 /**
  * A function that gives the name of a country by its two letter code, or of a region (World, Europe...) by its code.
