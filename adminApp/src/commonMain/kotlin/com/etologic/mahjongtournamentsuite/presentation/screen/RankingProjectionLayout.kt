@@ -92,7 +92,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.table_points
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.roundToInt
 
 /*
  * The look of the projected ranking (Ernesto, 2026-11-29, design 4 of the proposals): the first part of each list shows
@@ -165,6 +164,8 @@ private fun RankingProjectionBodyContent(
         val height = maxHeight
         val podiumAlone = podiumMode == RankingPodiumMode.FULL_SCREEN
         val withPodium = podiumMode != RankingPodiumMode.NONE
+        val density = LocalDensity.current
+        val hasPrizeCut = prizeCutAfter(page.rows.map { it.position }, page.prizePlaces) != null
         if (compact) {
             // A phone reads the ranking in the hand: the text of a list, a little bigger on a tablet held upright.
             val scale = (maxWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE)
@@ -172,15 +173,16 @@ private fun RankingProjectionBodyContent(
             val rowHeight = 32.dp * scale + MtsTheme.spacing.md
             val gap = MtsTheme.spacing.xs
             val headerHeight = 32.dp * scale
+            val prizeBand = if (hasPrizeCut) prizeBandHeight(with(density) { fontSize.toDp() }, compact = true) else 0.dp
             val podiumHeight = if (podiumAlone) minOf(height, 400.dp * scale) else minOf(height * 0.46f, 320.dp * scale)
             // The podium can take a little more than its share, with long names and its numbers: the rows under it are
             // counted with the room it really takes, so the last one is never cut.
             var podiumTaken by remember { mutableStateOf(0.dp) }
-            val density = LocalDensity.current
-            val perPart = rowsThatFit(height - headerHeight, rowHeight, gap).coerceAtLeast(1)
+            // The prize line takes its own room between two rows, so its label never covers a name (Ernesto, 22-dic-2026).
+            val perPart = rowsThatFit(height - headerHeight - prizeBand, rowHeight, gap).coerceAtLeast(1)
             val firstRows = when (podiumMode) {
                 RankingPodiumMode.FULL_SCREEN -> 0
-                RankingPodiumMode.WITH_LIST -> rowsThatFit(height - maxOf(podiumHeight, podiumTaken) - MtsTheme.spacing.md - headerHeight, rowHeight, gap)
+                RankingPodiumMode.WITH_LIST -> rowsThatFit(height - maxOf(podiumHeight, podiumTaken) - MtsTheme.spacing.md - headerHeight - prizeBand, rowHeight, gap)
                 RankingPodiumMode.NONE -> perPart
             }
             val layout = RankingPartLayout(firstRows, perPart, podiumPlaces = if (withPodium) RANKING_PODIUM_PLACES else 0)
@@ -189,7 +191,7 @@ private fun RankingProjectionBodyContent(
                 onMaxRowsChanged(MAX_ROWS_PER_SCROLL)
             }
             val rows = page.rows.slice(rankingPartRows(page.rows.size, part, layout.firstRows, layout.perPart, layout.podiumPlaces))
-            val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = true)
+            val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = true, prizeBand = prizeBand)
             Column(Modifier.fillMaxSize(), verticalArrangement = if (podiumAlone && part == 0) Arrangement.Center else Arrangement.Top) {
                 if (part == 0 && withPodium) {
                     RankingPodium(
@@ -215,16 +217,22 @@ private fun RankingProjectionBodyContent(
                 onLayout(layout)
                 onMaxRowsChanged(maxPerColumn * 2)
             }
-            val rowHeight = ((height - headerHeight - gap * perColumn.toFloat()) / perColumn.toFloat()).coerceIn(MIN_ROW_HEIGHT, MAX_ROW_HEIGHT)
+            fun rowHeightFor(band: Dp) = ((height - headerHeight - band - gap * perColumn.toFloat()) / perColumn.toFloat()).coerceIn(MIN_ROW_HEIGHT, MAX_ROW_HEIGHT)
+
             // Smaller than the row allows, so that long names fit (Ernesto, 2026-12-01).
-            val fontSize = (rowHeight.value * 0.34f).coerceIn(14f, 28f).sp
-            val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = false)
+            fun fontSizeFor(rowHeight: Dp) = (rowHeight.value * 0.34f).coerceIn(14f, 28f).sp
+            // The prize line takes its own room between two rows, so its label never covers a name (Ernesto, 22-dic-2026):
+            // the rows share what is left.
+            val prizeBand = if (hasPrizeCut) prizeBandHeight(with(density) { fontSizeFor(rowHeightFor(0.dp)).toDp() }, compact = false) else 0.dp
+            val rowHeight = rowHeightFor(prizeBand)
+            val fontSize = fontSizeFor(rowHeight)
+            val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = false, prizeBand = prizeBand)
             val rows = page.rows.slice(rankingPartRows(page.rows.size, part, layout.firstRows, layout.perPart, layout.podiumPlaces))
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxxl)) {
                 if (part == 0 && withPodium) {
                     // The podium in the middle of the height of the list beside it, or of the screen when alone
                     // (Ernesto, 2026-11-29 and 2026-12-01).
-                    val listHeight = if (rows.isEmpty()) height else minOf(height, headerHeight + (sizes.rowHeight + gap) * rows.size.toFloat())
+                    val listHeight = if (rows.isEmpty()) height else minOf(height, headerHeight + prizeBand + (sizes.rowHeight + gap) * rows.size.toFloat())
                     CenteredOver(
                         span = listHeight,
                         modifier = Modifier.weight(if (rows.isEmpty()) 1f else 0.47f).fillMaxHeight(),
@@ -246,7 +254,21 @@ private fun RankingProjectionBodyContent(
 /** The rows that fit in [height] under the header of the columns: each row with the gap above it. */
 private fun rowsThatFit(height: Dp, rowHeight: Dp, gap: Dp): Int = floor((height / (rowHeight + gap)).toDouble()).toInt().coerceAtLeast(0)
 
-private class RankingRowSizes(val rowHeight: Dp, val gap: Dp, val headerHeight: Dp, val fontSize: TextUnit, val compact: Boolean)
+private class RankingRowSizes(
+    val rowHeight: Dp,
+    val gap: Dp,
+    val headerHeight: Dp,
+    val fontSize: TextUnit,
+    val compact: Boolean,
+    /** The room of the prize line between two rows, with its gap; 0 when the list has none. */
+    val prizeBand: Dp = 0.dp,
+)
+
+/** The room of the prize line of a list whose names are [fontDp] high: its label and a gap under it. */
+private fun prizeBandHeight(fontDp: Dp, compact: Boolean): Dp = fontDp * prizeLabelShare(compact) * 1.6f + PRIZE_BAND_AIR
+
+/** The size of the label of the prize line against the names: bigger on a phone, where the names are small already. */
+private fun prizeLabelShare(compact: Boolean): Float = if (compact) 0.75f else 0.55f
 
 /** A value at the end of each row, such as the table points, with its header. */
 internal class RankingValueColumn(
@@ -353,24 +375,20 @@ private fun RankingRowsColumn(page: RankingPage, rows: List<RankingRow>, sizes: 
                 )
             }
         }
-        // The prize line goes in the gap under the last place with a prize, without taking room: the rows that fit stay.
+        // The prize line goes under the last place with a prize, in a room of its own between the rows (counted when the
+        // rows that fit were), so it never covers a name (Ernesto, 22-dic-2026).
         val prizeCutKey = prizeCutAfter(page.rows.map { it.position }, page.prizePlaces)?.let { page.rows[it].key }
         rows.forEachIndexed { index, row ->
+            RankingCardRow(page, row, sizes, textStyle, lead, values, valueWidths, appearOrder = index)
             if (row.key == prizeCutKey && index < rows.lastIndex) {
-                Box {
-                    RankingCardRow(page, row, sizes, textStyle, lead, values, valueWidths, appearOrder = index)
-                    // Read from the back of the room: a thick line and the label in proportion to the names, on the colour
-                    // of the page where it crosses the rows.
+                // Read from the back of the room: a thick line and the label in proportion to the names.
+                Box(Modifier.fillMaxWidth().height(sizes.prizeBand - sizes.gap), contentAlignment = Alignment.Center) {
                     PrizeCutDivider(
-                        Modifier.align(Alignment.BottomCenter).inGapBelow(sizes.gap),
-                        style = MaterialTheme.typography.labelLarge.copy(fontSize = sizes.fontSize * 0.55f).emphasized(),
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = sizes.fontSize * prizeLabelShare(sizes.compact), lineHeight = sizes.fontSize * prizeLabelShare(sizes.compact) * 1.2f).emphasized(),
                         lineHeight = if (sizes.compact) 2.dp else 3.dp,
-                        labelBackground = MaterialTheme.colorScheme.background,
-                        iconSize = with(LocalDensity.current) { (sizes.fontSize * 0.62f).toDp() },
+                        iconSize = with(density) { (sizes.fontSize * (prizeLabelShare(sizes.compact) + 0.07f)).toDp() },
                     )
                 }
-            } else {
-                RankingCardRow(page, row, sizes, textStyle, lead, values, valueWidths, appearOrder = index)
             }
         }
     }
@@ -454,12 +472,6 @@ private fun RankingCardRow(
     }
 }
 
-/** Takes no room and centres the content on the gap of [gap] under its parent. */
-private fun Modifier.inGapBelow(gap: Dp): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-    layout(placeable.width, 0) { placeable.place(0, (gap.toPx() / 2 - placeable.height / 2f).roundToInt()) }
-}
-
 /** The room between the columns of a row: more on a wide screen, where the names leave room (Ernesto, 2026-12-01). */
 @Composable
 private fun rankingRowGap(sizes: RankingRowSizes): Dp = if (sizes.compact) MtsTheme.spacing.sm else MtsTheme.spacing.xl
@@ -469,6 +481,9 @@ private class RankingLeadWidths(val position: Dp, val flag: Dp, val photo: Dp)
 
 /** The width of the flag of a row. */
 private fun rankingFlagWidth(fontDp: Dp): Dp = (fontDp * 1.4f).coerceIn(20.dp, 56.dp)
+
+/** The air above and below the label of the prize line, besides the gaps between rows. */
+private val PRIZE_BAND_AIR = 2.dp
 
 /** The share of the height of a row for its photo. */
 private const val RANKING_ROW_PHOTO_SHARE = 0.74f

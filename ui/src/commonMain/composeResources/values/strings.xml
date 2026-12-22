@@ -881,5 +881,5 @@ The first one that works wins</string>
     <string name="region_asia">Asia</string>
     <string name="region_europe">Europe</string>
     <string name="region_oceania">Oceania</string>
-    <string name="prize_cut">Prizes</string>
+    <string name="prize_cut">Prizes end</string>
 </resources>
