@@ -402,4 +402,9 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="preg_sort_name">Naam</string>
     <string name="preg_sort_country">Land</string>
     <string name="preg_sort_team">Team</string>
+    <string name="preg_prizes">Prijzen</string>
+    <string name="preg_prize_ranking">Individuele ranglijst</string>
+    <string name="preg_prize_teams">Teamranglijst</string>
+    <string name="preg_prize_first_only">Alleen de 1e</string>
+    <string name="preg_prize_first_n">De eerste %1$d</string>
 </resources>

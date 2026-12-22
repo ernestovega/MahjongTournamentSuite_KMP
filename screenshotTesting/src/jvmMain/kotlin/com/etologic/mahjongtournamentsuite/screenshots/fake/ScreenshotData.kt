@@ -20,10 +20,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.RolesCatalog
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TablePoints
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
@@ -346,11 +348,18 @@ object ScreenshotData {
         waiting = 2,
         feeCents = 6000,
         extras = registrationExtras,
+        includes = listOf("Lunch on Saturday and Sunday", "Coffee breaks", "Trophies for the first three"),
     )
 
     /** [UPCOMING] before its draw, with teams, taking registrations. Its screens show [ScreenshotRegistrationRepository]. */
     val registrationTournament: Tournament
-        get() = tournament(UPCOMING).copy(isTeams = true, numPlayers = 0, drawPending = true, registration = registrationSettings)
+        get() = tournament(UPCOMING).copy(
+            isTeams = true,
+            numPlayers = 0,
+            drawPending = true,
+            registration = registrationSettings,
+            prizes = listOf(TournamentPrize(PrizeCategory.RANKING, 3), TournamentPrize(PrizeCategory.TEAMS, 1)),
+        )
 
     val admin = UserProfile(uid = "admin-1", email = "ada@example.test", alias = "Ada", emaId = null, roles = setOf(GlobalUserRole.SUPER_ADMIN))
 

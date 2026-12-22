@@ -10,22 +10,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -40,6 +40,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
@@ -57,6 +58,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationTeam
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPrize
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRankings
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
@@ -66,8 +68,8 @@ import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationReposit
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.BUSY_BUTTON_PROGRESS_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPullToRefreshEnabled
-import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedScreen
 import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_POSTER_VIEWER_TAG
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedScreen
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.koin.compose.KoinApplication
@@ -557,6 +559,18 @@ class RegistrationsTabUiTest {
         onNodeWithText("MCR · ", substring = true, useUnmergedTree = true).assertExists()
         unfold("format")
         onNodeWithText("When the gong sounds", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun theFormatTellsOnlyThePrizesThatTheOrganizerChose() = runComposeUiTest {
+        val prizes = listOf(TournamentPrize(PrizeCategory.RANKING, 3), TournamentPrize(PrizeCategory.TEAMS, 1), TournamentPrize(PrizeCategory.CHICKEN_HANDS, 0))
+        show(FakeRegistrations(), tournament.copy(prizes = prizes))
+        waitUntil { onAllNodesWithTagExists(registrationFoldTag("format")) }
+        unfold("format")
+        onNodeWithText("Prizes", useUnmergedTree = true).assertExists()
+        onNodeWithText("The first 3", useUnmergedTree = true).assertExists()
+        onNodeWithText("Only the 1st", useUnmergedTree = true).assertExists()
+        onNodeWithText("Chicken hands", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

@@ -58,12 +58,14 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.PrizeCategory
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.awardedPrizes
 import com.etologic.mahjongtournamentsuite.domain.model.websiteLabel
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
@@ -119,6 +121,11 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_own_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_places_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_poster_see
 import mahjongtournamentsuite.playerapp.generated.resources.preg_poster_title
+import mahjongtournamentsuite.playerapp.generated.resources.preg_prize_first_n
+import mahjongtournamentsuite.playerapp.generated.resources.preg_prize_first_only
+import mahjongtournamentsuite.playerapp.generated.resources.preg_prize_ranking
+import mahjongtournamentsuite.playerapp.generated.resources.preg_prize_teams
+import mahjongtournamentsuite.playerapp.generated.resources.preg_prizes
 import mahjongtournamentsuite.playerapp.generated.resources.preg_round_length
 import mahjongtournamentsuite.playerapp.generated.resources.preg_rules
 import mahjongtournamentsuite.playerapp.generated.resources.preg_rules_mcr
@@ -127,6 +134,10 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_team_play
 import mahjongtournamentsuite.playerapp.generated.resources.preg_waiting_list
 import mahjongtournamentsuite.playerapp.generated.resources.preg_yes
 import mahjongtournamentsuite.playerapp.generated.resources.preg_your_total
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hand_scores
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hands
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_table_scores
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_chicken_hands
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
@@ -166,7 +177,7 @@ internal fun RegistrationInfoCard(
                 PosterRow(url, onOpen = { posterOpen = true })
                 if (posterOpen) TournamentPosterViewer(url, stringResource(Res.string.preg_poster_title), onDismiss = { posterOpen = false })
             }
-            PlaceRow(tournament)
+            CardPlaceRow(tournament)
             datesOf(tournament)?.let { dates ->
                 MtsDivider()
                 FoldRow(
@@ -179,7 +190,7 @@ internal fun RegistrationInfoCard(
             if (settings != null) {
                 MtsDivider()
                 PlacesRow(settings)
-                FeeRow(tournament, settings, own)
+                CardFeeRow(tournament, settings, own)
                 settings.closesOn?.let { closesOn ->
                     MtsDivider()
                     FoldRow(
@@ -192,7 +203,7 @@ internal fun RegistrationInfoCard(
             }
             MtsDivider()
             FormatRow(tournament)
-            OrganizationRow(tournament)
+            CardOrganizationRow(tournament)
         }
     }
 }
@@ -263,7 +274,7 @@ private fun PosterRow(url: String, onOpen: () -> Unit) {
 
 /** Where: the flag, the city and the country; inside, the venue and its map. */
 @Composable
-private fun PlaceRow(tournament: Tournament) {
+private fun CardPlaceRow(tournament: Tournament) {
     val venue = tournament.venue
     val city = tournament.hostCity.trim()
     val country = tournament.hostCountry.trim()
@@ -330,7 +341,7 @@ private fun PlacesRow(settings: RegistrationSettings) {
  * the own options with their total. Nothing without a fee, options or lines.
  */
 @Composable
-private fun FeeRow(tournament: Tournament, settings: RegistrationSettings, own: OwnRegistration?) {
+private fun CardFeeRow(tournament: Tournament, settings: RegistrationSettings, own: OwnRegistration?) {
     if (!RegistrationExtras.hasAny(settings) && settings.includes.isEmpty()) return
     val mine = own?.takeIf { it.status != RegistrationStatus.PENDING }
     val total = mine?.let { RegistrationExtras.totalCents(settings.feeCents, settings.extras, it.extras) }
@@ -378,7 +389,7 @@ private fun OptionalLine(field: RegistrationExtra, currency: String) {
     InsideLine(field.title, price)
 }
 
-/** "MCR · Individual · 4 rounds"; inside, the rules, the team play, the length of a round and what the gong does. */
+/** "MCR · Individual · 4 rounds"; inside, the rules, the team play, the length of a round, what the gong does and the prizes. */
 @Composable
 private fun FormatRow(tournament: Tournament) {
     val kind = stringResource(if (tournament.isTeams) Res.string.preg_format_teams else Res.string.preg_format_individual)
@@ -396,13 +407,37 @@ private fun FormatRow(tournament: Tournament) {
                 stringResource(Res.string.preg_gong),
                 stringResource(if (tournament.matchEndMode == MatchEndMode.FINISH_HAND) Res.string.preg_gong_finish else Res.string.preg_gong_stop),
             )
+            // Only the prizes that the organizer chose: a ranking that counts does not always give one (Ernesto, 22-dic-2026).
+            val prizes = tournament.awardedPrizes
+            if (prizes.isNotEmpty()) {
+                InsideTitle(stringResource(Res.string.preg_prizes))
+                prizes.forEach { prize ->
+                    InsideLine(
+                        prizeCategoryLabel(prize.category),
+                        if (prize.places == 1) stringResource(Res.string.preg_prize_first_only) else stringResource(Res.string.preg_prize_first_n, prize.places),
+                    )
+                }
+            }
         },
     )
 }
 
+/** The name of a category with prizes, as the rankings of the tournament call it. */
+@Composable
+private fun prizeCategoryLabel(category: PrizeCategory): String = stringResource(
+    when (category) {
+        PrizeCategory.RANKING -> Res.string.preg_prize_ranking
+        PrizeCategory.TEAMS -> Res.string.preg_prize_teams
+        PrizeCategory.CHICKEN_HANDS -> Res.string.ranking_chicken_hands
+        PrizeCategory.BEST_HANDS -> Res.string.ranking_best_hands
+        PrizeCategory.BEST_HAND_SCORES -> Res.string.ranking_best_hand_scores
+        PrizeCategory.BEST_TABLE_SCORES -> Res.string.ranking_best_table_scores
+    },
+)
+
 /** The logo and the name of the main organizer; inside, every organizer and the contact of the organization. */
 @Composable
-private fun OrganizationRow(tournament: Tournament) {
+private fun CardOrganizationRow(tournament: Tournament) {
     val organizers = tournament.organizers
     val email = tournament.venue.contactEmail
     if (organizers.isEmpty() && email.isBlank()) return

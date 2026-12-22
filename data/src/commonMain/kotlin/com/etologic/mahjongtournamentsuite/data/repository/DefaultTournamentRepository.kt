@@ -14,7 +14,6 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.EmaReportRankingRowD
 import com.etologic.mahjongtournamentsuite.data.backend.dto.EmaReportRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.IdCardProofRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.PlayerCountRequestDto
-import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPosterRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.PlayerSubstitutionDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RoundTablesWithHandsResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SaveTableStateRequestDto
@@ -22,6 +21,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.TableHandPatchDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TableRefDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPlayerDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPlayersResponseDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPosterRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentTableDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentTeamsResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentsResponseDto

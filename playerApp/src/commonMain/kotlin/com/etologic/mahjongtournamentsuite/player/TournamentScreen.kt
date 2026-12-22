@@ -66,7 +66,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LastPlaceIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
-import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
@@ -150,7 +149,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     // Before the draw the tournament is one page without tabs, and its main action goes in the top bar on a wide
     // screen and in a floating button on a phone (Ernesto, 22-dic-2026).
     val registrationAction = remember(tournamentId) { RegistrationActionHolder() }
-    val compact = LocalCompactLayout.current
+    val compact = MtsTheme.windowWidth.isCompact
     // The own statistics tell this screen when they load, so the progress bar stays until they show.
     var statisticsLoading by remember { mutableStateOf(false) }
     // The tab row hides when the content scrolls down and shows when it scrolls up.

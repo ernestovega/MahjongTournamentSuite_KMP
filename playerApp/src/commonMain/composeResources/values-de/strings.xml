@@ -402,4 +402,9 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="preg_sort_name">Name</string>
     <string name="preg_sort_country">Land</string>
     <string name="preg_sort_team">Team</string>
+    <string name="preg_prizes">Preise</string>
+    <string name="preg_prize_ranking">Einzelwertung</string>
+    <string name="preg_prize_teams">Teamwertung</string>
+    <string name="preg_prize_first_only">Nur der 1.</string>
+    <string name="preg_prize_first_n">Die ersten %1$d</string>
 </resources>

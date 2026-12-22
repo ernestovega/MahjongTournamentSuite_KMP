@@ -20,10 +20,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
-import com.etologic.mahjongtournamentsuite.player.REGISTRATION_ACTION_TAG
-import com.etologic.mahjongtournamentsuite.player.REGISTRATION_INFO_CARD_TAG
 import com.etologic.mahjongtournamentsuite.player.PlayerSlotStatisticsTab
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
+import com.etologic.mahjongtournamentsuite.player.REGISTRATION_ACTION_TAG
+import com.etologic.mahjongtournamentsuite.player.REGISTRATION_INFO_CARD_TAG
 import com.etologic.mahjongtournamentsuite.player.RankingKind
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen

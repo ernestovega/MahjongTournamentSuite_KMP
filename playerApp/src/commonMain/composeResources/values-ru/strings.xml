@@ -412,4 +412,9 @@
     <string name="preg_sort_name">Имя</string>
     <string name="preg_sort_country">Страна</string>
     <string name="preg_sort_team">Команда</string>
+    <string name="preg_prizes">Призы</string>
+    <string name="preg_prize_ranking">Личный рейтинг</string>
+    <string name="preg_prize_teams">Командный рейтинг</string>
+    <string name="preg_prize_first_only">Только 1-е</string>
+    <string name="preg_prize_first_n">Первые %1$d</string>
 </resources>

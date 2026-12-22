@@ -402,4 +402,9 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="preg_sort_name">Nom</string>
     <string name="preg_sort_country">Pays</string>
     <string name="preg_sort_team">Équipe</string>
+    <string name="preg_prizes">Prix</string>
+    <string name="preg_prize_ranking">Classement individuel</string>
+    <string name="preg_prize_teams">Classement par équipes</string>
+    <string name="preg_prize_first_only">Seulement le 1er</string>
+    <string name="preg_prize_first_n">Les %1$d premiers</string>
 </resources>

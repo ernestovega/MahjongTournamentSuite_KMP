@@ -45,10 +45,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.currencySymbol
 import com.etologic.mahjongtournamentsuite.domain.model.moneyInput
 import com.etologic.mahjongtournamentsuite.domain.model.parseMoneyCents
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
@@ -86,12 +86,12 @@ import mahjongtournamentsuite.adminapp.generated.resources.reg_status_label
 import mahjongtournamentsuite.adminapp.generated.resources.reg_waiting_and_pending
 import mahjongtournamentsuite.adminapp.generated.resources.regx_currency
 import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_detail
-import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_field
-import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_info
-import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_label
 import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_field
 import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_label
 import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_none
+import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_field
+import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_info
+import mahjongtournamentsuite.adminapp.generated.resources.regx_includes_label
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 
