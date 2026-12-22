@@ -82,7 +82,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_save
 import mahjongtournamentsuite.playerapp.generated.resources.preg_empty
 import mahjongtournamentsuite.playerapp.generated.resources.preg_manage
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
-import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_places
 import mahjongtournamentsuite.playerapp.generated.resources.preg_team_missing_action
 import mahjongtournamentsuite.playerapp.generated.resources.preg_team_missing_detail
@@ -221,9 +220,8 @@ internal fun RegistrationPage(
                     if (mine == null && open && accountEma != null) {
                         SecondaryRegistrationButtons(
                             tournament,
-                            // The main button registers: a guest can still register without an EMA number.
-                            noEma = if (kind == RegistrationRequest.REGISTER && accountEma == AccountEma.GUEST) ({ noEma = true }) else null,
                             // An account without an EMA number is linked by the organization: it can write to it.
+                            // "I have no EMA number" is only inside the form (Ernesto, 22-dic-2026).
                             withoutEma = kind == RegistrationRequest.NO_EMA,
                         )
                     }
@@ -270,6 +268,11 @@ internal fun RegistrationPage(
             registering = false
             onSignIn()
         },
+        // A guest without an EMA number goes from the form to the form without it.
+        onNoEma = if (accountEma == AccountEma.GUEST) ({
+            registering = false
+            noEma = true
+        }) else null,
         onClose = {
             registering = false
             managing = false
@@ -300,14 +303,13 @@ internal fun RegistrationPage(
  */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun SecondaryRegistrationButtons(tournament: Tournament, noEma: (() -> Unit)?, withoutEma: Boolean) {
+private fun SecondaryRegistrationButtons(tournament: Tournament, withoutEma: Boolean) {
     val contact = tournament.venue.contactEmail.takeIf { withoutEma && it.isNotBlank() }
-    if (noEma == null && !withoutEma) return
+    if (!withoutEma) return
     // No space under the buttons: their own touch area already keeps the separator in the middle (UX audit).
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (withoutEma) Text(stringResource(Res.string.preg_account_without_ema), style = MaterialTheme.typography.bodyMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            noEma?.let { TextButton(onClick = it, modifier = Modifier.testTag("registration-no-ema")) { ButtonText(stringResource(Res.string.preg_no_ema)) } }
             contact?.let { email ->
                 val openEmail = rememberOpenLink(TelemetryLink.ORGANIZER_EMAIL)
                 TextButton(onClick = { openEmail("mailto:$email") }, modifier = Modifier.testTag("registration-contact-organization")) {
@@ -329,6 +331,7 @@ private fun RegistrationDialogs(
     own: OwnRegistration?,
     list: TournamentRegistrations?,
     onSignIn: () -> Unit,
+    onNoEma: (() -> Unit)?,
     onClose: () -> Unit,
     onDone: (UiText) -> Unit,
     onOwnChanged: (OwnRegistration) -> Unit,
@@ -351,6 +354,7 @@ private fun RegistrationDialogs(
             },
             onSignIn = onSignIn,
             onDismiss = onClose,
+            onNoEma = onNoEma,
         )
     }
     if (managing) {
@@ -400,7 +404,8 @@ private fun RegistrationDialogs(
 @Composable
 private fun registrationActionLabel(kind: RegistrationRequest): Pair<String, ImageVector> = when (kind) {
     RegistrationRequest.MANAGE -> stringResource(Res.string.preg_manage) to Icons.Default.Edit
-    RegistrationRequest.NO_EMA -> stringResource(Res.string.preg_no_ema) to Icons.Default.HowToReg
+    // An account without an EMA number registers without it: the button says Register, the form says the rest.
+    RegistrationRequest.NO_EMA -> stringResource(Res.string.preg_register) to Icons.Default.HowToReg
     RegistrationRequest.REGISTER, RegistrationRequest.LIST -> stringResource(Res.string.preg_register) to Icons.Default.HowToReg
 }
 

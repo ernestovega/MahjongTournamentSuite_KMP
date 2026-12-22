@@ -250,8 +250,8 @@ class RegistrationsTabUiTest {
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText("CARLA GIL"))
         onNodeWithText("CARLA GIL").assertIsDisplayed()
         onNodeWithTag("registration-register").assertIsDisplayed()
-        // Under the state, on top of the card.
-        onNodeWithText("I have no EMA number").assertExists()
+        // Only inside the form (Ernesto, 22-dic-2026).
+        onNodeWithText("I have no EMA number").assertDoesNotExist()
     }
 
     @Test
@@ -381,6 +381,8 @@ class RegistrationsTabUiTest {
     @Test
     fun theRegistrationWithoutAnEmaNumberAsksTheExtraOptionsToo() = runComposeUiTest {
         show(FakeRegistrations(list = paidList), paidTournament)
+        waitUntil { onAllNodesWithTagExists("registration-register") }
+        onNodeWithTag("registration-register").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("registration-no-ema") }
         onNodeWithTag("registration-no-ema").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("no-ema-name") }

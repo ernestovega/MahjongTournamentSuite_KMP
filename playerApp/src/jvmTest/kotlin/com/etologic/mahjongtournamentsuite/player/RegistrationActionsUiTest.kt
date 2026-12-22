@@ -334,8 +334,16 @@ class RegistrationActionsUiTest {
 
     /** Opens the dialog of a registration without an EMA number, writes the name and picks the country found by [search]. */
     private fun ComposeUiTest.startWithoutEma(name: String, search: String, country: String) {
-        waitFor("I have no EMA number")
-        click("I have no EMA number")
+        // An account without an EMA number registers without it from the main button; a guest finds
+        // "I have no EMA number" inside the form (Ernesto, 22-dic-2026).
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("registration-no-ema-action") or hasTestTag("registration-register")).fetchSemanticsNodes().isNotEmpty() }
+        if (onAllNodesWithTag("registration-no-ema-action").fetchSemanticsNodes().isNotEmpty()) {
+            onNodeWithTag("registration-no-ema-action").performClick()
+        } else {
+            onNodeWithTag("registration-register").performClick()
+            waitForTag("registration-no-ema")
+            onNodeWithTag("registration-no-ema").performScrollTo().performClick()
+        }
         waitForTag("no-ema-name")
         waitForTag("no-ema-federation")
         onNodeWithTag("no-ema-name").performTextInput(name)
@@ -497,11 +505,11 @@ class RegistrationActionsUiTest {
         )
         show(repository, auth = account(signedIn = true, emaId = "10990004"))
         waitFor("Nobody has registered yet.")
-        // The account has an EMA number: "I have no EMA number" does not apply.
         waitForIdle()
-        onNodeWithTag("registration-no-ema").assertDoesNotExist()
         onNodeWithTag("registration-register").scrollToAndClick()
         waitFor("Check your details")
+        // The account has an EMA number: "I have no EMA number" does not apply.
+        onNodeWithTag("registration-no-ema").assertDoesNotExist()
         // Its data: the name, the EMA number and the email of the account, and the saved food with its consent.
         onNodeWithTag("registration-own-data").assertExists()
         waitFor("DANI SOL")
@@ -576,10 +584,11 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())))
         show(repository)
         waitFor("Nobody has registered yet.")
-        // A guest may have no EMA number.
-        onNodeWithTag("registration-no-ema").assertExists()
+        // "I have no EMA number" is not on the page: only in the form, for a guest.
+        onNodeWithTag("registration-no-ema").assertDoesNotExist()
         onNodeWithTag("registration-register").scrollToAndClick()
         waitForTag("registration-ema-search")
+        onNodeWithTag("registration-no-ema").assertExists()
         onNodeWithTag("registration-ema-search").performTextInput("dani")
         waitFor("DANI SOL")
         click("DANI SOL")

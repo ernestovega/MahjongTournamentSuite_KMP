@@ -86,6 +86,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_food_hint_profi
 import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account
 import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account_forgot
 import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account_title
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_matches
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register_check
@@ -113,6 +114,8 @@ internal fun RegisterDialog(
     onDone: (RegisterResult) -> Unit,
     onSignIn: () -> Unit,
     onDismiss: () -> Unit,
+    /** Opens the registration without an EMA number, for a guest who has none (Ernesto, 22-dic-2026: only in the form). */
+    onNoEma: (() -> Unit)? = null,
 ) {
     val presenter = koinInject<PlayerRegistrationPresenter>()
     val scope = rememberCoroutineScope()
@@ -206,6 +209,11 @@ internal fun RegisterDialog(
                                 fieldTag = "registration-ema-search",
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                            onNoEma?.let {
+                                TextButton(onClick = it, enabled = !busy, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("registration-no-ema")) {
+                                    ButtonText(stringResource(Res.string.preg_no_ema))
+                                }
+                            }
                         }
                         if (chosen != null && signInNeeded) {
                             SignInNeededCard(chosen, tournament.venue.contactEmail)

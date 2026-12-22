@@ -542,7 +542,7 @@ private fun FoldRow(
                     style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
                     textAlign = TextAlign.End,
                     // With big letters the value wraps before a word of the title breaks ("Last day" at 200 %).
-                    modifier = Modifier.weight(1f, fill = false).then(if (valueTag != null) Modifier.testTag(valueTag) else Modifier),
+                    modifier = Modifier.weight(1f).then(if (valueTag != null) Modifier.testTag(valueTag) else Modifier),
                 )
             }
             if (content != null) {
