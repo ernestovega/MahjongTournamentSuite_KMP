@@ -183,10 +183,10 @@ fun currencySymbol(currency: String): String = when (currency) {
     else -> currency
 }
 
-/** A price that adds or takes: "+ 35 €", "− 15 €". Empty for zero. */
+/** A price that adds or takes: "+35 €", "−15 €", the sign stuck to the number (Ernesto, 22-dic-2026). Empty for zero. */
 fun formatPriceChange(cents: Long, currency: String, decimalSeparator: Char = ','): String = when {
-    cents > 0 -> "+ ${formatMoney(cents, currency, decimalSeparator)}"
-    cents < 0 -> "− ${formatMoney(-cents, currency, decimalSeparator)}"
+    cents > 0 -> "+${formatMoney(cents, currency, decimalSeparator)}"
+    cents < 0 -> "−${formatMoney(-cents, currency, decimalSeparator)}"
     else -> ""
 }
 

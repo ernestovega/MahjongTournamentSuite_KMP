@@ -248,7 +248,7 @@
     <string name="info_registration_full">Все места заняты: вы попадёте в лист ожидания.</string>
     <string name="preg_no_ema">У меня нет номера EMA</string>
     <string name="preg_account_without_ema">У твоего аккаунта нет номера EMA. Зарегистрируйся через «У меня нет номера EMA».\nЕсли номер у тебя уже есть, попроси организаторов добавить его в аккаунт.</string>
-    <string name="preg_search_ema">Поиск</string>
+    <string name="preg_search_ema">Ваш номер EMA</string>
     <string name="preg_empty">Пока никто не зарегистрировался.</string>
     <string name="preg_no_matches">Никто не найден.</string>
     <string name="preg_title_confirmed">С местом (%1$d)</string>
@@ -398,4 +398,5 @@
     <string name="preg_prize_teams">Командный рейтинг</string>
     <string name="preg_prize_first_only">Только 1-е</string>
     <string name="preg_prize_first_n">Первые %1$d</string>
+    <string name="preg_search_ema_info">Найдите себя в списке EMA по имени или номеру.</string>
 </resources>

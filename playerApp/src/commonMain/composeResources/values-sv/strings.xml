@@ -242,7 +242,7 @@
     <string name="info_registration_full">Alla platser är tagna: du hamnar på väntelistan.</string>
     <string name="preg_no_ema">Jag har inget EMA-nummer</string>
     <string name="preg_account_without_ema">Ditt konto har inget EMA-nummer. Anmäl dig med ”Jag har inget EMA-nummer”.\nOm du redan har ett, be organisationen lägga till det på ditt konto.</string>
-    <string name="preg_search_ema">Sök</string>
+    <string name="preg_search_ema">Ditt EMA-nummer</string>
     <string name="preg_empty">Ingen har anmält sig än.</string>
     <string name="preg_no_matches">Ingen matchar sökningen.</string>
     <string name="preg_title_confirmed">Med plats (%1$d)</string>
@@ -390,4 +390,5 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="preg_prize_teams">Lagranking</string>
     <string name="preg_prize_first_only">Bara 1:an</string>
     <string name="preg_prize_first_n">De %1$d första</string>
+    <string name="preg_search_ema_info">Sök efter dig själv i EMA-listan med ditt namn eller nummer.</string>
 </resources>

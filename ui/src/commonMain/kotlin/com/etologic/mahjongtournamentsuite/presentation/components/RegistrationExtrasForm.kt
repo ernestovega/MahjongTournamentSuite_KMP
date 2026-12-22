@@ -48,7 +48,7 @@ fun moneyDecimalSeparator(): Char = if (Locale.current.language == "en") '.' els
 /** An amount in the currency of the tournament, as the people read it: "60 €", "£60". */
 fun money(cents: Long, currency: String): String = formatMoney(cents, currency, moneyDecimalSeparator())
 
-/** A price that adds or takes: "+ 35 €", "− 15 €", or empty for zero. */
+/** A price that adds or takes: "+35 €", "−15 €", or empty for zero. */
 fun priceChange(cents: Long, currency: String): String = formatPriceChange(cents, currency, moneyDecimalSeparator())
 
 /** The text of an option: its label, or yes and no for a YES_NO question. */
@@ -200,13 +200,13 @@ fun RegistrationExtrasForm(
     }
 }
 
-/** The option with its price in brackets, as part of its label: "No (− 15 €)" (Ernesto, 29-nov). */
+/** The option with its price in brackets, as part of its label: "No (−15 €)" (Ernesto, 29-nov). */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.OptionText(label: String, price: String) {
     Text(optionText(label, price), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
 }
 
-/** The price never breaks inside: "(+ 35 €)" goes whole to the next line when it does not fit. */
+/** The price never breaks inside: "(+35 €)" goes whole to the next line when it does not fit. */
 private fun optionText(label: String, price: String): String = if (price.isEmpty()) label else "$label (${price.replace(' ', '\u00A0')})"
 
 /** The width of a radio button with its touch area, beside the text of its option. */

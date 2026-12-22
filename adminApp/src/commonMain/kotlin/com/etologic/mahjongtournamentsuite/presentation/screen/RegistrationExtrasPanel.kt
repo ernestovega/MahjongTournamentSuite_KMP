@@ -333,7 +333,7 @@ private fun ExtraRow(
     }
 }
 
-/** "Yes / No · Yes at first · No − 15 € · can change until 20 Apr", in the words of the organizer. */
+/** "Yes / No · Yes at first · No −15 € · can change until 20 Apr", in the words of the organizer. */
 @Composable
 private fun extraSummary(field: RegistrationExtra, fields: List<RegistrationExtra>, currency: String): String {
     val parts = mutableListOf<String>()

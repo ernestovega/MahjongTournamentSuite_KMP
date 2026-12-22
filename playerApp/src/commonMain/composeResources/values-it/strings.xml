@@ -242,7 +242,7 @@
     <string name="info_registration_full">Tutti i posti sono occupati: entrerai in lista d'attesa.</string>
     <string name="preg_no_ema">Non ho un numero EMA</string>
     <string name="preg_account_without_ema">Il tuo account non ha un numero EMA. Iscriviti con «Non ho un numero EMA».\nSe ne hai già uno, chiedi all'organizzazione di aggiungerlo al tuo account.</string>
-    <string name="preg_search_ema">Cerca</string>
+    <string name="preg_search_ema">Il tuo numero EMA</string>
     <string name="preg_empty">Non si è ancora iscritto nessuno.</string>
     <string name="preg_no_matches">Nessuno corrisponde alla ricerca.</string>
     <string name="preg_title_confirmed">Con un posto (%1$d)</string>
@@ -390,4 +390,5 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="preg_prize_teams">Classifica a squadre</string>
     <string name="preg_prize_first_only">Solo il 1º</string>
     <string name="preg_prize_first_n">I primi %1$d</string>
+    <string name="preg_search_ema_info">Cercati nell'elenco EMA per nome o numero.</string>
 </resources>

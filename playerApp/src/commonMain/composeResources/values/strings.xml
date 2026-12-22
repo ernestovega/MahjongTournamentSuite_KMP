@@ -242,7 +242,7 @@
     <string name="info_registration_full">All places are taken: you will go on the waiting list.</string>
     <string name="preg_no_ema">I have no EMA number</string>
     <string name="preg_account_without_ema">Your account has no EMA number. Register with “I have no EMA number”.\nIf you already have one, ask the organization to add it to your account.</string>
-    <string name="preg_search_ema">Search</string>
+    <string name="preg_search_ema">Your EMA number</string>
     <string name="preg_empty">Nobody has registered yet.</string>
     <string name="preg_no_matches">Nobody matches the search.</string>
     <string name="preg_title_confirmed">With a place (%1$d)</string>
@@ -390,4 +390,5 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="preg_prize_teams">Team ranking</string>
     <string name="preg_prize_first_only">Only the 1st</string>
     <string name="preg_prize_first_n">The first %1$d</string>
+    <string name="preg_search_ema_info">Find yourself in the EMA list by your name or your number.</string>
 </resources>

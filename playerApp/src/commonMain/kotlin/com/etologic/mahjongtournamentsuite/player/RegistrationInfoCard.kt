@@ -375,7 +375,7 @@ private fun CardFeeRow(tournament: Tournament, settings: RegistrationSettings, o
     )
 }
 
-/** One option of the form with what it changes: "Dinner + 35 €", or "Lunch, No − 15 €". */
+/** One option of the form with what it changes: "Dinner +35 €", or "Lunch, No −15 €". */
 @Composable
 private fun OptionalLine(field: RegistrationExtra, currency: String) {
     val priced = field.options.filter { it.priceCents != 0L }

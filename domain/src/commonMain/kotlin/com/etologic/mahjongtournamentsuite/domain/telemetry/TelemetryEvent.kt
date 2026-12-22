@@ -272,6 +272,9 @@ object TelemetryAction {
 
     /** The prizes of a tournament were set or changed: on its creation with prizes, or in its settings. */
     const val PRIZES_UPDATED = "prizes_updated"
+
+    /** The poster of a tournament was uploaded, changed or removed. */
+    const val POSTER_UPDATED = "poster_updated"
     const val PLAYER_ASSIGNED = "player_assigned"
     const val PLAYER_UNASSIGNED = "player_unassigned"
     const val PLAYER_SUBSTITUTED = "player_substituted"
@@ -336,6 +339,9 @@ object TelemetryAction {
     const val REGISTRATION_EXTRAS_NOTIFIED = "registration_extras_notified"
     const val REGISTRATIONS_IMPORTED = "registrations_imported"
 
+    /** The organizer accepted the terms to read the food restrictions of the people (GDPR). */
+    const val FOOD_TERMS_ACCEPTED = "food_terms_accepted"
+
     /** The list of the registrations went to a CSV file, the same format that the import reads. */
     const val REGISTRATIONS_EXPORTED = "registrations_exported"
 
@@ -354,6 +360,7 @@ object TelemetryAction {
         TOURNAMENT_SETTINGS_UPDATED,
         RESULTS_VISIBILITY_CHANGED,
         PRIZES_UPDATED,
+        POSTER_UPDATED,
         PLAYER_ASSIGNED,
         PLAYER_UNASSIGNED,
         PLAYER_SUBSTITUTED,
@@ -401,6 +408,7 @@ object TelemetryAction {
         REGISTRATION_EXTRA_REMOVED,
         REGISTRATION_EXTRAS_NOTIFIED,
         REGISTRATIONS_IMPORTED,
+        FOOD_TERMS_ACCEPTED,
         REGISTRATIONS_EXPORTED,
         DRAW_MADE,
         PLAYER_COUNT_CHANGED,
@@ -721,9 +729,6 @@ object TelemetryLink {
     /** The map of the venue of a tournament. */
     const val VENUE_MAP = "venue_map"
 
-    /** The directions to the venue of a tournament. */
-    const val VENUE_DIRECTIONS = "venue_directions"
-
     /** An email to the organizer of a tournament. */
     const val ORGANIZER_EMAIL = "organizer_email"
 
@@ -749,7 +754,6 @@ object TelemetryLink {
         GREEN_BOOK,
         APP_DOWNLOAD,
         VENUE_MAP,
-        VENUE_DIRECTIONS,
         ORGANIZER_EMAIL,
         ORGANIZER_WEBSITE,
         COMBINATIONS_SOURCE,

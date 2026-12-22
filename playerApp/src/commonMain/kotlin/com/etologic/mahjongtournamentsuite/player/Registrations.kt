@@ -269,10 +269,10 @@ internal fun RegistrationPage(
             onSignIn()
         },
         // A guest without an EMA number goes from the form to the form without it.
-        onNoEma = if (accountEma == AccountEma.GUEST) ({
+        onNoEma = {
             registering = false
             noEma = true
-        }) else null,
+        }.takeIf { accountEma == AccountEma.GUEST },
         onClose = {
             registering = false
             managing = false

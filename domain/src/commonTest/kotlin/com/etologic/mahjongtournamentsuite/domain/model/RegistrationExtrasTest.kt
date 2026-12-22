@@ -139,8 +139,8 @@ class RegistrationExtrasTest {
         assertEquals("¥60", formatMoney(6000, "JPY"))
         assertEquals("¥60", formatMoney(6000, "CNY"))
         assertEquals("60 CHF", formatMoney(6000, "CHF"))
-        assertEquals("+ 35 €", formatPriceChange(3500, "EUR"))
-        assertEquals("− 15 €", formatPriceChange(-1500, "EUR"))
+        assertEquals("+35 €", formatPriceChange(3500, "EUR"))
+        assertEquals("−15 €", formatPriceChange(-1500, "EUR"))
         assertEquals("", formatPriceChange(0, "EUR"))
     }
 

@@ -93,6 +93,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_register_check
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register_info
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_search_ema
+import mahjongtournamentsuite.playerapp.generated.resources.preg_search_ema_info
 import mahjongtournamentsuite.playerapp.generated.resources.preg_sign_in
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -198,7 +199,8 @@ internal fun RegisterDialog(
                                 TextButton(onClick = { picked = null }, enabled = !busy, modifier = Modifier.testTag("registration-unpick")) { ButtonText(stringResource(Res.string.action_cancel)) }
                             }
                         } else {
-                            RegistrationFieldTitle(stringResource(Res.string.preg_search_ema))
+                            // What the search finds: "Search" alone said nothing (Ernesto, 22-dic-2026).
+                            RegistrationFieldTitle(stringResource(Res.string.preg_search_ema), info = stringResource(Res.string.preg_search_ema_info))
                             EmaPlayerSearchField(
                                 query = query,
                                 onQueryChange = { query = it },

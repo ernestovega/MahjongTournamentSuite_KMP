@@ -242,7 +242,7 @@
     <string name="info_registration_full">Alle plaatsen zijn bezet: je komt op de wachtlijst.</string>
     <string name="preg_no_ema">Ik heb geen EMA-nummer</string>
     <string name="preg_account_without_ema">Je account heeft geen EMA-nummer. Schrijf je in met 'Ik heb geen EMA-nummer'.\nHeb je er al een, vraag de organisatie dan om het aan je account toe te voegen.</string>
-    <string name="preg_search_ema">Zoeken</string>
+    <string name="preg_search_ema">Jouw EMA-nummer</string>
     <string name="preg_empty">Er heeft zich nog niemand ingeschreven.</string>
     <string name="preg_no_matches">Niemand komt overeen met de zoekopdracht.</string>
     <string name="preg_title_confirmed">Met een plaats (%1$d)</string>
@@ -390,4 +390,5 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="preg_prize_teams">Teamranglijst</string>
     <string name="preg_prize_first_only">Alleen de 1e</string>
     <string name="preg_prize_first_n">De eerste %1$d</string>
+    <string name="preg_search_ema_info">Zoek jezelf in de EMA-lijst op naam of nummer.</string>
 </resources>
