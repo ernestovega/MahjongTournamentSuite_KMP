@@ -391,6 +391,6 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="preg_prize_first_only">Seulement le 1er</string>
     <string name="preg_prize_first_n">Les %1$d premiers</string>
     <string name="preg_search_ema_info">Cherchez-vous dans la liste de l'EMA par votre nom ou votre numéro.</string>
-    <string name="preg_section_you">Tes coordonnées</string>
+    <string name="preg_section_required">Informations obligatoires</string>
     <string name="preg_read_more">En savoir plus</string>
 </resources>

@@ -709,5 +709,9 @@ private fun androidx.compose.ui.test.ComposeUiTest.onAllNodesWithTagExists(tag: 
 /** The total line of [tag] shows [amount]. */
 @OptIn(ExperimentalTestApi::class)
 private fun androidx.compose.ui.test.ComposeUiTest.assertTotal(tag: String, amount: String) {
-    onNode(androidx.compose.ui.test.hasText(amount) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(tag))).assertExists()
+    // The total of a screen-form is one text, "Total: 60 €"; elsewhere the amount is a text of its own in the line.
+    onNode(
+        (androidx.compose.ui.test.hasText(amount, substring = true) and androidx.compose.ui.test.hasTestTag(tag)) or
+            (androidx.compose.ui.test.hasText(amount) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(tag))),
+    ).assertExists()
 }

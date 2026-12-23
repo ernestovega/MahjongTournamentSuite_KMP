@@ -44,7 +44,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaul
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -150,30 +150,31 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
     }
     // How the registration without an EMA number works is in the info icon of the section (Ernesto, 14-dic-2026).
     val personSection = registrationPersonSection(info = stringResource(Res.string.preg_no_ema_info)) {
-        Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            RegistrationFieldTitle(stringResource(Res.string.preg_name))
+        // Each field headed by its title in the middle of a line, the same room above and below it (Ernesto,
+        // 23-dic-2026: titles in the separators instead of a line and a title above each field).
+        val gap = MtsTheme.spacing.lg
+        Column {
+            RegistrationTitledDivider(stringResource(Res.string.preg_name), Modifier.padding(bottom = gap))
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(80) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("no-ema-name"),
             )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            RegistrationFieldTitle(stringResource(Res.string.preg_no_ema_country))
+            RegistrationTitledDivider(stringResource(Res.string.preg_no_ema_country), Modifier.padding(vertical = gap))
             CountrySelectField(
                 selectedCode = country,
                 onCountrySelected = { country = it },
                 label = stringResource(Res.string.preg_no_ema_country),
-                required = true,
+                // Named by the title above it, and required as everything in this section: no star (Ernesto, 23-dic-2026).
+                labelShown = false,
                 modifier = Modifier.fillMaxWidth().testTag("no-ema-country"),
             )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             // With a session the email is the one of the account, already filled in: the server uses it.
             val ownEmail = accountEmail
-            RegistrationFieldTitle(
+            RegistrationTitledDivider(
                 stringResource(Res.string.preg_email),
+                Modifier.padding(vertical = gap),
                 info = stringResource(if (ownEmail != null) Res.string.preg_email_account else Res.string.preg_email_hint),
             )
             OutlinedTextField(
@@ -184,6 +185,7 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
             )
+            RequiredQuestions(settings, fields, extras, { extras = it }, enabled = !busy)
         }
         FederationNotice(settings?.closesOn)
     }

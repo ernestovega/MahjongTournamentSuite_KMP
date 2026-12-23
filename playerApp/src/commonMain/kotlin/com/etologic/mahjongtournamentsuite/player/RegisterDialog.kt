@@ -51,6 +51,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationTitledDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
 import com.etologic.mahjongtournamentsuite.presentation.components.tabMovesFocus
@@ -203,17 +204,23 @@ internal fun RegisterDialog(
         if (!loaded) {
             AppLoadingCompact()
         } else if (signedInPerson != null) {
-            OwnDataCard(signedInPerson, myEmail)
+            Column {
+                OwnDataCard(signedInPerson, myEmail)
+                RequiredQuestions(settings, fields, extras, { extras = it }, enabled = !busy)
+            }
         } else {
             val chosen = picked
-            Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            // Each field headed by its title in the middle of a line, the same room above and below it (Ernesto,
+            // 23-dic-2026: titles in the separators instead of a line and a title above each field).
+            val gap = MtsTheme.spacing.lg
+            Column {
+                // What the search finds: "Search" alone said nothing (Ernesto, 22-dic-2026).
+                RegistrationTitledDivider(stringResource(Res.string.preg_search_ema), Modifier.padding(bottom = gap), info = stringResource(Res.string.preg_search_ema_info))
                 if (chosen != null) {
                     PickedEmaPlayerRow(chosen.emaId, chosen) {
                         TextButton(onClick = { picked = null }, enabled = !busy, modifier = Modifier.testTag("registration-unpick")) { ButtonText(stringResource(Res.string.action_cancel)) }
                     }
                 } else {
-                    // What the search finds: "Search" alone said nothing (Ernesto, 22-dic-2026).
-                    RegistrationFieldTitle(stringResource(Res.string.preg_search_ema), info = stringResource(Res.string.preg_search_ema_info))
                     EmaPlayerSearchField(
                         query = query,
                         onQueryChange = { query = it },
@@ -225,20 +232,26 @@ internal fun RegisterDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     onNoEma?.let {
-                        TextButton(onClick = it, enabled = !busy, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("registration-no-ema")) {
+                        TextButton(onClick = it, enabled = !busy, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = MtsTheme.spacing.xs).testTag("registration-no-ema")) {
                             ButtonText(stringResource(Res.string.preg_no_ema))
                         }
                     }
                 }
-            }
-            if (chosen != null && signInNeeded) {
-                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
-                    SignInNeededCard(chosen, tournament.venue.contactEmail)
-                    Button(onClick = onSignIn, modifier = Modifier.testTag("registration-sign-in")) { ButtonText(stringResource(Res.string.preg_sign_in)) }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    RegistrationFieldTitle(stringResource(Res.string.preg_email), info = stringResource(Res.string.preg_email_hint))
+                if (chosen != null && signInNeeded) {
+                    Column(
+                        Modifier.padding(top = gap),
+                        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        SignInNeededCard(chosen, tournament.venue.contactEmail)
+                        Button(onClick = onSignIn, modifier = Modifier.testTag("registration-sign-in")) { ButtonText(stringResource(Res.string.preg_sign_in)) }
+                    }
+                } else {
+                    RegistrationTitledDivider(
+                        stringResource(Res.string.preg_email),
+                        Modifier.padding(top = if (chosen == null && onNoEma != null) 0.dp else gap, bottom = gap),
+                        info = stringResource(Res.string.preg_email_hint),
+                    )
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it.trim() },
@@ -246,6 +259,7 @@ internal fun RegisterDialog(
                         modifier = Modifier.fillMaxWidth().testTag("registration-email"),
                     )
                 }
+                if (!signInNeeded) RequiredQuestions(settings, fields, extras, { extras = it }, enabled = !busy)
             }
         }
     }

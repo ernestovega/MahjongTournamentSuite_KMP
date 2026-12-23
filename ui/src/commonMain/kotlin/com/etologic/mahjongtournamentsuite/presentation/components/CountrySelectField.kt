@@ -39,6 +39,8 @@ fun CountrySelectField(
     errorMessage: String? = null,
     label: String,
     required: Boolean = false,
+    /** False when a title in the separator above already names the field (registration screen-forms, 23-dic-2026). */
+    labelShown: Boolean = true,
     /** True when the field gives two-letter codes, as the host country of a tournament. */
     twoLetterCodes: Boolean = false,
     allowNoCountry: Boolean = false,
@@ -104,7 +106,7 @@ fun CountrySelectField(
     val guestIcon: @Composable () -> Unit = { CountryFlag(code = "", contentDescription = noCountryName) }
     val selectedIcon: @Composable () -> Unit = { CountryFlag(code = selected?.flagCode.orEmpty(), contentDescription = selected?.name) }
     SelectField(
-        label = label,
+        label = label.takeIf { labelShown },
         options = selectOptions,
         selected = if (selectedIsGuest) "" else selected?.code ?: normalizedSelectedCode,
         onSelect = onCountrySelected,

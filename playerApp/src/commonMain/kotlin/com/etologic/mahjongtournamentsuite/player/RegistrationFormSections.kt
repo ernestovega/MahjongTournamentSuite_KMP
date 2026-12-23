@@ -2,11 +2,13 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
@@ -20,7 +22,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_fee_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food_hint_profile
-import mahjongtournamentsuite.playerapp.generated.resources.preg_section_you
+import mahjongtournamentsuite.playerapp.generated.resources.preg_section_required
 import org.jetbrains.compose.resources.stringResource
 
 /*
@@ -35,11 +37,14 @@ internal const val REGISTRATION_SECTION_FEE = "registration-fee"
 internal const val REGISTRATION_SECTION_FOOD = "registration-food"
 internal const val REGISTRATION_SECTION_TEAM = "registration-team"
 
-/** Who registers: the EMA number or the name, and the email. Each item is parted from the next by a line. */
+/**
+ * The first section: all and only the required data (Ernesto, 23-dic-2026), so no field needs a star. Who registers
+ * (the EMA number or the name and country, and the email) and then the required questions, if any.
+ */
 @Composable
 internal fun registrationPersonSection(info: String?, content: @Composable () -> Unit) = TournamentFormSection(
     key = REGISTRATION_SECTION_PERSON,
-    title = stringResource(Res.string.preg_section_you),
+    title = stringResource(Res.string.preg_section_required),
     icon = Icons.Default.Person,
     info = info,
     content = { content() },
@@ -58,14 +63,25 @@ internal fun registrationFeeSection(
     enabled: Boolean,
     lockedIds: Set<String> = emptySet(),
 ): TournamentFormSection? {
-    if (fields.isEmpty() && RegistrationExtras.totalCents(settings?.feeCents, fields, extras) == null) return null
+    val optional = fields.any { !it.required }
+    if (!optional && RegistrationExtras.totalCents(settings?.feeCents, fields, extras) == null) return null
     return TournamentFormSection(
         key = REGISTRATION_SECTION_FEE,
         title = stringResource(Res.string.preg_fee_title),
         icon = Icons.Default.Payments,
         content = {
-            if (fields.isNotEmpty()) {
-                RegistrationExtrasForm(fields, extras, onExtras, settings?.currency.orEmpty(), lockedIds = lockedIds, enabled = enabled, titledDividers = true)
+            // The optional questions: the required ones are in the first section.
+            if (optional) {
+                RegistrationExtrasForm(
+                    fields,
+                    extras,
+                    onExtras,
+                    settings?.currency.orEmpty(),
+                    lockedIds = lockedIds,
+                    enabled = enabled,
+                    titledDividers = true,
+                    only = { !it.required },
+                )
             }
             // A child of its own, so the line of the section parts it from the last question.
             if (settings != null) {
@@ -96,3 +112,44 @@ internal fun registrationFoodSection(
         }
     },
 )
+
+/** The required questions, under the data of the person in the first section, a gap apart like its fields. */
+@Composable
+internal fun RequiredQuestions(
+    settings: RegistrationSettings?,
+    fields: List<RegistrationExtra>,
+    extras: Map<String, RegistrationExtraAnswer>,
+    onExtras: (Map<String, RegistrationExtraAnswer>) -> Unit,
+    enabled: Boolean,
+    lockedIds: Set<String> = emptySet(),
+    first: Boolean = false,
+) {
+    if (RegistrationExtras.visible(fields, extras).none { it.required }) return
+    RegistrationExtrasForm(
+        fields,
+        extras,
+        onExtras,
+        settings?.currency.orEmpty(),
+        modifier = if (first) Modifier else Modifier.padding(top = MtsTheme.spacing.lg),
+        lockedIds = lockedIds,
+        enabled = enabled,
+        titledDividers = true,
+        only = { it.required },
+    )
+}
+
+/** In My registration, which has no data of the person to change: the first section with the required questions. */
+@Composable
+internal fun registrationRequiredSection(
+    settings: RegistrationSettings?,
+    fields: List<RegistrationExtra>,
+    extras: Map<String, RegistrationExtraAnswer>,
+    onExtras: (Map<String, RegistrationExtraAnswer>) -> Unit,
+    enabled: Boolean,
+    lockedIds: Set<String> = emptySet(),
+): TournamentFormSection? {
+    if (RegistrationExtras.visible(fields, extras).none { it.required }) return null
+    return registrationPersonSection(info = null) {
+        RequiredQuestions(settings, fields, extras, onExtras, enabled, lockedIds, first = true)
+    }
+}

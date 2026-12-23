@@ -258,6 +258,7 @@ internal fun ManageRegistrationDialog(
         isLoading = busy,
         state = rememberTournamentFormState(),
         sections = listOfNotNull(
+            registrationRequiredSection(settings, fields, extras, { extras = it }, enabled = !busy, lockedIds = locked),
             registrationFeeSection(settings, fields, extras, { extras = it }, enabled = !busy, lockedIds = locked),
             registrationFoodSection(food, { food = it }, consent, { consent = it }, toProfile = signedIn),
             teamSection,

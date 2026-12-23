@@ -399,6 +399,6 @@
     <string name="preg_prize_first_only">Только 1-е</string>
     <string name="preg_prize_first_n">Первые %1$d</string>
     <string name="preg_search_ema_info">Найдите себя в списке EMA по имени или номеру.</string>
-    <string name="preg_section_you">Твои данные</string>
+    <string name="preg_section_required">Обязательные данные</string>
     <string name="preg_read_more">Подробнее</string>
 </resources>

@@ -79,6 +79,23 @@ fun RegistrationFieldTitle(text: String, modifier: Modifier = Modifier, info: St
 }
 
 /**
+ * The title of a field of a registration screen-form in the middle of its line, with its explanation in an info icon
+ * (Ernesto, 23-dic-2026: titles in the separators instead of a line and a title above each field). In Gang of Three,
+ * the font of the titles; a long title wraps in the middle and keeps some line on each side.
+ */
+@Composable
+fun RegistrationTitledDivider(text: String, modifier: Modifier = Modifier, info: String? = null) {
+    MtsTitledDivider(modifier.padding(vertical = MtsTheme.spacing.sm)) {
+        TextWithInfo(
+            text,
+            info,
+            style = MaterialTheme.typography.titleSmall.emphasized().copy(fontFamily = MaterialTheme.typography.titleMedium.fontFamily),
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/**
  * The extra options of the registration, as the person or an organizer answers them: yes or no, one option, several
  * options or a text, each option with what it adds to the fee. A question that depends on a "no" is hidden. The
  * questions of [lockedIds] show their answer without a change (the time to change it is over).
@@ -98,10 +115,15 @@ fun RegistrationExtrasForm(
      * questions and the title above each one (Ernesto, 23-dic-2026, in the screen-forms of the registration).
      */
     titledDividers: Boolean = false,
+    /**
+     * The questions to show, of those visible. The screen-forms put the required ones in their first section and
+     * the others in the fee (Ernesto, 23-dic-2026: the first section holds all and only the required data).
+     */
+    only: (RegistrationExtra) -> Boolean = { true },
 ) {
     // With titles in the lines, each title keeps the room of the gap itself, the same above and below.
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (titledDividers) 0.dp else MtsTheme.spacing.md)) {
-        val visibleFields = RegistrationExtras.visible(fields, answers)
+        val visibleFields = RegistrationExtras.visible(fields, answers).filter(only)
         visibleFields.forEachIndexed { index, field ->
             // Each question apart from the one before, with a plain line: no diamond, which is for sections
             // (Ernesto, 14-dic-2026). The line keeps the same room above and below (always symmetric): a question that
@@ -141,22 +163,17 @@ fun RegistrationExtrasForm(
                         else -> optionsBand
                     }
                     val bandBelow = when {
-                        field.required || field.description.isNotBlank() -> 0.dp
+                        field.description.isNotBlank() -> 0.dp
                         field.type == RegistrationExtraType.TEXT -> 0.dp
                         else -> optionsBand
                     }
                     // A long title wraps in the middle and the lines beside it get shorter, never gone.
-                    MtsTitledDivider(
-                        field.title,
-                        Modifier.padding(top = gap - bandAbove, bottom = gap - bandBelow),
-                        style = MaterialTheme.typography.titleSmall.emphasized(),
-                        color = Color.Unspecified,
-                        allCaps = false,
-                    )
+                    RegistrationTitledDivider(field.title, Modifier.padding(top = gap - bandAbove, bottom = gap - bandBelow))
                 } else {
                     RegistrationFieldTitle(field.title)
                 }
-                if (field.required) {
+                // In a screen-form the section says what is required: no mark on each question (Ernesto, 23-dic-2026).
+                if (field.required && !titledDividers) {
                     Text(
                         stringResource(Res.string.extras_required),
                         notesModifier,
@@ -331,8 +348,19 @@ fun RegistrationExtrasTotal(
 ) {
     val total = RegistrationExtras.totalCents(feeCents, fields, answers) ?: return
     // With air on both sides of the line, the same above and below (Ernesto, 16-dic-2026: "aquí falta aire").
-    if (line) MtsDivider(Modifier.padding(top = lineTop, bottom = if (lineTop > MtsTheme.spacing.xs) MtsTheme.spacing.xs else 0.dp))
-    SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-form-total"))
+    if (line) {
+        MtsDivider(Modifier.padding(top = lineTop, bottom = if (lineTop > MtsTheme.spacing.xs) MtsTheme.spacing.xs else 0.dp))
+        SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-form-total"))
+    } else {
+        // In a screen-form the line is wide: the word and the amount go together in the middle, larger, so the eye
+        // does not travel from one end to the other (Ernesto, 23-dic-2026).
+        Text(
+            "${stringResource(Res.string.extras_total)}: ${money(total, currency)}",
+            style = MaterialTheme.typography.titleMedium.emphasized(),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().testTag("extras-form-total"),
+        )
+    }
 }
 
 /**
