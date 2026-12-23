@@ -160,7 +160,8 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
                     )
                     FederationNotice(settings?.closesOn)
                     if (fields.isNotEmpty()) {
-                        MtsSectionDivider()
+                        // 16 dp on each side with the spacing of the column, like the lines after the questions (Ernesto, 23-dic-2026).
+                        MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
                     }
                     // Food restrictions is one more question: a plain line apart from the last one (Ernesto, 14-dic-2026).
