@@ -457,9 +457,10 @@ private fun SeatsCross(
 
 /**
  * The hand in play ("9/16") and its prevalent wind, on a bright green pill that is the same in light and dark (Ernesto,
- * 2026-12-15). [standing] puts the wind under the number, for a tag on the side edge of a card. A new hand slides in from
- * below, slowly, like the totals. On the user's own green tile ([onOwnTile]) the pill turns white with green text, so it
- * does not melt into the tile (Ernesto, 23-dic-2026).
+ * 2026-12-15), standing on the edge of a small tile like the seats, so it has volume (2026-12-23). [standing] puts the
+ * wind under the number, for a tag on the side edge of a card. A new hand slides in from below, slowly, like the totals.
+ * On the user's own green tile ([onOwnTile]) the pill turns white with green text, so it does not melt into the tile
+ * (Ernesto, 23-dic-2026).
  */
 @Composable
 private fun HandTag(
@@ -479,6 +480,10 @@ private fun HandTag(
     Box(
         modifier
             .then(if (description != null) Modifier.clearAndSetSemantics { contentDescription = spoken } else Modifier)
+            // The tag stands on the edge of a small tile, as the seats do, so it has volume (Ernesto, 2026-12-23). Half of
+            // the edge goes up, so the face stays centered on the edge of the card.
+            .offset(y = MtsCardDefaults.SmallTileEdgeHeight / 2)
+            .tileEdge(fill, small = true, shape = shape)
             .clip(shape)
             .background(fill)
             .border(1.dp, fill, shape),
