@@ -48,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -187,8 +188,8 @@ private fun SharedRankingCard(tournament: String, subtitle: String, lines: List<
             }
             lines.forEachIndexed { index, line ->
                 val background = when {
-                    // The own line, softly tinted so its numbers stay easy to read.
-                    line.mine -> colors.secondaryContainer
+                    // The own line in the green of the own tile, with white text (Ernesto, 23-dic-2026).
+                    line.mine -> MtsCardDefaults.ownContainerColor()
                     index % 2 == 1 -> colors.surfaceContainerHigh
                     else -> colors.surface
                 }
@@ -199,20 +200,27 @@ private fun SharedRankingCard(tournament: String, subtitle: String, lines: List<
                     horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                 ) {
                     val number = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
-                    Text("${line.position}", Modifier.widthIn(min = 28.dp.roomForText()), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                    val ink = if (line.mine) MtsCardDefaults.ownContentColor() else colors.onSurface
+                    Text("${line.position}", Modifier.widthIn(min = 28.dp.roomForText()), style = number, color = ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
                     if (line.country != null) PlayerFlag(line.country, width = 20.dp)
                     Text(
                         line.name,
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = ink,
                         fontWeight = if (line.mine) FontWeight.Bold else null,
                         textDecoration = if (line.excluded) TextDecoration.LineThrough else null,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(line.main, Modifier.widthIn(min = 36.dp.roomForText()), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
+                    Text(line.main, Modifier.widthIn(min = 36.dp.roomForText()), style = number, color = ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
                     line.second?.let {
-                        Text(it, Modifier.widthIn(min = 52.dp.roomForText()), style = number, color = if (it.startsWith("-")) colors.error else colors.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1)
+                        val secondInk = when {
+                            line.mine -> ink
+                            it.startsWith("-") -> colors.error
+                            else -> colors.onSurfaceVariant
+                        }
+                        Text(it, Modifier.widthIn(min = 52.dp.roomForText()), style = number, color = secondInk, textAlign = TextAlign.End, maxLines = 1)
                     }
                 }
             }

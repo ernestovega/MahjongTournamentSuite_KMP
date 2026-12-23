@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -276,10 +277,17 @@ internal fun SectorChart(
             }
         }
         if (centerValue != null) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // The label wraps inside the hole of the ring instead of running over the sectors of a small ring.
+            val hole = if (outer == null) grown * (1 - 2 * thickness) else grown * (1 - 4 * thickness) - 8.dp
+            Column(Modifier.widthIn(max = hole - 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(centerValue, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle())
                 if (centerLabel != null) {
-                    Text(centerLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        centerLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }
@@ -711,21 +719,25 @@ internal fun PlacesCard(statistics: PlayerStatistics, tournaments: List<Tourname
 /**
  * A ring with one sector for each place and the count of each place beside it.
  * The average place is in the middle. The colors match the trophies.
- * The ring and the legend sit in the middle of the width.
+ * The legend goes to the right of the ring, and the ring shrinks a little (down to [MinPlaceRing]) to make room for it
+ * (Ernesto, 23-dic-2026). Only when even the smallest ring does not fit beside the legend, as with big letters,
+ * the legend goes below the ring. The ring and the legend sit in the middle of the width.
  */
 @Composable
 internal fun PlaceSectors(statistics: PlayerStatistics, size: Dp, modifier: Modifier = Modifier) {
     val counts = statistics.placeCounts
     val tables = statistics.tablesPlayed
     val placeNames = placeNames()
-    val chart: @Composable () -> Unit = {
+    val avgLabel = stringResource(Res.string.places_avg_place)
+    val growth = LocalDensity.current.fontScale.coerceIn(1f, MaxChartGrowth)
+    val chart: @Composable (Dp) -> Unit = { ring ->
         SectorChart(
             counts.mapIndexed { index, value -> Slice(value, positionColor(index + 1)) },
             null,
-            size,
+            ring,
             0.26f,
             centerValue = statistics.averagePosition.decimal(),
-            centerLabel = stringResource(Res.string.places_avg_place),
+            centerLabel = avgLabel,
         )
     }
     val legend: @Composable () -> Unit = {
@@ -744,17 +756,37 @@ internal fun PlaceSectors(statistics: PlayerStatistics, size: Dp, modifier: Modi
             }
         }
     }
-    // On a narrow screen the legend wraps below the ring.
-    FlowRow(
-        modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(36.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        chart()
-        legend()
+    SubcomposeLayout(modifier.fillMaxWidth()) { constraints ->
+        val width = constraints.maxWidth
+        val legendPlaceable = subcompose("legend", legend).single().measure(Constraints(maxWidth = width))
+        val sideGap = PlaceLegendGap.roundToPx()
+        val stackGap = 16.dp.roundToPx()
+        // The ring as SectorChart draws it: it grows with the letters.
+        val fullRing = (size * growth).roundToPx()
+        val roomBeside = width - legendPlaceable.width - sideGap
+        val beside = roomBeside >= (MinPlaceRing * growth).roundToPx()
+        val ringPx = if (beside) minOf(fullRing, roomBeside) else minOf(fullRing, width)
+        val chartPlaceable = subcompose("chart") { chart((ringPx / growth).toDp()) }.single().measure(Constraints())
+        if (beside) {
+            val height = maxOf(chartPlaceable.height, legendPlaceable.height)
+            val start = (width - chartPlaceable.width - sideGap - legendPlaceable.width) / 2
+            layout(width, height) {
+                chartPlaceable.place(start, (height - chartPlaceable.height) / 2)
+                legendPlaceable.place(start + chartPlaceable.width + sideGap, (height - legendPlaceable.height) / 2)
+            }
+        } else {
+            val height = chartPlaceable.height + stackGap + legendPlaceable.height
+            layout(width, height) {
+                chartPlaceable.place((width - chartPlaceable.width) / 2, 0)
+                legendPlaceable.place((width - legendPlaceable.width) / 2, chartPlaceable.height + stackGap)
+            }
+        }
     }
 }
+
+/** The smallest ring of [PlaceSectors] beside its legend: its numbers still fit in two lines inside the sectors. */
+private val MinPlaceRing = 120.dp
+private val PlaceLegendGap = 16.dp
 
 /** The level medal with the skill score under it. It is small, so it fits in a row of numbers. */
 @Composable

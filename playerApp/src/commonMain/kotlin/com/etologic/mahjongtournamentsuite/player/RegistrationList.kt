@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +47,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
@@ -346,7 +346,7 @@ private val RegistrationPhotoSize = 36.dp
  */
 @Composable
 internal fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams: Boolean, isMe: Boolean, onEdit: (() -> Unit)? = null) {
-    val content = if (isMe) Color.White else MaterialTheme.colorScheme.onSurface
+    val content = if (isMe) MtsCardDefaults.ownContentColor() else MaterialTheme.colorScheme.onSurface
     val soft = if (isMe) content else MaterialTheme.colorScheme.onSurfaceVariant
     val big = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
     val name = if (isMe) stringResource(Res.string.preg_me, row.name) else row.name
@@ -363,7 +363,7 @@ internal fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeam
         MtsCard(
             Modifier.fillMaxWidth(),
             style = MtsCardStyle.Flat,
-            containerColor = if (isMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = if (isMe) MtsCardDefaults.ownContainerColor() else MaterialTheme.colorScheme.surfaceContainer,
             contentColor = content,
         ) {
             val padding = Modifier.padding(start = 12.dp, end = 12.dp, top = MtsTheme.spacing.md + topInset, bottom = MtsTheme.spacing.md)
