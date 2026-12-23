@@ -391,4 +391,5 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="preg_prize_first_only">Only the 1st</string>
     <string name="preg_prize_first_n">The first %1$d</string>
     <string name="preg_search_ema_info">Find yourself in the EMA list by your name or your number.</string>
+    <string name="preg_section_you">Your details</string>
 </resources>

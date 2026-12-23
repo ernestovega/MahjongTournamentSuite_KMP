@@ -52,9 +52,9 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import kotlinx.coroutines.launch
-import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.form_section_check
-import mahjongtournamentsuite.adminapp.generated.resources.form_section_missing
+import mahjongtournamentsuite.ui.generated.resources.Res
+import mahjongtournamentsuite.ui.generated.resources.form_section_check
+import mahjongtournamentsuite.ui.generated.resources.form_section_missing
 import org.jetbrains.compose.resources.stringResource
 
 /** The keys of the sections of the tournament form, shared by the create and edit forms and their tests. */
@@ -132,6 +132,15 @@ fun TournamentFormDialog(
     saveLabel: String,
     /** Checks the form and saves it. A wrong field keeps the form open. */
     onSave: () -> Unit,
+    /**
+     * Whether the save button can be pressed. A form that sends something new, such as a registration, turns it on
+     * when it is complete rather than when it changed.
+     */
+    saveEnabled: Boolean = hasChanges,
+    /** The icon of the save button. */
+    saveIcon: ImageVector = Icons.Default.Check,
+    /** The test tag of the save button. */
+    saveTag: String = TOURNAMENT_FORM_SAVE_TAG,
     /** Content above the first section, such as the info icon with the note on the required fields. */
     header: (@Composable ColumnScope.() -> Unit)? = null,
     /** Content at the end of the form, under the last section, such as the explanation of the draw. */
@@ -164,12 +173,12 @@ fun TournamentFormDialog(
                         primaryAction = {
                             TopBarPrimaryButton(
                                 label = saveLabel,
-                                icon = Icons.Default.Check,
+                                icon = saveIcon,
                                 onClick = onSave,
-                                enabled = hasChanges && !isLoading,
+                                enabled = saveEnabled && !isLoading,
                                 containerColor = MaterialTheme.colorScheme.tertiary,
                                 contentColor = MaterialTheme.colorScheme.onTertiary,
-                                modifier = Modifier.testTag(TOURNAMENT_FORM_SAVE_TAG),
+                                modifier = Modifier.testTag(saveTag),
                             )
                         },
                     ) {

@@ -881,4 +881,10 @@ Gana el primero que sale bien</string>
     <string name="region_europe">Europa</string>
     <string name="region_oceania">Oceanía</string>
     <string name="prize_cut">Fin de premios</string>
+    <string name="form_section_check">Revisa esta sección</string>
+    <string name="form_section_missing">Falta</string>
+    <string name="discard">Descartar</string>
+    <string name="unsaved_changes">Cambios sin guardar</string>
+    <string name="you_have_unsaved_changes_save_them">Tienes cambios sin guardar. ¿Quieres guardarlos antes de continuar?</string>
+    <string name="save">Guardar</string>
 </resources>

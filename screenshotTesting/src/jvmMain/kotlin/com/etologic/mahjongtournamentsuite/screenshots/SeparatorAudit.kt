@@ -38,6 +38,14 @@ data class UnevenSeparator(val above: String, val below: String, val spaceAboveD
 fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
     val roots = onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
     return roots.flatMapIndexed { index, root ->
+        // A window under a full-size one, such as the screen under a screen-form, is not seen: its picture shows the
+        // window on top.
+        val window = root.boundsInWindow
+        val covered = roots.drop(index + 1).any { above ->
+            val top = above.boundsInWindow
+            top.left <= window.left + 1f && top.top <= window.top + 1f && top.right >= window.right - 1f && top.bottom >= window.bottom - 1f
+        }
+        if (covered) return@flatMapIndexed emptyList()
         val separators = buildList { collectSeparators(root, this) }
         if (separators.isEmpty()) return@flatMapIndexed emptyList()
         val image = runCatching { onAllNodes(isRoot())[index].captureToImage().toAwtImage() }.getOrNull() ?: return@flatMapIndexed emptyList()

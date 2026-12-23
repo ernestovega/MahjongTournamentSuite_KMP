@@ -881,4 +881,10 @@ La première qui marche gagne</string>
     <string name="region_europe">Europe</string>
     <string name="region_oceania">Océanie</string>
     <string name="prize_cut">Fin des prix</string>
+    <string name="form_section_check">Vérifiez cette section</string>
+    <string name="form_section_missing">Manquant</string>
+    <string name="discard">Abandonner</string>
+    <string name="unsaved_changes">Modifications non enregistrées</string>
+    <string name="you_have_unsaved_changes_save_them">Vous avez des modifications non enregistrées. Les enregistrer avant de continuer ?</string>
+    <string name="save">Enregistrer</string>
 </resources>

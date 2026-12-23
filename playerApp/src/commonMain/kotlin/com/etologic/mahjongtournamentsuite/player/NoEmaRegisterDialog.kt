@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -34,23 +33,14 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
-import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountrySelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasEndLine
-import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
-import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
-import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -73,7 +63,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 
 /**
  * A person without an EMA number registers with the number pending (Ernesto, 2026-12-01): the same form as a
@@ -113,103 +102,100 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     val chosen = country
     askFoodScope.Show()
-    TrackedDialog("NoEmaRegister") {
-        AlertDialog(
-            onDismissRequest = { if (!busy) onDismiss() },
-            // How the registration without an EMA number works is in the info icon of the title (Ernesto, 14-dic-2026).
-            title = {
-                ClosableDialogTitle(
-                    stringResource(Res.string.preg_no_ema_title),
-                    onClose = onDismiss,
-                    subtitle = tournament.name,
-                    info = stringResource(Res.string.preg_no_ema_info),
-                    enabled = !busy,
+    val valid = name.trim().length >= 2 &&
+        chosen != null &&
+        (accountEmail != null || email.contains('@')) &&
+        (food.isBlank() || consent) &&
+        RegistrationExtras.firstMissing(fields, extras) == null
+    val touched = name.isNotBlank() ||
+        chosen != null ||
+        email.isNotBlank() ||
+        food.trim() != profileFood.trim() ||
+        RegistrationExtras.clean(fields, extras) != RegistrationExtras.clean(fields, RegistrationExtras.defaults(fields))
+    val submit = submit@{
+        val code = chosen ?: return@submit
+        if (busy || !valid) return@submit
+        busy = true
+        val changed = accountEmail != null && food.trim() != profileFood.trim()
+        askFoodScope.ask(food, changed, cancel = { busy = false }) { where ->
+            scope.launch {
+                val request = NoEmaRegistrationRequest(
+                    name = name,
+                    country = code,
+                    email = accountEmail ?: email,
+                    foodRestrictions = food,
+                    consent = consent,
+                    extras = RegistrationExtras.clean(fields, extras),
+                    saveFoodToProfile = where.profile,
                 )
-            },
-            text = {
-                Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    RegistrationFieldTitle(stringResource(Res.string.preg_name))
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it.take(80) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("no-ema-name"),
-                    )
-                    RegistrationFieldTitle(stringResource(Res.string.preg_no_ema_country))
-                    CountrySelectField(
-                        selectedCode = country,
-                        onCountrySelected = { country = it },
-                        label = stringResource(Res.string.preg_no_ema_country),
-                        required = true,
-                        modifier = Modifier.fillMaxWidth().testTag("no-ema-country"),
-                    )
-                    // With a session the email is the one of the account, already filled in: the server uses it.
-                    val ownEmail = accountEmail
-                    RegistrationFieldTitle(
-                        stringResource(Res.string.preg_email),
-                        info = stringResource(if (ownEmail != null) Res.string.preg_email_account else Res.string.preg_email_hint),
-                    )
-                    OutlinedTextField(
-                        value = ownEmail ?: email,
-                        onValueChange = { if (ownEmail == null) email = it.trim() },
-                        readOnly = ownEmail != null,
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
-                    )
-                    FederationNotice(settings?.closesOn)
-                    if (fields.isNotEmpty()) {
-                        // 16 dp on each side with the spacing of the column, like the lines after the questions (Ernesto, 23-dic-2026).
-                        MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
-                        RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
+                when (val result = presenter.registerWithoutEma(tournament.id, request)) {
+                    is AppResult.Success -> {
+                        presenter.copyFood(food, consent, where.tournaments)
+                        onDone(result.value)
                     }
-                    // Food restrictions is one more question: a plain line apart from the last one (Ernesto, 14-dic-2026).
-                    RegistrationExtrasEndLine(fields, extras)
-                    FoodFields(food, { food = it }, consent, { consent = it }, toProfile = accountEmail != null)
-                    if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
-                    MtsDialogScrollButtons {
-                        Button(
-                            enabled = !busy &&
-                                name.trim().length >= 2 &&
-                                chosen != null &&
-                                (accountEmail != null || email.contains('@')) &&
-                                (food.isBlank() || consent) &&
-                                RegistrationExtras.firstMissing(fields, extras) == null,
-                            onClick = {
-                                val code = chosen ?: return@Button
-                                busy = true
-                                val changed = accountEmail != null && food.trim() != profileFood.trim()
-                                askFoodScope.ask(food, changed, cancel = { busy = false }) { where ->
-                                    scope.launch {
-                                        val request = NoEmaRegistrationRequest(
-                                            name = name,
-                                            country = code,
-                                            email = accountEmail ?: email,
-                                            foodRestrictions = food,
-                                            consent = consent,
-                                            extras = RegistrationExtras.clean(fields, extras),
-                                            saveFoodToProfile = where.profile,
-                                        )
-                                        when (val result = presenter.registerWithoutEma(tournament.id, request)) {
-                                            is AppResult.Success -> {
-                                                presenter.copyFood(food, consent, where.tournaments)
-                                                onDone(result.value)
-                                            }
-                                            is AppResult.Failure -> error = result.error.toUiText()
-                                        }
-                                        busy = false
-                                    }
-                                }
-                            },
-                            modifier = Modifier.testTag("no-ema-submit"),
-                        ) { ButtonText(stringResource(Res.string.preg_register)) }
-                    }
+                    is AppResult.Failure -> error = result.error.toUiText()
                 }
-            },
-            confirmButton = ButtonsInContent,
-        )
+                busy = false
+            }
+        }
     }
+    // How the registration without an EMA number works is in the info icon of the section (Ernesto, 14-dic-2026).
+    val personSection = registrationPersonSection(info = stringResource(Res.string.preg_no_ema_info)) {
+        Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            RegistrationFieldTitle(stringResource(Res.string.preg_name))
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(80) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("no-ema-name"),
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            RegistrationFieldTitle(stringResource(Res.string.preg_no_ema_country))
+            CountrySelectField(
+                selectedCode = country,
+                onCountrySelected = { country = it },
+                label = stringResource(Res.string.preg_no_ema_country),
+                required = true,
+                modifier = Modifier.fillMaxWidth().testTag("no-ema-country"),
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            // With a session the email is the one of the account, already filled in: the server uses it.
+            val ownEmail = accountEmail
+            RegistrationFieldTitle(
+                stringResource(Res.string.preg_email),
+                info = stringResource(if (ownEmail != null) Res.string.preg_email_account else Res.string.preg_email_hint),
+            )
+            OutlinedTextField(
+                value = ownEmail ?: email,
+                onValueChange = { if (ownEmail == null) email = it.trim() },
+                readOnly = ownEmail != null,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
+            )
+        }
+        FederationNotice(settings?.closesOn)
+    }
+    TournamentFormDialog(
+        trackingName = "NoEmaRegister",
+        title = stringResource(Res.string.preg_no_ema_title),
+        subtitle = tournament.name,
+        onBack = onDismiss,
+        isLoading = busy,
+        state = rememberTournamentFormState(),
+        sections = listOfNotNull(
+            personSection,
+            registrationFeeSection(settings, fields, extras, { extras = it }, enabled = !busy),
+            registrationFoodSection(food, { food = it }, consent, { consent = it }, toProfile = accountEmail != null),
+        ),
+        hasChanges = touched,
+        saveLabel = stringResource(Res.string.preg_register),
+        onSave = { submit() },
+        saveEnabled = valid,
+        saveTag = "no-ema-submit",
+    )
 }
 
 /**

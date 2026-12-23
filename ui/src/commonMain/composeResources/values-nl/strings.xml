@@ -880,4 +880,10 @@ De eerste die lukt, wint</string>
     <string name="region_europe">Europa</string>
     <string name="region_oceania">Oceanië</string>
     <string name="prize_cut">Einde prijzen</string>
+    <string name="form_section_check">Controleer dit onderdeel</string>
+    <string name="form_section_missing">Ontbreekt</string>
+    <string name="discard">Negeren</string>
+    <string name="unsaved_changes">Niet-opgeslagen wijzigingen</string>
+    <string name="you_have_unsaved_changes_save_them">Je hebt niet-opgeslagen wijzigingen. Opslaan voordat je verdergaat?</string>
+    <string name="save">Opslaan</string>
 </resources>

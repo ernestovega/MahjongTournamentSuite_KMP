@@ -276,10 +276,12 @@ fun RegistrationExtrasTotal(
     answers: Map<String, RegistrationExtraAnswer>,
     /** The room over the line: the field above ends with its border, the total under it keeps room over its letters. */
     lineTop: Dp = MtsTheme.spacing.sm,
+    /** Whether a line goes over the total. A form whose items are already parted by lines draws none. */
+    line: Boolean = true,
 ) {
     val total = RegistrationExtras.totalCents(feeCents, fields, answers) ?: return
     // With air on both sides of the line, the same above and below (Ernesto, 16-dic-2026: "aquí falta aire").
-    MtsDivider(Modifier.padding(top = lineTop, bottom = if (lineTop > MtsTheme.spacing.xs) MtsTheme.spacing.xs else 0.dp))
+    if (line) MtsDivider(Modifier.padding(top = lineTop, bottom = if (lineTop > MtsTheme.spacing.xs) MtsTheme.spacing.xs else 0.dp))
     SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-form-total"))
 }
 

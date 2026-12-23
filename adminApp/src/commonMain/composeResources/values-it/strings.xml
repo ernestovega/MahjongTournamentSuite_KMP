@@ -94,9 +94,6 @@
     <string name="id_card_preview">Anteprima del cartellino</string>
     <string name="id_card_preview_generating">Creazione dell'anteprima del cartellino</string>
     <string name="id_card_preview_failed">Impossibile creare l'anteprima. Verrà riprovata alla prossima modifica.</string>
-    <string name="unsaved_changes">Modifiche non salvate</string>
-    <string name="you_have_unsaved_changes_save_them">Hai modifiche non salvate. Salvarle prima di continuare?</string>
-    <string name="discard">Scarta</string>
     <string name="no_ranking_yet">Ancora nessuna classifica</string>
     <string name="the_ranking_shows_when_the_first">La classifica compare quando si gioca la prima mano.</string>
     <string name="settings">Impostazioni</string>
@@ -1374,8 +1371,6 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="form_section_organizers">Organizzazione</string>
     <string name="form_section_dates">Date e programma</string>
     <string name="form_section_data">Dati</string>
-    <string name="form_section_missing">Manca</string>
-    <string name="form_section_check">Controlla questa sezione</string>
     <string name="players_group_by">Raggruppa per</string>
     <string name="players_group_none">Nessuno</string>
     <string name="players_account_ready">Pronto</string>

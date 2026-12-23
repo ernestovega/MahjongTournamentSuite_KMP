@@ -391,4 +391,5 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="preg_prize_first_only">Nur der 1.</string>
     <string name="preg_prize_first_n">Die ersten %1$d</string>
     <string name="preg_search_ema_info">Suche dich in der EMA-Liste nach deinem Namen oder deiner Nummer.</string>
+    <string name="preg_section_you">Deine Daten</string>
 </resources>

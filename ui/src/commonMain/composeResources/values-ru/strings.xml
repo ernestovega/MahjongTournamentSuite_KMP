@@ -884,4 +884,10 @@
     <string name="region_europe">Европа</string>
     <string name="region_oceania">Океания</string>
     <string name="prize_cut">Конец призов</string>
+    <string name="form_section_check">Проверьте этот раздел</string>
+    <string name="form_section_missing">Не заполнено</string>
+    <string name="discard">Отменить изменения</string>
+    <string name="unsaved_changes">Несохранённые изменения</string>
+    <string name="you_have_unsaved_changes_save_them">У вас есть несохранённые изменения. Сохранить их перед продолжением?</string>
+    <string name="save">Сохранить</string>
 </resources>

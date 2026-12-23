@@ -94,9 +94,6 @@
     <string name="id_card_preview">ID card preview</string>
     <string name="id_card_preview_generating">Creating the ID card preview</string>
     <string name="id_card_preview_failed">The preview could not be made. It will try again when you change a field.</string>
-    <string name="unsaved_changes">Unsaved changes</string>
-    <string name="you_have_unsaved_changes_save_them">You have unsaved changes. Save them before continuing?</string>
-    <string name="discard">Discard</string>
     <string name="no_ranking_yet">No ranking yet</string>
     <string name="the_ranking_shows_when_the_first">The ranking shows when the first hand is played.</string>
     <string name="settings">Settings</string>
@@ -1374,8 +1371,6 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="form_section_organizers">Organization</string>
     <string name="form_section_dates">Dates and schedule</string>
     <string name="form_section_data">Data</string>
-    <string name="form_section_missing">Missing</string>
-    <string name="form_section_check">Check this section</string>
     <string name="players_group_by">Group by</string>
     <string name="players_group_none">None</string>
     <string name="players_account_ready">Ready</string>

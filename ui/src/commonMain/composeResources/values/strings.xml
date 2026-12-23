@@ -882,4 +882,10 @@ The first one that works wins</string>
     <string name="region_europe">Europe</string>
     <string name="region_oceania">Oceania</string>
     <string name="prize_cut">Prizes end</string>
+    <string name="form_section_check">Check this section</string>
+    <string name="form_section_missing">Missing</string>
+    <string name="discard">Discard</string>
+    <string name="unsaved_changes">Unsaved changes</string>
+    <string name="you_have_unsaved_changes_save_them">You have unsaved changes. Save them before continuing?</string>
+    <string name="save">Save</string>
 </resources>

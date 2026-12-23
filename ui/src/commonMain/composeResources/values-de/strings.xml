@@ -880,4 +880,10 @@ Die erste, die klappt, gewinnt</string>
     <string name="region_europe">Europa</string>
     <string name="region_oceania">Ozeanien</string>
     <string name="prize_cut">Ende der Preise</string>
+    <string name="form_section_check">Diesen Abschnitt prüfen</string>
+    <string name="form_section_missing">Fehlt</string>
+    <string name="discard">Verwerfen</string>
+    <string name="unsaved_changes">Ungespeicherte Änderungen</string>
+    <string name="you_have_unsaved_changes_save_them">Du hast ungespeicherte Änderungen. Vor dem Fortfahren speichern?</string>
+    <string name="save">Speichern</string>
 </resources>

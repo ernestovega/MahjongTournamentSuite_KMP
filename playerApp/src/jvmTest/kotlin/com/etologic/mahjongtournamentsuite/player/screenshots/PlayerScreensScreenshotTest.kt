@@ -575,6 +575,18 @@ class PlayerScreensScreenshotTest {
         },
     ) { nav -> TournamentScreen(nav, UPCOMING, registrations = true) }
 
+    /** The form to register, for a guest: a screen with its sections, the index at the side when it fits (2026-12-23). */
+    @Test
+    fun tournamentRegistrationForm() = playerScreenshots(
+        "tournament-registration-form",
+        modules = { playerModules(account = null, tournaments = RegistrationTournamentRepository()) },
+        ready = {
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(REGISTRATION_ACTION_TAG).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag(REGISTRATION_ACTION_TAG).performClick()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-no-ema").fetchSemanticsNodes().isNotEmpty() }
+        },
+    ) { nav -> TournamentScreen(nav, UPCOMING) }
+
     /** A tournament before its draw, for a guest: the card says that registrations are open, and the pink button registers. */
     @Test
     fun tournamentInfoRegistrationOpen() = playerScreenshots(

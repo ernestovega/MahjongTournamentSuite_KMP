@@ -880,4 +880,10 @@ Den första som fungerar vinner</string>
     <string name="region_europe">Europa</string>
     <string name="region_oceania">Oceanien</string>
     <string name="prize_cut">Slut på priser</string>
+    <string name="form_section_check">Kontrollera det här avsnittet</string>
+    <string name="form_section_missing">Saknas</string>
+    <string name="discard">Släng</string>
+    <string name="unsaved_changes">Osparade ändringar</string>
+    <string name="you_have_unsaved_changes_save_them">Du har osparade ändringar. Spara dem innan du fortsätter?</string>
+    <string name="save">Spara</string>
 </resources>

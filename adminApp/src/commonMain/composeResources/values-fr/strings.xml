@@ -94,9 +94,6 @@
     <string name="id_card_preview">Aperçu de la carte d'identité</string>
     <string name="id_card_preview_generating">Création de l'aperçu de la carte d'identité</string>
     <string name="id_card_preview_failed">Impossible de créer l'aperçu. Il sera réessayé à la prochaine modification.</string>
-    <string name="unsaved_changes">Modifications non enregistrées</string>
-    <string name="you_have_unsaved_changes_save_them">Vous avez des modifications non enregistrées. Les enregistrer avant de continuer ?</string>
-    <string name="discard">Abandonner</string>
     <string name="no_ranking_yet">Pas encore de classement</string>
     <string name="the_ranking_shows_when_the_first">Le classement s'affiche dès que la première main est jouée.</string>
     <string name="settings">Paramètres</string>
@@ -1374,8 +1371,6 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="form_section_organizers">Organisation</string>
     <string name="form_section_dates">Dates et programme</string>
     <string name="form_section_data">Données</string>
-    <string name="form_section_missing">Manquant</string>
-    <string name="form_section_check">Vérifiez cette section</string>
     <string name="players_group_by">Grouper par</string>
     <string name="players_group_none">Aucun</string>
     <string name="players_account_ready">Prêt</string>

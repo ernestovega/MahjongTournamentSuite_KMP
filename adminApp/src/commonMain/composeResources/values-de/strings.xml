@@ -94,9 +94,6 @@
     <string name="id_card_preview">Vorschau des Ausweises</string>
     <string name="id_card_preview_generating">Vorschau des Ausweises wird erstellt</string>
     <string name="id_card_preview_failed">Die Vorschau konnte nicht erstellt werden. Sie wird bei der nächsten Änderung erneut versucht.</string>
-    <string name="unsaved_changes">Ungespeicherte Änderungen</string>
-    <string name="you_have_unsaved_changes_save_them">Du hast ungespeicherte Änderungen. Vor dem Fortfahren speichern?</string>
-    <string name="discard">Verwerfen</string>
     <string name="no_ranking_yet">Noch keine Rangliste</string>
     <string name="the_ranking_shows_when_the_first">Die Rangliste erscheint, sobald die erste Hand gespielt ist.</string>
     <string name="settings">Einstellungen</string>
@@ -1374,8 +1371,6 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="form_section_organizers">Veranstalter</string>
     <string name="form_section_dates">Termine und Zeitplan</string>
     <string name="form_section_data">Daten</string>
-    <string name="form_section_missing">Fehlt</string>
-    <string name="form_section_check">Diesen Abschnitt prüfen</string>
     <string name="players_group_by">Gruppieren nach</string>
     <string name="players_group_none">Keine</string>
     <string name="players_account_ready">Bereit</string>

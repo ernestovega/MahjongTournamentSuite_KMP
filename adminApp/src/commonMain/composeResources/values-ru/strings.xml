@@ -94,9 +94,6 @@
     <string name="id_card_preview">Предпросмотр бейджа</string>
     <string name="id_card_preview_generating">Создаётся предпросмотр бейджа</string>
     <string name="id_card_preview_failed">Не удалось создать предпросмотр. Он будет создан снова при следующем изменении.</string>
-    <string name="unsaved_changes">Несохранённые изменения</string>
-    <string name="you_have_unsaved_changes_save_them">У вас есть несохранённые изменения. Сохранить их перед продолжением?</string>
-    <string name="discard">Отменить изменения</string>
     <string name="no_ranking_yet">Рейтинга пока нет</string>
     <string name="the_ranking_shows_when_the_first">Рейтинг появится, когда будет сыграна первая раздача.</string>
     <string name="settings">Настройки</string>
@@ -1432,8 +1429,6 @@
     <string name="form_section_organizers">Организаторы</string>
     <string name="form_section_dates">Даты и расписание</string>
     <string name="form_section_data">Данные</string>
-    <string name="form_section_missing">Не заполнено</string>
-    <string name="form_section_check">Проверьте этот раздел</string>
     <string name="players_group_by">Группировать</string>
     <string name="players_group_none">Нет</string>
     <string name="players_account_ready">Готов</string>

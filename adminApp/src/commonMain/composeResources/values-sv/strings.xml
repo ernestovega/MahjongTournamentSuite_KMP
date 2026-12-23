@@ -94,9 +94,6 @@
     <string name="id_card_preview">Förhandsvisning av ID-kort</string>
     <string name="id_card_preview_generating">Förhandsvisningen av ID-kortet skapas</string>
     <string name="id_card_preview_failed">Förhandsvisningen kunde inte skapas. Den försöker igen vid nästa ändring.</string>
-    <string name="unsaved_changes">Osparade ändringar</string>
-    <string name="you_have_unsaved_changes_save_them">Du har osparade ändringar. Spara dem innan du fortsätter?</string>
-    <string name="discard">Släng</string>
     <string name="no_ranking_yet">Ingen ranking än</string>
     <string name="the_ranking_shows_when_the_first">Rankingen visas när första handen är spelad.</string>
     <string name="settings">Inställningar</string>
@@ -1374,8 +1371,6 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="form_section_organizers">Arrangörer</string>
     <string name="form_section_dates">Datum och schema</string>
     <string name="form_section_data">Data</string>
-    <string name="form_section_missing">Saknas</string>
-    <string name="form_section_check">Kontrollera det här avsnittet</string>
     <string name="players_group_by">Gruppera efter</string>
     <string name="players_group_none">Ingen</string>
     <string name="players_account_ready">Klar</string>

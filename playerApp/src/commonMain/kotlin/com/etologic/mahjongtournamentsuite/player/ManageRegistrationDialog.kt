@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_REGISTRATION_TEAM_NAME_LENGTH
@@ -53,16 +52,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
-import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasEndLine
-import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasSummary
-import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -160,151 +157,147 @@ internal fun ManageRegistrationDialog(
     }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     askFoodScope.Show()
-    TrackedDialog("ManageRegistration") {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
-            title = {
-                ClosableDialogTitle(
-                    stringResource(Res.string.preg_manage_title),
-                    onClose = onDismiss,
-                    subtitle = "${own.name} · ${if (own.emaPending) stringResource(Res.string.preg_ema_pending) else own.emaId}",
-                )
-            },
-            text = {
-                Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    if (own.sharedEmail) {
-                        Text(
-                            stringResource(Res.string.preg_shared_email_note, own.email),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MtsTheme.colors.warning,
-                            modifier = Modifier.testTag("registration-shared-email"),
-                        )
-                        // 16 dp on each side with the spacing of the column, like the lines after the questions (Ernesto, 23-dic-2026).
-                        MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
-                    }
-                    if (fields.isNotEmpty()) {
-                        RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), lockedIds = locked, enabled = !busy)
-                    }
-                    // Food restrictions is one more question: a plain line apart from the last one (Ernesto, 14-dic-2026).
-                    RegistrationExtrasEndLine(fields, extras, lockedIds = locked)
-                    FoodFields(food, { food = it }, consent, { consent = it }, toProfile = signedIn)
-                    if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
-                    if (!afterDraw && list?.isTeams == true) {
-                        // Air on both sides, as the lines above it (Ernesto, 16-dic-2026: "aquí falta aire").
-                        MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Default.Groups, contentDescription = null)
-                            // How the teams work is in the info icon (Ernesto, 14-dic-2026: no explanatory text on screen).
-                            TextWithInfo(
-                                stringResource(Res.string.preg_team),
-                                stringResource(Res.string.preg_team_info, REGISTRATION_TEAM_SIZE),
-                                style = MaterialTheme.typography.titleSmall,
-                                textAlign = TextAlign.Start,
-                            )
+    val foodChanged = food != own.foodRestrictions
+    val valid = (food.isBlank() || consent) && RegistrationExtras.firstMissing(fields, extras) == null
+    val save = save@{
+        if (busy || !valid || !(foodChanged || extrasChanged)) return@save
+        // While the question of where the food goes is open, the button waits off, without a spinner.
+        busy = true
+        pressed = null
+        val changed = signedIn && food.trim() != own.foodRestrictions.trim()
+        askFoodScope.ask(food, changed, cancel = { busy = false }) { where ->
+            run("save") {
+                presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null, where.profile)
+                    .also { if (it is AppResult.Success) presenter.copyFood(food, consent, where.tournaments) }
+            }
+        }
+    }
+    val teamSection = if (!afterDraw && list?.isTeams == true) {
+        TournamentFormSection(
+            key = REGISTRATION_SECTION_TEAM,
+            title = stringResource(Res.string.preg_team),
+            icon = Icons.Default.Groups,
+            // How the teams work is in the info icon (Ernesto, 14-dic-2026: no explanatory text on screen).
+            info = stringResource(Res.string.preg_team_info, REGISTRATION_TEAM_SIZE),
+            content = {
+                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    OutlinedTextField(
+                        value = teamName,
+                        onValueChange = { teamName = it.take(MAX_REGISTRATION_TEAM_NAME_LENGTH) },
+                        label = { Text(stringResource(Res.string.preg_team_name)) },
+                        singleLine = true,
+                        enabled = team == null || isCaptain,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (team == null) {
+                        TextButton(
+                            enabled = (!busy || pressed == "create") && teamName.isNotBlank(),
+                            onClick = { if (!busy) run("create") { presenter.createTeam(tournamentId, teamName) } },
+                        ) {
+                            BusyButtonText(stringResource(Res.string.preg_create_team), busy = busy && pressed == "create")
                         }
-                        OutlinedTextField(
-                            value = teamName,
-                            onValueChange = { teamName = it.take(MAX_REGISTRATION_TEAM_NAME_LENGTH) },
-                            label = { Text(stringResource(Res.string.preg_team_name)) },
-                            singleLine = true,
-                            enabled = team == null || isCaptain,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        if (team == null) {
+                    } else {
+                        if (isCaptain && teamName.isNotBlank() && teamName != team.name) {
                             TextButton(
-                                enabled = (!busy || pressed == "create") && teamName.isNotBlank(),
-                                onClick = { if (!busy) run("create") { presenter.createTeam(tournamentId, teamName) } },
-                            ) {
-                                BusyButtonText(stringResource(Res.string.preg_create_team), busy = busy && pressed == "create")
-                            }
-                        } else {
-                            if (isCaptain && teamName.isNotBlank() && teamName != team.name) {
-                                TextButton(
-                                    enabled = !busy || pressed == "rename",
-                                    onClick = { if (!busy) run("rename") { presenter.renameTeam(tournamentId, teamName) } },
-                                ) { BusyButtonText(stringResource(Res.string.preg_rename_team), busy = busy && pressed == "rename") }
-                            }
-                            team.members.forEach { emaId ->
-                                val name = list.registrations.firstOrNull { it.emaId == emaId }?.name ?: emaId
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        if (emaId == team.captainEmaId) stringResource(Res.string.preg_captain, name) else name,
-                                        Modifier.weight(1f),
-                                    )
-                                    if (isCaptain && emaId != own.emaId) {
-                                        TextButton(
-                                            enabled = !busy || pressed == "remove-$emaId",
-                                            onClick = { if (!busy) run("remove-$emaId") { presenter.removeMember(tournamentId, emaId) } },
-                                        ) {
-                                            BusyButtonText(stringResource(Res.string.preg_remove_member), busy = busy && pressed == "remove-$emaId")
-                                        }
-                                    }
-                                }
-                            }
-                            if (isCaptain && team.members.size < REGISTRATION_TEAM_SIZE) {
-                                MtsOutlinedTextField(
-                                    value = member,
-                                    onValueChange = { member = it.filter(Char::isDigit).take(8) },
-                                    label = { Text(stringResource(Res.string.preg_add_member)) },
-                                    info = stringResource(Res.string.preg_add_member_hint),
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth(),
+                                enabled = !busy || pressed == "rename",
+                                onClick = { if (!busy) run("rename") { presenter.renameTeam(tournamentId, teamName) } },
+                            ) { BusyButtonText(stringResource(Res.string.preg_rename_team), busy = busy && pressed == "rename") }
+                        }
+                        team.members.forEach { emaId ->
+                            val name = list.registrations.firstOrNull { it.emaId == emaId }?.name ?: emaId
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    if (emaId == team.captainEmaId) stringResource(Res.string.preg_captain, name) else name,
+                                    Modifier.weight(1f),
                                 )
-                                TextButton(
-                                    enabled = (!busy || pressed == "add") && (busy || member.length == 8),
-                                    onClick = onClick@{
-                                        if (busy) return@onClick
-                                        val emaId = member
-                                        member = ""
-                                        run("add") { presenter.addMember(tournamentId, emaId) }
-                                    },
-                                ) { BusyButtonText(stringResource(Res.string.preg_add_member), busy = busy && pressed == "add") }
-                            }
-                            TextButton(
-                                enabled = !busy || pressed == "leave",
-                                onClick = { if (!busy) run("leave") { presenter.leaveTeam(tournamentId) } },
-                            ) { BusyButtonText(stringResource(Res.string.preg_leave_team), busy = busy && pressed == "leave") }
-                        }
-                    }
-                    // The buttons go at the end of the form, inside its scroll (Ernesto, 29-nov).
-                    MtsDialogScrollButtons {
-                        Button(
-                            enabled = (!busy || pressed == "save") &&
-                                (food.isBlank() || consent) &&
-                                (food != own.foodRestrictions || extrasChanged) &&
-                                RegistrationExtras.firstMissing(fields, extras) == null,
-                            onClick = onClick@{
-                                if (busy) return@onClick
-                                // While the question of where the food goes is open, the button waits off, without a spinner.
-                                busy = true
-                                pressed = null
-                                val changed = signedIn && food.trim() != own.foodRestrictions.trim()
-                                askFoodScope.ask(food, changed, cancel = { busy = false }) { where ->
-                                    run("save") {
-                                        presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null, where.profile)
-                                            .also { if (it is AppResult.Success) presenter.copyFood(food, consent, where.tournaments) }
+                                if (isCaptain && emaId != own.emaId) {
+                                    TextButton(
+                                        enabled = !busy || pressed == "remove-$emaId",
+                                        onClick = { if (!busy) run("remove-$emaId") { presenter.removeMember(tournamentId, emaId) } },
+                                    ) {
+                                        BusyButtonText(stringResource(Res.string.preg_remove_member), busy = busy && pressed == "remove-$emaId")
                                     }
                                 }
-                            },
-                            modifier = Modifier.testTag("registration-save"),
-                        ) { BusyButtonText(stringResource(Res.string.preg_save), busy = busy && pressed == "save") }
-                        if (!afterDraw) {
-                            OutlinedButton(
-                                enabled = !busy,
-                                onClick = { confirmCancel = true },
-                                colors = MtsButtons.destructiveOutlinedColors(),
-                                border = MtsButtons.destructiveBorder(!busy),
-                                modifier = Modifier.testTag("registration-cancel"),
-                            ) { ButtonText(stringResource(Res.string.preg_cancel)) }
+                            }
                         }
+                        if (isCaptain && team.members.size < REGISTRATION_TEAM_SIZE) {
+                            MtsOutlinedTextField(
+                                value = member,
+                                onValueChange = { member = it.filter(Char::isDigit).take(8) },
+                                label = { Text(stringResource(Res.string.preg_add_member)) },
+                                info = stringResource(Res.string.preg_add_member_hint),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            TextButton(
+                                enabled = (!busy || pressed == "add") && (busy || member.length == 8),
+                                onClick = onClick@{
+                                    if (busy) return@onClick
+                                    val emaId = member
+                                    member = ""
+                                    run("add") { presenter.addMember(tournamentId, emaId) }
+                                },
+                            ) { BusyButtonText(stringResource(Res.string.preg_add_member), busy = busy && pressed == "add") }
+                        }
+                        TextButton(
+                            enabled = !busy || pressed == "leave",
+                            onClick = { if (!busy) run("leave") { presenter.leaveTeam(tournamentId) } },
+                        ) { BusyButtonText(stringResource(Res.string.preg_leave_team), busy = busy && pressed == "leave") }
                     }
                 }
             },
-            confirmButton = ButtonsInContent,
         )
+    } else {
+        null
     }
+    TournamentFormDialog(
+        trackingName = "ManageRegistration",
+        title = stringResource(Res.string.preg_manage_title),
+        subtitle = tournament.name,
+        onBack = onDismiss,
+        isLoading = busy,
+        state = rememberTournamentFormState(),
+        sections = listOfNotNull(
+            registrationFeeSection(settings, fields, extras, { extras = it }, enabled = !busy, lockedIds = locked),
+            registrationFoodSection(food, { food = it }, consent, { consent = it }, toProfile = signedIn),
+            teamSection,
+        ),
+        hasChanges = foodChanged || extrasChanged,
+        saveLabel = stringResource(Res.string.preg_save),
+        onSave = { save() },
+        saveEnabled = (foodChanged || extrasChanged) && valid,
+        saveTag = "registration-save",
+        // Whose registration it is goes over the form: in the top bar a large letter cut the EMA number.
+        header = {
+            Text(
+                "${own.name} · ${if (own.emaPending) stringResource(Res.string.preg_ema_pending) else own.emaId}",
+                style = MaterialTheme.typography.titleSmall.emphasized(),
+                modifier = Modifier.padding(horizontal = MtsTheme.spacing.xs).testTag("registration-own-name"),
+            )
+            if (own.sharedEmail) {
+                Text(
+                    stringResource(Res.string.preg_shared_email_note, own.email),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MtsTheme.colors.warning,
+                    modifier = Modifier.padding(horizontal = MtsTheme.spacing.xs).testTag("registration-shared-email"),
+                )
+            }
+        },
+        // Leaving the tournament is apart, at the end of the form, red and outlined.
+        footer = if (!afterDraw) {
+            {
+                OutlinedButton(
+                    enabled = !busy,
+                    onClick = { confirmCancel = true },
+                    colors = MtsButtons.destructiveOutlinedColors(),
+                    border = MtsButtons.destructiveBorder(!busy),
+                    modifier = Modifier.testTag("registration-cancel"),
+                ) { ButtonText(stringResource(Res.string.preg_cancel)) }
+            }
+        } else {
+            null
+        },
+    )
     // The confirmation opens on top of the form, which stays behind it: after CANCEL REGISTRATION the form must not show up
     // again while the server answers (Ernesto, 13-dic: it opened again with its animation and blinked). The confirmation
     // stays, busy, until the answer; a success closes both at once.

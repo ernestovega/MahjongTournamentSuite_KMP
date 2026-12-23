@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -254,7 +255,7 @@ class RegistrationActionsUiTest {
         click("Leave the team", scroll = true)
         waitUntil(timeoutMillis = 5_000) { repository.calls.size == 5 }
         assertEquals(listOf("food:Vegan:true", "rename:Tigers", "remove:10990002", "add:10990005", "leave"), repository.calls)
-        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
+        onNode(hasText("Back") or hasContentDescription("Back")).performClick()
     }
 
     @Test
@@ -419,6 +420,27 @@ class RegistrationActionsUiTest {
     }
 
     @Test
+    fun theRegistrationWithoutEmaIsAScreenWithSectionsAndLeavesAtOnceWhenNothingWasWritten() = runComposeUiTest {
+        val open = openSettings.copy(closesOn = null)
+        show(RecordingRegistrations(list = AppResult.Success(teamsList.copy(settings = open))), shown = teamsTournament.copy(hostCountry = "ES", registration = open))
+        // A guest finds "I have no EMA number" inside the registration form.
+        waitForTag("registration-register")
+        onNodeWithTag("registration-register").performClick()
+        waitForTag("registration-no-ema")
+        onNodeWithTag("registration-no-ema").performScrollTo().performClick()
+        waitForTag("no-ema-name")
+        // Its fields in sections, like the forms of a new tournament (Ernesto, 23-dic-2026: the dialog was too tight).
+        onNodeWithTag("formSection_$REGISTRATION_SECTION_PERSON").assertExists()
+        onNodeWithTag("formSection_$REGISTRATION_SECTION_FOOD").assertExists()
+        // Register waits, greyed out, until the form is complete.
+        onNodeWithTag("no-ema-submit").assertIsNotEnabled()
+        // Nothing written: the back leaves with no question.
+        onNode(hasText("Back") or hasContentDescription("Back")).performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("no-ema-name").fetchSemanticsNodes().isEmpty() }
+        assertTrue(onAllNodes(hasText("You have unsaved changes", substring = true)).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
     fun aSignedInPersonWithoutAnEmaNumberStartsWithTheFoodOfItsProfile() = runComposeUiTest {
         val open = openSettings.copy(closesOn = null)
         show(
@@ -443,7 +465,11 @@ class RegistrationActionsUiTest {
         onNodeWithTag("no-ema-submit").scrollToAndClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
-        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
+        // The form is a screen: its back asks first whether to keep what was written.
+        onNode(hasText("Back") or hasContentDescription("Back")).performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("You have unsaved changes", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Discard", ignoreCase = true).performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("no-ema-name").fetchSemanticsNodes().isEmpty() }
         assertEquals(1, repository.calls.size)
     }
 
@@ -507,7 +533,7 @@ class RegistrationActionsUiTest {
         waitFor("Nobody has registered yet.")
         waitForIdle()
         onNodeWithTag("registration-register").scrollToAndClick()
-        waitFor("Check your details")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("registration-own-data").fetchSemanticsNodes().isNotEmpty() }
         // The account has an EMA number: "I have no EMA number" does not apply.
         onNodeWithTag("registration-no-ema").assertDoesNotExist()
         // Its data: the name, the EMA number and the email of the account, and the saved food with its consent.
@@ -571,7 +597,7 @@ class RegistrationActionsUiTest {
         assertTrue(onAllNodes(hasText("@", substring = true)).fetchSemanticsNodes().isEmpty())
         onNodeWithTag("registration-email").assertDoesNotExist()
         onNodeWithTag("registration-food").assertDoesNotExist()
-        onNodeWithTag("registration-submit").assertDoesNotExist()
+        onNodeWithTag("registration-submit").assertIsNotEnabled()
         onNodeWithTag("registration-sign-in").scrollToAndClick()
         waitUntil { signIns == 1 }
         // The dialog closes on the way to the sign-in.

@@ -12,7 +12,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
  * the other buttons of the bar. [containerColor] gives it a fill when it must stand out, such as Save.
  */
 @Composable
-internal fun TopBarPrimaryButton(
+fun TopBarPrimaryButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,

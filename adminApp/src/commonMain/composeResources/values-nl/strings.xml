@@ -94,9 +94,6 @@
     <string name="id_card_preview">Voorbeeld van de ID-kaart</string>
     <string name="id_card_preview_generating">Voorbeeld van de ID-kaart wordt gemaakt</string>
     <string name="id_card_preview_failed">Het voorbeeld kon niet worden gemaakt. Het wordt opnieuw geprobeerd bij de volgende wijziging.</string>
-    <string name="unsaved_changes">Niet-opgeslagen wijzigingen</string>
-    <string name="you_have_unsaved_changes_save_them">Je hebt niet-opgeslagen wijzigingen. Opslaan voordat je verdergaat?</string>
-    <string name="discard">Negeren</string>
     <string name="no_ranking_yet">Nog geen klassement</string>
     <string name="the_ranking_shows_when_the_first">Het klassement verschijnt zodra de eerste hand gespeeld is.</string>
     <string name="settings">Instellingen</string>
@@ -1374,8 +1371,6 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="form_section_organizers">Organisatie</string>
     <string name="form_section_dates">Data en schema</string>
     <string name="form_section_data">Gegevens</string>
-    <string name="form_section_missing">Ontbreekt</string>
-    <string name="form_section_check">Controleer dit onderdeel</string>
     <string name="players_group_by">Groeperen op</string>
     <string name="players_group_none">Geen</string>
     <string name="players_account_ready">Klaar</string>
