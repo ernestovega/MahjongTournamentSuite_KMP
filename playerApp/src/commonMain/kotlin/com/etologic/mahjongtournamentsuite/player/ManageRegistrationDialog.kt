@@ -181,7 +181,8 @@ internal fun ManageRegistrationDialog(
                             color = MtsTheme.colors.warning,
                             modifier = Modifier.testTag("registration-shared-email"),
                         )
-                        MtsSectionDivider()
+                        // 16 dp on each side with the spacing of the column, like the lines after the questions (Ernesto, 23-dic-2026).
+                        MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
                     }
                     if (fields.isNotEmpty()) {
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), lockedIds = locked, enabled = !busy)
