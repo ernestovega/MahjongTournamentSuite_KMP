@@ -233,7 +233,7 @@
     <string name="preg_mine_waiting_detail">Cuando queda una plaza libre, pasa enseguida al primero de la lista, y te llega un correo.</string>
     <string name="preg_mine_pending">Confirma tu email</string>
     <string name="preg_team_missing_title">Te falta el equipo</string>
-    <string name="preg_team_missing_detail">Crea tu equipo o pide a tu capitán que te añada.\nHazlo antes de que cierren las inscripciones: después, la organización elegirá tu equipo.</string>
+    <string name="preg_team_missing_detail">Escribe el nombre de tu equipo, o elígelo entre los equipos del torneo.\nHazlo antes de que cierren las inscripciones: después, la organización elegirá tu equipo.</string>
     <string name="preg_team_missing_action">Configurar mi equipo</string>
     <string name="preg_ema">EMA %1$s</string>
     <string name="preg_manage">Mi inscripción</string>
@@ -274,7 +274,7 @@
 Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuenta necesita su propio email. Muchos proveedores, como Gmail, aceptan un alias con +, por ejemplo nombre+hijo@gmail.com, que llega al mismo buzón.</string>
     <string name="preg_save">Guardar</string>
     <string name="preg_team">Equipo</string>
-    <string name="preg_team_info">Un equipo tiene %1$d personas y no tiene capitán.\n• Cada integrante escribe el nombre de su equipo. Elígelo de las sugerencias, para que estéis todos en el mismo equipo.\n• Solo la organización cambia el equipo de otra persona.</string>
+    <string name="preg_team_info">Un equipo tiene %1$d personas.\n• Cada integrante escribe el nombre de su equipo. Elígelo de las sugerencias, para que estéis todos en el mismo equipo.\n• Solo la organización cambia el equipo de otra persona.</string>
     <string name="preg_team_name">Nombre del equipo</string>
     <string name="preg_create_team">Crear el equipo</string>
     <string name="preg_leave_team">Salir del equipo</string>

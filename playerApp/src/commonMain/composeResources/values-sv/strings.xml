@@ -233,7 +233,7 @@
     <string name="preg_mine_waiting_detail">När en plats blir ledig går den direkt till den första på listan, och du får ett mejl.</string>
     <string name="preg_mine_pending">Bekräfta din e-post</string>
     <string name="preg_team_missing_title">Du saknar lag</string>
-    <string name="preg_team_missing_detail">Skapa ditt lag eller be din kapten lägga till dig.\nGör det innan anmälan stänger: därefter väljer organisationen ditt lag.</string>
+    <string name="preg_team_missing_detail">Skriv namnet på ditt lag, eller välj det bland turneringens lag.\nGör det innan anmälan stänger: efter det väljer organisationen ditt lag.</string>
     <string name="preg_team_missing_action">Ställ in mitt lag</string>
     <string name="preg_ema">EMA %1$s</string>
     <string name="preg_manage">Min anmälan</string>
@@ -274,7 +274,7 @@
 Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto behöver en egen e-post. Många leverantörer, som Gmail, tar ett alias med +, till exempel namn+barn@gmail.com, som kommer till samma inkorg.</string>
     <string name="preg_save">Spara</string>
     <string name="preg_team">Lag</string>
-    <string name="preg_team_info">Ett lag har %1$d personer och ingen kapten.\n• Varje medlem skriver namnet på sitt lag. Välj det bland förslagen, så att ni alla hamnar i samma lag.\n• Bara organisationen ändrar laget för en annan person.</string>
+    <string name="preg_team_info">Ett lag har %1$d personer.\n• Varje medlem skriver namnet på sitt lag. Välj det bland förslagen, så att ni alla hamnar i samma lag.\n• Bara organisationen ändrar laget för en annan person.</string>
     <string name="preg_team_name">Lagnamn</string>
     <string name="preg_create_team">Skapa laget</string>
     <string name="preg_leave_team">Lämna laget</string>

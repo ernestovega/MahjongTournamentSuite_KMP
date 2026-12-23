@@ -233,7 +233,7 @@
     <string name="preg_mine_waiting_detail">Komt er een plaats vrij, dan gaat die meteen naar de eerste van de lijst, en je krijgt een e-mail.</string>
     <string name="preg_mine_pending">Bevestig je e-mail</string>
     <string name="preg_team_missing_title">Je hebt nog geen team</string>
-    <string name="preg_team_missing_detail">Maak je team aan of vraag je captain je toe te voegen.\nDoe het voordat de inschrijving sluit: daarna kiest de organisatie je team.</string>
+    <string name="preg_team_missing_detail">Schrijf de naam van je team, of kies het uit de teams van het toernooi.\nDoe het voordat de inschrijving sluit: daarna kiest de organisatie je team.</string>
     <string name="preg_team_missing_action">Mijn team instellen</string>
     <string name="preg_ema">EMA %1$s</string>
     <string name="preg_manage">Mijn inschrijving</string>
@@ -274,7 +274,7 @@
 Maar één e-mailadres kan maar één account in de app hebben: wie een eigen account wil, heeft een eigen e-mailadres nodig. Veel providers, zoals Gmail, accepteren een alias met +, bijvoorbeeld naam+kind@gmail.com, die in dezelfde inbox komt.</string>
     <string name="preg_save">Opslaan</string>
     <string name="preg_team">Team</string>
-    <string name="preg_team_info">Een team heeft %1$d mensen en geen captain.\n• Elk lid schrijft de naam van zijn team. Kies hem uit de suggesties, zodat jullie allemaal in hetzelfde team zitten.\n• Alleen de organisatie verandert het team van iemand anders.</string>
+    <string name="preg_team_info">Een team heeft %1$d mensen.\n• Elk lid schrijft de naam van zijn team. Kies hem uit de suggesties, zodat jullie allemaal in hetzelfde team zitten.\n• Alleen de organisatie verandert het team van iemand anders.</string>
     <string name="preg_team_name">Teamnaam</string>
     <string name="preg_create_team">Team aanmaken</string>
     <string name="preg_leave_team">Team verlaten</string>

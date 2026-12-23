@@ -239,7 +239,7 @@
     <string name="preg_mine_waiting_detail">Освободившееся место сразу получает первый в листе, и ему приходит письмо.</string>
     <string name="preg_mine_pending">Подтвердите e-mail</string>
     <string name="preg_team_missing_title">У вас нет команды</string>
-    <string name="preg_team_missing_detail">Создайте команду или попросите капитана добавить вас.\nСделайте это до закрытия регистрации: после этого команду выберут организаторы.</string>
+    <string name="preg_team_missing_detail">Напишите название своей команды или выберите её среди команд турнира.\nСделайте это до закрытия регистрации: после этого команду выберут организаторы.</string>
     <string name="preg_team_missing_action">Настроить команду</string>
     <string name="preg_ema">EMA %1$s</string>
     <string name="preg_manage">Моя регистрация</string>
@@ -280,7 +280,7 @@
 Но у одного email может быть только один аккаунт в приложении: кому нужен свой аккаунт, нужен свой email. Многие почтовые сервисы, например Gmail, принимают адрес с +, например name+child@gmail.com, письма приходят в тот же ящик.</string>
     <string name="preg_save">Сохранить</string>
     <string name="preg_team">Команда</string>
-    <string name="preg_team_info">В команде %1$d человека, капитана нет.\n• Каждый участник пишет название своей команды. Выберите его из подсказок, чтобы все оказались в одной команде.\n• Только организаторы меняют команду другого человека.</string>
+    <string name="preg_team_info">В команде %1$d человека.\n• Каждый участник пишет название своей команды. Выберите его из подсказок, чтобы все оказались в одной команде.\n• Только организаторы меняют команду другого человека.</string>
     <string name="preg_team_name">Название команды</string>
     <string name="preg_create_team">Создать команду</string>
     <string name="preg_leave_team">Покинуть команду</string>

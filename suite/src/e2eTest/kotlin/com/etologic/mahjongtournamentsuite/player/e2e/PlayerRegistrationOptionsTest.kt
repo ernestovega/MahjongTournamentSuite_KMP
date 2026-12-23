@@ -80,7 +80,7 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
         }
         val setUp = c.onAllNodes(hasText("Set up my team") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         c.clickButton(if (setUp) "Set up my team" else "My registration")
-        c.waitForInfoTip("A team has 4 people, and no captain.", substring = true)
+        c.waitForInfoTip("A team has 4 people.", substring = true)
         // Written another way, the team of the other person comes as a suggestion with how many people it has.
         c.field("Team name").performTextInputText("los dragones")
         c.waitForText("1/4")
