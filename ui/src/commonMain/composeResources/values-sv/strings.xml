@@ -213,7 +213,7 @@
     <string name="stats_places">Placeringar</string>
     <string name="places_all">ALLA(%1$d)</string>
     <string name="places_last">Senaste %1$d</string>
-    <string name="places_avg_place">snittplacering</string>
+    <string name="places_avg_place">Snittplacering</string>
     <string name="skill_score_n">Färdighetspoäng %1$d</string>
     <string name="stat_rank">Rang</string>
     <string name="stat_best_table_score">Bästa bordsresultat</string>
