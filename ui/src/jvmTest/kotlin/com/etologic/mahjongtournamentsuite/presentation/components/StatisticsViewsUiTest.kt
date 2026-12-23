@@ -98,7 +98,7 @@ class StatisticsViewsUiTest {
         onNodeWithText("Highest penalty got").assertExists()
         onNodeWithText("Best Rivals").assertExists()
         onNodeWithText("Most tables won in a row").assertExists()
-        onNodeWithText("avg. place").assertExists()
+        onNodeWithText("Avg. place").assertExists()
         onNodeWithText("EMA 12345").assertExists()
         snapshot("statistics-player", onRoot().captureToImage())
     }

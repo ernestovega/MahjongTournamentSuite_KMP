@@ -37,7 +37,7 @@ class PlaceSectorsLayoutUiTest {
     @Test
     fun onAPhoneTheLegendIsBesideTheRing() = runComposeUiTest {
         setContent { Places(1f) }
-        val center = onNodeWithText("avg. place").getBoundsInRoot()
+        val center = onNodeWithText("Avg. place").getBoundsInRoot()
         val first = onNodeWithText("1st").getBoundsInRoot()
         assertTrue(first.left > center.right, "the legend starts to the right of the ring")
         assertTrue(first.top < center.bottom, "the legend is not below the ring")
@@ -46,7 +46,7 @@ class PlaceSectorsLayoutUiTest {
     @Test
     fun withBigLettersTheLegendGoesBelowTheRing() = runComposeUiTest {
         setContent { Places(2f) }
-        val center = onNodeWithText("avg. place").getBoundsInRoot()
+        val center = onNodeWithText("Avg. place").getBoundsInRoot()
         val first = onNodeWithText("1st").getBoundsInRoot()
         assertTrue(first.top > center.bottom, "the legend is below the ring")
     }

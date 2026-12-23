@@ -118,7 +118,7 @@ class PlayerStatisticsTest : PlayerE2eTest() {
         openMyStatistics()
         c.scrollListTo("Places")
         c.waitForText("Places")
-        c.waitForText("avg. place")
+        c.waitForText("Avg. place")
     }
 
     @Test

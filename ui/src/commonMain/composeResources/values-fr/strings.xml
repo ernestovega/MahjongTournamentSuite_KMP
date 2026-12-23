@@ -214,7 +214,7 @@
     <string name="stats_places">Places</string>
     <string name="places_all">TOUT(%1$d)</string>
     <string name="places_last">%1$d dernières</string>
-    <string name="places_avg_place">place moy.</string>
+    <string name="places_avg_place">Place moy.</string>
     <string name="skill_score_n">Score de compétence %1$d</string>
     <string name="stat_rank">Rang</string>
     <string name="stat_best_table_score">Meilleur score de table</string>

@@ -214,7 +214,7 @@
     <string name="stats_places">Posizioni</string>
     <string name="places_all">TUTTI(%1$d)</string>
     <string name="places_last">Ultimi %1$d</string>
-    <string name="places_avg_place">posto medio</string>
+    <string name="places_avg_place">Posto medio</string>
     <string name="skill_score_n">Punteggio di abilità %1$d</string>
     <string name="stat_rank">Posizione</string>
     <string name="stat_best_table_score">Miglior punteggio di tavolo</string>

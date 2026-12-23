@@ -213,7 +213,7 @@
     <string name="stats_places">Plaatsen</string>
     <string name="places_all">ALLE(%1$d)</string>
     <string name="places_last">Laatste %1$d</string>
-    <string name="places_avg_place">gem. plaats</string>
+    <string name="places_avg_place">Gem. plaats</string>
     <string name="skill_score_n">Vaardigheidsscore %1$d</string>
     <string name="stat_rank">Rang</string>
     <string name="stat_best_table_score">Beste tafelscore</string>

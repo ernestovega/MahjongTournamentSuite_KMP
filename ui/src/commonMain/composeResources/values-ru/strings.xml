@@ -217,7 +217,7 @@
     <string name="stats_places">Места</string>
     <string name="places_all">ВСЕ(%1$d)</string>
     <string name="places_last">Последние %1$d</string>
-    <string name="places_avg_place">ср. место</string>
+    <string name="places_avg_place">Ср. место</string>
     <string name="skill_score_n">Оценка мастерства %1$d</string>
     <string name="stat_rank">Место</string>
     <string name="stat_best_table_score">Лучший счёт за столом</string>
