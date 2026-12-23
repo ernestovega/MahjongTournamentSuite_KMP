@@ -1,8 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -109,16 +112,30 @@ object MtsCardDefaults {
     internal val SmallTileBodyDepth: Dp = 5.dp
     internal val SmallTileBackDepth: Dp = 10.dp
 
-    /** How thick the green border of the own card is: thick enough to find the user at a glance (Ernesto, 15-dic-2026). */
+    /** How thick the green border of a marked card is: thick enough to find it at a glance (Ernesto, 15-dic-2026). */
     val OwnBorderWidth: Dp = 3.dp
 
     /**
-     * The border of the own card (the player, the team, the seat of the user): [OwnBorderWidth] of the primary green.
-     * Every mark of the user uses it, also a plain box with `Modifier.border(ownBorder(), shape)`.
+     * A thick green border, [OwnBorderWidth] of the primary green, for a card marked for another reason than being the
+     * user's (the player on the projected ranking). The user's own card is never framed: it is filled with
+     * [ownContainerColor] and [ownContentColor] (Ernesto, 23-dic-2026).
      */
     @Composable
     @ReadOnlyComposable
     fun ownBorder(): BorderStroke = BorderStroke(OwnBorderWidth, MaterialTheme.colorScheme.primary)
+
+    /**
+     * The face of the user's own tile (the seat, the player, the team, the place on a podium): the green of a selected
+     * item, with [ownContentColor] text and icons, everywhere in the app (Ernesto, 23-dic-2026).
+     */
+    @Composable
+    @ReadOnlyComposable
+    fun ownContainerColor(): Color = MtsTheme.colors.selection
+
+    /** The white of the text and the icons on [ownContainerColor]. */
+    @Composable
+    @ReadOnlyComposable
+    fun ownContentColor(): Color = MaterialTheme.colorScheme.onPrimary
 
     /** A thin border of [color], for a card that carries the color of its state (a registration, a sign-in notice). */
     fun accentBorder(color: Color): BorderStroke = BorderStroke(1.dp, color)
@@ -168,6 +185,21 @@ object MtsCardDefaults {
     @Composable
     @ReadOnlyComposable
     fun tileBorder(): BorderStroke? = if (LocalMtsCardColor.current.isSpecified) outlinedBorder() else null
+}
+
+/**
+ * A box filled as the user's own tile when [mine] ([MtsCardDefaults.ownContainerColor], white text and icons), for a
+ * place that is not a card of its own, such as a place on a podium. Otherwise a plain box.
+ */
+@Composable
+fun OwnFill(mine: Boolean, modifier: Modifier = Modifier, shape: Shape = MaterialTheme.shapes.medium, content: @Composable () -> Unit) {
+    if (mine) {
+        Box(modifier.background(MtsCardDefaults.ownContainerColor(), shape), propagateMinConstraints = true) {
+            CompositionLocalProvider(LocalContentColor provides MtsCardDefaults.ownContentColor()) { content() }
+        }
+    } else {
+        Box(modifier, propagateMinConstraints = true) { content() }
+    }
 }
 
 /** How much darker than its card the body of a colored tile is. */

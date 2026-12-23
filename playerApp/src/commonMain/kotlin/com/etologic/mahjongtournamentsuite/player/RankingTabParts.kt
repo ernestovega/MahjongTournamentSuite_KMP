@@ -52,10 +52,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScor
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsChoiceTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
+import com.etologic.mahjongtournamentsuite.presentation.components.OwnFill
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PodiumStep
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
@@ -112,45 +112,43 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
             .testTag("$RANKING_PODIUM_TAG-$place"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                // The own place has the green border of the own seat.
-                .then(if (row.mine) Modifier.border(MtsCardDefaults.ownBorder(), MaterialTheme.shapes.medium) else Modifier)
-                .padding(horizontal = MtsTheme.spacing.xs, vertical = MtsTheme.spacing.sm),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
-        ) {
-            PositionTrophy(row.position.coerceIn(1, 3), size = if (first) 36.dp else 28.dp)
-            // The photo in a ring of the color of the medal, with the flag as a badge on its lower right.
-            Box(Modifier.size(photo)) {
-                Box(Modifier.fillMaxSize().border(3.dp, medal, CircleShape).padding(5.dp), contentAlignment = Alignment.Center) {
-                    PlayerPhoto(row.photoUrl, row.title, size = photo - 10.dp)
-                }
-                row.country?.let { country ->
-                    Box(Modifier.align(Alignment.BottomEnd)) {
-                        CountryFlag(country, width = 20.dp.withTextScale(), modifier = Modifier.clip(MaterialTheme.shapes.extraSmall))
+        // The own place is filled with the green of the own tile, with white text (Ernesto, 23-dic-2026).
+        OwnFill(row.mine, Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.xs, vertical = MtsTheme.spacing.sm)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
+            ) {
+                PositionTrophy(row.position.coerceIn(1, 3), size = if (first) 36.dp else 28.dp)
+                // The photo in a ring of the color of the medal, with the flag as a badge on its lower right.
+                Box(Modifier.size(photo)) {
+                    Box(Modifier.fillMaxSize().border(3.dp, medal, CircleShape).padding(5.dp), contentAlignment = Alignment.Center) {
+                        PlayerPhoto(row.photoUrl, row.title, size = photo - 10.dp)
+                    }
+                    row.country?.let { country ->
+                        Box(Modifier.align(Alignment.BottomEnd)) {
+                            CountryFlag(country, width = 20.dp.withTextScale(), modifier = Modifier.clip(MaterialTheme.shapes.extraSmall))
+                        }
                     }
                 }
-            }
-            // A long name takes two lines on the narrow places of a phone, and never breaks inside a word.
-            NameText(
-                row.title,
-                style = (if (first) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium).inTextFont()
-                    .copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
-                textAlign = TextAlign.Center,
-            )
-            row.team?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // A long name takes two lines on the narrow places of a phone, and never breaks inside a word.
+                NameText(
+                    row.title,
+                    style = (if (first) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium).inTextFont()
+                        .copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
+                row.team?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (row.mine) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                row.subtitle?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = if (row.mine) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center) }
             }
-            row.subtitle?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center) }
         }
         PodiumStep(place, positionColor(row.position.coerceIn(1, 3)), Modifier.padding(top = MtsTheme.spacing.xs)) {
             // The points are as big as the place is high, never cut nor made smaller.

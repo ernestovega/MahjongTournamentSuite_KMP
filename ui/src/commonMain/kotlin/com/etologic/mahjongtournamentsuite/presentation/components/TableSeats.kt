@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -432,6 +433,7 @@ private fun SeatsCross(
                         description = centerDescription,
                         standing = position % 2 == 0,
                         animateChanges = animateChanges,
+                        onOwnTile = item.seat.isMine,
                         modifier = Modifier.onSizeChanged { if (position % 2 == 0) standingTagWidth = with(density) { it.width.toDp() } },
                     )
                 }
@@ -456,7 +458,8 @@ private fun SeatsCross(
 /**
  * The hand in play ("9/16") and its prevalent wind, on a bright green pill that is the same in light and dark (Ernesto,
  * 2026-12-15). [standing] puts the wind under the number, for a tag on the side edge of a card. A new hand slides in from
- * below, slowly, like the totals.
+ * below, slowly, like the totals. On the user's own green tile ([onOwnTile]) the pill turns white with green text, so it
+ * does not melt into the tile (Ernesto, 23-dic-2026).
  */
 @Composable
 private fun HandTag(
@@ -465,13 +468,14 @@ private fun HandTag(
     description: String?,
     standing: Boolean,
     animateChanges: Boolean,
+    onOwnTile: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val windName = wind?.label()
     val spoken = listOfNotNull(description?.replace('\n', ' '), windName).joinToString(" · ")
     val shape = CircleShape
-    val fill = MaterialTheme.colorScheme.primary
-    val ink = MaterialTheme.colorScheme.onPrimary
+    val fill = if (onOwnTile) MtsCardDefaults.ownContentColor() else MaterialTheme.colorScheme.primary
+    val ink = if (onOwnTile) MtsCardDefaults.ownContainerColor() else MaterialTheme.colorScheme.onPrimary
     Box(
         modifier
             .then(if (description != null) Modifier.clearAndSetSemantics { contentDescription = spoken } else Modifier)
@@ -577,7 +581,7 @@ private fun SeatCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            item.wind?.let { WindIcon(it, size = 22.dp) }
+            item.wind?.let { WindIcon(it, size = 22.dp, tint = LocalContentColor.current) }
             // Under the wind, the flag and the number of the player in the tournament (as in the hand dialogs), then the
             // name with the whole width of the card, then the score (Ernesto, 2026-11-24).
             PlayerFlagAndNumber(seat.country, seat.slotId)
@@ -591,9 +595,10 @@ private fun SeatCard(
                     textAlign = TextAlign.Center,
                 )
             }
-            SeatScore(seat.score, item.score)
+            SeatScore(seat.score, item.score, filled = seat.isMine)
             if (seat.penalty != 0) {
-                Text(stringResource(Res.string.penalty_n, seat.penalty), style = MaterialTheme.typography.labelSmall.inTextFont(), color = MaterialTheme.colorScheme.error)
+                // White on the own green card, where the red would not read.
+                Text(stringResource(Res.string.penalty_n, seat.penalty), style = MaterialTheme.typography.labelSmall.inTextFont(), color = if (seat.isMine) LocalContentColor.current else MaterialTheme.colorScheme.error)
             }
             seat.levelChange?.takeIf { LocalFeatureFlags.current.levelsEnabled }?.let { LevelChangeTag(it) }
             if (showDiffs) DiffsTable(diffs)
@@ -616,7 +621,7 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 startTags = { NumberAndFlagEdgeTag(seat.slotId, seat.country) },
             ) { topInset ->
-                SeatCardFrame(seat, Modifier.fillMaxWidth(), onPlayerClick, filledWhenMine = true) {
+                SeatCardFrame(seat, Modifier.fillMaxWidth(), onPlayerClick) {
                     Row(
                         Modifier.fillMaxWidth().padding(
                             start = MtsTheme.spacing.lg,
@@ -632,7 +637,6 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
                             seat.name,
                             Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (seat.isMine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
@@ -645,31 +649,25 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
 const val SEATS_LIST_TAG = "seatsList"
 
 /**
- * The card of a player: white, with a green border for the viewer, or filled green with [filledWhenMine]. A tap opens
- * the player.
+ * The card of a player: white, and for the viewer filled with the green of a selected item, with white text and icons
+ * (Ernesto, 23-dic-2026: the own tile is green, never framed, everywhere in the app). A tap opens the player.
  */
 @Composable
 private fun SeatCardFrame(
     seat: SeatDisplay,
     modifier: Modifier,
     onPlayerClick: (Int) -> Unit,
-    filledWhenMine: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val filled = filledWhenMine && seat.isMine
     val frameModifier = modifier.then(
         if (seat.slotId != null) Modifier.opensInNewTab(onPlayerClick.screenRouteFor(seat.slotId)).clickable { onPlayerClick(seat.slotId) } else Modifier,
     )
-    if (filled) {
-        MtsCard(frameModifier, containerColor = MaterialTheme.colorScheme.primaryContainer) { content() }
+    if (seat.isMine) {
+        MtsCard(frameModifier, containerColor = MtsCardDefaults.ownContainerColor(), contentColor = MtsCardDefaults.ownContentColor()) { content() }
     } else {
         // The others have a thin border only in dark mode, where the card is close to the page; in light mode the white
         // card stands out on its own (Ernesto, 15-dic-2026).
-        val border = when {
-            seat.isMine -> MtsCardDefaults.ownBorder()
-            MaterialTheme.colorScheme.surface.luminance() < 0.5f -> MtsCardDefaults.outlinedBorder()
-            else -> MtsCardDefaults.tileBorder()
-        }
+        val border = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MtsCardDefaults.outlinedBorder() else MtsCardDefaults.tileBorder()
         MtsCard(frameModifier, border = border) { content() }
     }
 }

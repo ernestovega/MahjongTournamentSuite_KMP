@@ -171,7 +171,7 @@ fun MtsCatalog(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            MtsCard(border = MtsCardDefaults.ownBorder()) {
+            MtsCard(containerColor = MtsCardDefaults.ownContainerColor(), contentColor = MtsCardDefaults.ownContentColor()) {
                 Text("Raised, own", Modifier.padding(MtsSpacing.md), style = type.labelLarge.emphasized())
             }
 
