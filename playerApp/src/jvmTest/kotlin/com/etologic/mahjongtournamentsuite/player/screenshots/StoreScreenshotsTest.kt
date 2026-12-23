@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.player.screenshots
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,10 +22,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -114,8 +117,8 @@ class StoreScreenshotsTest {
         val store: String = "play-store",
         val wide: Boolean = false,
     ) {
-        // 432 × 864 dp: a phone screen of 400 × 720 dp under the caption. 1:2, the tallest Play takes, so a long page
-        // fits whole on two images, and 400 dp wide, so the preview of the results to share fits whole (Ernesto, 22-dic-2026).
+        // 432 × 864 dp: a phone screen of 400 × 720 dp under the caption. 1:2, the tallest Play takes, and 400 dp wide, so
+        // the preview of the results to share fits whole (Ernesto, 22-dic-2026).
         Phone("phone", 1080, 2160, 2.5f, 128.dp, 26.sp, 400.dp, 720.dp),
 
         // 1280 × 720 dp: a big tablet or Chromebook screen of 1030 × 580 dp under the caption.
@@ -126,6 +129,12 @@ class StoreScreenshotsTest {
 
         // App Store, iPad 13": 1032 × 1376 dp, a tablet screen of 940 × 1200 dp under the caption.
         IPad("ipad", 2064, 2752, 2f, 150.dp, 40.sp, 940.dp, 1200.dp, store = "app-store", wide = true),
+        ;
+
+        val frameWidth get() = (widthPx / density).dp
+        val frameHeight get() = (heightPx / density).dp
+
+        fun px(dp: Dp) = (dp.value * density).roundToInt()
     }
 
     /** One screenshot: its number and name in the file name, the caption of each language, the screen and its wait. */
@@ -135,15 +144,10 @@ class StoreScreenshotsTest {
         val captions: Map<String, String>,
         val tablet: Boolean = true,
         /**
-         * A page longer than a screen, shown whole on phones without making it smaller: the shot spans two images side by
-         * side, the screen on the first and its continuation, taller, on the second (Ernesto, 22-dic-2026).
+         * On phones, four screens of a long page in one image, two by two (Ernesto, 23-dic-2026): the top of the page, then
+         * one screen from each card whose title has these `ui` string keys.
          */
-        val long: Boolean = false,
-        /**
-         * Google Play takes at most 8 images a form: where there would be more, this one goes only to the App Store (which
-         * takes 10).
-         */
-        val play: Boolean = true,
+        val mosaic: List<String> = emptyList(),
         val modules: () -> List<Module> = { playerModules(tournaments = StoreTournamentRepository()) },
         val ready: ComposeUiTest.() -> Unit,
         val content: @Composable (NavHostController) -> Unit,
@@ -291,7 +295,7 @@ class StoreScreenshotsTest {
                 clickTab(playerText("stats_title"))
                 waitForText(uiText("stats_skills"), substring = true)
             },
-            long = true,
+            mosaic = listOf("stats_totals", "stats_places", "rivals_title"),
         ) { nav -> TournamentsScreen(nav) },
         Shot(
             8,
@@ -314,7 +318,6 @@ class StoreScreenshotsTest {
                 onAllNodesWithText(schedule).onFirst().performScrollTo()
                 waitForIdle()
             },
-            play = false,
         ) { nav -> TournamentScreen(nav, ONGOING) },
     )
 
@@ -329,26 +332,15 @@ class StoreScreenshotsTest {
                 val dir = File("../docs/${form.store}/${form.dir}/$language").apply { mkdirs() }
                 dir.listFiles { f -> f.extension == "png" }?.forEach(File::delete)
                 Locale.setDefault(Locale.forLanguageTag(language))
-                // The images are numbered in their order: a long shot takes two numbers, and Play leaves out the last ones.
-                var number = 0
-                val all = shots.filter { !form.wide || it.tablet }
-                val play = all.filter { it.play }
-                val images = { list: List<Shot> -> list.sumOf { if (it.long && !form.wide) 2 else 1 } }
-                val chosen = if (form.store == "play-store" && images(all) > PLAY_MAX) play else all
-                check(form.store != "play-store" || images(chosen) <= PLAY_MAX) { "Google Play takes at most $PLAY_MAX images: ${images(chosen)}" }
+                val chosen = shots.filter { !form.wide || it.tablet }
+                check(form.store != "play-store" || chosen.size <= PLAY_MAX) { "Google Play takes at most $PLAY_MAX images: ${chosen.size}" }
                 for (shot in chosen) {
-                    val pair = shot.long && !form.wide
-                    val files = List(if (pair) 2 else 1) { File(dir, "${++number}-${shot.name}${if (pair) "-${it + 1}" else ""}.png") }
+                    val file = File(dir, "${shot.number}-${shot.name}.png")
                     try {
-                        val image = if (pair) longShot(form, shot, language, files.first()) else frameShot(form, shot, language, files.first())
-                        if (pair) {
-                            ImageIO.write(image.getSubimage(0, 0, form.widthPx, form.heightPx), "png", files[0])
-                            ImageIO.write(image.getSubimage(form.widthPx, 0, form.widthPx, form.heightPx), "png", files[1])
-                        } else {
-                            ImageIO.write(image, "png", files.first())
-                        }
+                        val image = if (shot.mosaic.isNotEmpty() && !form.wide) mosaicShot(form, shot, language, file) else frameShot(form, shot, language, file)
+                        ImageIO.write(image, "png", file)
                     } catch (e: Throwable) {
-                        failures += "${form.dir}/$language/${files.first().name}: ${e.message}"
+                        failures += "${form.dir}/$language/${file.name}: ${e.message}"
                     }
                 }
             }
@@ -370,27 +362,44 @@ class StoreScreenshotsTest {
     }
 
     /**
-     * A [Shot.long] page on two images side by side, at the size of the other shots: the first has the caption and the top
-     * of the page in the usual card, the second the rest of the page in a card as tall as the image. The page is drawn
-     * once on a screen as tall as both cards, then cut between them.
+     * A [Shot.mosaic]: four screens of the page in one image, two by two under the caption, each a phone screen made
+     * smaller to fit its cell. The page is drawn once, as tall as it is, and each screen is cut from it: the first from the
+     * top, the others from just above the card of each title.
      */
-    private fun longShot(form: Form, shot: Shot, language: String, file: File): BufferedImage {
-        val secondCard = (form.heightPx / form.density).dp - LongShotMargin * 2
-        val page = page(form, shot, file, form.cardHeight + secondCard)
-        val cut = (form.cardHeight.value * form.density).roundToInt()
-        return capture(form.widthPx * 2, form.heightPx) {
+    private fun mosaicShot(form: Form, shot: Shot, language: String, file: File): BufferedImage {
+        val gap = 12.dp
+        val cellWidth = (form.frameWidth - MosaicMargin * 2 - gap) / 2
+        val cellHeight = (form.frameHeight - form.captionHeight - MosaicMargin - gap) / 2
+        // A screen as wide as the card of the other shots, with the shape of a cell.
+        val screen = IntSize(form.px(form.cardWidth), form.px(form.cardWidth * (cellHeight / cellWidth)))
+        var tops = listOf(0)
+        val page = page(form, shot, file, MosaicPageHeight) { image ->
+            tops = tops + shot.mosaic.map { key ->
+                val title = onAllNodesWithText(uiText(key), ignoreCase = true).onFirst().fetchSemanticsNode().boundsInRoot.top.roundToInt()
+                cardTop(image, title, form.px(MosaicCardInset))
+            }
+        }
+        val bottom = contentBottom(page.toAwtImage())
+        return capture(form.widthPx, form.heightPx) {
+            StoreFrame(form, shot.captions.getValue(language), card = false) { }
             CompositionLocalProvider(LocalDensity provides Density(form.density)) {
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(StoreGreen, StoreGreenDark)))) {
-                    Row(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f).fillMaxHeight()) {
-                            StoreFrame(form, shot.captions.getValue(language), background = false) {
-                                Image(BitmapPainter(page, IntOffset.Zero, IntSize(page.width, cut)), null, Modifier.fillMaxSize())
-                            }
-                        }
-                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                            val shape = RoundedCornerShape(24.dp)
-                            Box(Modifier.size(form.cardWidth, secondCard).shadow(16.dp, shape).clip(shape)) {
-                                Image(BitmapPainter(page, IntOffset(0, cut), IntSize(page.width, page.height - cut)), null, Modifier.fillMaxSize())
+                Column(
+                    Modifier.fillMaxSize().padding(top = form.captionHeight, start = MosaicMargin, end = MosaicMargin, bottom = MosaicMargin),
+                    verticalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    tops.chunked(2).forEach { row ->
+                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            row.forEach { top ->
+                                val y = top.coerceAtMost((bottom - screen.height).coerceAtLeast(0))
+                                val shape = RoundedCornerShape(16.dp)
+                                Box(Modifier.weight(1f).fillMaxHeight().shadow(12.dp, shape).clip(shape)) {
+                                    Image(
+                                        BitmapPainter(page, IntOffset(0, y), IntSize(screen.width, screen.height.coerceAtMost(page.height - y)), FilterQuality.High),
+                                        null,
+                                        Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.FillBounds,
+                                    )
+                                }
                             }
                         }
                     }
@@ -399,16 +408,34 @@ class StoreScreenshotsTest {
         }
     }
 
+    /** Where the card around the title at [titleTop] starts: going up from the title, inside the card's left edge, the first row of the page. */
+    private fun cardTop(image: BufferedImage, titleTop: Int, inset: Int): Int {
+        val page = image.getRGB(1, titleTop)
+        var y = titleTop
+        while (y > 0 && image.getRGB(inset, y) != page) y--
+        return (y - inset).coerceAtLeast(0)
+    }
+
+    /** The last row with content: under it the page is empty to the bottom of the window. */
+    private fun contentBottom(image: BufferedImage): Int {
+        val empty = image.getRGB(image.width / 2, image.height - 1)
+        var y = image.height - 1
+        while (y > 0 && (0 until image.width step 4).all { image.getRGB(it, y) == empty }) y--
+        return y + 1
+    }
+
     /** The screen of [shot] alone, as wide as the card of [form] and [height] tall, once it is ready. */
-    private fun page(form: Form, shot: Shot, file: File, height: Dp): ImageBitmap {
+    private fun page(form: Form, shot: Shot, file: File, height: Dp, measure: ComposeUiTest.(BufferedImage) -> Unit = {}): ImageBitmap {
         var page: ImageBitmap? = null
-        runDesktopComposeUiTest((form.cardWidth.value * form.density).roundToInt(), (height.value * form.density).roundToInt()) {
+        runDesktopComposeUiTest(form.px(form.cardWidth), form.px(height)) {
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(form.density)) {
                     PlayerFrame(shot.modules, dark = false, content = shot.content)
                 }
             }
-            page = readyImage(shot, form, file).toComposeImageBitmap()
+            val image = readyImage(shot, form, file)
+            measure(image)
+            page = image.toComposeImageBitmap()
         }
         return page!!
     }
@@ -438,14 +465,14 @@ class StoreScreenshotsTest {
         return image
     }
 
-    /** The green frame: the caption on top and the screen in a rounded card under it. */
+    /** The green frame: the caption on top and the screen in a rounded card under it (no card when [card] is false). */
     @Composable
-    private fun StoreFrame(form: Form, caption: String, background: Boolean = true, screen: @Composable () -> Unit) {
+    private fun StoreFrame(form: Form, caption: String, card: Boolean = true, screen: @Composable () -> Unit) {
         CompositionLocalProvider(LocalDensity provides Density(form.density)) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .then(if (background) Modifier.background(Brush.verticalGradient(listOf(StoreGreen, StoreGreenDark))) else Modifier),
+                    .background(Brush.verticalGradient(listOf(StoreGreen, StoreGreenDark))),
             ) {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().height(form.captionHeight).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
@@ -460,13 +487,15 @@ class StoreScreenshotsTest {
                             maxLines = 2,
                         )
                     }
-                    val shape = RoundedCornerShape(24.dp)
-                    Box(
-                        Modifier
-                            .size(form.cardWidth, form.cardHeight)
-                            .shadow(16.dp, shape)
-                            .clip(shape),
-                    ) { screen() }
+                    if (card) {
+                        val shape = RoundedCornerShape(24.dp)
+                        Box(
+                            Modifier
+                                .size(form.cardWidth, form.cardHeight)
+                                .shadow(16.dp, shape)
+                                .clip(shape),
+                        ) { screen() }
+                    }
                 }
             }
         }
@@ -501,8 +530,14 @@ class StoreScreenshotsTest {
         val StoreGreen = Color(0xFF00934A)
         val StoreGreenDark = Color(0xFF00783C)
 
-        /** The space above and under the second card of a long shot, as tall as the image allows. */
-        val LongShotMargin = 16.dp
+        /** The space around the screens of a mosaic. */
+        val MosaicMargin = 16.dp
+
+        /** Where the card's left edge is checked, inside it: the cards of a page start 16 dp from its sides. */
+        val MosaicCardInset = 24.dp
+
+        /** The page of a mosaic is drawn this tall, so it is whole. */
+        val MosaicPageHeight = 4800.dp
 
         /** The most images Google Play takes for a form. */
         const val PLAY_MAX = 8
