@@ -70,24 +70,23 @@ internal fun registrationFeeSection(
         title = stringResource(Res.string.preg_fee_title),
         icon = Icons.Default.Payments,
         content = {
-            // The optional questions: the required ones are in the first section.
-            if (optional) {
-                RegistrationExtrasForm(
-                    fields,
-                    extras,
-                    onExtras,
-                    settings?.currency.orEmpty(),
-                    lockedIds = lockedIds,
-                    enabled = enabled,
-                    titledDividers = true,
-                    only = { !it.required },
-                )
-            }
-            // A child of its own, so the line of the section parts it from the last question.
-            if (settings != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras, line = false)
+            // One child, so the section draws no line over the total: a line next to a text field looked wrong; more
+            // room instead (Ernesto, 23-dic-2026).
+            Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
+                // The optional questions: the required ones are in the first section.
+                if (optional) {
+                    RegistrationExtrasForm(
+                        fields,
+                        extras,
+                        onExtras,
+                        settings?.currency.orEmpty(),
+                        lockedIds = lockedIds,
+                        enabled = enabled,
+                        titledDividers = true,
+                        only = { !it.required },
+                    )
                 }
+                if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras, line = false)
             }
         },
     )

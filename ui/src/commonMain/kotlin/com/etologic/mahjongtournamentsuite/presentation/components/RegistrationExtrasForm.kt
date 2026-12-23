@@ -356,7 +356,7 @@ fun RegistrationExtrasTotal(
         // does not travel from one end to the other (Ernesto, 23-dic-2026).
         Text(
             "${stringResource(Res.string.extras_total)}: ${money(total, currency)}",
-            style = MaterialTheme.typography.titleMedium.emphasized(),
+            style = MaterialTheme.typography.headlineSmall.emphasized(),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().testTag("extras-form-total"),
         )
