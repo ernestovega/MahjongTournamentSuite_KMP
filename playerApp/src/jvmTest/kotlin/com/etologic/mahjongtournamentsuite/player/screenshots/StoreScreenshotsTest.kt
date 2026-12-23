@@ -29,9 +29,13 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -40,6 +44,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -51,16 +56,23 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.HandPreview
+import com.etologic.mahjongtournamentsuite.domain.model.HandProposal
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.PenaltyEntry
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClock
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClocks
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.repository.PlayerHandRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
 import com.etologic.mahjongtournamentsuite.player.MainTab
+import com.etologic.mahjongtournamentsuite.player.PLAYER_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.player.RESULTS_SHARE_DIALOG_TAG
 import com.etologic.mahjongtournamentsuite.player.SHARE_RESULTS_FAB_TAG
 import com.etologic.mahjongtournamentsuite.player.TableScreen
@@ -68,6 +80,8 @@ import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentsScreen
+import com.etologic.mahjongtournamentsuite.presentation.components.RoundView
+import com.etologic.mahjongtournamentsuite.presentation.components.roundViewTag
 import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
@@ -117,18 +131,20 @@ class StoreScreenshotsTest {
         val store: String = "play-store",
         val wide: Boolean = false,
     ) {
-        // 432 × 864 dp: a phone screen of 400 × 720 dp under the caption. 1:2, the tallest Play takes, and 400 dp wide, so
-        // the preview of the results to share fits whole (Ernesto, 22-dic-2026).
-        Phone("phone", 1080, 2160, 2.5f, 128.dp, 26.sp, 400.dp, 720.dp),
+        // The caption takes little room, so the screen under it is as big as it can (Ernesto, 23-dic-2026).
 
-        // 1280 × 720 dp: a big tablet or Chromebook screen of 1030 × 580 dp under the caption.
-        Tablet("tablet", 1920, 1080, 1.5f, 112.dp, 36.sp, 1030.dp, 580.dp, wide = true),
+        // 432 × 864 dp: a phone screen of 412 × 752 dp under the caption. 1:2, the tallest Play takes, and 412 dp wide, an
+        // ordinary Android phone, so the preview of the results to share fits whole, with no sideways scroll.
+        Phone("phone", 1080, 2160, 2.5f, 96.dp, 26.sp, 412.dp, 752.dp),
 
-        // App Store, iPhone 6.9": 440 × 956 dp, a phone screen of 400 × 790 dp under the caption.
-        IPhone("iphone", 1320, 2868, 3f, 140.dp, 28.sp, 400.dp, 790.dp, store = "app-store"),
+        // 1280 × 720 dp: a big tablet or Chromebook screen of 1030 × 604 dp under the caption.
+        Tablet("tablet", 1920, 1080, 1.5f, 88.dp, 36.sp, 1030.dp, 604.dp, wide = true),
 
-        // App Store, iPad 13": 1032 × 1376 dp, a tablet screen of 940 × 1200 dp under the caption.
-        IPad("ipad", 2064, 2752, 2f, 150.dp, 40.sp, 940.dp, 1200.dp, store = "app-store", wide = true),
+        // App Store, iPhone 6.9": 440 × 956 dp, a phone screen of 412 × 822 dp under the caption.
+        IPhone("iphone", 1320, 2868, 3f, 108.dp, 28.sp, 412.dp, 822.dp, store = "app-store"),
+
+        // App Store, iPad 13": 1032 × 1376 dp, a tablet screen of 940 × 1234 dp under the caption.
+        IPad("ipad", 2064, 2752, 2f, 116.dp, 40.sp, 940.dp, 1234.dp, store = "app-store", wide = true),
         ;
 
         val frameWidth get() = (widthPx / density).dp
@@ -143,14 +159,22 @@ class StoreScreenshotsTest {
         val name: String,
         val captions: Map<String, String>,
         val tablet: Boolean = true,
-        /**
-         * On phones, four screens of a long page in one image, two by two (Ernesto, 23-dic-2026): the top of the page, then
-         * one screen from each card whose title has these `ui` string keys.
-         */
-        val mosaic: List<String> = emptyList(),
-        val modules: () -> List<Module> = { playerModules(tournaments = StoreTournamentRepository()) },
+        /** On phones, four screens in one image, two by two (Ernesto, 23-dic-2026), in place of the screen of the shot. */
+        val mosaic: List<Pane> = emptyList(),
+        val modules: () -> List<Module> = { storeModules() },
         val ready: ComposeUiTest.() -> Unit,
         val content: @Composable (NavHostController) -> Unit,
+    )
+
+    /**
+     * One screen of a [Shot.mosaic]: the screen of the shot or [content], once [ready] (that of the shot when null). With
+     * [top] the page is drawn whole and the screen is cut from it, starting at the pixel that [top] gives; without it the
+     * screen is drawn at its own size, so a dialog stays inside it.
+     */
+    private class Pane(
+        val ready: (ComposeUiTest.() -> Unit)? = null,
+        val top: (ComposeUiTest.(BufferedImage, Form) -> Int)? = null,
+        val content: (@Composable (NavHostController) -> Unit)? = null,
     )
 
     /** Every language, or only those of `MTS_STORE_LANGUAGES` (for example `en,es`). */
@@ -177,7 +201,10 @@ class StoreScreenshotsTest {
                 nl = "Volg elk toernooi",
                 ru = "Следите за всеми турнирами",
             ),
-            ready = { openStartTab("tournaments_tab_all") },
+            ready = {
+                openStartTab("tournaments_tab_all")
+                waitForPhoto()
+            },
         ) { nav -> TournamentsScreen(nav) },
         Shot(
             2,
@@ -192,16 +219,17 @@ class StoreScreenshotsTest {
                 nl = "Schrijf je in voor toernooien",
                 ru = "Регистрируйтесь на турниры",
             ),
+            // No waiting list, so no row of filter chips: the list of players starts on screen (Ernesto, 23-dic-2026).
             modules = {
-                playerModules(
-                    tournaments = StoreTournamentRepository(),
+                storeModules(
+                    tournaments = StoreTournamentRepository(compactRegistrations = true),
                     registrations = ScreenshotRegistrationRepository(
                         own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "t-red"),
+                        waitingList = false,
                     ),
                 )
             },
-            // The status card and the own place push the list under the fold: wait for the places line, which is on screen.
-            ready = { waitForText("14", substring = true) },
+            ready = { waitForText("LUCÍA MARTÍN", substring = true) },
         ) { nav -> TournamentScreen(nav, UPCOMING, registrations = true) },
         Shot(
             3,
@@ -216,9 +244,13 @@ class StoreScreenshotsTest {
                 nl = "Je tafels, ronde per ronde",
                 ru = "Ваши столы по раундам",
             ),
+            // Down to «My results», so its table of rounds and the chart of the place under it show whole.
             ready = {
                 openTab(MainTab.ME)
                 waitForText("LUCÍA MARTÍN", substring = true)
+                val results = playerText("summary_my_results")
+                waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(results, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+                scrollPage(nodeTop(results) - topOfPage() - 28.dp)
             },
         ) { nav -> TournamentScreen(nav, ONGOING) },
         Shot(
@@ -234,12 +266,34 @@ class StoreScreenshotsTest {
                 nl = "Noteer de handen aan je tafel",
                 ru = "Записывайте раздачи за столом",
             ),
-            ready = {
-                waitForText("LUCÍA MARTÍN", substring = true)
-                val addWin = playerText("entry_add_win")
-                waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(addWin, substring = true, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
-            },
-        ) { nav -> TableScreen(nav, ONGOING, roundId = 3, tableId = 1) },
+            ready = { tableReady() },
+            // The seats, the short list of hands, the detailed one and the check of a win by discard before it is saved.
+            mosaic = listOf(
+                Pane(),
+                Pane(top = { _, form -> textTop(playerText("stat_hands"), form) }),
+                Pane(
+                    ready = {
+                        tableReady()
+                        onAllNodesWithText(playerText("table_details")).onFirst().performScrollTo().performClick()
+                        waitForIdle()
+                    },
+                    top = { _, form -> textTop(playerText("stat_hands"), form) },
+                ),
+                Pane(
+                    ready = {
+                        tableReady()
+                        tap("entry_add_win")
+                        choose(2)
+                        waitForText(playerText("entry_self_draw"))
+                        choose(0)
+                        waitForText(playerText("entry_hand_score"))
+                        onAllNodes(hasSetTextAction()).onFirst().performTextInput("24")
+                        tap("entry_review")
+                        waitForText(playerText("entry_confirm_save"))
+                    },
+                ),
+            ),
+        ) { nav -> TableScreen(nav, ONGOING, roundId = IN_PLAY, tableId = 1) },
         Shot(
             5,
             "tournament-ranking",
@@ -253,7 +307,12 @@ class StoreScreenshotsTest {
                 nl = "Live klassementen",
                 ru = "Рейтинги в реальном времени",
             ),
-            ready = { openTab(MainTab.RANKING) },
+            // A little down, so the round selector and the search fold away and more of the list shows under the podium.
+            ready = {
+                openTab(MainTab.RANKING)
+                waitForIdle()
+                scrollPage(212.dp)
+            },
         ) { nav -> TournamentScreen(nav, ONGOING) },
         Shot(
             6,
@@ -295,7 +354,21 @@ class StoreScreenshotsTest {
                 clickTab(playerText("stats_title"))
                 waitForText(uiText("stats_skills"), substring = true)
             },
-            mosaic = listOf("stats_totals", "stats_places", "rivals_title"),
+            mosaic = listOf(
+                Pane(top = { _, _ -> 0 }),
+                Pane(top = { image, form -> cardTop(image, uiText("stats_totals"), form) }),
+                Pane(top = { image, form -> cardTop(image, uiText("stats_places"), form) }),
+                if (System.getenv("MTS_STORE_STATS") == "evolution") {
+                    // The charts of each skill round by round, in the statistics of the tournament.
+                    Pane(
+                        ready = { waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(roundViewTag(RoundView.SKILLS)).fetchSemanticsNodes().isNotEmpty() } },
+                        top = { _, form -> onAllNodesWithTag(roundViewTag(RoundView.SKILLS)).onFirst().fetchSemanticsNode().boundsInRoot.top.roundToInt() - form.px(8.dp) },
+                        content = { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) },
+                    )
+                } else {
+                    Pane(top = { image, form -> cardTop(image, uiText("stats_records"), form) })
+                },
+            ),
         ) { nav -> TournamentsScreen(nav) },
         Shot(
             8,
@@ -310,13 +383,14 @@ class StoreScreenshotsTest {
                 nl = "Schema, locatie en route",
                 ru = "Расписание, место и маршрут",
             ),
+            // The venue at the top of the screen, so the schedule under it shows as much as it can.
             ready = {
                 openTab(MainTab.INFO)
-                // Scrolls down to the schedule, so the venue card above it is whole on screen.
-                val schedule = playerText("info_schedule")
-                waitForText(schedule)
-                onAllNodesWithText(schedule).onFirst().performScrollTo()
+                val venue = playerText("info_venue")
+                waitForText(venue)
+                onAllNodesWithText(venue).onFirst().performScrollTo()
                 waitForIdle()
+                scrollPage(nodeTop(venue) - topOfPage() - 24.dp)
             },
         ) { nav -> TournamentScreen(nav, ONGOING) },
     )
@@ -327,6 +401,13 @@ class StoreScreenshotsTest {
         val failures = mutableListOf<String>()
         Dispatchers.setMain(Dispatchers.Unconfined)
         val locale = Locale.getDefault()
+        ScreenshotData.playLongerOngoing(ROUNDS, IN_PLAY) { record(failures) }
+        Locale.setDefault(locale)
+        Dispatchers.resetMain()
+        if (failures.isNotEmpty()) throw AssertionError("${failures.size} store screenshot(s) failed:\n" + failures.joinToString("\n"))
+    }
+
+    private fun record(failures: MutableList<String>) {
         for (form in forms) {
             for (language in languages) {
                 val dir = File("../docs/${form.store}/${form.dir}/$language").apply { mkdirs() }
@@ -345,9 +426,6 @@ class StoreScreenshotsTest {
                 }
             }
         }
-        Locale.setDefault(locale)
-        Dispatchers.resetMain()
-        if (failures.isNotEmpty()) throw AssertionError("${failures.size} store screenshot(s) failed:\n" + failures.joinToString("\n"))
     }
 
     /**
@@ -355,31 +433,23 @@ class StoreScreenshotsTest {
      * so a dialog stays inside the card instead of covering the caption.
      */
     private fun frameShot(form: Form, shot: Shot, language: String, file: File): BufferedImage {
-        val page = page(form, shot, file, form.cardHeight)
+        val page = page(form, shot, shot.content, shot.ready, file, form.cardHeight)
         return capture(form.widthPx, form.heightPx) {
             StoreFrame(form, shot.captions.getValue(language)) { Image(BitmapPainter(page), null, Modifier.fillMaxSize()) }
         }
     }
 
     /**
-     * A [Shot.mosaic]: four screens of the page in one image, two by two under the caption, each a phone screen made
-     * smaller to fit its cell. The page is drawn once, as tall as it is, and each screen is cut from it: the first from the
-     * top, the others from just above the card of each title.
+     * A [Shot.mosaic]: four screens in one image, two by two under the caption, each a phone screen made smaller to fit its
+     * cell. A [Pane] with a top is cut from its page drawn whole; one without is drawn at the size of the screen.
      */
     private fun mosaicShot(form: Form, shot: Shot, language: String, file: File): BufferedImage {
         val gap = 12.dp
         val cellWidth = (form.frameWidth - MosaicMargin * 2 - gap) / 2
         val cellHeight = (form.frameHeight - form.captionHeight - MosaicMargin - gap) / 2
         // A screen as wide as the card of the other shots, with the shape of a cell.
-        val screen = IntSize(form.px(form.cardWidth), form.px(form.cardWidth * (cellHeight / cellWidth)))
-        var tops = listOf(0)
-        val page = page(form, shot, file, MosaicPageHeight) { image ->
-            tops = tops + shot.mosaic.map { key ->
-                val title = onAllNodesWithText(uiText(key), ignoreCase = true).onFirst().fetchSemanticsNode().boundsInRoot.top.roundToInt()
-                cardTop(image, title, form.px(MosaicCardInset))
-            }
-        }
-        val bottom = contentBottom(page.toAwtImage())
+        val screenHeight = form.cardWidth * (cellHeight / cellWidth)
+        val screens = shot.mosaic.map { pane -> paneScreen(form, shot, pane, file, screenHeight) }
         return capture(form.widthPx, form.heightPx) {
             StoreFrame(form, shot.captions.getValue(language), card = false) { }
             CompositionLocalProvider(LocalDensity provides Density(form.density)) {
@@ -387,18 +457,12 @@ class StoreScreenshotsTest {
                     Modifier.fillMaxSize().padding(top = form.captionHeight, start = MosaicMargin, end = MosaicMargin, bottom = MosaicMargin),
                     verticalArrangement = Arrangement.spacedBy(gap),
                 ) {
-                    tops.chunked(2).forEach { row ->
+                    screens.chunked(2).forEach { row ->
                         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            row.forEach { top ->
-                                val y = top.coerceAtMost((bottom - screen.height).coerceAtLeast(0))
+                            row.forEach { screen ->
                                 val shape = RoundedCornerShape(16.dp)
                                 Box(Modifier.weight(1f).fillMaxHeight().shadow(12.dp, shape).clip(shape)) {
-                                    Image(
-                                        BitmapPainter(page, IntOffset(0, y), IntSize(screen.width, screen.height.coerceAtMost(page.height - y)), FilterQuality.High),
-                                        null,
-                                        Modifier.fillMaxSize(),
-                                        contentScale = ContentScale.FillBounds,
-                                    )
+                                    Image(BitmapPainter(screen, filterQuality = FilterQuality.High), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                                 }
                             }
                         }
@@ -407,6 +471,30 @@ class StoreScreenshotsTest {
             }
         }
     }
+
+    /** The screen of one [pane], [height] tall: cut from its page drawn whole, or drawn at that size. */
+    private fun paneScreen(form: Form, shot: Shot, pane: Pane, file: File, height: Dp): ImageBitmap {
+        val content = pane.content ?: shot.content
+        val ready = pane.ready ?: shot.ready
+        val top = pane.top ?: return page(form, shot, content, ready, file, height)
+        var start = 0
+        val page = page(form, shot, content, ready, file, MosaicPageHeight) { image -> start = top(image, form) }
+        val whole = page.toAwtImage()
+        val screen = form.px(height)
+        // Near the end of the page the screen ends with it, as a scroll would.
+        val y = start.coerceIn(0, (contentBottom(whole) - screen).coerceAtLeast(0))
+        return whole.getSubimage(0, y, whole.width, screen.coerceAtMost(whole.height - y)).toComposeImageBitmap()
+    }
+
+    /** Where the card with the title [title] starts, with a little of the page above it. */
+    private fun ComposeUiTest.cardTop(image: BufferedImage, title: String, form: Form): Int =
+        cardTop(image, nodeTopPx(title), form.px(MosaicCardInset))
+
+    /** A little above the text [text]: where a screen that starts with it is cut. */
+    private fun ComposeUiTest.textTop(text: String, form: Form): Int = nodeTopPx(text) - form.px(16.dp)
+
+    private fun ComposeUiTest.nodeTopPx(text: String): Int =
+        onAllNodesWithText(text, ignoreCase = true).onFirst().fetchSemanticsNode().boundsInRoot.top.roundToInt()
 
     /** Where the card around the title at [titleTop] starts: going up from the title, inside the card's left edge, the first row of the page. */
     private fun cardTop(image: BufferedImage, titleTop: Int, inset: Int): Int {
@@ -424,16 +512,24 @@ class StoreScreenshotsTest {
         return y + 1
     }
 
-    /** The screen of [shot] alone, as wide as the card of [form] and [height] tall, once it is ready. */
-    private fun page(form: Form, shot: Shot, file: File, height: Dp, measure: ComposeUiTest.(BufferedImage) -> Unit = {}): ImageBitmap {
+    /** The screen [content] of [shot] alone, as wide as the card of [form] and [height] tall, once it is [ready]. */
+    private fun page(
+        form: Form,
+        shot: Shot,
+        content: @Composable (NavHostController) -> Unit,
+        ready: ComposeUiTest.() -> Unit,
+        file: File,
+        height: Dp,
+        measure: ComposeUiTest.(BufferedImage) -> Unit = {},
+    ): ImageBitmap {
         var page: ImageBitmap? = null
         runDesktopComposeUiTest(form.px(form.cardWidth), form.px(height)) {
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(form.density)) {
-                    PlayerFrame(shot.modules, dark = false, content = shot.content)
+                    PlayerFrame(shot.modules, dark = false, content = content)
                 }
             }
-            val image = readyImage(shot, form, file)
+            val image = readyImage(ready, form, file)
             measure(image)
             page = image.toComposeImageBitmap()
         }
@@ -452,9 +548,9 @@ class StoreScreenshotsTest {
     }
 
     /** Waits for [shot] and takes the image of the window; a screen that never got ready goes to build/, so it shows why. */
-    private fun ComposeUiTest.readyImage(shot: Shot, form: Form, file: File): BufferedImage {
+    private fun ComposeUiTest.readyImage(ready: ComposeUiTest.() -> Unit, form: Form, file: File): BufferedImage {
         waitForIdle()
-        val notReady = runCatching { shot.ready(this) }.exceptionOrNull()
+        val notReady = runCatching { ready() }.exceptionOrNull()
         waitForIdle()
         val image = onAllNodes(isRoot()).onFirst().captureToImage().toAwtImage()
         if (notReady != null) {
@@ -526,6 +622,54 @@ class StoreScreenshotsTest {
         waitForIdle()
     }
 
+    /** The photo of the top bar loads from its file off the UI thread: a moment for it, then the frame that shows it. */
+    private fun ComposeUiTest.waitForPhoto() {
+        Thread.sleep(1_500)
+        waitForIdle()
+    }
+
+    /** The table of Lucía in the round in play, with its buttons to enter hands. */
+    private fun ComposeUiTest.tableReady() {
+        waitForText("LUCÍA MARTÍN", substring = true)
+        val addWin = playerText("entry_add_win")
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(addWin, substring = true, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Taps the button with the text [key] of the player app, bringing it into view first when it is in a list or a dialog. */
+    private fun ComposeUiTest.tap(key: String) {
+        val text = playerText(key)
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+        val node = onAllNodesWithText(text, ignoreCase = true).onFirst()
+        runCatching { node.performScrollTo() }
+        node.performClick()
+        waitForIdle()
+    }
+
+    /** Chooses the player [index] of a step of the hand entry. */
+    private fun ComposeUiTest.choose(index: Int) {
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(PLAYER_CHOICE_TAG).fetchSemanticsNodes().size > index }
+        onAllNodesWithTag(PLAYER_CHOICE_TAG)[index].performScrollTo().performClick()
+        waitForIdle()
+    }
+
+    /** The page that scrolls up and down: the biggest node that scrolls vertically. */
+    private fun ComposeUiTest.pageNode() = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        .fetchSemanticsNodes().maxBy { it.boundsInRoot.height }
+
+    /** Scrolls the page down by [by], as a finger would. */
+    private fun ComposeUiTest.scrollPage(by: Dp) {
+        val page = pageNode()
+        val px = with(Density(density.density)) { by.toPx() }
+        runOnIdle { page.config[SemanticsActions.ScrollBy].action?.invoke(0f, px) }
+        waitForIdle()
+    }
+
+    /** The top of the page that scrolls, in dp. */
+    private fun ComposeUiTest.topOfPage(): Dp = (pageNode().boundsInRoot.top / density.density).dp
+
+    /** The top of the first node with the text [text], in dp. */
+    private fun ComposeUiTest.nodeTop(text: String): Dp = (nodeTopPx(text) / density.density).dp
+
     private companion object {
         val StoreGreen = Color(0xFF00934A)
         val StoreGreenDark = Color(0xFF00783C)
@@ -539,6 +683,10 @@ class StoreScreenshotsTest {
         /** The page of a mosaic is drawn this tall, so it is whole. */
         val MosaicPageHeight = 4800.dp
 
+        /** The rounds of the tournament in play and the one in play: enough for the charts of the rounds (Ernesto, 23-dic-2026). */
+        const val ROUNDS = 7
+        const val IN_PLAY = 6
+
         /** The most images Google Play takes for a form. */
         const val PLAY_MAX = 8
 
@@ -546,20 +694,50 @@ class StoreScreenshotsTest {
     }
 }
 
+/** The modules of the store screenshots: the tournaments of [StoreTournamentRepository] and hands that preview. */
+private fun storeModules(
+    tournaments: StoreTournamentRepository = StoreTournamentRepository(),
+    registrations: RegistrationRepository = ScreenshotRegistrationRepository(),
+): List<Module> = playerModules(
+    account = ScreenshotData.playerAccount.copy(photoUrl = STORE_PROFILE_PHOTO),
+    tournaments = tournaments,
+    registrations = registrations,
+    hands = StoreHandRepository(),
+)
+
 /**
- * The tournaments of an account that plays now in [ONGOING]: round 3 started 37 minutes ago on the clock, so its
- * table is in play with the time left and the buttons to enter hands.
+ * The photo of the account in the top bar, blurred, so the button shows a real photo and not the empty one (Ernesto,
+ * 23-dic-2026: a photo of his own).
  */
-private class StoreTournamentRepository : MineTournamentRepository() {
+private val STORE_PROFILE_PHOTO: String = File("src/jvmTest/resources/store/profile-photo.jpg").absoluteFile.toURI().toString()
+
+/**
+ * The tournaments of an account that plays now in [ONGOING], in [ScreenshotData.ongoingRounds] rounds: the round in
+ * play started 37 minutes ago on the clock, so its table is in play with the time left and the buttons to enter hands.
+ * With [compactRegistrations] [UPCOMING] has no organizer, no last day and no waiting list, so the list of players
+ * starts higher on its screen.
+ */
+private class StoreTournamentRepository(private val compactRegistrations: Boolean = false) : MineTournamentRepository() {
+    override val tournaments: List<Tournament>
+        get() = super.tournaments.map { tournament ->
+            when (tournament.id) {
+                ONGOING -> tournament.copy(numRounds = ScreenshotData.ongoingRounds, roundSchedules = ScreenshotData.schedule("2026-05-16", ScreenshotData.ongoingRounds))
+                UPCOMING -> if (compactRegistrations) {
+                    tournament.copy(organizerIds = emptyList(), organizers = emptyList(), registration = tournament.registration?.copy(closesOn = null, waiting = 0))
+                } else {
+                    tournament
+                }
+                else -> tournament
+            }
+        }
+
     private fun clocks(): RoundClocks {
         val now = System.currentTimeMillis()
-        val hour = 3_600_000L
+        val inPlay = ScreenshotData.ongoingRoundInPlay
         return RoundClocks(
-            clocks = listOf(
-                RoundClock(1, startedAtMs = now - 6 * hour),
-                RoundClock(2, startedAtMs = now - 4 * hour),
-                RoundClock(3, startedAtMs = now - 37 * 60_000L),
-            ),
+            clocks = (1..inPlay).map { round ->
+                RoundClock(round, startedAtMs = if (round == inPlay) now - 37 * 60_000L else now - (inPlay - round + 1) * 2 * 3_600_000L)
+            },
             serverNowMs = now,
         )
     }
@@ -569,17 +747,45 @@ private class StoreTournamentRepository : MineTournamentRepository() {
 
     override suspend fun getRoundClocks(tournamentId: String): AppResult<RoundClocks> = AppResult.Success(clocks())
 
-    // A table in play has its 16 hands, the ones not played yet empty and not done.
-    private fun inPlay(table: Pair<TableState, List<TableHand>>): Pair<TableState, List<TableHand>> {
-        val (state, hands) = table
-        if (state.isCompleted) return table
-        val empty = (hands.size + 1..16).map { TableHand(it, "", "", "", false, false, "", "", "", "") }
-        return state to hands + empty
-    }
-
     override suspend fun getTableWithHands(tournamentId: String, roundId: Int, tableId: Int, refreshMode: RefreshMode) = AppResult.Success(inPlay(ScreenshotData.table(tournamentId, roundId, tableId)))
 
     override suspend fun getRoundTablesWithHands(tournamentId: String, roundId: Int, refreshMode: RefreshMode) = AppResult.Success((1..4).map { inPlay(ScreenshotData.table(tournamentId, roundId, it)) })
 
-    override suspend fun getAllTablesWithHands(tournamentId: String, refreshMode: RefreshMode) = AppResult.Success((1..4).flatMap { round -> (1..4).map { inPlay(ScreenshotData.table(tournamentId, round, it)) } })
+    override suspend fun getAllTablesWithHands(tournamentId: String, refreshMode: RefreshMode) = AppResult.Success(ScreenshotData.roundIds(tournamentId).flatMap { round -> (1..4).map { inPlay(ScreenshotData.table(tournamentId, round, it)) } })
+}
+
+/** A table in play has its 16 hands, the ones not played yet empty and not done. */
+private fun inPlay(table: Pair<TableState, List<TableHand>>): Pair<TableState, List<TableHand>> {
+    val (state, hands) = table
+    if (state.isCompleted) return table
+    val empty = (hands.size + 1..16).map { TableHand(it, "", "", "", false, false, "", "", "", "") }
+    return state to hands + empty
+}
+
+/**
+ * The server's check of a hand before it is saved, for the review of the hand entry: a discard pays the score and 8, the
+ * other two 8 each (a self-draw, the score and 8 each). Nothing is saved.
+ */
+private class StoreHandRepository : PlayerHandRepository {
+    private fun <T> no(): AppResult<T> = AppResult.Failure(AppError.Unexpected("Screenshots do not write"))
+
+    override suspend fun previewHand(tournamentId: String, roundId: Int, tableId: Int, proposal: HandProposal): AppResult<HandPreview> {
+        val (state, hands) = ScreenshotData.table(tournamentId, roundId, tableId)
+        val seats = state.playerIds
+        val scores = seats.map { slot ->
+            val pays = proposal.score + 8
+            when {
+                slot == proposal.winnerSlotId -> if (proposal.loserSlotId == null) 3 * pays else pays + 16
+                proposal.loserSlotId == null || slot == proposal.loserSlotId -> -pays
+                else -> -8
+            }
+        }
+        val before = listOf(state.playerEastScore, state.playerSouthScore, state.playerWestScore, state.playerNorthScore).map { it.toIntOrNull() ?: 0 }
+        val after = before.zip(scores) { total, change -> total + change }.map { if (it > 0) "+$it" else "$it" }
+        return AppResult.Success(HandPreview(hands.size + 1, seats, scores, after, List(4) { "" }, state.version))
+    }
+
+    override suspend fun recordHand(tournamentId: String, roundId: Int, tableId: Int, proposal: HandProposal, expectedVersion: Long): AppResult<HandPreview> = no()
+    override suspend fun addPenalties(tournamentId: String, roundId: Int, tableId: Int, penalties: List<PenaltyEntry>, expectedVersion: Long): AppResult<Unit> = no()
+    override suspend fun assignSeats(tournamentId: String, roundId: Int, tableId: Int, seats: List<Int>, expectedVersion: Long): AppResult<Unit> = no()
 }

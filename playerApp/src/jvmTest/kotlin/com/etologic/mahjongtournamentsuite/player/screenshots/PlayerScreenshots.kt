@@ -77,6 +77,7 @@ internal fun playerModules(
     tournaments: TournamentRepository = ScreenshotTournamentRepository(),
     registrations: RegistrationRepository = ScreenshotRegistrationRepository(),
     statistics: StatisticsRepository = ScreenshotStatisticsRepository(),
+    hands: PlayerHandRepository = NoHands(),
 ): List<Module> = listOf(
     module {
         single { Logger.withTag("screenshot") }
@@ -86,7 +87,7 @@ internal fun playerModules(
         single<StatisticsRepository> { statistics }
         single<FeatureFlagsRepository> { ScreenshotFeatureFlagsRepository() }
         single<SupportRepository> { ScreenshotSupportRepository() }
-        single<PlayerHandRepository> { NoHands() }
+        single<PlayerHandRepository> { hands }
         single<RegistrationRepository> { registrations }
     },
     useCasesModule,

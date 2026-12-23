@@ -156,7 +156,7 @@ open class ScreenshotTournamentRepository(
     override suspend fun assignTournamentPlayer(tournamentId: String, tournamentPlayerId: Int, emaId: String?): AppResult<Unit> = noWrite()
     override suspend fun setPlayerSubstitution(tournamentId: String, tournamentPlayerId: Int, substitution: PlayerSubstitution?): AppResult<Unit> = noWrite()
 
-    override suspend fun listTournamentRounds(tournamentId: String, refreshMode: RefreshMode): AppResult<List<TournamentRound>> = ok((1..4).map(::TournamentRound))
+    override suspend fun listTournamentRounds(tournamentId: String, refreshMode: RefreshMode): AppResult<List<TournamentRound>> = ok(ScreenshotData.roundIds(tournamentId).map(::TournamentRound))
 
     override suspend fun listTournamentTables(tournamentId: String, roundId: Int?, refreshMode: RefreshMode): AppResult<List<TournamentTable>> = ok(ScreenshotData.tables(tournamentId, roundId))
 
@@ -169,7 +169,7 @@ open class ScreenshotTournamentRepository(
 
     override suspend fun getRoundTablesWithHands(tournamentId: String, roundId: Int, refreshMode: RefreshMode) = ok((1..4).map { ScreenshotData.table(tournamentId, roundId, it) })
 
-    override suspend fun getAllTablesWithHands(tournamentId: String, refreshMode: RefreshMode) = ok((1..4).flatMap { round -> (1..4).map { ScreenshotData.table(tournamentId, round, it) } })
+    override suspend fun getAllTablesWithHands(tournamentId: String, refreshMode: RefreshMode) = ok(ScreenshotData.roundIds(tournamentId).flatMap { round -> (1..4).map { ScreenshotData.table(tournamentId, round, it) } })
 
     override suspend fun saveTableState(
         tournamentId: String,
@@ -271,7 +271,7 @@ open class ScreenshotStatisticsRepository : StatisticsRepository {
             ScreenshotData.tournaments.filter { it.id != ScreenshotData.UPCOMING }.mapNotNull { tournament ->
                 val players = ScreenshotData.tournamentPlayers(tournament.isTeams)
                 val slotId = players.firstOrNull { it.assignedEmaId == person }?.id ?: return@mapNotNull null
-                val tables = (1..4).flatMap { round ->
+                val tables = ScreenshotData.roundIds(tournament.id).flatMap { round ->
                     (1..4).map { table -> ScreenshotData.table(tournament.id, round, table).let { (state, hands) -> RankingTable(state, hands) } }
                 }
                 val statistics = CalculateStatisticsUseCase()(players, tables, tournament.id)
@@ -295,7 +295,7 @@ open class ScreenshotStatisticsRepository : StatisticsRepository {
         var tables = GroupTables()
         kept.forEach { tournament ->
             val players = ScreenshotData.tournamentPlayers(tournament.isTeams)
-            val rankingTables = (1..4).flatMap { round ->
+            val rankingTables = ScreenshotData.roundIds(tournament.id).flatMap { round ->
                 (1..4).map { table -> ScreenshotData.table(tournament.id, round, table).let { (state, hands) -> RankingTable(state, hands) } }
             }
             val statistics = CalculateStatisticsUseCase()(players, rankingTables, tournament.id)
@@ -334,8 +334,15 @@ class ScreenshotSupportRepository : SupportRepository {
  * The registrations of [ScreenshotData.UPCOMING] when it takes registrations ([ScreenshotData.registrationTournament]):
  * 14 people with a place of 16 in a tournament with teams, 2 on the waiting list and 1 that must confirm its email.
  */
-open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = null) : RegistrationRepository {
-    private val people = ScreenshotData.players.take(17)
+/**
+ * The registrations of [ScreenshotData.registrationTournament]; [waitingList] false keeps only the 14 with a place and
+ * leaves out the last day, so the list starts higher on the screen.
+ */
+open class ScreenshotRegistrationRepository(
+    private val own: OwnRegistration? = null,
+    private val waitingList: Boolean = true,
+) : RegistrationRepository {
+    private val people = ScreenshotData.players.take(if (waitingList) 17 else 14)
     private val teams = listOf(
         RegistrationTeam("t-red", ScreenshotData.teamNames[0], people[0].emaId, people.take(4).map { it.emaId }),
         RegistrationTeam("t-east", ScreenshotData.teamNames[1], people[4].emaId, people.subList(4, 6).map { it.emaId }),
@@ -351,13 +358,13 @@ open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = 
 
     private fun position(index: Int) = if (index < 14) index + 1 else index - 13
 
-    private val settings = ScreenshotData.registrationSettings
+    private val settings = ScreenshotData.registrationSettings.let { if (waitingList) it else it.copy(waiting = 0, closesOn = null) }
 
     override suspend fun loadPublicList(tournamentId: String) = ok(
         TournamentRegistrations(
             settings = settings,
             isTeams = true,
-            registrations = people.take(16).mapIndexed { index, player ->
+            registrations = people.take(if (waitingList) 16 else 14).mapIndexed { index, player ->
                 PublicRegistration(player.emaId, player.displayName, player.country, status(index), position(index), teamOf(player.emaId))
             },
             teams = teams,

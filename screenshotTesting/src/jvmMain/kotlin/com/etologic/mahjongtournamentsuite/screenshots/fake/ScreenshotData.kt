@@ -47,6 +47,30 @@ object ScreenshotData {
 
     const val HANDS_PER_TABLE = 16
 
+    /**
+     * The rounds of [ONGOING] and the one in play: 4 with round 3 halfway, as the class comment says. The store
+     * screenshots play a longer one, so the charts of the rounds have more points ([playLongerOngoing]).
+     */
+    var ongoingRounds = 4
+        private set
+    var ongoingRoundInPlay = 3
+        private set
+
+    /** Runs [block] with [ONGOING] in [rounds] rounds and [inPlay] halfway, then puts back the usual 4 and 3. */
+    fun <T> playLongerOngoing(rounds: Int, inPlay: Int, block: () -> T): T {
+        ongoingRounds = rounds
+        ongoingRoundInPlay = inPlay
+        try {
+            return block()
+        } finally {
+            ongoingRounds = 4
+            ongoingRoundInPlay = 3
+        }
+    }
+
+    /** The rounds of a tournament: 1 to 4, or to [ongoingRounds] in [ONGOING]. */
+    fun roundIds(tournamentId: String): IntRange = 1..(if (tournamentId == ONGOING) ongoingRounds else 4)
+
     private data class Person(val first: String, val last: String, val country: String)
 
     private val people = listOf(
@@ -110,7 +134,11 @@ object ScreenshotData {
                 1 -> row == table
                 2 -> column == table
                 3 -> (row + column) % 4 == table
-                else -> (row + 2 * column) % 4 == table
+                4 -> (row + 2 * column) % 4 == table
+                // The rounds of a longer tournament ([playLongerOngoing]): other ways to cut the grid in four.
+                5 -> (row + 3 * column) % 4 == table
+                6 -> (2 * row + column) % 4 == table
+                else -> (3 * row + column) % 4 == table
             }
         }.map { it + 1 }
     }
@@ -174,9 +202,9 @@ object ScreenshotData {
     /** How many hands each table of a round has in [tournamentId]. */
     fun handCount(tournamentId: String, roundId: Int, tableId: Int): Int = when (tournamentId) {
         UPCOMING -> 0
-        ONGOING -> when (roundId) {
-            1, 2 -> HANDS_PER_TABLE
-            3 -> 4 + tableId * 2
+        ONGOING -> when {
+            roundId < ongoingRoundInPlay -> HANDS_PER_TABLE
+            roundId == ongoingRoundInPlay -> 4 + tableId * 2
             else -> 0
         }
         else -> HANDS_PER_TABLE
@@ -207,7 +235,7 @@ object ScreenshotData {
         return state to hands
     }
 
-    fun tables(tournamentId: String, roundId: Int? = null): List<TournamentTable> = (1..4).filter { roundId == null || it == roundId }.flatMap { round ->
+    fun tables(tournamentId: String, roundId: Int? = null): List<TournamentTable> = roundIds(tournamentId).filter { roundId == null || it == roundId }.flatMap { round ->
         (1..4).map { tableId ->
             val (state, hands) = table(tournamentId, round, tableId)
             TournamentTable(
@@ -236,8 +264,16 @@ object ScreenshotData {
         listOf(state.playerEastScore, state.playerSouthScore, state.playerWestScore, state.playerNorthScore).map { it.toIntOrNull() },
     )
 
-    private fun schedule(start: String) = (1..4).map { round ->
-        TournamentRoundSchedule(round, date = if (round <= 2) start else start.dropLast(2) + "%02d".format(start.takeLast(2).toInt() + 1), startTime = if (round % 2 == 1) "10:00" else "16:00")
+    /** Two days: the first half of the rounds on the first, the rest on the second; with 4 rounds at 10:00 and 16:00. */
+    fun schedule(start: String, rounds: Int = 4) = (1..rounds).map { round ->
+        val perDay = (rounds + 1) / 2
+        val first = round <= perDay
+        val times = if (perDay == 2) listOf("10:00", "16:00") else listOf("09:30", "12:00", "16:00", "18:30")
+        TournamentRoundSchedule(
+            round,
+            date = if (first) start else start.dropLast(2) + "%02d".format(start.takeLast(2).toInt() + 1),
+            startTime = times[(round - 1 - if (first) 0 else perDay) % times.size],
+        )
     }
 
     /** The clubs and federations that organize the tournaments of the screenshots. They have no logo, so no network. */
