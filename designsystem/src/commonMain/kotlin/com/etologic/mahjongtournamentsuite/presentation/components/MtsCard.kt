@@ -227,7 +227,9 @@ fun Modifier.tileEdge(
     val body = if (colored) lerp(cardColor, Color.Black, TileColoredBodyShade) else MtsTheme.colors.tileBody.takeOrElse { cardColor }
     // The own tile, filled with the green of a selected item, swaps its face and its back: the back has the face of a
     // normal tile, so it stands out (Ernesto, 2026-12-16).
-    val backColor = if (colored && cardColor == MtsTheme.colors.selection) MtsCardDefaults.containerColor(MtsCardStyle.Raised) else back
+    // A [back] given by the caller always wins.
+    val defaultBack = MtsTheme.colors.tileBack
+    val backColor = if (colored && cardColor == MtsTheme.colors.selection && back == defaultBack) MtsCardDefaults.containerColor(MtsCardStyle.Raised) else back
     val edge = if (small) MtsCardDefaults.SmallTileEdgeHeight else MtsCardDefaults.TileEdgeHeight
     val backDepth = if (small) MtsCardDefaults.SmallTileBackDepth else MtsCardDefaults.TileBackDepth
     val bodyDepth = if (small) MtsCardDefaults.SmallTileBodyDepth else MtsCardDefaults.TileBodyDepth
