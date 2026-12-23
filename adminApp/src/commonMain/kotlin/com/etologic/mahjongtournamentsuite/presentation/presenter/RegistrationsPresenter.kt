@@ -40,8 +40,7 @@ class RegistrationsPresenter(
     suspend fun load(tournamentId: String): AppResult<AdminRegistrations> = repository.loadAdminList(tournamentId)
 
     /** The organization commits to use the food restrictions only for the food (Ernesto, 2026-12-18). */
-    suspend fun acceptFoodTerms(tournamentId: String): AppResult<Unit> =
-        repository.acceptFoodTerms(tournamentId).trackAction(telemetry, TelemetryAction.FOOD_TERMS_ACCEPTED)
+    suspend fun acceptFoodTerms(tournamentId: String): AppResult<Unit> = repository.acceptFoodTerms(tournamentId).trackAction(telemetry, TelemetryAction.FOOD_TERMS_ACCEPTED)
 
     /** The EMA registry, to pick the person to add. */
     suspend fun loadRegistry(): AppResult<List<Player>> = playerRepository.listPlayers(RefreshMode.IF_CHANGED)

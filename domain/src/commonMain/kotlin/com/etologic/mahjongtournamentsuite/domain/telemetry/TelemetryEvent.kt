@@ -428,11 +428,10 @@ object TelemetryRegistrationAction {
 
     /** The person changed its answers to the extra options (the lunch, the dinner...). */
     const val EXTRAS_UPDATED = "extras_updated"
-    const val TEAM_CREATED = "team_created"
-    const val TEAM_RENAMED = "team_renamed"
+
+    /** The person wrote its team: it joined the team with that name, or made it (teams have no captain, 2026-12-23). */
+    const val TEAM_SET = "team_set"
     const val TEAM_LEFT = "team_left"
-    const val TEAM_MEMBER_ADDED = "team_member_added"
-    const val TEAM_MEMBER_REMOVED = "team_member_removed"
 
     /** A person without an EMA number registered, with the number pending. */
     const val NO_EMA_REGISTERED = "no_ema_registered"
@@ -450,11 +449,8 @@ object TelemetryRegistrationAction {
         CANCELLED,
         FOOD_UPDATED,
         EXTRAS_UPDATED,
-        TEAM_CREATED,
-        TEAM_RENAMED,
+        TEAM_SET,
         TEAM_LEFT,
-        TEAM_MEMBER_ADDED,
-        TEAM_MEMBER_REMOVED,
         NO_EMA_REGISTERED,
         EMA_NUMBER_SENT,
         SIGN_IN_ASKED,

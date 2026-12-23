@@ -262,7 +262,7 @@ the scenario, in a second tournament that opens registrations (docs/registration
   its link and waits in the waiting list.
 - The public list has 16 places, the waiting list and no email. A person with a place cancels (the organization gets the
   email), and the bot admin gives the place to the first of the waiting list.
-- With teams, four captains create their teams and add three people each.
+- With teams, each person with access writes the name of its team, some with other accents or capitals; the organizer puts the rest in teams.
 - The bot admin closes the registrations: nobody moves at the close (Ernesto, 2026-12-02). A person with a place
   cancels after the close and the first of the waiting list still takes the place, until the draw (with teams, the
   organizer puts it in the team of who left). The organization writes the EMA number of the person who had none, and

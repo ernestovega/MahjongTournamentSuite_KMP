@@ -1468,4 +1468,5 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="prize_places">Places récompensées</string>
     <string name="prize_places_first_only">Seulement le 1er</string>
     <string name="prize_places_first_n">Les %1$d premiers</string>
+    <string name="reg_problem_similar_team">Équipe incomplète au nom proche de celui d’une autre équipe : est-ce la même ?</string>
 </resources>

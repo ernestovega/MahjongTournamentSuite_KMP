@@ -34,7 +34,7 @@ flowchart TB
     playerLog["playerLog/{id}<br/>changes of person in a slot"]
     assignments["emaPlayerAssignments/{emaId}<br/>EMA number → slot"]
     registrations["registrations/{emaId or row-N}<br/>registration before the draw:<br/>status, position, email, team, paid,<br/>problems and fileEmaId of an import"]
-    regTeams["registrationTeams/{id}<br/>name, captain"]
+    regTeams["registrationTeams/{id}<br/>name"]
     regLog["registrationLog/{id}<br/>changes for the weekly report"]
   end
 

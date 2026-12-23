@@ -188,8 +188,8 @@ class RegistrationsCsvTest {
                 ),
             ),
             teams = listOf(
-                RegistrationTeam("t1", "Red Dragons", "04010001", listOf("04010001", "04010002")),
-                RegistrationTeam("t2", "East Wind", "04010003", listOf("04010003")),
+                RegistrationTeam("t1", "Red Dragons", listOf("04010001", "04010002")),
+                RegistrationTeam("t2", "East Wind", listOf("04010003")),
             ),
         )
     }

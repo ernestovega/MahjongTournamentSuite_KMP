@@ -337,8 +337,8 @@ class ScreenshotSupportRepository : SupportRepository {
 open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = null) : RegistrationRepository {
     private val people = ScreenshotData.players.take(17)
     private val teams = listOf(
-        RegistrationTeam("t-red", ScreenshotData.teamNames[0], people[0].emaId, people.take(4).map { it.emaId }),
-        RegistrationTeam("t-east", ScreenshotData.teamNames[1], people[4].emaId, people.subList(4, 6).map { it.emaId }),
+        RegistrationTeam("t-red", ScreenshotData.teamNames[0], people.take(4).map { it.emaId }),
+        RegistrationTeam("t-east", ScreenshotData.teamNames[1], people.subList(4, 6).map { it.emaId }),
     )
 
     private fun teamOf(emaId: String) = teams.firstOrNull { emaId in it.members }?.id
@@ -371,11 +371,8 @@ open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = 
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = ok(own)
     override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?, saveFoodToProfile: Boolean): AppResult<OwnRegistration> = noWrite()
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> = noWrite()
-    override suspend fun createTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = noWrite()
-    override suspend fun renameTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = noWrite()
+    override suspend fun setTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun leaveTeam(tournamentId: String): AppResult<OwnRegistration> = noWrite()
-    override suspend fun addTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration> = noWrite()
-    override suspend fun removeTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> = noWrite()
     override suspend fun setOwnEmaNumber(tournamentId: String, emaId: String): AppResult<OwnRegistration> = noWrite()
 

@@ -12,7 +12,6 @@ import {
   organizationLanguage,
   organizationLeftEmail,
   registeredEmail,
-  teamAddedEmail,
   verifyEmail,
 } from "./registrationEmails";
 import {
@@ -272,7 +271,7 @@ export async function updateOwnRegistration(params: {
   });
 }
 
-/** Removes the person from its team. A captain hands the team to the next member, and an empty team goes away. */
+/** Removes the person from its team. An empty team goes away. */
 export async function leaveTeamOf(tournament: TournamentForRegistrations, registration: StoredRegistration): Promise<void> {
   if (registration.teamId == null) return;
   const teamRef = tournament.ref.collection(TEAMS).doc(registration.teamId);
@@ -281,14 +280,9 @@ export async function leaveTeamOf(tournament: TournamentForRegistrations, regist
       transaction.get(teamRef),
       transaction.get(tournament.ref.collection(REGISTRATIONS).where("teamId", "==", registration.teamId)),
     ]);
-    const rest = members.docs.map(toStored).filter((member) => member.emaId !== registration.emaId).sort(byOrder);
+    const rest = members.docs.map(toStored).filter((member) => member.emaId !== registration.emaId);
     transaction.update(tournament.ref.collection(REGISTRATIONS).doc(registration.emaId), { teamId: null, updatedAt: FieldValue.serverTimestamp() });
-    if (!team.exists) return;
-    if (rest.length === 0) {
-      transaction.delete(teamRef);
-    } else if (team.get("captainEmaId") === registration.emaId) {
-      transaction.update(teamRef, { captainEmaId: rest[0].emaId, updatedAt: FieldValue.serverTimestamp() });
-    }
+    if (team.exists && rest.length === 0) transaction.delete(teamRef);
   });
 }
 
@@ -317,53 +311,67 @@ export async function cancelOwnRegistration(params: { tournamentId: string; uid:
   ]);
 }
 
-async function assertTeamNameFree(tournament: TournamentForRegistrations, name: string, exceptId?: string): Promise<void> {
-  const teams = await tournament.ref.collection(TEAMS).get();
-  if (teams.docs.some((team) => team.id !== exceptId && String(team.get("name") ?? "").toLowerCase() === name.toLowerCase())) {
-    throw conflict("Another team has this name", { code: "TEAM_NAME_TAKEN" });
-  }
-}
-
 export function assertTeams(tournament: TournamentForRegistrations): void {
   if (!tournament.isTeams) throw badRequest("This tournament has no teams", { code: "NO_TEAMS" });
 }
 
-/** A registered person makes a team and becomes its captain. */
-export async function createOwnTeam(params: { tournamentId: string; uid: string | null; token: string | null; name: unknown }): Promise<OwnRegistration> {
+/**
+ * The key that tells two team names apart: without capitals, accents, spaces or signs. "Los Dragones" and
+ * "los  dragones." are the same team; the apps suggest the names that are only close (docs/registrations.md, "Teams").
+ */
+export function teamKey(name: string): string {
+  return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/**
+ * Puts the person in the team with this name: the team whose key is the same, or a new one. There is no captain
+ * (Ernesto, 2026-12-23): each person sets its own team, and only the organization changes the team of another.
+ * A full team refuses the person (TEAM_FULL). An empty name takes the person out of its team.
+ */
+export async function putInTeamByName(tournament: TournamentForRegistrations, registration: StoredRegistration, teamName: unknown): Promise<string | null> {
+  const text = String(teamName ?? "").trim();
+  if (text === "") {
+    await leaveTeamOf(tournament, registration);
+    return null;
+  }
+  const name = parseTeamName(text);
+  const key = teamKey(name);
+  const teams = await tournament.ref.collection(TEAMS).get();
+  const found = teams.docs.find((team) => teamKey(String(team.get("name") ?? "")) === key);
+  if (found != null && found.id === registration.teamId) return found.id;
+  if (found != null) {
+    // Full before leaving the old team: a refused change keeps the person where it was.
+    const members = await tournament.ref.collection(REGISTRATIONS).where("teamId", "==", found.id).get();
+    if (members.docs.filter((member) => member.get("status") !== "PENDING").length >= TEAM_SIZE) {
+      throw conflict(`A team has ${TEAM_SIZE} players`, { code: "TEAM_FULL" });
+    }
+  }
+  await leaveTeamOf(tournament, registration);
+  const stored = { ...registration, teamId: null };
+  if (found != null) {
+    await joinTeam(tournament, found.id, stored.emaId);
+    return found.id;
+  }
+  const teamRef = tournament.ref.collection(TEAMS).doc();
+  const batch = db.batch();
+  batch.set(teamRef, { name, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+  batch.update(tournament.ref.collection(REGISTRATIONS).doc(stored.emaId), { teamId: teamRef.id, updatedAt: FieldValue.serverTimestamp() });
+  await batch.commit();
+  return teamRef.id;
+}
+
+/** A registered person sets its team by its name: it joins the team with that name, or makes it. */
+export async function setOwnTeam(params: { tournamentId: string; uid: string | null; token: string | null; name: unknown }): Promise<OwnRegistration> {
   const { tournament, registration } = await resolveOwnRegistration(params);
   assertTeams(tournament);
   assertBeforeDraw(tournament);
   if (registration.status === "PENDING") throw conflict("Confirm the registration first", { code: "PENDING" });
-  if (registration.teamId != null) throw conflict("You are already in a team", { code: "ALREADY_IN_TEAM" });
-  const name = parseTeamName(params.name);
-  await assertTeamNameFree(tournament, name);
-  const teamRef = tournament.ref.collection(TEAMS).doc();
-  const batch = db.batch();
-  batch.set(teamRef, { name, captainEmaId: registration.emaId, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-  batch.update(tournament.ref.collection(REGISTRATIONS).doc(registration.emaId), { teamId: teamRef.id, updatedAt: FieldValue.serverTimestamp() });
-  await batch.commit();
-  return ownView(tournament, { ...registration, teamId: teamRef.id });
+  if (String(params.name ?? "").trim() === "") throw badRequest("A team name needs 1 to 40 characters", { code: "INVALID_TEAM_NAME" });
+  const teamId = await putInTeamByName(tournament, registration, params.name);
+  return ownView(tournament, { ...registration, teamId });
 }
 
-export async function renameOwnTeam(params: { tournamentId: string; uid: string | null; token: string | null; name: unknown }): Promise<OwnRegistration> {
-  const { tournament, registration } = await resolveOwnRegistration(params);
-  const team = await captainTeam(tournament, registration);
-  const name = parseTeamName(params.name);
-  await assertTeamNameFree(tournament, name, team.id);
-  await team.ref.update({ name, updatedAt: FieldValue.serverTimestamp() });
-  return ownView(tournament, registration);
-}
-
-async function captainTeam(tournament: TournamentForRegistrations, registration: StoredRegistration): Promise<FirebaseFirestore.DocumentSnapshot> {
-  assertTeams(tournament);
-  assertBeforeDraw(tournament);
-  if (registration.teamId == null) throw conflict("You are not in a team", { code: "NO_TEAM" });
-  const team = await tournament.ref.collection(TEAMS).doc(registration.teamId).get();
-  if (!team.exists || team.get("captainEmaId") !== registration.emaId) throw forbidden("Only the captain changes the team");
-  return team;
-}
-
-/** Puts a registered person without a team into a team. Returns false when the team is full. */
+/** Puts a registered person without a team into a team, unless the team is full. */
 export async function joinTeam(tournament: TournamentForRegistrations, teamId: string, emaId: string): Promise<StoredRegistration> {
   return db.runTransaction(async (transaction) => {
     const [member, members] = await Promise.all([
@@ -375,36 +383,12 @@ export async function joinTeam(tournament: TournamentForRegistrations, teamId: s
     if (stored.status === "PENDING") throw conflict("That person has not confirmed the registration", { code: "PENDING" });
     if (stored.teamId === teamId) return stored;
     if (stored.teamId != null) throw conflict("That person is already in a team", { code: "ALREADY_IN_TEAM" });
-    if (members.size >= TEAM_SIZE) throw conflict(`A team has ${TEAM_SIZE} players`, { code: "TEAM_FULL" });
+    if (members.docs.filter((doc) => doc.get("status") !== "PENDING").length >= TEAM_SIZE) {
+      throw conflict(`A team has ${TEAM_SIZE} players`, { code: "TEAM_FULL" });
+    }
     transaction.update(member.ref, { teamId, updatedAt: FieldValue.serverTimestamp() });
     return { ...stored, teamId };
   });
-}
-
-/** The captain adds a registered person without a team. That person gets an email and can leave the team. */
-export async function addOwnTeamMember(params: { tournamentId: string; uid: string | null; token: string | null; emaId: unknown }): Promise<OwnRegistration> {
-  const { tournament, registration } = await resolveOwnRegistration(params);
-  const team = await captainTeam(tournament, registration);
-  const emaId = validateEmaId(params.emaId);
-  const member = await joinTeam(tournament, team.id, emaId);
-  await sendSafely(member.email, teamAddedEmail(member.language, {
-    tournament: tournament.name,
-    team: String(team.get("name") ?? ""),
-    captain: registration.name,
-    link: manageLink(tournament.ref.id, member.manageToken),
-  }));
-  return ownView(tournament, registration);
-}
-
-export async function removeOwnTeamMember(params: { tournamentId: string; uid: string | null; token: string | null; emaId: unknown }): Promise<OwnRegistration> {
-  const { tournament, registration } = await resolveOwnRegistration(params);
-  const team = await captainTeam(tournament, registration);
-  const emaId = validateEmaId(params.emaId);
-  if (emaId === registration.emaId) throw badRequest("Leave the team instead", { code: "USE_LEAVE" });
-  const doc = await tournament.ref.collection(REGISTRATIONS).doc(emaId).get();
-  if (!doc.exists || doc.get("teamId") !== team.id) throw missing("That person is not in your team", { code: "NOT_IN_TEAM" });
-  await leaveTeamOf(tournament, toStored(doc));
-  return ownView(tournament, registration);
 }
 
 export async function leaveOwnTeam(params: { tournamentId: string; uid: string | null; token: string | null }): Promise<OwnRegistration> {

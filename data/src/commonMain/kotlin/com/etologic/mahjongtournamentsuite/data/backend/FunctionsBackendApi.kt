@@ -66,7 +66,6 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationOptionsR
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationOptionsResultDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationSettingsDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationSettingsRequestDto
-import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationTeamMemberRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationTeamNameRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RenameTournamentRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentPosterRequestDto
@@ -1028,21 +1027,9 @@ class FunctionsBackendApi(
 
     suspend fun cancelOwnRegistration(idToken: String?, token: String?, tournamentId: String): OkResponseDto = registrationCall<OkResponseDto, Unit>(HttpMethod.Delete, "/registrations/${tournamentId.encodeURLPath()}/me", idToken, token, null)
 
-    suspend fun createOwnTeam(idToken: String?, token: String?, tournamentId: String, name: String): OwnRegistrationDto = registrationCall(HttpMethod.Post, "/registrations/${tournamentId.encodeURLPath()}/me/team", idToken, token, RegistrationTeamNameRequestDto(name))
-
-    suspend fun renameOwnTeam(idToken: String?, token: String?, tournamentId: String, name: String): OwnRegistrationDto = registrationCall(HttpMethod.Put, "/registrations/${tournamentId.encodeURLPath()}/me/team", idToken, token, RegistrationTeamNameRequestDto(name))
+    suspend fun setOwnTeam(idToken: String?, token: String?, tournamentId: String, name: String): OwnRegistrationDto = registrationCall(HttpMethod.Post, "/registrations/${tournamentId.encodeURLPath()}/me/team", idToken, token, RegistrationTeamNameRequestDto(name))
 
     suspend fun leaveOwnTeam(idToken: String?, token: String?, tournamentId: String): OwnRegistrationDto = registrationCall<OwnRegistrationDto, Unit>(HttpMethod.Delete, "/registrations/${tournamentId.encodeURLPath()}/me/team", idToken, token, null)
-
-    suspend fun addOwnTeamMember(idToken: String?, token: String?, tournamentId: String, emaId: String): OwnRegistrationDto = registrationCall(HttpMethod.Post, "/registrations/${tournamentId.encodeURLPath()}/me/team/members", idToken, token, RegistrationTeamMemberRequestDto(emaId))
-
-    suspend fun removeOwnTeamMember(idToken: String?, token: String?, tournamentId: String, emaId: String): OwnRegistrationDto = registrationCall<OwnRegistrationDto, Unit>(
-        HttpMethod.Delete,
-        "/registrations/${tournamentId.encodeURLPath()}/me/team/members/${emaId.encodeURLPath()}",
-        idToken,
-        token,
-        null,
-    )
 
     suspend fun registerWithoutEma(idToken: String?, tournamentId: String, request: NoEmaRegistrationRequestDto): RegisterResultDto = registrationCall(HttpMethod.Post, "/registrations/${tournamentId.encodeURLPath()}/no-ema", idToken, null, request)
 

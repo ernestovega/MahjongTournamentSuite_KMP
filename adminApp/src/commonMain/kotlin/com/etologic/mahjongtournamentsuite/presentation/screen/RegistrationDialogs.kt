@@ -84,6 +84,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_ema_not_f
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_ema_pending
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_invalid_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_invalid_email
+import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_similar_team
 import mahjongtournamentsuite.adminapp.generated.resources.reg_save
 import mahjongtournamentsuite.adminapp.generated.resources.reg_shared_email
 import mahjongtournamentsuite.adminapp.generated.resources.reg_team_optional
@@ -372,5 +373,6 @@ internal fun problemText(code: String): String = when (code) {
     "INVALID_EMAIL" -> stringResource(Res.string.reg_problem_invalid_email)
     "EMA_NOT_FOUND" -> stringResource(Res.string.reg_problem_ema_not_found)
     AdminRegistration.EMA_PENDING -> stringResource(Res.string.reg_problem_ema_pending)
+    SIMILAR_TEAM_PROBLEM -> stringResource(Res.string.reg_problem_similar_team)
     else -> code
 }

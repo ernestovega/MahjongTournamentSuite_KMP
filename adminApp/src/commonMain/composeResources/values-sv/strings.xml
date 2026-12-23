@@ -1468,4 +1468,5 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="prize_places">Placeringar med pris</string>
     <string name="prize_places_first_only">Bara 1:an</string>
     <string name="prize_places_first_n">De %1$d första</string>
+    <string name="reg_problem_similar_team">Ofullständigt lag med ett namn som liknar ett annat lags namn: är det samma lag?</string>
 </resources>

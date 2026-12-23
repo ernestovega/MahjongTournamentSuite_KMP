@@ -82,6 +82,7 @@ data class PublicRegistrationDto(
 data class RegistrationTeamDto(
     val id: String,
     val name: String = "",
+    /** Always empty: teams have no captain since 2026-12-23. The server still sends it for the apps before then. */
     val captainEmaId: String = "",
     val members: List<String> = emptyList(),
 )
@@ -186,11 +187,6 @@ data class UpdateOwnRegistrationRequestDto(
 @Serializable
 data class RegistrationTeamNameRequestDto(
     val name: String,
-)
-
-@Serializable
-data class RegistrationTeamMemberRequestDto(
-    val emaId: String,
 )
 
 /** The registration without an EMA number. `register` tells it from the message of the apps before 2026-12. */

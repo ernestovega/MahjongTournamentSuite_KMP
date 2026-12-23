@@ -135,9 +135,19 @@ organization and the email of the person, in staging).
 Only in a tournament with teams. A team has 4 people and a name. The team is optional when a person registers, but it
 must be complete before the draw.
 
-- A captain creates the team and adds up to 3 registered people without a team, by their EMA number. One person can
-  thus register the whole team: the others only register.
-- The captain renames the team or removes a member. Anyone can leave its team.
+- There is no captain (Ernesto, 2026-12-23). Each person writes the name of its team in its registration
+  (`POST /registrations/{id}/me/team` with `name`; `PUT` does the same for the apps before then). The name is the same
+  team when it is the same but for capitals, accents, spaces and signs (`teamKey`, registrationsOwn.ts): the person
+  joins it, or else a new team is made. An empty name is refused; leaving is `DELETE /registrations/{id}/me/team`, and
+  the last one out of a team deletes it.
+- While the person writes, the Player shows the teams of the tournament that look like the text (`TeamNames`, ui: the
+  same start, the text inside, an article more or less, about one typo in 4 letters), with «3/4» or «Complete», so that
+  the members pick the same team instead of writing it again.
+- A full team (4 people with the registration confirmed) refuses anyone else with `TEAM_FULL`, before the person leaves
+  its old team: to get in, it talks to the organization. Only the organization renames a team or changes the team of
+  another person (admin, Change > Team, which joins or makes the team by its name the same way).
+- The Manager marks as a problem the people of an incomplete team whose name looks like that of another team
+  (`SIMILAR_TEAM`, worked out in the app), for the organization to put them together.
 - One week before the last day (at 10:00 of the tournament), the people without a complete team get a reminder. If
   they do nothing, the organization chooses their team (admin, Change > Team).
 
@@ -257,7 +267,7 @@ registration never needs it.
 | --- | --- |
 | `tournaments/{id}` | `drawPending`, `registration` (status, maxPlayers, closesOn, slug, counters, feeCents, currency, extras) |
 | `tournaments/{id}/registrations/{emaId}` | status, position, email, team, paid, source, extras (the answers), the token of its links, dates |
-| `tournaments/{id}/registrationTeams/{teamId}` | name, captain |
+| `tournaments/{id}/registrationTeams/{teamId}` | name (no captain since 2026-12-23; old documents may keep a `captainEmaId` that nothing reads) |
 | `tournaments/{id}/registrationLog` | the changes for the weekly report |
 | `registrationSlugs/{slug}` | the tournament of a public link |
 

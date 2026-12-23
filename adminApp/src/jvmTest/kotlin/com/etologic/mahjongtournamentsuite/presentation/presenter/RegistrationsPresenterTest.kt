@@ -110,10 +110,10 @@ class RegistrationsPresenterTest {
     @Test
     fun aTeamTournamentRefusesIncompleteTeamsByTheNamesOfTheirPeople() = runTest {
         val teams = listOf(
-            RegistrationTeam(id = "a", name = "A", captainEmaId = "", members = emptyList()),
-            RegistrationTeam(id = "b", name = "B", captainEmaId = "", members = emptyList()),
-            RegistrationTeam(id = "c", name = "C", captainEmaId = "", members = emptyList()),
-            RegistrationTeam(id = "d", name = "D", captainEmaId = "", members = emptyList()),
+            RegistrationTeam(id = "a", name = "A", members = emptyList()),
+            RegistrationTeam(id = "b", name = "B", members = emptyList()),
+            RegistrationTeam(id = "c", name = "C", members = emptyList()),
+            RegistrationTeam(id = "d", name = "D", members = emptyList()),
         )
         // Team D has three people and person 16 has no team.
         val people = (1..15).map { person(it, teamId = listOf("a", "b", "c", "d")[(it - 1) / 4]) } + person(16)
@@ -136,7 +136,7 @@ class RegistrationsPresenterTest {
     @Test
     fun aCompleteTeamTournamentReachesTheServerWithItsTeams() = runTest {
         val calls = mutableListOf<String>()
-        val teams = listOf("a", "b", "c", "d").map { RegistrationTeam(id = it, name = it.uppercase(), captainEmaId = "", members = emptyList()) }
+        val teams = listOf("a", "b", "c", "d").map { RegistrationTeam(id = it, name = it.uppercase(), members = emptyList()) }
         val people = (1..16).map { person(it, teamId = listOf("a", "b", "c", "d")[(it - 1) / 4]) }
         assertIs<AppResult.Failure>(draw(list(people, isTeams = true, teams = teams), calls))
         assertTrue("makeDraw" in calls, "The draw never reached the server: $calls")

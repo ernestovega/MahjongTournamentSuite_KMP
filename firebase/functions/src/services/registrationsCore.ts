@@ -90,6 +90,7 @@ export type PublicRegistration = {
   emaPending?: boolean;
 };
 
+/** A team. `captainEmaId` is always empty since teams have no captain (2026-12-23); the apps before then read it. */
 export type RegistrationTeamView = { id: string; name: string; captainEmaId: string; members: string[] };
 
 export type PublicRegistrations = {
@@ -263,7 +264,7 @@ export async function listTeams(tournament: TournamentForRegistrations, registra
   return snapshot.docs.map((doc) => ({
     id: doc.id,
     name: String(doc.get("name") ?? ""),
-    captainEmaId: String(doc.get("captainEmaId") ?? ""),
+    captainEmaId: "",
     members: registrations.filter((registration) => registration.teamId === doc.id && registration.status !== "PENDING")
       .sort(byOrder).map((registration) => registration.emaId),
   })).sort((left, right) => left.name.localeCompare(right.name));

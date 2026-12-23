@@ -12,10 +12,8 @@ import {
   adminRemoveRegistration,
   adminUpdateRegistration,
   applyPlayerCountToRegistrations,
-  addOwnTeamMember,
   cancelOwnRegistration,
   confirmRegistration,
-  createOwnTeam,
   emailHint,
   freeSlug,
   importRegistrations,
@@ -28,6 +26,7 @@ import {
   registryPerson,
   removeExpiredPending,
   requestWithoutEmaNumber,
+  setOwnTeam,
   setProfileFood,
   tournamentOfSlug,
   validateRegistrationId,
@@ -202,16 +201,12 @@ describe("registrations with malformed documents", () => {
     assert.equal((await registrations.doc("07660071").get()).exists, false);
   });
 
-  it("makes and fills a team next to teams without a name", async () => {
-    await registrations.doc("07660080").set({ status: "CONFIRMED", order: 1, manageToken: "captain-link" });
-    const made = await createOwnTeam({ tournamentId, uid: null, token: "captain-link", name: "Tigers" });
-    assert.notEqual(made.teamId, null);
-
+  it("joins a team by name next to teams without a name", async () => {
     await ref.collection("registrationTeams").doc("nameless").set({ captainEmaId: "07660081" });
-    await registrations.doc("07660081").set({ status: "CONFIRMED", order: 2, manageToken: "nameless-captain", teamId: "nameless" });
-    await registrations.doc("07660082").set({ status: "CONFIRMED", order: 3, teamId: "nameless" });
-    const view = await addOwnTeamMember({ tournamentId, uid: null, token: "nameless-captain", emaId: "07660082" });
-    assert.equal(view.teamId, "nameless");
+    await registrations.doc("07660080").set({ status: "CONFIRMED", order: 1, manageToken: "team-link" });
+    const made = await setOwnTeam({ tournamentId, uid: null, token: "team-link", name: "Tigers" });
+    assert.notEqual(made.teamId, null);
+    assert.notEqual(made.teamId, "nameless");
   });
 
   it("reads links, pending ends and the log without their fields", async () => {

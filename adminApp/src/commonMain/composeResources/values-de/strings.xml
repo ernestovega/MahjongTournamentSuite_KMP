@@ -1468,4 +1468,5 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="prize_places">Plätze mit Preis</string>
     <string name="prize_places_first_only">Nur der 1.</string>
     <string name="prize_places_first_n">Die ersten %1$d</string>
+    <string name="reg_problem_similar_team">Unvollständiges Team mit einem ähnlichen Namen wie ein anderes Team: Ist es dasselbe?</string>
 </resources>

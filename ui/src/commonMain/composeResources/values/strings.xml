@@ -642,7 +642,7 @@
     <string name="registration_error_not_found">The registration was not found.\nIt may have been cancelled.</string>
     <string name="registration_error_open">Close the registrations before the draw.</string>
     <string name="registration_error_slug_taken">This link name is already in use.\nChoose another one.</string>
-    <string name="registration_error_team_full">The team already has 4 people.</string>
+    <string name="registration_error_team_full">The team already has 4 people. To get in, talk to the organization.</string>
     <string name="registration_error_team_name_taken">Another team has this name.</string>
     <string name="registration_error_too_many_rows">The file is too large: at most 500 rows.</string>
     <string name="registration_error_use_leave">To leave your own team, use Leave the team.</string>

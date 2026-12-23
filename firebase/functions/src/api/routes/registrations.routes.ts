@@ -4,19 +4,16 @@ import { NextFunction, Request, Response, Router } from "express";
 import { auth } from "../../firebase";
 import { LANGUAGES, parseAcceptLanguage, type Language } from "../../services/i18n";
 import {
-  addOwnTeamMember,
   cancelOwnRegistration,
   confirmRegistration,
-  createOwnTeam,
   emaAccount,
   leaveOwnTeam,
   ownRegistration,
   register,
   registerWithoutEma,
-  removeOwnTeamMember,
-  renameOwnTeam,
   requestWithoutEmaNumber,
   setOwnEmaNumber,
+  setOwnTeam,
   updateOwnRegistration,
 } from "../../services/registrationsService";
 import { assertSafeDocumentId, unauthenticated } from "../httpError";
@@ -138,26 +135,18 @@ export function registrationsRouter(): Router {
     res.status(200).json(await setOwnEmaNumber({ ...caller, emaId: body(req).emaId }));
   }));
 
+  // Each person sets its own team by its name: it joins the team with that name, or makes it (no captain since
+  // 2026-12-23). PUT is the rename of the apps before then: it now changes only the team of the caller too.
   router.post("/:tournamentId/me/team", handle(async (req, res, caller) => {
-    res.status(200).json(await createOwnTeam({ ...caller, name: body(req).name }));
+    res.status(200).json(await setOwnTeam({ ...caller, name: body(req).name }));
   }));
 
   router.put("/:tournamentId/me/team", handle(async (req, res, caller) => {
-    res.status(200).json(await renameOwnTeam({ ...caller, name: body(req).name }));
+    res.status(200).json(await setOwnTeam({ ...caller, name: body(req).name }));
   }));
 
   router.delete("/:tournamentId/me/team", handle(async (_req, res, caller) => {
     res.status(200).json(await leaveOwnTeam(caller));
-  }));
-
-  // Each member that the captain adds gets an email. Adding and removing the same person again and again must not
-  // flood its inbox, so the limit of emails of one person counts here too (the EMA number of the body).
-  router.post("/:tournamentId/me/team/members", personMailLimit, allMailLimit, handle(async (req, res, caller) => {
-    res.status(200).json(await addOwnTeamMember({ ...caller, emaId: body(req).emaId }));
-  }));
-
-  router.delete("/:tournamentId/me/team/members/:emaId", handle(async (req, res, caller) => {
-    res.status(200).json(await removeOwnTeamMember({ ...caller, emaId: pathParam(req, "emaId") }));
   }));
 
   // A person without an EMA number registers with it pending (docs/registrations.md, "Without an EMA number"). The apps

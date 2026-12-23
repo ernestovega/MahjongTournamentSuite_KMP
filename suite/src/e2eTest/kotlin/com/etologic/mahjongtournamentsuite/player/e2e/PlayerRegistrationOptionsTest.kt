@@ -22,7 +22,8 @@ import kotlin.test.Test
 
 /**
  * What a player answers when registering besides the details: the extra options of the organizer (lunch, menu, days,
- * a text), and in a team tournament the team, which the captain creates, names and fills. The test makes its own
+ * a text), and in a team tournament the team, which each person writes, helped by the suggestions of the teams of
+ * the tournament (no captain since 2026-12-23). The test makes its own
  * tournament through the API. done@e2e.test (EMA 10000141) registers.
  */
 class PlayerRegistrationOptionsTest : PlayerE2eTest() {
@@ -65,8 +66,9 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
     }
 
     @Test
-    fun theCaptainCreatesTheTeamAndAddsAndRemovesAMember() = e2e {
+    fun aPersonJoinsTheTeamOfAnotherFromTheSuggestionsAndThenMakesItsOwn() = e2e {
         openRegistrations(isTeams = true, registered = listOf(MEMBER))
+        E2eRegistrationTournament.setTeam(tournamentId, MEMBER, "Zz Dragones Rojos")
         c.clickButton("Register")
         c.clickLastButton("Confirm")
         c.waitForText("You are registered", substring = true)
@@ -78,19 +80,18 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
         }
         val setUp = c.onAllNodes(hasText("Set up my team") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         c.clickButton(if (setUp) "Set up my team" else "My registration")
-        c.waitForInfoTip("A team has 4 people.", substring = true)
-        c.field("Team name").performTextInputText("Zz Captains")
-        c.clickButton("Create the team")
-        c.waitForText("(captain)", substring = true)
-        c.field("Add a member").performTextInputText(MEMBER)
-        c.clickLastButton("Add a member")
-        c.waitForText("Carmen ALVAREZ", substring = true)
+        c.waitForInfoTip("A team has 4 people, and no captain.", substring = true)
+        // Written another way, the team of the other person comes as a suggestion with how many people it has.
+        c.field("Team name").performTextInputText("los dragones")
+        c.waitForText("1/4")
+        c.clickButton("Zz Dragones Rojos")
+        c.clickButton("Join Zz Dragones Rojos")
         c.waitUntil(timeoutMillis = 30_000) { team()?.getJSONArray("members")?.length() == 2 }
-        c.clickButton("Remove")
-        c.waitUntil(timeoutMillis = 30_000) { team()?.getJSONArray("members")?.length() == 1 }
-        c.field("Team name").performTextReplacementText("Zz Renamed")
-        c.clickButton("Rename the team")
-        c.waitUntil(timeoutMillis = 30_000) { team()?.getString("name") == "Zz Renamed" }
+        c.waitForText("Carmen ALVAREZ", substring = true)
+        // A new name makes a new team; leaving takes the person out of it, and the empty team goes.
+        c.field("Team name").performTextReplacementText("Zz Tigers")
+        c.clickButton("Create the team")
+        c.waitUntil(timeoutMillis = 30_000) { team()?.getString("name") == "Zz Tigers" }
         c.clickButton("Leave the team")
         c.waitUntil(timeoutMillis = 30_000) { team() == null }
     }

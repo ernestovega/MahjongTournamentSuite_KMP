@@ -11,7 +11,6 @@ import {
   promotedEmail,
   registeredEmail,
   removedEmail,
-  teamAddedEmail,
   teamReminderEmail,
   verifyEmail,
   weeklyReportEmail,
@@ -26,7 +25,6 @@ describe("registration emails", () => {
         registeredEmail(language, { tournament: "Open <X>", person: "Ana", link, waitingPosition: null }),
         registeredEmail(language, { tournament: "Open <X>", person: "Ana", link, waitingPosition: 3 }),
         promotedEmail(language, { tournament: "Open <X>", person: "Ana", link }),
-        teamAddedEmail(language, { tournament: "Open <X>", team: "Dragons", captain: "Bea", link }),
         teamReminderEmail(language, { tournament: "Open <X>", closesOn: "2027-01-31", link }),
         weeklyReportEmail(language, { tournament: "Open <X>", registered: ["Ana (1)"], left: [], confirmed: 10, waiting: 2, withoutTeam: 3, link }),
       ];

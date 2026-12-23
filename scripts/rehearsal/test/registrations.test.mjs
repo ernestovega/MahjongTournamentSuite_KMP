@@ -137,6 +137,12 @@ class FakeServer {
     return emaId == null ? null : this.registrations.get(emaId);
   }
 
+  teamOf(name) {
+    const id = `team-${name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")}`;
+    if (!this.teams.has(id)) this.teams.set(id, { id, name: name.trim(), captainEmaId: "" });
+    return id;
+  }
+
   teamList() {
     return [...this.teams.values()].map((team) => ({
       ...team, members: [...this.registrations.values()].filter((each) => each.teamId === team.id).map((each) => each.emaId),
@@ -238,11 +244,7 @@ class FakeServer {
         Object.assign(registration, { status: "CONFIRMED", position: confirmed + 1 });
         this.renumber();
       }
-      if (body.teamName) {
-        const id = `team-${body.teamName}`;
-        if (!this.teams.has(id)) this.teams.set(id, { id, name: body.teamName, captainEmaId: registration.emaId });
-        registration.teamId = id;
-      }
+      if (body.teamName) registration.teamId = this.teamOf(body.teamName);
       return ok(registration);
     }
     if (route === "POST /tournaments/:id/registrations") {
@@ -253,18 +255,14 @@ class FakeServer {
     }
     if (route === "GET /tournaments/:id/registrations") return ok({ registrations: [...this.registrations.values()], teams: this.teamList() });
     if (route === "POST /registrations/:id/me/team") {
+      // Like the server: the same name with other capitals, accents, spaces or signs is the same team, of 4 at most.
       const registration = this.own(options);
-      const id = `team-${body.name}`;
-      this.teams.set(id, { id, name: body.name, captainEmaId: registration.emaId });
+      const id = this.teamOf(body.name);
+      if ([...this.registrations.values()].filter((each) => each.teamId === id && each !== registration).length >= 4) {
+        return { status: 409, json: { details: { code: "TEAM_FULL" } } };
+      }
       registration.teamId = id;
       return ok(registration);
-    }
-    if (route === "POST /registrations/:id/me/team/members") {
-      const captain = this.own(options);
-      const member = this.registrations.get(body.emaId);
-      if (member == null || member.teamId != null || member.status === "PENDING") return { status: 409, json: { details: { code: "ALREADY_IN_TEAM" } } };
-      member.teamId = captain.teamId;
-      return ok(captain);
     }
     if (route === "PUT /tournaments/:id/registration-settings") {
       this.tournament.registration.status = body.status;

@@ -1468,4 +1468,5 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="prize_places">Places with a prize</string>
     <string name="prize_places_first_only">Only the 1st</string>
     <string name="prize_places_first_n">The first %1$d</string>
+    <string name="reg_problem_similar_team">Incomplete team with a name like that of another team: is it the same?</string>
 </resources>

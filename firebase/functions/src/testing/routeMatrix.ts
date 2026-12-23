@@ -37,8 +37,6 @@ export const MATRIX: Array<[string, string, Access]> = [
   ["PUT", "/registrations/:tournamentId/me/ema", "PUBLIC"],
   ["PUT", "/registrations/:tournamentId/me/team", "PUBLIC"],
   ["DELETE", "/registrations/:tournamentId/me/team", "PUBLIC"],
-  ["POST", "/registrations/:tournamentId/me/team/members", "PUBLIC"],
-  ["DELETE", "/registrations/:tournamentId/me/team/members/:emaId", "PUBLIC"],
   ["POST", "/registrations/:tournamentId/no-ema", "PUBLIC"],
   ["GET", "/public/tournaments/:tournamentId/registrations", "PUBLIC"],
   ["GET", "/public/registration-links/:slug", "PUBLIC"],

@@ -103,7 +103,7 @@ private val publicList = TournamentRegistrations(
         PublicRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2),
         PublicRegistration("10990003", "CARLA GIL", "FR", RegistrationStatus.WAITING, 1),
     ),
-    teams = listOf(RegistrationTeam("dragons", "Dragons", "10990001", listOf("10990001"))),
+    teams = listOf(RegistrationTeam("dragons", "Dragons", listOf("10990001"))),
 )
 
 /** The registrations of the server in memory. It records the calls of the person. */
@@ -138,11 +138,8 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
         own = null
         return AppResult.Success(Unit)
     }
-    override suspend fun createTeam(tournamentId: String, name: String) = AppResult.Success(own!!)
-    override suspend fun renameTeam(tournamentId: String, name: String) = AppResult.Success(own!!)
+    override suspend fun setTeam(tournamentId: String, name: String) = AppResult.Success(own!!)
     override suspend fun leaveTeam(tournamentId: String) = AppResult.Success(own!!)
-    override suspend fun addTeamMember(tournamentId: String, emaId: String) = AppResult.Success(own!!)
-    override suspend fun removeTeamMember(tournamentId: String, emaId: String) = AppResult.Success(own!!)
     override suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> = AppResult.Success(RegisterResult(RegistrationStatus.CONFIRMED, null, "", null))
     override suspend fun setOwnEmaNumber(tournamentId: String, emaId: String) = AppResult.Success(own!!)
     override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> = error("admin")
@@ -298,7 +295,7 @@ class RegistrationsTabUiTest {
         onNodeWithTag("registration-register").assertDoesNotExist()
         onNodeWithTag("registration-manage").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("registration-cancel") }
-        onNodeWithText("Create the team").assertIsDisplayed()
+        onNodeWithTag("registration-team-name").assertExists()
         onNodeWithTag("registration-cancel").scrollToAndClick()
         waitUntil { onAllNodesWithTextExists("Cancel your registration?") }
         onNodeWithText("Cancel registration").scrollToAndClick()
@@ -394,7 +391,7 @@ class RegistrationsTabUiTest {
         show(FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2)))
         waitUntil { onAllNodesWithTagExists("registration-set-up-team") }
         onNodeWithTag("registration-set-up-team").scrollToAndClick()
-        waitUntil { onAllNodesWithTextExists("Create the team") }
+        waitUntil { onAllNodesWithTagExists("registration-team-name") }
     }
 
     @Test
@@ -529,7 +526,7 @@ class RegistrationsTabUiTest {
         onNodeWithTag("registration-manage").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("extra-menu") }
         onNodeWithTag("registration-cancel").assertDoesNotExist()
-        onNodeWithText("Create the team").assertDoesNotExist()
+        onNodeWithTag("registration-team-name").assertDoesNotExist()
         onNodeWithTag("extra-menu-fish").scrollToAndClick()
         onNodeWithTag("registration-save").scrollToAndClick()
         waitUntil { repository.own?.extras?.get("menu")?.optionIds == listOf("fish") }

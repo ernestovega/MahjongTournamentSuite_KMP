@@ -256,7 +256,8 @@ fun RegistrationsScreen(
         (presenter.loadRegistry() as? AppResult.Success)?.let { registry = it.value }
     }
 
-    val current = data
+    // People in an incomplete team with a name like another team show as a problem (no captain since 2026-12-23).
+    val current = remember(data) { data?.withSimilarTeams() }
     val playersByEma = remember(registry) { registry.associateBy { it.emaId } }
     val normalizedQuery = normalizeSearchText(query.trim())
     val matching = current?.registrations.orEmpty().filter { registration ->

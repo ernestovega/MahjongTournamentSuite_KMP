@@ -43,7 +43,7 @@ import {
 import { foodFields, foodTermsAccepted } from "./registrationsFood";
 import { adminRegistrations, legacyFoodOf } from "./registrationsLists";
 import { deleteEmaRequestPhoto, deleteNoEmaData } from "./registrationsNoEma";
-import { assertTeams, joinTeam, leaveTeamOf } from "./registrationsOwn";
+import { assertTeams, leaveTeamOf, putInTeamByName } from "./registrationsOwn";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Organizers.
@@ -91,26 +91,7 @@ export async function adminSetTeam(tournament: TournamentForRegistrations, emaId
   assertTeams(tournament);
   const doc = await tournament.ref.collection(REGISTRATIONS).doc(emaId).get();
   if (!doc.exists) throw missing("Registration not found", { code: "REGISTRATION_NOT_FOUND" });
-  const registration = toStored(doc);
-  const text = String(teamName ?? "").trim();
-  if (text === "") {
-    await leaveTeamOf(tournament, registration);
-    return;
-  }
-  const name = parseTeamName(text);
-  const teams = await tournament.ref.collection(TEAMS).get();
-  const found = teams.docs.find((team) => String(team.get("name") ?? "").toLowerCase() === name.toLowerCase());
-  if (found?.id === registration.teamId) return;
-  await leaveTeamOf(tournament, registration);
-  if (found != null) {
-    await joinTeam(tournament, found.id, emaId);
-    return;
-  }
-  const teamRef = tournament.ref.collection(TEAMS).doc();
-  const batch = db.batch();
-  batch.set(teamRef, { name, captainEmaId: emaId, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-  batch.update(doc.ref, { teamId: teamRef.id, updatedAt: FieldValue.serverTimestamp() });
-  await batch.commit();
+  await putInTeamByName(tournament, toStored(doc), teamName);
 }
 
 /**
@@ -211,11 +192,6 @@ export async function changeEmaNumber(tournament: TournamentForRegistrations, id
     emaId: person.emaId, name: person.name, country: person.country, problems, updatedAt: FieldValue.serverTimestamp(),
   });
   batch.delete(oldRef);
-  const teamId = typeof data.teamId === "string" && data.teamId !== "" ? data.teamId : null;
-  if (teamId != null) {
-    const team = await tournament.ref.collection(TEAMS).doc(teamId).get();
-    if (team.exists && team.get("captainEmaId") === id) batch.update(team.ref, { captainEmaId: person.emaId });
-  }
   if (id.startsWith("noema-")) batch.delete(db.doc(`${PERSON_PRIVATE}/${id}`));
   await batch.commit();
   await deleteEmaRequestPhoto(tournament.ref.id, id);

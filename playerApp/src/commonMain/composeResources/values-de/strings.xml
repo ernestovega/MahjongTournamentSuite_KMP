@@ -274,14 +274,9 @@
 Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möchte, braucht eine eigene E-Mail. Viele Anbieter wie Gmail nehmen einen Alias mit +, zum Beispiel name+kind@gmail.com, der im selben Postfach landet.</string>
     <string name="preg_save">Speichern</string>
     <string name="preg_team">Team</string>
-    <string name="preg_team_info">Ein Team hat %1$d Personen.\n• Der Kapitän erstellt es und fügt die anderen hinzu, die angemeldet sein müssen.\n• Die anderen müssen nichts erstellen: Sie warten, bis sie hinzugefügt werden.</string>
+    <string name="preg_team_info">Ein Team hat %1$d Personen und keinen Kapitän.\n• Jedes Mitglied schreibt den Namen seines Teams. Wähle ihn aus den Vorschlägen, damit ihr alle im selben Team seid.\n• Nur die Organisation ändert das Team einer anderen Person.</string>
     <string name="preg_team_name">Teamname</string>
     <string name="preg_create_team">Team erstellen</string>
-    <string name="preg_rename_team">Team umbenennen</string>
-    <string name="preg_captain">%1$s (Kapitän)</string>
-    <string name="preg_remove_member">Entfernen</string>
-    <string name="preg_add_member">Mitglied hinzufügen</string>
-    <string name="preg_add_member_hint">Die EMA-Nummer einer angemeldeten Person ohne Team.</string>
     <string name="preg_leave_team">Team verlassen</string>
     <string name="preg_cancel">Anmeldung stornieren</string>
     <string name="preg_cancel_title">Anmeldung stornieren?</string>
@@ -393,4 +388,9 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="preg_search_ema_info">Suche dich in der EMA-Liste nach deinem Namen oder deiner Nummer.</string>
     <string name="preg_section_required">Pflichtangaben</string>
     <string name="preg_read_more">Mehr lesen</string>
+    <string name="preg_join_team">%1$s beitreten</string>
+    <string name="preg_team_count">%1$d/%2$d</string>
+    <string name="preg_team_complete">Vollständig</string>
+    <string name="preg_team_full_warning">%1$s hat schon %2$d Personen. Um beizutreten, sprich mit der Organisation.</string>
+    <string name="preg_team_suggestions">Teams des Turniers</string>
 </resources>

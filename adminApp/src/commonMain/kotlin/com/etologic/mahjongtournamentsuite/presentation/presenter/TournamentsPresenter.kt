@@ -59,12 +59,10 @@ class TournamentsPresenter(
         .trackAction(telemetry, TelemetryAction.TOURNAMENT_RENAMED)
 
     /** Uploads the poster of the tournament (Ernesto, 22-dic-2026). */
-    suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray): AppResult<String> =
-        tournamentRepository.setTournamentPoster(tournamentId, contentType, bytes).trackAction(telemetry, TelemetryAction.POSTER_UPDATED)
+    suspend fun setTournamentPoster(tournamentId: String, contentType: String, bytes: ByteArray): AppResult<String> = tournamentRepository.setTournamentPoster(tournamentId, contentType, bytes).trackAction(telemetry, TelemetryAction.POSTER_UPDATED)
 
     /** Takes the poster of the tournament away. */
-    suspend fun removeTournamentPoster(tournamentId: String): AppResult<Unit> =
-        tournamentRepository.removeTournamentPoster(tournamentId).trackAction(telemetry, TelemetryAction.POSTER_UPDATED)
+    suspend fun removeTournamentPoster(tournamentId: String): AppResult<Unit> = tournamentRepository.removeTournamentPoster(tournamentId).trackAction(telemetry, TelemetryAction.POSTER_UPDATED)
 
     suspend fun updateTournamentSettings(
         tournamentId: String,

@@ -1526,4 +1526,5 @@
     <string name="prize_places">Призовые места</string>
     <string name="prize_places_first_only">Только 1-е</string>
     <string name="prize_places_first_n">Первые %1$d</string>
+    <string name="reg_problem_similar_team">Неполная команда с названием, похожим на название другой команды: это та же команда?</string>
 </resources>

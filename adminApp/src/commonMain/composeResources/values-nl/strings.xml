@@ -1468,4 +1468,5 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="prize_places">Plaatsen met een prijs</string>
     <string name="prize_places_first_only">Alleen de 1e</string>
     <string name="prize_places_first_n">De eerste %1$d</string>
+    <string name="reg_problem_similar_team">Onvolledig team met een naam die lijkt op die van een ander team: is het hetzelfde?</string>
 </resources>

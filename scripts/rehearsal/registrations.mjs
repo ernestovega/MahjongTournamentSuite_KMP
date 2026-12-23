@@ -11,7 +11,8 @@
 //   organization writes it later. The last ones go to the waiting list.
 // - A person with a place cancels: the first of the waiting list gets the place by itself (docs/registrations.md,
 //   "Waiting list"), and both that person and the organization get an email.
-// - With teams, four captains create their teams and add three people each.
+// - With teams, each person with access writes the name of its team, some with other accents or capitals; the
+//   organizer puts the rest in teams.
 // - The organizer closes the registrations: nobody moves on its own. A person with a place cancels after the close,
 //   and the waiting list still moves until the draw. Then the organizer makes the draw, as the admin app does.
 //
@@ -393,39 +394,29 @@ export async function runRegistrations({
       mails?.close();
     }
 
-    // 6. Teams: four captains create their teams and add three people each.
+    // 6. Teams: there is no captain (2026-12-23). Each person with access writes the name of its team, some written
+    // another way (capitals, accents, spaces), which is the same team; the organizer puts the rest in teams.
     let adminList = (await must(admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list"), "Read the list")).json;
     const confirmed = adminList.registrations.filter((row) => row.status === "CONFIRMED");
     step("16 people with a place", confirmed.length === PLACES, `${confirmed.length}`);
-    const captainIds = new Set();
     if (isTeams) {
-      const captains = confirmed.filter((row) => access.has(row.emaId)).slice(0, PLACES / TEAM_SIZE);
-      captains.forEach((row) => captainIds.add(row.emaId));
-      const others = confirmed.filter((row) => !captains.includes(row));
-      for (const [index, captain] of captains.entries()) {
-        const who = access.get(captain.emaId);
-        const name = `Equipo ${String.fromCharCode(65 + index)}`;
-        const team = await person("POST", `/registrations/${tournamentId}/me/team`, { token: who.token, registration: who.registration, body: { name }, label: "POST team" });
-        if (team.status !== 200) {
-          step(`Captain ${captain.emaId} creates a team`, false, String(team.status));
-          continue;
-        }
-        for (const member of others.splice(0, TEAM_SIZE - 1)) {
-          const added = await person("POST", `/registrations/${tournamentId}/me/team/members`, {
-            token: who.token, registration: who.registration, body: { emaId: member.emaId }, label: "POST team member",
-          });
-          if (added.status !== 200) step(`Add ${member.emaId} to ${name}`, false, String(added.status));
-        }
-      }
-      if (captains.length < PLACES / TEAM_SIZE) {
-        // Not enough captains with access: the organizer puts the rest in teams, as when people do not form theirs.
-        for (const [index, member] of others.entries()) {
-          await admin("PUT", `/tournaments/${tournamentId}/registrations/${member.emaId}`, { teamName: `Organización ${Math.floor(index / TEAM_SIZE) + 1}` }, "PUT team");
+      const spellings = (letter) => [`Equipo ${letter}`, `equipo ${letter.toLowerCase()}`, ` Équipo-${letter} `, `EQUIPO ${letter}!`];
+      const ordered = [...confirmed.filter((row) => access.has(row.emaId)), ...confirmed.filter((row) => !access.has(row.emaId))];
+      for (const [index, row] of ordered.entries()) {
+        const letter = String.fromCharCode(65 + Math.floor(index / TEAM_SIZE));
+        const who = access.get(row.emaId);
+        if (who != null) {
+          const name = spellings(letter)[index % TEAM_SIZE];
+          const team = await person("POST", `/registrations/${tournamentId}/me/team`, { token: who.token, registration: who.registration, body: { name }, label: "POST team" });
+          if (team.status !== 200) step(`${row.emaId} joins ${name}`, false, String(team.status));
+        } else {
+          // Without access: the organizer puts the person in its team, as when people do not write theirs.
+          await admin("PUT", `/tournaments/${tournamentId}/registrations/${row.emaId}`, { teamName: `Equipo ${letter}` }, "PUT team");
         }
       }
       adminList = (await must(admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list"), "Read the list")).json;
       const full = adminList.teams.filter((team) => team.members.length === TEAM_SIZE).length;
-      step("The teams are complete", full === PLACES / TEAM_SIZE, `${full} teams of ${TEAM_SIZE}`);
+      step("The teams are complete", full === PLACES / TEAM_SIZE && adminList.teams.length === PLACES / TEAM_SIZE, `${full} teams of ${TEAM_SIZE}`);
     }
 
     // 7. The organizer closes the registrations. Nobody moves on its own at the close (Ernesto, 2026-12-02).
@@ -441,7 +432,7 @@ export async function runRegistrations({
     // Until the draw, a person with a place who cancels still gives it to the first of the waiting list. With teams, the
     // organizer puts the new person in the team of who left.
     const memberIds = (team) => team.members.map((member) => String(member?.emaId ?? member));
-    const leaver = adminList.registrations.find((row) => row.status === "CONFIRMED" && access.has(row.emaId) && !captainIds.has(row.emaId));
+    const leaver = adminList.registrations.find((row) => row.status === "CONFIRMED" && access.has(row.emaId));
     const nextWaiting = adminList.registrations.filter((row) => row.status === "WAITING").sort((a, b) => a.position - b.position)[0];
     if (leaver != null && nextWaiting != null) {
       const teamName = adminList.teams.find((team) => memberIds(team).includes(leaver.emaId))?.name;

@@ -529,45 +529,48 @@ describe("registrations", () => {
   });
 
   describe("teams", () => {
-    it("lets a captain make a team, add people, and pass the team on when leaving", async () => {
+    it("lets each person join a team by its name, up to four, with no captain", async () => {
       const id = await createTournament({ isTeams: true });
-      const captain = await registerSignedIn(id);
+      const first = await registerSignedIn(id);
       const others = [await newEma(), await newEma(), await newEma(), await newEma()];
       for (const emaId of others) await adminAdd(id, emaId, { notify: true });
       const tokens = new Map(sent.filter((email) => email.to.endsWith("@example.test")).map((email) => [email.to.split("@")[0], tokenOf(linkIn(email))]));
+      const byLink = (emaId: string) => ({ "x-registration-token": tokens.get(emaId) ?? "" });
       sent.length = 0;
-      const made = await server.request("POST", `/registrations/${id}/me/team`, { token: captain.account.token, body: { name: "Red Dragons" } });
+      const made = await server.request("POST", `/registrations/${id}/me/team`, { token: first.account.token, body: { name: "Red Dragons" } });
       assert.equal(made.status, 200, JSON.stringify(made.body));
-      for (const emaId of others.slice(0, 3)) {
-        const added = await server.request("POST", `/registrations/${id}/me/team/members`, { token: captain.account.token, body: { emaId } });
-        assert.equal(added.status, 200, JSON.stringify(added.body));
+      // The same name written another way is the same team: case, accents, spaces and signs do not count.
+      for (const [emaId, name] of [[others[0], "red dragons"], [others[1], "  Réd-Dragons "], [others[2], "RED DRAGONS!"]]) {
+        const joined = await server.request("POST", `/registrations/${id}/me/team`, { headers: byLink(emaId), body: { name } });
+        assert.equal(joined.status, 200, JSON.stringify(joined.body));
+        assert.equal((joined.body as Own).teamId, (made.body as Own).teamId);
       }
-      assert.equal(sent.length, 3);
-      assert.match(sent[0].subject, /Red Dragons/);
-      const full = await server.request("POST", `/registrations/${id}/me/team/members`, { token: captain.account.token, body: { emaId: others[3] } });
+      assert.equal(sent.length, 0);
+      // A fifth person cannot get into a full team, and stays where it was.
+      const full = await server.request("POST", `/registrations/${id}/me/team`, { headers: byLink(others[3]), body: { name: "Red dragons" } });
       assert.equal((full.body as { details: { code: string } }).details.code, "TEAM_FULL");
-      // Another team cannot take the same name.
-      const sameName = await server.request("POST", `/registrations/${id}/me/team`, {
-        headers: { "x-registration-token": tokens.get(others[3]) ?? "" }, body: { name: "red dragons" },
-      });
-      assert.equal((sameName.body as { details: { code: string } }).details.code, "TEAM_NAME_TAKEN");
       let teams = (await publicList(id)).teams;
       assert.equal(teams.length, 1);
-      assert.deepEqual(teams[0].members.sort(), [captain.emaId, ...others.slice(0, 3)].sort());
-      // A member leaves with the link of its email.
-      const left = await server.request("DELETE", `/registrations/${id}/me/team`, { headers: { "x-registration-token": tokens.get(others[0]) ?? "" } });
+      assert.equal(teams[0].captainEmaId, "");
+      assert.deepEqual(teams[0].members.sort(), [first.emaId, ...others.slice(0, 3)].sort());
+      // A member leaves with the link of its email; then the other one fits.
+      const left = await server.request("DELETE", `/registrations/${id}/me/team`, { headers: byLink(others[0]) });
       assert.equal(left.status, 200);
       assert.equal((left.body as Own).teamId, null);
-      // The captain leaves: the next member becomes the captain.
-      await server.request("DELETE", `/registrations/${id}/me/team`, { token: captain.account.token });
+      assert.equal((await server.request("PUT", `/registrations/${id}/me/team`, { headers: byLink(others[3]), body: { name: "Red Dragons" } })).status, 200);
+      // A new name moves the person to a new team; the last one out of a team leaves no empty team behind.
+      const moved = await server.request("POST", `/registrations/${id}/me/team`, { token: first.account.token, body: { name: "Blue Winds" } });
+      assert.equal(moved.status, 200);
       teams = (await publicList(id)).teams;
-      assert.equal(teams[0].captainEmaId, others[1]);
-      assert.equal(teams[0].members.length, 2);
-      // Only the captain adds people.
-      const notCaptain = await server.request("POST", `/registrations/${id}/me/team/members`, {
-        headers: { "x-registration-token": tokens.get(others[2]) ?? "" }, body: { emaId: others[3] },
-      });
-      assert.equal(notCaptain.status, 403);
+      assert.deepEqual(teams.map((team) => `${team.name} ${team.members.length}`).sort(), ["Blue Winds 1", "Red Dragons 3"]);
+      await server.request("POST", `/registrations/${id}/me/team`, { token: first.account.token, body: { name: "Red Dragons" } });
+      teams = (await publicList(id)).teams;
+      assert.deepEqual(teams.map((team) => `${team.name} ${team.members.length}`), ["Red Dragons 4"]);
+      // An empty name is not a team; leaving is the way out.
+      const empty = await server.request("POST", `/registrations/${id}/me/team`, { token: first.account.token, body: { name: " " } });
+      assert.equal((empty.body as { details: { code: string } }).details.code, "INVALID_TEAM_NAME");
+      // The old routes to add people to a team are gone.
+      assert.equal((await server.request("POST", `/registrations/${id}/me/team/members`, { token: first.account.token, body: { emaId: others[0] } })).status, 404);
     });
 
     it("lets the organizer set the team by name, and an empty name takes the person out", async () => {
@@ -821,31 +824,5 @@ describe("registrations", () => {
     const sixth = await server.request("POST", `/registrations/${id}`, { body: { emaId, email: "try5@example.test" }, headers: { "x-forwarded-for": "10.7.0.2" } });
     assert.equal(sixth.status, 429);
     assert.equal(sent.length, 5);
-  });
-
-  it("does not let a captain flood a person with emails by adding and removing it again and again", async () => {
-    // Another organizer: the one of the other tests is near its limit of writes in a minute.
-    const organizer = await createAccount({ role: "SUPER_ADMIN" });
-    const id = await createTournament({ isTeams: true, token: organizer.token });
-    const away = { "x-forwarded-for": "10.7.0.3" };
-    // Its own address, so the limits of one address leave the other tests alone.
-    const captain = { account: await createAccount({ role: "PLAYER" }), emaId: await newEma() };
-    await giveEmaIdToAccount(captain.account.uid, captain.emaId);
-    const own = await server.request("POST", `/registrations/${id}`, { token: captain.account.token, body: {}, headers: away });
-    assert.equal(own.status, 200, JSON.stringify(own.body));
-    const member = await newEma();
-    const added = await server.request("POST", `/tournaments/${id}/registrations`, {
-      token: organizer.token, body: { emaId: member, email: `${member}@example.test`, notify: false }, headers: away,
-    });
-    assert.equal(added.status, 200, JSON.stringify(added.body));
-    await server.request("POST", `/registrations/${id}/me/team`, { token: captain.account.token, body: { name: "Loopers" }, headers: away });
-    sent.length = 0;
-    const statuses: number[] = [];
-    for (let attempt = 0; attempt < 7; attempt++) {
-      statuses.push((await server.request("POST", `/registrations/${id}/me/team/members`, { token: captain.account.token, body: { emaId: member }, headers: away })).status);
-      await server.request("DELETE", `/registrations/${id}/me/team/members/${member}`, { token: captain.account.token, headers: away });
-    }
-    assert.ok(statuses.includes(429), JSON.stringify(statuses));
-    assert.ok(sent.length <= 5, `sent ${sent.length}`);
   });
 });

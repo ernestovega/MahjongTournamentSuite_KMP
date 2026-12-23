@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -26,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -36,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.REGISTRATION_TEAM_SIZE
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationTeam
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
@@ -51,7 +54,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasSummary
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
@@ -64,6 +66,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
+import com.etologic.mahjongtournamentsuite.presentation.util.TeamNames
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -74,13 +77,10 @@ import kotlinx.datetime.minus
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.field_search
-import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member
-import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel_confirm
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel_message
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel_title
-import mahjongtournamentsuite.playerapp.generated.resources.preg_captain
 import mahjongtournamentsuite.playerapp.generated.resources.preg_create_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_edit
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_field
@@ -89,18 +89,21 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_info
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_pending
 import mahjongtournamentsuite.playerapp.generated.resources.preg_extras_until
+import mahjongtournamentsuite.playerapp.generated.resources.preg_join_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_leave_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_manage_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_ema_other
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_matches
 import mahjongtournamentsuite.playerapp.generated.resources.preg_own_title
-import mahjongtournamentsuite.playerapp.generated.resources.preg_remove_member
-import mahjongtournamentsuite.playerapp.generated.resources.preg_rename_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_save
 import mahjongtournamentsuite.playerapp.generated.resources.preg_shared_email_note
 import mahjongtournamentsuite.playerapp.generated.resources.preg_team
+import mahjongtournamentsuite.playerapp.generated.resources.preg_team_complete
+import mahjongtournamentsuite.playerapp.generated.resources.preg_team_count
+import mahjongtournamentsuite.playerapp.generated.resources.preg_team_full_warning
 import mahjongtournamentsuite.playerapp.generated.resources.preg_team_info
 import mahjongtournamentsuite.playerapp.generated.resources.preg_team_name
+import mahjongtournamentsuite.playerapp.generated.resources.preg_team_suggestions
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
@@ -135,16 +138,14 @@ internal fun ManageRegistrationDialog(
     var extras by remember(own.emaId, own.extras) { mutableStateOf(own.extras) }
     val locked = lockedExtras(tournament, settings)
     val extrasChanged = RegistrationExtras.clean(fields, extras) != RegistrationExtras.clean(fields, own.extras)
-    var teamName by remember(own.teamId) { mutableStateOf(list?.teams?.firstOrNull { it.id == own.teamId }?.name.orEmpty()) }
-    var member by remember { mutableStateOf("") }
+    val team = list?.teams?.firstOrNull { it.id == own.teamId }
+    var teamName by remember(own.teamId, team?.name) { mutableStateOf(team?.name.orEmpty()) }
     var busy by remember { mutableStateOf(false) }
     // The button that waits for the server: it shows the spinner, the others wait off (busy-confirm-buttons).
     var pressed by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<UiText?>(null) }
     var confirmCancel by remember { mutableStateOf(false) }
     var cancelling by remember { mutableStateOf(false) }
-    val team = list?.teams?.firstOrNull { it.id == own.teamId }
-    val isCaptain = team?.captainEmaId == own.emaId
 
     fun run(key: String, block: suspend () -> AppResult<OwnRegistration>) = scope.launch {
         busy = true
@@ -180,71 +181,18 @@ internal fun ManageRegistrationDialog(
             // How the teams work is in the info icon (Ernesto, 14-dic-2026: no explanatory text on screen).
             info = stringResource(Res.string.preg_team_info, REGISTRATION_TEAM_SIZE),
             content = {
-                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    OutlinedTextField(
-                        value = teamName,
-                        onValueChange = { teamName = it.take(MAX_REGISTRATION_TEAM_NAME_LENGTH) },
-                        label = { Text(stringResource(Res.string.preg_team_name)) },
-                        singleLine = true,
-                        enabled = team == null || isCaptain,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (team == null) {
-                        TextButton(
-                            enabled = (!busy || pressed == "create") && teamName.isNotBlank(),
-                            onClick = { if (!busy) run("create") { presenter.createTeam(tournamentId, teamName) } },
-                        ) {
-                            BusyButtonText(stringResource(Res.string.preg_create_team), busy = busy && pressed == "create")
-                        }
-                    } else {
-                        if (isCaptain && teamName.isNotBlank() && teamName != team.name) {
-                            TextButton(
-                                enabled = !busy || pressed == "rename",
-                                onClick = { if (!busy) run("rename") { presenter.renameTeam(tournamentId, teamName) } },
-                            ) { BusyButtonText(stringResource(Res.string.preg_rename_team), busy = busy && pressed == "rename") }
-                        }
-                        team.members.forEach { emaId ->
-                            val name = list.registrations.firstOrNull { it.emaId == emaId }?.name ?: emaId
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    if (emaId == team.captainEmaId) stringResource(Res.string.preg_captain, name) else name,
-                                    Modifier.weight(1f),
-                                )
-                                if (isCaptain && emaId != own.emaId) {
-                                    TextButton(
-                                        enabled = !busy || pressed == "remove-$emaId",
-                                        onClick = { if (!busy) run("remove-$emaId") { presenter.removeMember(tournamentId, emaId) } },
-                                    ) {
-                                        BusyButtonText(stringResource(Res.string.preg_remove_member), busy = busy && pressed == "remove-$emaId")
-                                    }
-                                }
-                            }
-                        }
-                        if (isCaptain && team.members.size < REGISTRATION_TEAM_SIZE) {
-                            MtsOutlinedTextField(
-                                value = member,
-                                onValueChange = { member = it.filter(Char::isDigit).take(8) },
-                                label = { Text(stringResource(Res.string.preg_add_member)) },
-                                info = stringResource(Res.string.preg_add_member_hint),
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            TextButton(
-                                enabled = (!busy || pressed == "add") && (busy || member.length == 8),
-                                onClick = onClick@{
-                                    if (busy) return@onClick
-                                    val emaId = member
-                                    member = ""
-                                    run("add") { presenter.addMember(tournamentId, emaId) }
-                                },
-                            ) { BusyButtonText(stringResource(Res.string.preg_add_member), busy = busy && pressed == "add") }
-                        }
-                        TextButton(
-                            enabled = !busy || pressed == "leave",
-                            onClick = { if (!busy) run("leave") { presenter.leaveTeam(tournamentId) } },
-                        ) { BusyButtonText(stringResource(Res.string.preg_leave_team), busy = busy && pressed == "leave") }
-                    }
-                }
+                TeamFields(
+                    own = own,
+                    team = team,
+                    teams = list.teams,
+                    names = list.registrations.associate { it.emaId to it.name },
+                    teamName = teamName,
+                    onTeamName = { teamName = it.take(MAX_REGISTRATION_TEAM_NAME_LENGTH) },
+                    busy = busy,
+                    pressed = pressed,
+                    onSet = { name -> if (!busy) run("team") { presenter.setTeam(tournamentId, name) } },
+                    onLeave = { if (!busy) run("leave") { presenter.leaveTeam(tournamentId) } },
+                )
             },
         )
     } else {
@@ -512,5 +460,109 @@ internal fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave
             },
             confirmButton = ButtonsInContent,
         )
+    }
+}
+
+/**
+ * The team of the person. Teams have no captain (Ernesto, 2026-12-23): each person writes the name of its team, and
+ * the suggestions show the teams of the tournament that look like it, so that the members write the same one. The same
+ * name but for capitals, accents, spaces and signs is the same team; a full team cannot be chosen: to get in, the
+ * person talks to the organization, the only one that changes the team of another person.
+ */
+@Composable
+private fun TeamFields(
+    own: OwnRegistration,
+    team: RegistrationTeam?,
+    teams: List<RegistrationTeam>,
+    names: Map<String, String>,
+    teamName: String,
+    onTeamName: (String) -> Unit,
+    busy: Boolean,
+    pressed: String?,
+    onSet: (String) -> Unit,
+    onLeave: () -> Unit,
+) {
+    val key = TeamNames.teamNameKey(teamName)
+    val same = teams.firstOrNull { key.isNotEmpty() && TeamNames.teamNameKey(it.name) == key }
+    val isFull = { it: RegistrationTeam -> it.id != own.teamId && it.members.size >= REGISTRATION_TEAM_SIZE }
+    // While the text is not the own team, the teams that look like it, the closest first.
+    val suggestions = if (same != null && same.id == own.teamId) {
+        emptyList()
+    } else {
+        TeamNames.teamNameSuggestions(teamName, teams.map { it.name }).mapNotNull { name -> teams.firstOrNull { it.name == name } }
+            .filter { it.id != own.teamId }.take(5)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+        team?.members?.forEach { emaId ->
+            Text(names[emaId] ?: emaId, modifier = Modifier.fillMaxWidth().testTag("registration-team-member"))
+        }
+        OutlinedTextField(
+            value = teamName,
+            onValueChange = onTeamName,
+            label = { Text(stringResource(Res.string.preg_team_name)) },
+            singleLine = true,
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth().testTag("registration-team-name"),
+        )
+        if (suggestions.isNotEmpty()) {
+            Text(
+                stringResource(Res.string.preg_team_suggestions),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            suggestions.forEach { suggestion ->
+                val full = isFull(suggestion)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable(enabled = !full && !busy) { onTeamName(suggestion.name) }
+                        .padding(vertical = MtsTheme.spacing.xs)
+                        .testTag("registration-team-suggestion"),
+                ) {
+                    Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(20.dp.withTextScale()))
+                    Text(
+                        suggestion.name,
+                        modifier = Modifier.weight(1f),
+                        color = if (full) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                    )
+                    Text(
+                        if (full) {
+                            stringResource(Res.string.preg_team_complete)
+                        } else {
+                            stringResource(Res.string.preg_team_count, suggestion.members.size, REGISTRATION_TEAM_SIZE)
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (full) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        if (same != null && isFull(same)) {
+            Text(
+                stringResource(Res.string.preg_team_full_warning, same.name, REGISTRATION_TEAM_SIZE),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("registration-team-full"),
+            )
+        } else if (key.isNotEmpty() && (same == null || same.id != own.teamId)) {
+            TextButton(
+                enabled = !busy || pressed == "team",
+                onClick = { onSet(same?.name ?: teamName) },
+                modifier = Modifier.testTag("registration-team-set"),
+            ) {
+                BusyButtonText(
+                    if (same != null) stringResource(Res.string.preg_join_team, same.name) else stringResource(Res.string.preg_create_team),
+                    busy = busy && pressed == "team",
+                )
+            }
+        }
+        if (team != null) {
+            TextButton(
+                enabled = !busy || pressed == "leave",
+                onClick = onLeave,
+                modifier = Modifier.testTag("registration-team-leave"),
+            ) { BusyButtonText(stringResource(Res.string.preg_leave_team), busy = busy && pressed == "leave") }
+        }
     }
 }

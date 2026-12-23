@@ -189,24 +189,12 @@ class DefaultRegistrationRepository(
         countersChanged()
     }
 
-    override suspend fun createTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = personCall(tournamentId, "Creating a team") { idToken, token ->
-        backendApi.createOwnTeam(idToken, token, tournamentId, name.trim()).toDomain()
-    }
-
-    override suspend fun renameTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = personCall(tournamentId, "Renaming a team") { idToken, token ->
-        backendApi.renameOwnTeam(idToken, token, tournamentId, name.trim()).toDomain()
+    override suspend fun setTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = personCall(tournamentId, "Setting the team") { idToken, token ->
+        backendApi.setOwnTeam(idToken, token, tournamentId, name.trim()).toDomain()
     }
 
     override suspend fun leaveTeam(tournamentId: String): AppResult<OwnRegistration> = personCall(tournamentId, "Leaving a team") { idToken, token ->
         backendApi.leaveOwnTeam(idToken, token, tournamentId).toDomain()
-    }
-
-    override suspend fun addTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration> = personCall(tournamentId, "Adding a team member") { idToken, token ->
-        backendApi.addOwnTeamMember(idToken, token, tournamentId, emaId.trim()).toDomain()
-    }
-
-    override suspend fun removeTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration> = personCall(tournamentId, "Removing a team member") { idToken, token ->
-        backendApi.removeOwnTeamMember(idToken, token, tournamentId, emaId).toDomain()
     }
 
     override suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> = personCall(tournamentId, "Registering without an EMA number") { idToken, _ ->
@@ -470,7 +458,7 @@ private fun String.toStatus(): RegistrationStatus = RegistrationStatus.entries.f
 
 private fun PublicRegistrationDto.toDomain() = PublicRegistration(emaId, name, country, status.toStatus(), position, teamId, photoUrl, emaPending)
 
-private fun RegistrationTeamDto.toDomain() = RegistrationTeam(id, name, captainEmaId, members)
+private fun RegistrationTeamDto.toDomain() = RegistrationTeam(id, name, members)
 
 private fun AdminRegistrationDto.toDomain() = AdminRegistration(
     emaId = emaId,

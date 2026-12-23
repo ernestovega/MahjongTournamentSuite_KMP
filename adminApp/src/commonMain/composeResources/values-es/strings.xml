@@ -1468,4 +1468,5 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="prize_places">Puestos con premio</string>
     <string name="prize_places_first_only">Solo el 1º</string>
     <string name="prize_places_first_n">Los %1$d primeros</string>
+    <string name="reg_problem_similar_team">Equipo incompleto con un nombre parecido al de otro equipo: ¿es el mismo?</string>
 </resources>

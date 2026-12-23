@@ -274,14 +274,9 @@
 Maar één e-mailadres kan maar één account in de app hebben: wie een eigen account wil, heeft een eigen e-mailadres nodig. Veel providers, zoals Gmail, accepteren een alias met +, bijvoorbeeld naam+kind@gmail.com, die in dezelfde inbox komt.</string>
     <string name="preg_save">Opslaan</string>
     <string name="preg_team">Team</string>
-    <string name="preg_team_info">Een team heeft %1$d personen.\n• De captain maakt het aan en voegt de anderen toe, die ingeschreven moeten zijn.\n• De anderen hoeven niets aan te maken: ze wachten tot ze worden toegevoegd.</string>
+    <string name="preg_team_info">Een team heeft %1$d mensen en geen captain.\n• Elk lid schrijft de naam van zijn team. Kies hem uit de suggesties, zodat jullie allemaal in hetzelfde team zitten.\n• Alleen de organisatie verandert het team van iemand anders.</string>
     <string name="preg_team_name">Teamnaam</string>
     <string name="preg_create_team">Team aanmaken</string>
-    <string name="preg_rename_team">Team hernoemen</string>
-    <string name="preg_captain">%1$s (captain)</string>
-    <string name="preg_remove_member">Verwijderen</string>
-    <string name="preg_add_member">Lid toevoegen</string>
-    <string name="preg_add_member_hint">Het EMA-nummer van een ingeschreven persoon zonder team.</string>
     <string name="preg_leave_team">Team verlaten</string>
     <string name="preg_cancel">Uitschrijven</string>
     <string name="preg_cancel_title">Uitschrijven?</string>
@@ -393,4 +388,9 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="preg_search_ema_info">Zoek jezelf in de EMA-lijst op naam of nummer.</string>
     <string name="preg_section_required">Verplichte gegevens</string>
     <string name="preg_read_more">Lees meer</string>
+    <string name="preg_join_team">Lid worden van %1$s</string>
+    <string name="preg_team_count">%1$d/%2$d</string>
+    <string name="preg_team_complete">Vol</string>
+    <string name="preg_team_full_warning">%1$s heeft al %2$d mensen. Om erbij te komen, praat met de organisatie.</string>
+    <string name="preg_team_suggestions">Teams van het toernooi</string>
 </resources>

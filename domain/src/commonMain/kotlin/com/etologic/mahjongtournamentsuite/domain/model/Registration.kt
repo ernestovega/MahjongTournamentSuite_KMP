@@ -62,10 +62,10 @@ data class PublicRegistration(
     val emaPending: Boolean = false,
 )
 
+/** A team of a registration. It has no captain (2026-12-23): each member sets its own team by its name. */
 data class RegistrationTeam(
     val id: String,
     val name: String,
-    val captainEmaId: String,
     /** The EMA numbers of the members. */
     val members: List<String>,
 )

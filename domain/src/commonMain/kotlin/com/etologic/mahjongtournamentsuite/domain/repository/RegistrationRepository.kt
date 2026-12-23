@@ -60,15 +60,13 @@ interface RegistrationRepository {
 
     suspend fun cancelOwn(tournamentId: String): AppResult<Unit>
 
-    suspend fun createTeam(tournamentId: String, name: String): AppResult<OwnRegistration>
-
-    suspend fun renameTeam(tournamentId: String, name: String): AppResult<OwnRegistration>
+    /**
+     * Puts the person in the team with this name: the one whose name is the same but for capitals, accents, spaces and
+     * signs, or a new one. Teams have no captain: each person sets its own team. A full team refuses with TEAM_FULL.
+     */
+    suspend fun setTeam(tournamentId: String, name: String): AppResult<OwnRegistration>
 
     suspend fun leaveTeam(tournamentId: String): AppResult<OwnRegistration>
-
-    suspend fun addTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration>
-
-    suspend fun removeTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration>
 
     /** Registers a person without an EMA number, with the number pending. See [NoEmaRegistrationRequest]. */
     suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult>

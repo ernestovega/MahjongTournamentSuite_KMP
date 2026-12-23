@@ -89,10 +89,10 @@ private val teamsList = TournamentRegistrations(
         PublicRegistration("10990001", "ANA LOPEZ", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "dragons"),
         PublicRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2, teamId = "dragons"),
     ),
-    teams = listOf(RegistrationTeam("dragons", "Dragons", "10990001", listOf("10990001", "10990002"))),
+    teams = listOf(RegistrationTeam("dragons", "Dragons", listOf("10990001", "10990002"))),
 )
 
-private val captain = OwnRegistration("10990001", "ANA LOPEZ", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "dragons", email = "ana@x.es", foodRestrictions = "Celiac", sharedEmail = true)
+private val member = OwnRegistration("10990001", "ANA LOPEZ", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "dragons", email = "ana@x.es", foodRestrictions = "Celiac", sharedEmail = true)
 
 /** The registrations of the server, with every call written down. [failing] answers the changes with a lost connection. */
 private class RecordingRegistrations(
@@ -129,7 +129,7 @@ private class RecordingRegistrations(
     }
     override suspend fun confirm(tournamentId: String, token: String): AppResult<OwnRegistration> {
         calls += "confirm:$token"
-        return if (token == "bad") AppResult.Failure(AppError.Network) else AppResult.Success(captain)
+        return if (token == "bad") AppResult.Failure(AppError.Network) else AppResult.Success(member)
     }
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = AppResult.Success(own)
     override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?, saveFoodToProfile: Boolean) = change(if (extras == null) "food:$foodRestrictions:$consent" + (if (saveFoodToProfile) "" else ":only-here") else "extras:${extras.entries.joinToString { "${it.key}=${it.value.optionIds.joinToString("+")}${it.value.text}" }}")
@@ -137,11 +137,8 @@ private class RecordingRegistrations(
         calls += "cancel"
         return if (failing) AppResult.Failure(AppError.Network) else AppResult.Success(Unit)
     }
-    override suspend fun createTeam(tournamentId: String, name: String) = change("create:$name")
-    override suspend fun renameTeam(tournamentId: String, name: String) = change("rename:$name")
+    override suspend fun setTeam(tournamentId: String, name: String) = change("team:$name")
     override suspend fun leaveTeam(tournamentId: String) = change("leave")
-    override suspend fun addTeamMember(tournamentId: String, emaId: String) = change("add:$emaId")
-    override suspend fun removeTeamMember(tournamentId: String, emaId: String) = change("remove:$emaId")
     override suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> {
         calls += "no-ema:${request.name}:${request.country}:${request.email}"
         return if (failing) AppResult.Failure(AppError.Network) else AppResult.Success(registerAnswer)
@@ -247,8 +244,13 @@ class RegistrationActionsUiTest {
     private fun ComposeUiTest.field(label: String) = onNode(hasSetTextAction() and hasText(label, substring = true))
 
     @Test
-    fun theCaptainSavesTheFoodRenamesTheTeamAndChangesTheMembers() = runComposeUiTest {
-        val repository = RecordingRegistrations(own = captain)
+    fun aMemberSavesTheFoodPicksAnotherTeamFromTheSuggestionsAndLeaves() = runComposeUiTest {
+        // Teams have no captain (Ernesto, 2026-12-23): each person writes its team, helped by the teams of the tournament.
+        val teams = teamsList.teams + listOf(
+            RegistrationTeam("tigers", "Tigers", listOf("10990003")),
+            RegistrationTeam("full", "Full House", listOf("10990004", "10990005", "10990006", "10990007")),
+        )
+        val repository = RecordingRegistrations(own = member, list = AppResult.Success(teamsList.copy(teams = teams)))
         show(repository)
         waitForTag("registration-manage")
         onNodeWithTag("registration-manage").scrollToAndClick()
@@ -256,20 +258,26 @@ class RegistrationActionsUiTest {
         waitFor("BEA RUIZ")
         onNode(hasTestTag("registration-food") and hasSetTextAction()).performTextReplacement("Vegan")
         click("Save")
-        field("Team name").performTextReplacement("Tigers")
-        click("Rename the team")
-        click("Remove")
-        field("Add a member").performScrollTo().performTextInput("1099x0005")
-        click("Add a member", scroll = true)
+        // A typo still finds the team, with how many people it has.
+        onNodeWithTag("registration-team-name").performScrollTo().performTextReplacement("tigrs")
+        waitForTag("registration-team-suggestion")
+        onNode(hasTestTag("registration-team-suggestion") and hasText("1/4")).performScrollTo().performClick()
+        click("Join Tigers", scroll = true)
+        // A full team says so, and cannot be chosen.
+        onNodeWithTag("registration-team-name").performScrollTo().performTextReplacement("full house")
+        waitForTag("registration-team-full")
+        onNodeWithTag("registration-team-set").assertDoesNotExist()
+        onNodeWithTag("registration-team-name").performTextReplacement("Full")
+        onNode(hasTestTag("registration-team-suggestion") and hasText("Complete")).assertIsNotEnabled()
         click("Leave the team", scroll = true)
-        waitUntil(timeoutMillis = 5_000) { repository.calls.size == 5 }
-        assertEquals(listOf("food:Vegan:true", "rename:Tigers", "remove:10990002", "add:10990005", "leave"), repository.calls)
+        waitUntil(timeoutMillis = 5_000) { repository.calls.size == 3 }
+        assertEquals(listOf("food:Vegan:true", "team:Tigers", "leave"), repository.calls)
         onNode(hasText("Back") or hasContentDescription("Back")).performClick()
     }
 
     @Test
     fun aSignedInPersonWhoChangesItsFoodChoosesOnlyThisTournamentAndTheOtherRegistrations() = runComposeUiTest {
-        val repository = RecordingRegistrations(own = captain)
+        val repository = RecordingRegistrations(own = member)
         val copies = mutableListOf<String>()
         val others = listOf(FoodRegistration("t", "Madrid Open", "Celiac"), FoodRegistration("t2", "Paris Cup", "Celiac"), FoodRegistration("t3", "Rome Cup", "Vegan"))
         show(repository, auth = account(signedIn = true, emaId = "10990001", food = "Celiac", others = others, copies = copies))
@@ -294,7 +302,7 @@ class RegistrationActionsUiTest {
 
     @Test
     fun aSignedInPlayerWhoGoesBackFromTheQuestionSavesNothing() = runComposeUiTest {
-        val repository = RecordingRegistrations(own = captain)
+        val repository = RecordingRegistrations(own = member)
         show(repository, auth = account(signedIn = true, emaId = "10990001", food = "Celiac"))
         waitForTag("registration-manage")
         onNodeWithTag("registration-manage").scrollToAndClick()
@@ -334,12 +342,11 @@ class RegistrationActionsUiTest {
         show(repository)
         waitForTag("registration-manage")
         onNodeWithTag("registration-manage").scrollToAndClick()
-        waitFor("Create the team")
-        field("Team name").performTextInput("Tigers")
-        click("Create the team")
+        field("Team name").performScrollTo().performTextInput("Tigers")
+        click("Create the team", scroll = true)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(DIALOG_CLOSE_TAG).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
-        assertEquals(listOf("create:Tigers"), repository.calls)
+        assertEquals(listOf("team:Tigers"), repository.calls)
     }
 
     /** Opens the dialog of a registration without an EMA number, writes the name and picks the country found by [search]. */
@@ -687,7 +694,7 @@ class RegistrationActionsUiTest {
 
     @Test
     fun aCancelThatIsNotSentShowsTheError() = runComposeUiTest {
-        val repository = RecordingRegistrations(own = captain, failing = true)
+        val repository = RecordingRegistrations(own = member, failing = true)
         show(repository)
         waitForTag("registration-manage")
         onNodeWithTag("registration-manage").scrollToAndClick()

@@ -642,7 +642,7 @@
     <string name="registration_error_not_found">No se encontró la inscripción.\nPuede que se haya cancelado.</string>
     <string name="registration_error_open">Cierra las inscripciones antes del sorteo.</string>
     <string name="registration_error_slug_taken">Este nombre de enlace ya está en uso.\nElige otro.</string>
-    <string name="registration_error_team_full">El equipo ya tiene 4 personas.</string>
+    <string name="registration_error_team_full">El equipo ya tiene 4 personas. Para entrar, habla con la organización.</string>
     <string name="registration_error_team_name_taken">Otro equipo tiene este nombre.</string>
     <string name="registration_error_too_many_rows">El archivo es demasiado grande: como máximo 500 filas.</string>
     <string name="registration_error_use_leave">Para salir de tu propio equipo, usa Salir del equipo.</string>

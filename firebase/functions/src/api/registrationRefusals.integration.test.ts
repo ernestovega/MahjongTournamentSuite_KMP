@@ -121,24 +121,18 @@ describe("registration refusals", () => {
 
   it("keeps the rules of the teams", async () => {
     const id = await createTournament({ isTeams: true });
-    const captain = await signedIn(id);
+    const person = await signedIn(id);
     const waiting = await pending(id);
-    const other = await signedIn(id);
-    const team = (path = "") => `/registrations/${id}/me/team${path}`;
+    const team = `/registrations/${id}/me/team`;
 
-    assert.equal(codeOf((await server.request("PUT", team(), { token: captain.account.token, body: { name: "Wind" } })).body), "NO_TEAM");
-    assert.equal(codeOf((await server.request("POST", team(), { headers: { "x-registration-token": waiting.token }, body: { name: "Wind" } })).body), "PENDING");
-    assert.equal((await server.request("POST", team(), { token: captain.account.token, body: { name: "Wind" } })).status, 200);
-    assert.equal(codeOf((await server.request("POST", team(), { token: captain.account.token, body: { name: "Fire" } })).body), "ALREADY_IN_TEAM");
-
-    const add = (emaId: string) => server.request("POST", team("/members"), { token: captain.account.token, body: { emaId } });
-    assert.equal(codeOf((await add(await newEma())).body), "REGISTRATION_NOT_FOUND");
-    assert.equal(codeOf((await add(waiting.emaId)).body), "PENDING");
-    assert.equal((await server.request("POST", team(), { token: other.account.token, body: { name: "Earth" } })).status, 200);
-    assert.equal(codeOf((await add(other.emaId)).body), "ALREADY_IN_TEAM");
-
-    const removeSelf = await server.request("DELETE", team(`/members/${captain.emaId}`), { token: captain.account.token });
-    assert.equal(codeOf(removeSelf.body), "USE_LEAVE");
+    assert.equal(codeOf((await server.request("POST", team, { headers: { "x-registration-token": waiting.token }, body: { name: "Wind" } })).body), "PENDING");
+    assert.equal(codeOf((await server.request("POST", team, { token: person.account.token, body: { name: "x".repeat(41) } })).body), "INVALID_TEAM_NAME");
+    assert.equal((await server.request("POST", team, { token: person.account.token, body: { name: "Wind" } })).status, 200);
+    // The same team again changes nothing.
+    const again = await server.request("POST", team, { token: person.account.token, body: { name: "wind" } });
+    assert.equal(again.status, 200);
+    const teams = await db.collection(`tournaments/${id}/registrationTeams`).get();
+    assert.deepEqual(teams.docs.map((doc) => doc.get("name")), ["Wind"]);
   });
 
   it("asks for a name and a contact email of the tournament to register without an EMA number", async () => {
@@ -191,7 +185,7 @@ describe("registration refusals", () => {
     assert.equal(codeOf(response.body), "NO_EMA_ID");
   });
 
-  it("lets a registered person change the food restrictions, and a captain rename the team", async () => {
+  it("lets a registered person change the food restrictions and the team", async () => {
     const id = await createTournament({ isTeams: true });
     const person = await signedIn(id);
 
@@ -200,22 +194,24 @@ describe("registration refusals", () => {
 
     const team = `/registrations/${id}/me/team`;
     assert.equal((await server.request("POST", team, { token: person.account.token, body: { name: "Wind" } })).status, 200);
-    const renamed = await server.request("PUT", team, { token: person.account.token, body: { name: "Water" } });
-    assert.equal(renamed.status, 200, JSON.stringify(renamed.body));
+    // The PUT of the apps before 2026-12-23 renamed the team of its captain: now it moves only the caller.
+    const changed = await server.request("PUT", team, { token: person.account.token, body: { name: "Water" } });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
     const teams = await db.collection(`tournaments/${id}/registrationTeams`).get();
-    assert.ok(teams.docs.some((doc) => doc.get("name") === "Water"), "the team has its new name");
+    assert.deepEqual(teams.docs.map((doc) => doc.get("name")), ["Water"]);
   });
 
-  it("gives the team of a captain to the new EMA number of the captain", async () => {
+  it("keeps the team of a person on its new EMA number", async () => {
     const id = await createTournament({ isTeams: true });
-    const captain = await signedIn(id);
-    assert.equal((await server.request("POST", `/registrations/${id}/me/team`, { token: captain.account.token, body: { name: "Wind" } })).status, 200);
+    const person = await signedIn(id);
+    assert.equal((await server.request("POST", `/registrations/${id}/me/team`, { token: person.account.token, body: { name: "Wind" } })).status, 200);
     const newEmaId = await newEma();
 
-    const moved = await asAdmin("PUT", `/tournaments/${id}/registrations/${captain.emaId}`, { newEmaId });
+    const moved = await asAdmin("PUT", `/tournaments/${id}/registrations/${person.emaId}`, { newEmaId });
     assert.equal(moved.status, 200, JSON.stringify(moved.body));
     const stored = await db.doc(`tournaments/${id}/registrations/${newEmaId}`).get();
     assert.ok(stored.exists);
+    assert.notEqual(stored.get("teamId") ?? null, null);
   });
 
   it("refuses an import without a file", async () => {

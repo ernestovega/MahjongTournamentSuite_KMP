@@ -25,8 +25,6 @@ type Texts = {
   removedBody: (t: string, contact: string) => string;
   leftSubject: (t: string) => string;
   leftBody: (t: string) => string;
-  teamAddedSubject: (t: string, team: string) => string;
-  teamAddedBody: (t: string, team: string, captain: string) => string;
   teamReminderSubject: (t: string) => string;
   teamReminderBody: (t: string, date: string) => string;
   orgLeftSubject: (t: string, person: string) => string;
@@ -69,8 +67,6 @@ const en: Texts = {
   removedBody: (t, c) => `The organization cancelled your registration in ${t}. If this is a mistake, write to ${c}.`,
   leftSubject: (t) => `You left ${t}`,
   leftBody: (t) => `Your registration in ${t} is cancelled, as you asked. The organization knows.`,
-  teamAddedSubject: (t, team) => `You are in the team ${team} of ${t}`,
-  teamAddedBody: (t, team, c) => `${c} added you to the team ${team} in ${t}. If this is a mistake, you can leave the team with the link below.`,
   teamReminderSubject: (t) => `Your team for ${t}`,
   teamReminderBody: (t, d) => `The registrations of ${t} close on ${d}, and you have no full team yet (a team has 4 players). Form your team or join one before then. If not, the organization will choose your team.`,
   orgLeftSubject: (t, p) => `Cancellation in ${t}: ${p}`,
@@ -112,8 +108,6 @@ const es: Texts = {
   removedBody: (t, c) => `La organización ha cancelado tu inscripción en ${t}. Si es un error, escribe a ${c}.`,
   leftSubject: (t) => `Te has dado de baja de ${t}`,
   leftBody: (t) => `Tu inscripción en ${t} está cancelada, como pediste. La organización ya lo sabe.`,
-  teamAddedSubject: (t, team) => `Estás en el equipo ${team} de ${t}`,
-  teamAddedBody: (t, team, c) => `${c} te ha añadido al equipo ${team} en ${t}. Si es un error, puedes salir del equipo con el enlace de abajo.`,
   teamReminderSubject: (t) => `Tu equipo para ${t}`,
   teamReminderBody: (t, d) => `Las inscripciones de ${t} se cierran el ${d} y aún no tienes un equipo completo (un equipo tiene 4 jugadores). Forma tu equipo o únete a uno antes de esa fecha. Si no, la organización elegirá tu equipo.`,
   orgLeftSubject: (t, p) => `Baja en ${t}: ${p}`,
@@ -155,8 +149,6 @@ const fr: Texts = {
   removedBody: (t, c) => `L'organisation a annulé votre inscription à ${t}. S'il s'agit d'une erreur, écrivez à ${c}.`,
   leftSubject: (t) => `Vous avez quitté ${t}`,
   leftBody: (t) => `Votre inscription à ${t} est annulée, comme vous l'avez demandé. L'organisation est prévenue.`,
-  teamAddedSubject: (t, team) => `Vous êtes dans l'équipe ${team} de ${t}`,
-  teamAddedBody: (t, team, c) => `${c} vous a ajouté à l'équipe ${team} à ${t}. S'il s'agit d'une erreur, vous pouvez quitter l'équipe avec le lien ci-dessous.`,
   teamReminderSubject: (t) => `Votre équipe pour ${t}`,
   teamReminderBody: (t, d) => `Les inscriptions de ${t} ferment le ${d} et vous n'avez pas encore d'équipe complète (une équipe compte 4 joueurs). Formez votre équipe ou rejoignez-en une avant cette date. Sinon, l'organisation choisira votre équipe.`,
   orgLeftSubject: (t, p) => `Désinscription à ${t} : ${p}`,
@@ -198,8 +190,6 @@ const it: Texts = {
   removedBody: (t, c) => `L'organizzazione ha annullato la tua iscrizione a ${t}. Se è un errore, scrivi a ${c}.`,
   leftSubject: (t) => `Hai lasciato ${t}`,
   leftBody: (t) => `La tua iscrizione a ${t} è annullata, come hai chiesto. L'organizzazione è avvisata.`,
-  teamAddedSubject: (t, team) => `Sei nella squadra ${team} di ${t}`,
-  teamAddedBody: (t, team, c) => `${c} ti ha aggiunto alla squadra ${team} a ${t}. Se è un errore, puoi lasciare la squadra con il link qui sotto.`,
   teamReminderSubject: (t) => `La tua squadra per ${t}`,
   teamReminderBody: (t, d) => `Le iscrizioni di ${t} chiudono il ${d} e non hai ancora una squadra completa (una squadra ha 4 giocatori). Forma la tua squadra o unisciti a una prima di quella data. Altrimenti sarà l'organizzazione a scegliere la tua squadra.`,
   orgLeftSubject: (t, p) => `Cancellazione a ${t}: ${p}`,
@@ -241,8 +231,6 @@ const de: Texts = {
   removedBody: (t, c) => `Die Organisation hat deine Anmeldung für ${t} storniert. Falls das ein Fehler ist, schreibe an ${c}.`,
   leftSubject: (t) => `Du hast dich von ${t} abgemeldet`,
   leftBody: (t) => `Deine Anmeldung für ${t} ist storniert, wie gewünscht. Die Organisation weiß Bescheid.`,
-  teamAddedSubject: (t, team) => `Du bist im Team ${team} bei ${t}`,
-  teamAddedBody: (t, team, c) => `${c} hat dich zum Team ${team} bei ${t} hinzugefügt. Falls das ein Fehler ist, kannst du das Team mit dem Link unten verlassen.`,
   teamReminderSubject: (t) => `Dein Team für ${t}`,
   teamReminderBody: (t, d) => `Die Anmeldung für ${t} schließt am ${d}, und du hast noch kein vollständiges Team (ein Team hat 4 Spieler). Bilde dein Team oder tritt einem bei, bevor es so weit ist. Sonst wählt die Organisation dein Team.`,
   orgLeftSubject: (t, p) => `Abmeldung bei ${t}: ${p}`,
@@ -284,8 +272,6 @@ const sv: Texts = {
   removedBody: (t, c) => `Arrangören har avbokat din anmälan till ${t}. Om det är fel, skriv till ${c}.`,
   leftSubject: (t) => `Du har lämnat ${t}`,
   leftBody: (t) => `Din anmälan till ${t} är avbokad, som du bad om. Arrangören vet om det.`,
-  teamAddedSubject: (t, team) => `Du är med i laget ${team} i ${t}`,
-  teamAddedBody: (t, team, c) => `${c} har lagt till dig i laget ${team} i ${t}. Om det är fel kan du lämna laget med länken nedan.`,
   teamReminderSubject: (t) => `Ditt lag till ${t}`,
   teamReminderBody: (t, d) => `Anmälan till ${t} stänger den ${d} och du har ännu inget fullt lag (ett lag har 4 spelare). Bilda ditt lag eller gå med i ett innan dess. Annars väljer arrangören ditt lag.`,
   orgLeftSubject: (t, p) => `Avanmälan i ${t}: ${p}`,
@@ -327,8 +313,6 @@ const nl: Texts = {
   removedBody: (t, c) => `De organisatie heeft je inschrijving voor ${t} geannuleerd. Is dit een fout? Schrijf dan naar ${c}.`,
   leftSubject: (t) => `Je hebt je uitgeschreven voor ${t}`,
   leftBody: (t) => `Je inschrijving voor ${t} is geannuleerd, zoals je vroeg. De organisatie weet het.`,
-  teamAddedSubject: (t, team) => `Je zit in het team ${team} van ${t}`,
-  teamAddedBody: (t, team, c) => `${c} heeft je toegevoegd aan het team ${team} in ${t}. Is dit een fout? Dan kun je het team verlaten met de link hieronder.`,
   teamReminderSubject: (t) => `Je team voor ${t}`,
   teamReminderBody: (t, d) => `De inschrijving voor ${t} sluit op ${d} en je hebt nog geen volledig team (een team heeft 4 spelers). Vorm je team of sluit je bij een team aan voor die datum. Anders kiest de organisatie je team.`,
   orgLeftSubject: (t, p) => `Uitschrijving in ${t}: ${p}`,
@@ -370,8 +354,6 @@ const ru: Texts = {
   removedBody: (t, c) => `Организаторы отменили вашу регистрацию на ${t}. Если это ошибка, напишите на ${c}.`,
   leftSubject: (t) => `Вы отменили участие в ${t}`,
   leftBody: (t) => `Ваша регистрация на ${t} отменена, как вы просили. Организаторы знают об этом.`,
-  teamAddedSubject: (t, team) => `Вы в команде ${team} на ${t}`,
-  teamAddedBody: (t, team, c) => `${c} добавил(а) вас в команду ${team} на ${t}. Если это ошибка, вы можете выйти из команды по ссылке ниже.`,
   teamReminderSubject: (t) => `Ваша команда на ${t}`,
   teamReminderBody: (t, d) => `Регистрация на ${t} закрывается ${d}, а у вас ещё нет полной команды (в команде 4 игрока). Создайте команду или присоединитесь к одной до этой даты. Иначе команду выберут организаторы.`,
   orgLeftSubject: (t, p) => `Отмена регистрации на ${t}: ${p}`,
@@ -480,18 +462,6 @@ export function removedEmail(language: Language, p: { tournament: string; contac
 export function leftEmail(language: Language, p: { tournament: string }): BuiltRegistrationEmail {
   const t = TEXTS[language];
   return build({ subject: t.leftSubject(p.tournament), paragraphs: [t.leftBody(p.tournament)] });
-}
-
-export function teamAddedEmail(
-  language: Language,
-  p: { tournament: string; team: string; captain: string; link: string },
-): BuiltRegistrationEmail {
-  const t = TEXTS[language];
-  return build({
-    subject: t.teamAddedSubject(p.tournament, p.team),
-    paragraphs: [t.teamAddedBody(p.tournament, p.team, p.captain)],
-    action: { label: t.manageAction, link: p.link },
-  });
 }
 
 export function teamReminderEmail(language: Language, p: { tournament: string; closesOn: string; link: string }): BuiltRegistrationEmail {

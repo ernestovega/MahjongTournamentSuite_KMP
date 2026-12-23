@@ -274,14 +274,9 @@
 But one email can have only one account in the app: whoever wants their own account needs their own email. Many providers, such as Gmail, take an alias with +, for example name+child@gmail.com, which reaches the same inbox.</string>
     <string name="preg_save">Save</string>
     <string name="preg_team">Team</string>
-    <string name="preg_team_info">A team has %1$d people.\n• The captain creates it and adds the others, who must be registered.\n• The others create nothing: they wait to be added.</string>
+    <string name="preg_team_info">A team has %1$d people, and no captain.\n• Each member writes the name of its team. Pick it from the suggestions, so all of you are in the same team.\n• Only the organization changes the team of another person.</string>
     <string name="preg_team_name">Team name</string>
     <string name="preg_create_team">Create the team</string>
-    <string name="preg_rename_team">Rename the team</string>
-    <string name="preg_captain">%1$s (captain)</string>
-    <string name="preg_remove_member">Remove</string>
-    <string name="preg_add_member">Add a member</string>
-    <string name="preg_add_member_hint">The EMA number of a registered person without a team.</string>
     <string name="preg_leave_team">Leave the team</string>
     <string name="preg_cancel">Cancel my registration</string>
     <string name="preg_cancel_title">Cancel your registration?</string>
@@ -393,4 +388,9 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="preg_search_ema_info">Find yourself in the EMA list by your name or your number.</string>
     <string name="preg_section_required">Required details</string>
     <string name="preg_read_more">Read more</string>
+    <string name="preg_join_team">Join %1$s</string>
+    <string name="preg_team_count">%1$d/%2$d</string>
+    <string name="preg_team_complete">Complete</string>
+    <string name="preg_team_full_warning">%1$s already has %2$d people. To get in, talk to the organization.</string>
+    <string name="preg_team_suggestions">Teams of the tournament</string>
 </resources>

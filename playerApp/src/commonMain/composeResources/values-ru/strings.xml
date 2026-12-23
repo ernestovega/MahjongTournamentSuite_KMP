@@ -280,14 +280,9 @@
 Но у одного email может быть только один аккаунт в приложении: кому нужен свой аккаунт, нужен свой email. Многие почтовые сервисы, например Gmail, принимают адрес с +, например name+child@gmail.com, письма приходят в тот же ящик.</string>
     <string name="preg_save">Сохранить</string>
     <string name="preg_team">Команда</string>
-    <string name="preg_team_info">В команде %1$d человека.\n• Капитан создаёт её и добавляет остальных, они должны быть зарегистрированы.\n• Остальным ничего создавать не нужно: они ждут, пока их добавят.</string>
+    <string name="preg_team_info">В команде %1$d человека, капитана нет.\n• Каждый участник пишет название своей команды. Выберите его из подсказок, чтобы все оказались в одной команде.\n• Только организаторы меняют команду другого человека.</string>
     <string name="preg_team_name">Название команды</string>
     <string name="preg_create_team">Создать команду</string>
-    <string name="preg_rename_team">Переименовать</string>
-    <string name="preg_captain">%1$s (капитан)</string>
-    <string name="preg_remove_member">Убрать</string>
-    <string name="preg_add_member">Добавить участника</string>
-    <string name="preg_add_member_hint">Номер EMA зарегистрированного участника без команды.</string>
     <string name="preg_leave_team">Покинуть команду</string>
     <string name="preg_cancel">Отменить регистрацию</string>
     <string name="preg_cancel_title">Отменить регистрацию?</string>
@@ -401,4 +396,9 @@
     <string name="preg_search_ema_info">Найдите себя в списке EMA по имени или номеру.</string>
     <string name="preg_section_required">Обязательные данные</string>
     <string name="preg_read_more">Подробнее</string>
+    <string name="preg_join_team">Вступить в %1$s</string>
+    <string name="preg_team_count">%1$d/%2$d</string>
+    <string name="preg_team_complete">Укомплектована</string>
+    <string name="preg_team_full_warning">В %1$s уже %2$d человека. Чтобы попасть в неё, обратитесь к организаторам.</string>
+    <string name="preg_team_suggestions">Команды турнира</string>
 </resources>

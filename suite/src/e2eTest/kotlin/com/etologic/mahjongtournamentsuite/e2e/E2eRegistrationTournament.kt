@@ -35,6 +35,12 @@ object E2eRegistrationTournament {
         check(reply.status in 200..299) { "$emaId was not registered: ${reply.status} ${reply.body}" }
     }
 
+    /** The organizer puts the registered person [emaId] in the team [teamName], made when it does not exist. */
+    fun setTeam(tournamentId: String, emaId: String, teamName: String) {
+        val reply = E2eApi.call("PUT", "/tournaments/$tournamentId/registrations/$emaId", token, """{"teamName":"$teamName"}""")
+        check(reply.status in 200..299) { "$emaId got no team: ${reply.status} ${reply.body}" }
+    }
+
     /** [count] EMA numbers of the registry of the seed. */
     fun emaIds(count: Int): List<String> {
         val list = E2eApi.call("GET", "/ema-player-registry", token).json().getJSONArray("players")

@@ -13,20 +13,20 @@ untested, in order of priority. The last part lists the test tournaments of the 
 
 | Part | Code lines | Unit | UI (JVM) | Screenshot | Integration | Android E2E | Web E2E | Lines run | Branches run |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `domain`: business rules, use cases | 6,953 | 318 | – | – | – | – | – | 100 % | 95 % |
-| `data`: repositories, network, telemetry | 8,561 | 551 | – | – | – | – | – | 99 % | 90 % |
+| `domain`: business rules, use cases | 6,949 | 318 | – | – | – | – | – | 100 % | 95 % |
+| `data`: repositories, network, telemetry | 8,539 | 551 | – | – | – | – | – | 99 % | 90 % |
 | `designsystem`: theme, base components | 3,869 | 18 | 49 | 4 | – | – | – | 94 % | 61 % |
-| `ui`: shared Compose components | 25,178 | 145 | 491 | 31 | – | – | – | 97 % | 72 % |
-| `adminApp`: admin screens | 45,333 | 490 | 836 | 133 | – | 1 | 9 | 93 % | 72 % |
-| `playerApp`: player screens | 16,108 | 234 | 339 | 72 | – | 1 | 15 | 95 % | 69 % |
+| `ui`: shared Compose components | 25,242 | 148 | 491 | 31 | – | – | – | 97 % | 72 % |
+| `adminApp`: admin screens | 45,353 | 492 | 836 | 133 | – | 1 | 9 | 93 % | 72 % |
+| `playerApp`: player screens | 16,155 | 234 | 339 | 72 | – | 1 | 15 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
-| Backend: API routes and middleware | 4,364 | 69 | – | – | 405 | – | – | 93 % | 86 % |
-| Backend: services | 19,051 | 503 | – | – | 325 | – | – | 96 % | 88 % |
+| Backend: API routes and middleware | 4,355 | 69 | – | – | 404 | – | – | 93 % | 86 % |
+| Backend: services | 18,983 | 503 | – | – | 325 | – | – | 96 % | 88 % |
 | Backend: models, clients, setup | 340 | 38 | – | – | – | – | – | 96 % | 83 % |
 | Backend: maintenance and seed scripts | 4,290 | 18 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
-| Repository scripts (Game day, smoke, versions) | 8,145 | 132 | – | – | – | – | – | – | – |
-| **Total** | **142,394** | **2,519** | **1,715** | **240** | **730** | **2** | **24** | **95 %** | **76 %** |
+| Repository scripts (Game day, smoke, versions) | 8,136 | 132 | – | – | – | – | – | – | – |
+| **Total** | **142,413** | **2,524** | **1,715** | **240** | **729** | **2** | **24** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.
@@ -142,7 +142,7 @@ The web E2E tests (`e2e/web`) are in the notes.
 | --- | :-: | :-: | :-: | :-: | :-: | --- |
 | 4.1 Tournament list, tabs In play · My tournaments · All · Statistics, search, filters, ribbons, places | ✅ | ✅ | ✅ | ✅ | | E2E predates the tabs and the all-public rule (`playerDoesNotSeeOtherTournaments`) |
 | 4.2 Registrations: register with account, without account (email link), waiting list | ✅ | ✅ | ✅ | | ✅ | No E2E; register, EMA search and «I have no EMA number» dialogs have no screenshot |
-| 4.2 My registration: food, team, cancellation; team captain | ✅ | ✅ | ✅ | | | No E2E, no screenshot of the dialogs |
+| 4.2 My registration: food, team (by name with suggestions, no captain), cancellation | ✅ | ✅ | ✅ | | | No E2E, no screenshot of the dialogs |
 | 4.3 Tournament tabs: Tables, Ranking (by round, Share PNG), Players, Teams, Statistics, Info | ✅ | ✅ | ✅ | ✅ | | Share PNG only screenshot of the preview |
 | 4.4 Player page and Results, Share PNG | ✅ | ✅ | ✅ | | | No E2E |
 | 4.5 Seats | ✅ | ✅ | ✅ | ✅ | ✅ | |

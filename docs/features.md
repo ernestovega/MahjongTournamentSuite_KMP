@@ -85,7 +85,7 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
   - «I have no EMA number»: sends a message to the organization.
 - **Fee and extra options**: the summary shows the fee. The form asks the extra options of the tournament (lunch, dinners, a menu, a text), each with what it adds to or takes from the fee, and shows the total. The person changes them until the last day of each option, and never once the tournament starts. After the draw, the Info tab keeps «Your registration» with the same lines and Edit.
 - **My registration**: food restrictions (private, with explicit consent), team and cancellation (the organization gets an email).
-- **Teams**: a captain creates the team and adds up to 3 registered people by their EMA number, so one person can register the whole team. A reminder goes out one week before the close to anyone without a full team.
+- **Teams**: no captain. Each person writes the name of its team, picking it from the suggestions of the teams of the tournament that look like it («Red Dragons · 3/4»); the same name with other capitals or accents is the same team, and a full team (4) refuses anyone else. Only the organization changes the team of another person, and the Manager warns of incomplete teams with names alike. A reminder goes out one week before the close to anyone without a full team.
 
 ### 4.3 Inside a tournament
 

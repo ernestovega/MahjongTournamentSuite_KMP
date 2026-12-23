@@ -179,7 +179,7 @@ class DefaultRegistrationRepositoryTest {
                     "registrations":[{"emaId":"1","name":"A","country":"ES","status":"CONFIRMED","position":1,"teamId":"t1"},
                                      {"emaId":"2","name":"B","country":"FR","status":"WAITING","position":1},
                                      {"emaId":"3","name":"C","country":"IT","status":"SOMETHING_NEW","position":2}],
-                    "teams":[{"id":"t1","name":"Dragons","captainEmaId":"1","members":["1"]}]}""",
+                    "teams":[{"id":"t1","name":"Dragons","captainEmaId":"","members":["1"]}]}""",
                 )
             }.loadPublicList("tournament 1"),
         ).value as com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
@@ -325,25 +325,14 @@ class DefaultRegistrationRepositoryTest {
     fun theTeamCallsGoToTheTeamOfThePerson() = runTest {
         val repository = repository { ok(own) }
 
-        repository.createTeam("t-1", " Dragons ")
-        repository.renameTeam("t-1", " Tigers ")
-        repository.addTeamMember("t-1", " 10990002 ")
-        repository.removeTeamMember("t-1", "10990002")
+        repository.setTeam("t-1", " Dragons ")
         repository.leaveTeam("t-1")
 
         assertEquals(
-            listOf(
-                "POST /functions/registrations/t-1/me/team",
-                "PUT /functions/registrations/t-1/me/team",
-                "POST /functions/registrations/t-1/me/team/members",
-                "DELETE /functions/registrations/t-1/me/team/members/10990002",
-                "DELETE /functions/registrations/t-1/me/team",
-            ),
+            listOf("POST /functions/registrations/t-1/me/team", "DELETE /functions/registrations/t-1/me/team"),
             requests.map { "${it.method.value} ${it.url.encodedPath}" },
         )
         assertEquals("Dragons", requests[0].json["name"]?.jsonPrimitive?.content)
-        assertEquals("Tigers", requests[1].json["name"]?.jsonPrimitive?.content)
-        assertEquals("10990002", requests[2].json["emaId"]?.jsonPrimitive?.content)
     }
 
     @Test

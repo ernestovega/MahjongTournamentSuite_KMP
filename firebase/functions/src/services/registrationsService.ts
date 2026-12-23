@@ -8,7 +8,7 @@
  * starts with them, and each change that the person makes in a registration goes to the profile too. They can change
  * with time, or only for one tournament. A changed text of the organizers stays in the registration. The account starts
  * without them. Before, they were kept by person in `personPrivate/{emaId}`: [migrateLegacyFoodRestrictions] moves them.
- * Teams: `tournaments/{id}/registrationTeams/{teamId}` with a name and a captain. The members are the
+ * Teams: `tournaments/{id}/registrationTeams/{teamId}` with a name, and no captain. The members are the
  * registrations with that teamId. The draw turns them into the teams of the tournament.
  * See docs/registrations.md.
  *
@@ -61,16 +61,13 @@ export {
   setProfileFood,
 } from "./registrationsFood";
 export {
-  addOwnTeamMember,
   cancelOwnRegistration,
   confirmRegistration,
-  createOwnTeam,
   emaAccount,
   leaveOwnTeam,
+  setOwnTeam,
   ownRegistration,
   register,
-  removeOwnTeamMember,
-  renameOwnTeam,
   resolveOwnRegistration,
   updateOwnRegistration,
 } from "./registrationsOwn";
