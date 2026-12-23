@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.intl.Locale
@@ -32,6 +31,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsMaxGrowthScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.extras_change_until
@@ -356,7 +356,7 @@ fun RegistrationExtrasTotal(
         // does not travel from one end to the other (Ernesto, 23-dic-2026).
         Text(
             "${stringResource(Res.string.extras_total)}: ${money(total, currency)}",
-            style = MaterialTheme.typography.headlineSmall.emphasized(),
+            style = MaterialTheme.typography.headlineSmall.emphasized().holdingTitle(),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().testTag("extras-form-total"),
         )
