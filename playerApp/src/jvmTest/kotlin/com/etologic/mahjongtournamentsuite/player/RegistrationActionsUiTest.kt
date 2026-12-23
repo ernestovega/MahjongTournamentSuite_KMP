@@ -222,6 +222,15 @@ class RegistrationActionsUiTest {
 
     private fun ComposeUiTest.waitFor(text: String) = waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
+    private fun ComposeUiTest.readTheFederationNotice(vararg texts: String) {
+        onNodeWithText("Ask your federation for your EMA number").assertExists()
+        assertTrue(onAllNodes(hasText(texts.first(), substring = true)).fetchSemanticsNodes().isEmpty())
+        onNodeWithTag("no-ema-federation-more").performScrollTo().performClick()
+        texts.forEach { waitFor(it) }
+        onAllNodesWithTag(DIALOG_CLOSE_TAG).onLast().performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(texts.first(), substring = true)).fetchSemanticsNodes().isEmpty() }
+    }
+
     private fun ComposeUiTest.waitForTag(tag: String) = waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun ComposeUiTest.click(text: String, scroll: Boolean = false) {
@@ -363,8 +372,8 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations()
         show(repository, shown = teamsTournament.copy(hostCountry = "ES"))
         startWithoutEma("Zoe Fern", "spain", "Spain")
-        waitFor("Write to your federation yourself, privately")
-        waitFor("the organization will decide whether you keep your place")
+        // The form shows the title of the notice; its text opens from READ MORE (Ernesto, 23-dic-2026).
+        readTheFederationNotice("Write to your federation yourself, privately", "the organization will decide whether you keep your place")
         listOf("no-ema-national-id", "no-ema-address", "no-ema-postal-code", "no-ema-phone", "no-ema-photo").forEach {
             assertEquals(0, onAllNodes(hasTestTag(it)).fetchSemanticsNodes().size, it)
         }
@@ -380,7 +389,7 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations(registerAnswer = RegisterResult(RegistrationStatus.PENDING, null, "zo***@x.fr", "token"))
         show(repository, shown = teamsTournament.copy(hostCountry = "ES"))
         startWithoutEma("Zoe Fern", "france", "France")
-        waitFor("Write to your federation yourself, privately")
+        readTheFederationNotice("Write to your federation yourself, privately")
         type("no-ema-email", "zoe@x.fr")
         onNodeWithTag("no-ema-submit").scrollToAndClick()
         waitFor("zo***@x.fr")
@@ -411,7 +420,7 @@ class RegistrationActionsUiTest {
         )
         show(repository, auth = account(signedIn = true), shown = teamsTournament.copy(hostCountry = "ES", registration = open))
         startWithoutEma("Dani Sol", "france", "France")
-        waitFor("when the registrations close, the organization will decide")
+        readTheFederationNotice("when the registrations close, the organization will decide")
         onNodeWithTag("no-ema-email").assertTextContains("dani@x.es", substring = true)
         assertInfoTip("The email of your account", substring = true)
         onNodeWithTag("no-ema-submit").scrollToAndClick()

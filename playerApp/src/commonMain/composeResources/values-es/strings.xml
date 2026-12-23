@@ -392,4 +392,5 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="preg_prize_first_n">Los %1$d primeros</string>
     <string name="preg_search_ema_info">Búscate en la lista de la EMA por tu nombre o tu número.</string>
     <string name="preg_section_you">Tus datos</string>
+    <string name="preg_read_more">Leer más</string>
 </resources>

@@ -2,11 +2,13 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 
@@ -36,10 +39,15 @@ fun MtsTitledDivider(
     title: @Composable RowScope.() -> Unit,
 ) {
     // A separator for the checks of the screenshots too: the same space above and below its title (SeparatorAudit).
-    Row(modifier.fillMaxWidth().semantics { this[MtsSeparator] = Unit }, verticalAlignment = Alignment.CenterVertically) {
-        TitleLine(color, fadeAtStart = true, lineHeight)
-        Box(Modifier.padding(horizontal = MtsTheme.spacing.md)) { Row(content = title) }
-        TitleLine(color, fadeAtStart = false, lineHeight)
+    // A long title wraps before the lines are gone: each side keeps at least [TitledDividerMinLine] of line, so it
+    // still reads as a separator (Ernesto, 23-dic-2026: "how will it look when the title is long").
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val titleMax = (maxWidth - (TitledDividerMinLine + MtsTheme.spacing.md) * 2).coerceAtLeast(0.dp)
+        Row(Modifier.fillMaxWidth().semantics { this[MtsSeparator] = Unit }, verticalAlignment = Alignment.CenterVertically) {
+            TitleLine(color, fadeAtStart = true, lineHeight)
+            Box(Modifier.padding(horizontal = MtsTheme.spacing.md).widthIn(max = titleMax)) { Row(content = title) }
+            TitleLine(color, fadeAtStart = false, lineHeight)
+        }
     }
 }
 
@@ -70,6 +78,9 @@ fun MtsTitledDivider(
         )
     }
 }
+
+/** The least line on each side of a titled divider, however long its title. */
+private val TitledDividerMinLine = 32.dp
 
 @Composable
 private fun RowScope.TitleLine(color: Color, fadeAtStart: Boolean, lineHeight: Dp = MtsDividerDefaults.LineHeight) {

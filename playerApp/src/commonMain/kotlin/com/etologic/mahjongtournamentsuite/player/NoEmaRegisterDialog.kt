@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,14 +34,20 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountrySelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -60,9 +67,11 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_de
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_deadline_open
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_title
+import mahjongtournamentsuite.playerapp.generated.resources.preg_read_more
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /**
  * A person without an EMA number registers with the number pending (Ernesto, 2026-12-01): the same form as a
@@ -200,7 +209,8 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
 
 /**
  * Only the federation of the country of the person registers it at the EMA: the person asks for it privately and
- * writes the number in its registration. At the close the organization decides whether it keeps the place.
+ * writes the number in its registration. At the close the organization decides whether it keeps the place. The form
+ * shows the title of the notice, and READ MORE opens the whole text (Ernesto, 23-dic-2026: too long for the form).
  */
 @Composable
 private fun FederationNotice(closesOn: String?) {
@@ -209,28 +219,43 @@ private fun FederationNotice(closesOn: String?) {
     } else {
         stringResource(Res.string.preg_no_ema_other_deadline_open)
     }
+    val title = stringResource(Res.string.preg_no_ema_other_title)
+    var open by remember { mutableStateOf(false) }
     NoEmaNotice(
-        title = stringResource(Res.string.preg_no_ema_other_title),
-        text = "${stringResource(Res.string.preg_no_ema_other)}\n$deadline",
+        title = title,
         color = MtsTheme.colors.warning,
         modifier = Modifier.testTag("no-ema-federation"),
-    )
+    ) {
+        TextButton(onClick = { open = true }, modifier = Modifier.align(Alignment.End).testTag("no-ema-federation-more")) {
+            ButtonText(stringResource(Res.string.preg_read_more))
+        }
+    }
+    if (open) {
+        TrackedDialog("NoEmaFederation") {
+            AlertDialog(
+                onDismissRequest = { open = false },
+                title = { ClosableDialogTitle(title, onClose = { open = false }) },
+                text = { MtsDialogText("${stringResource(Res.string.preg_no_ema_other)}\n\n$deadline", Modifier.testTag("no-ema-federation-text")) },
+                confirmButton = NoDialogButtons,
+            )
+        }
+    }
 }
 
-/** A notice of the dialog: a title with an icon in [color], and its text, on a card with a border of that color. */
+/** A notice of the form: a title with an icon in [color] on a card with a border of that color, and what goes under it. */
 @Composable
-private fun NoEmaNotice(title: String, text: String, color: Color, modifier: Modifier = Modifier) {
+private fun NoEmaNotice(title: String, color: Color, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     MtsCard(
         modifier.fillMaxWidth(),
         style = MtsCardStyle.Flat,
         border = MtsCardDefaults.accentBorder(color),
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                 Icon(Icons.Default.Badge, contentDescription = null, tint = color, modifier = Modifier.size(20.dp.withTextScale()))
                 Text(title, style = MaterialTheme.typography.titleSmall.emphasized(), color = color)
             }
-            Text(text, style = MaterialTheme.typography.bodyMedium)
+            content()
         }
     }
 }

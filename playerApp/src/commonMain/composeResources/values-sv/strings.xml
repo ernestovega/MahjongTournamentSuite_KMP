@@ -392,4 +392,5 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="preg_prize_first_n">De %1$d första</string>
     <string name="preg_search_ema_info">Sök efter dig själv i EMA-listan med ditt namn eller nummer.</string>
     <string name="preg_section_you">Dina uppgifter</string>
+    <string name="preg_read_more">Läs mer</string>
 </resources>

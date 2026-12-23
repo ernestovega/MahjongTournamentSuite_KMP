@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.intl.Locale
@@ -92,15 +93,21 @@ fun RegistrationExtrasForm(
     lockedIds: Set<String> = emptySet(),
     enabled: Boolean = true,
     showChangeUntil: Boolean = true,
+    /**
+     * Whether each question is headed by its title in the middle of a line, in place of a plain line between the
+     * questions and the title above each one (Ernesto, 23-dic-2026, in the screen-forms of the registration).
+     */
+    titledDividers: Boolean = false,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+    // With titles in the lines, each title keeps the room of the gap itself, the same above and below.
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (titledDividers) 0.dp else MtsTheme.spacing.md)) {
         val visibleFields = RegistrationExtras.visible(fields, answers)
         visibleFields.forEachIndexed { index, field ->
             // Each question apart from the one before, with a plain line: no diamond, which is for sections
             // (Ernesto, 14-dic-2026). The line keeps the same room above and below (always symmetric): a question that
             // ends in options ends in the empty band of their touch area, so the line takes that band below too; one
             // that ends in a text or a field ends at its letters, under the title line of the next one.
-            if (index > 0) {
+            if (index > 0 && !titledDividers) {
                 val previous = visibleFields[index - 1]
                 val endsInOptions = previous.type != RegistrationExtraType.TEXT &&
                     previous.id !in lockedIds &&
@@ -117,12 +124,55 @@ fun RegistrationExtrasForm(
             val answer = answers[field.id] ?: RegistrationExtraAnswer()
             fun set(value: RegistrationExtraAnswer) = onAnswers(answers + (field.id to value))
             Column(Modifier.fillMaxWidth().testTag("extra-${field.id}")) {
-                RegistrationFieldTitle(field.title)
+                // Under a title in the middle of its line, the notes of the question are centred too.
+                val notesAlign = if (titledDividers) TextAlign.Center else TextAlign.Start
+                val notesModifier = if (titledDividers) Modifier.fillMaxWidth() else Modifier
+                if (titledDividers) {
+                    // The same empty room above and below the title (Ernesto, 14-dic-2026: always symmetric). Options
+                    // bring the empty band of their touch area; a text field and a text bring nothing.
+                    val spacing = MtsTheme.spacing
+                    val optionsBand = spacing.sm + spacing.xxs
+                    val gap = spacing.lg
+                    val previous = visibleFields.getOrNull(index - 1)
+                    val bandAbove = when {
+                        previous == null -> gap
+                        previous.id in lockedIds || (showChangeUntil && previous.changeUntil != null) -> 0.dp
+                        previous.type == RegistrationExtraType.TEXT -> 0.dp
+                        else -> optionsBand
+                    }
+                    val bandBelow = when {
+                        field.required || field.description.isNotBlank() -> 0.dp
+                        field.type == RegistrationExtraType.TEXT -> 0.dp
+                        else -> optionsBand
+                    }
+                    // A long title wraps in the middle and the lines beside it get shorter, never gone.
+                    MtsTitledDivider(
+                        field.title,
+                        Modifier.padding(top = gap - bandAbove, bottom = gap - bandBelow),
+                        style = MaterialTheme.typography.titleSmall.emphasized(),
+                        color = Color.Unspecified,
+                        allCaps = false,
+                    )
+                } else {
+                    RegistrationFieldTitle(field.title)
+                }
                 if (field.required) {
-                    Text(stringResource(Res.string.extras_required), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(Res.string.extras_required),
+                        notesModifier,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = notesAlign,
+                    )
                 }
                 if (field.description.isNotBlank()) {
-                    Text(field.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        field.description,
+                        notesModifier,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = notesAlign,
+                    )
                 }
                 when (field.type) {
                     // Yes and No side by side: two short answers fit in one line (Ernesto, 29-nov). When a price would

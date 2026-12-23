@@ -65,7 +65,7 @@ internal fun registrationFeeSection(
         icon = Icons.Default.Payments,
         content = {
             if (fields.isNotEmpty()) {
-                RegistrationExtrasForm(fields, extras, onExtras, settings?.currency.orEmpty(), lockedIds = lockedIds, enabled = enabled)
+                RegistrationExtrasForm(fields, extras, onExtras, settings?.currency.orEmpty(), lockedIds = lockedIds, enabled = enabled, titledDividers = true)
             }
             // A child of its own, so the line of the section parts it from the last question.
             if (settings != null) {
