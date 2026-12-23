@@ -202,6 +202,10 @@ fun OwnFill(mine: Boolean, modifier: Modifier = Modifier, shape: Shape = Materia
     }
 }
 
+@Composable
+@ReadOnlyComposable
+private fun isDarkSurface(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+
 /** How much darker than its card the body of a colored tile is. */
 private const val TileColoredBodyShade = 0.18f
 
@@ -226,10 +230,14 @@ fun Modifier.tileEdge(
 ): Modifier {
     val body = if (colored) lerp(cardColor, Color.Black, TileColoredBodyShade) else MtsTheme.colors.tileBody.takeOrElse { cardColor }
     // The own tile, filled with the green of a selected item, swaps its face and its back: the back has the face of a
-    // normal tile, so it stands out (Ernesto, 2026-12-16).
-    // A [back] given by the caller always wins.
+    // normal tile, so it stands out (Ernesto, 2026-12-16). In light mode it takes the shaded ivory of the body of a normal
+    // tile instead of its white face (Ernesto, 2026-12-23). A [back] given by the caller always wins.
     val defaultBack = MtsTheme.colors.tileBack
-    val backColor = if (colored && cardColor == MtsTheme.colors.selection && back == defaultBack) MtsCardDefaults.containerColor(MtsCardStyle.Raised) else back
+    val backColor = if (colored && cardColor == MtsCardDefaults.ownContainerColor() && back == defaultBack) {
+        if (isDarkSurface()) MtsCardDefaults.containerColor(MtsCardStyle.Raised) else MtsTheme.colors.tileBody
+    } else {
+        back
+    }
     val edge = if (small) MtsCardDefaults.SmallTileEdgeHeight else MtsCardDefaults.TileEdgeHeight
     val backDepth = if (small) MtsCardDefaults.SmallTileBackDepth else MtsCardDefaults.TileBackDepth
     val bodyDepth = if (small) MtsCardDefaults.SmallTileBodyDepth else MtsCardDefaults.TileBodyDepth

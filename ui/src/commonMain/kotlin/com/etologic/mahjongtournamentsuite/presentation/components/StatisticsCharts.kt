@@ -200,7 +200,8 @@ internal fun LegendRow(
 private const val MaxChartGrowth = 1.6f
 
 /** One sector of a [SectorChart]. */
-internal class Slice(val value: Int, val color: Color)
+/** One sector of a [SectorChart]. A [label] replaces the count in the sector, such as the place of a places ring. */
+internal class Slice(val value: Int, val color: Color, val label: String? = null)
 
 /**
  * A ring chart. [inner] is the main ring. The optional [outer] ring splits the sectors of the inner ring in parts.
@@ -241,7 +242,7 @@ internal fun SectorChart(
                     val drawn = if (visible > 1) (sweep - gap).coerceAtLeast(0.5f) else sweep
                     drawArc(slice.color, start + (sweep - drawn) / 2f, drawn, false, topLeft, arcSize, style = Stroke(ringWidth))
                     val percent = (100.0 * slice.value / total).roundToInt()
-                    val text = if (ringWidth >= 34.dp.toPx()) "${slice.value}\n$percent%" else "$percent%"
+                    val text = if (ringWidth >= 34.dp.toPx()) "${slice.label ?: slice.value}\n$percent%" else "$percent%"
                     val layout = measurer.measure(
                         text,
                         TextStyle(
@@ -732,7 +733,8 @@ internal fun PlaceSectors(statistics: PlayerStatistics, size: Dp, modifier: Modi
     val growth = LocalDensity.current.fontScale.coerceIn(1f, MaxChartGrowth)
     val chart: @Composable (Dp) -> Unit = { ring ->
         SectorChart(
-            counts.mapIndexed { index, value -> Slice(value, positionColor(index + 1)) },
+            // The sectors name the place (1st, 2nd…), not the count, which reads like a place (Ernesto, 23-dic-2026). The legend has the counts.
+            counts.mapIndexed { index, value -> Slice(value, positionColor(index + 1), placeNames[index]) },
             null,
             ring,
             0.26f,
