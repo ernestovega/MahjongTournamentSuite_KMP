@@ -112,7 +112,8 @@ describe("Registrations web", () => {
     const firstLink = await linkOfMailTo(firstEmail);
     page = await openApp(browser, site.url, firstLink);
     await seeText(page, "You have place 1");
-    await seeText(page, `1 of ${PLACES} places taken`);
+    // The card of the registrations shows the places as «Places  1 / 4» (Ernesto, 2026-12-22).
+    await seeText(page, `1 / ${PLACES}`);
     await page.context().close();
 
     // 2. The organization fills the other places.

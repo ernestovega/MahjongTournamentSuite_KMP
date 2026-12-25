@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -53,10 +54,22 @@ class PlayerRegistrationTest : PlayerE2eTest() {
             runCatching { c.onNode(register).performScrollTo() }
             c.onNode(register).performClick()
         } else {
-            c.openTournament(NAME, tab = "Registrations")
+            c.openTournament(NAME)
         }
-        // A tournament that takes registrations opens on the list of the registrations.
-        c.waitForText("Do you want to play?")
+        // A tournament that takes registrations is one page: the card with its state and the list (Ernesto, 2026-12-22).
+        c.waitForText("Registrations are open")
+    }
+
+    /** Opens the form of the registration from the pink button: a floating one on a phone, in the top bar on a computer. */
+    private fun openTheForm() {
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodesWithTag(ACTION).fetchSemanticsNodes().isNotEmpty() }
+        c.onNodeWithTag(ACTION).performClick()
+    }
+
+    /** Presses the pink button of the top bar of the form, which waits off until the form is complete. */
+    private fun pressTheTopBarButton(tag: String) {
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(tag) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        c.onNodeWithTag(tag).performClick()
     }
 
     @Test
@@ -64,7 +77,8 @@ class PlayerRegistrationTest : PlayerE2eTest() {
         openRegistrations()
         c.waitForText("Registrations are open")
         c.waitForText("Nobody has registered yet.")
-        c.waitForText("0 of 4 places taken")
+        c.waitForText("Places")
+        c.waitForText("0 / 4")
     }
 
     @Test
@@ -76,28 +90,33 @@ class PlayerRegistrationTest : PlayerE2eTest() {
     @Test
     fun aSignedInPlayerOnlyConfirmsAndGetsAPlace() = e2e {
         openRegistrations()
-        c.clickButton("Register")
-        c.waitForText("Check your details, change what you need, and confirm.")
-        c.clickLastButton("Confirm")
+        openTheForm()
+        // The details of the account are there already.
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodesWithTag("registration-own-data").fetchSemanticsNodes().isNotEmpty() }
+        pressTheTopBarButton(SUBMIT)
         c.waitForText("You are registered, with place 1.", substring = true)
         c.clickLastButton("Close")
         c.waitForText("You have place 1")
-        c.waitForText("1 of 4 places taken")
+        c.waitForText("1 / 4")
     }
 
     @Test
     fun cancellingTheRegistrationGivesThePlaceBack() = e2e {
         openRegistrations()
-        c.clickButton("Register")
-        c.clickLastButton("Confirm")
+        openTheForm()
+        pressTheTopBarButton(SUBMIT)
         c.waitForText("You are registered, with place 1.", substring = true)
         c.clickLastButton("Close")
-        c.clickButton("My registration")
-        c.clickLastButton("Cancel my registration")
+        c.waitForText("You have place 1")
+        openTheForm()
+        // Leaving the tournament is at the end of the form of the own registration.
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodesWithTag("registration-cancel").fetchSemanticsNodes().isNotEmpty() }
+        c.onNodeWithTag("registration-cancel").performScrollTo()
+        c.onNodeWithTag("registration-cancel").performClick()
         c.waitForText("Cancel your registration?")
         c.clickLastButton("Cancel registration")
-        c.waitForText("Do you want to play?")
-        c.waitForText("0 of 4 places taken")
+        c.waitForText("Nobody has registered yet.")
+        c.waitForText("0 / 4")
     }
 
     /** The food restrictions of the profile of [account], read from the server. */
@@ -117,15 +136,15 @@ class PlayerRegistrationTest : PlayerE2eTest() {
         setProfileFood(E2eAccounts.DONE, "E2E lactose")
         try {
             openRegistrations()
-            c.clickButton("Register")
-            c.waitForText("Check your details, change what you need, and confirm.")
+            openTheForm()
+            c.waitUntil(timeoutMillis = 30_000) { c.onAllNodesWithTag("registration-food").fetchSemanticsNodes().isNotEmpty() }
             c.onNodeWithTag("registration-food").performScrollTo()
             c.waitForText("E2E lactose")
             c.onNodeWithTag("registration-food").performTextReplacementText("E2E no gluten")
             // The consent comes ticked from the profile, where the person gave it.
             c.onNodeWithTag("registration-consent").performScrollTo()
             c.onNodeWithTag("registration-consent").assertIsOn()
-            c.clickLastButton("Confirm")
+            pressTheTopBarButton(SUBMIT)
             c.waitForText("Where should this change go?")
             c.waitForText("In my profile too")
             c.onNodeWithTag("food-scope-only-here").performClick()
@@ -175,7 +194,8 @@ class PlayerRegistrationTest : PlayerE2eTest() {
     private fun registerWithoutEmaNumber() {
         openRegistrations(E2eAccounts.STRANGER)
         c.waitForText("Your account has no EMA number.", substring = true)
-        c.clickButton("I have no EMA number")
+        // An account without an EMA number registers without it from the main button (Ernesto, 2026-12-22).
+        openTheForm()
         c.waitForText("Register without EMA number")
         c.waitForText(E2eAccounts.STRANGER)
         c.waitForText("Ask your federation for your EMA number")
@@ -184,16 +204,17 @@ class PlayerRegistrationTest : PlayerE2eTest() {
         c.onNodeWithTag("no-ema-country").performClick()
         c.onNodeWithTag("select-search").performTextInputText("Spain")
         c.onNode(hasText("Spain") and hasClickAction() and !hasSetTextAction()).performClick()
-        c.onNodeWithTag("no-ema-submit").performScrollTo()
-        c.onNodeWithTag("no-ema-submit").performClick()
+        pressTheTopBarButton("no-ema-submit")
         c.waitForText("Your EMA number is pending", substring = true)
         c.clickLastButton("Close")
         c.waitForText("EMA pending")
-        c.waitForText("1 of 4 places taken")
+        c.waitForText("1 / 4")
     }
 
     private companion object {
         const val NAME = "Test - Player registration UI"
         const val CARMEN = "Carmen ALVAREZ"
+        const val ACTION = "registration-action"
+        const val SUBMIT = "registration-submit"
     }
 }

@@ -62,7 +62,7 @@ class PlayerHomeTest : PlayerE2eTest() {
     fun infoTabHasLinkToTheMap() = e2e {
         home(E2eAccounts.PLAYER)
         c.openTournament("Test - Live ongoing tournament", tab = "Info")
-        c.waitForText("Open directions in Google Maps")
+        c.waitForText("Open the venue in Google Maps")
     }
 
     /**

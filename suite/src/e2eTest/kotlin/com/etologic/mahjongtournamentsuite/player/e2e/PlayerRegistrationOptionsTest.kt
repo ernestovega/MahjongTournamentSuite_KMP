@@ -3,7 +3,10 @@
 package com.etologic.mahjongtournamentsuite.player.e2e
 
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -37,25 +40,37 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
         registered.forEach { E2eRegistrationTournament.add(tournamentId, it) }
         start(E2eAccounts.DONE, ready = "Mine")
         c.clickButton("All")
-        c.openTournament(NAME, tab = "Registrations")
-        c.waitForText("Do you want to play?")
+        c.openTournament(NAME)
+        // A tournament that takes registrations is one page: the card with its state and the list (Ernesto, 2026-12-22).
+        c.waitForText("Registrations are open")
     }
 
     private fun tag(tag: String) = c.onNodeWithTag(tag).performScrollTo()
 
+    /** The pink button of the page: Register, or My registration once registered. */
+    private fun openTheForm() {
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodesWithTag("registration-action").fetchSemanticsNodes().isNotEmpty() }
+        c.onNodeWithTag("registration-action").performClick()
+    }
+
+    /** Confirm is the pink button of the top bar of the form, off until the form is complete. */
+    private fun confirm() {
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag("registration-submit") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        c.onNodeWithTag("registration-submit").performClick()
+    }
+
     @Test
     fun theExtraOptionsAreAnsweredWhenRegistering() = e2e {
         openRegistrations(extras = listOf(LUNCH, MENU, DAYS, ARRIVAL))
-        c.clickButton("Register")
+        openTheForm()
+        // The required questions go in the first section, without a "Required" mark (Ernesto, 2026-12-23).
         c.waitForText("Lunch")
-        c.waitForText("Required")
         tag("extra-lunch-yes").performClick()
         tag("extra-menu-fish").performClick()
         tag("extra-days-sat").performClick()
         tag("extra-days-sun").performClick()
         tag("extra-arrival-text").performTextInput("Friday night")
-        // The text field keeps the focus: the button is pressed through its tag.
-        tag("registration-submit").performClick()
+        confirm()
         c.waitForText("You are registered", substring = true)
         c.clickLastButton("Close")
         val answers = E2eRegistrationTournament.registration(tournamentId, DONE_EMA).getJSONObject("extras")
@@ -69,8 +84,8 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
     fun aPersonJoinsTheTeamOfAnotherFromTheSuggestionsAndThenMakesItsOwn() = e2e {
         openRegistrations(isTeams = true, registered = listOf(MEMBER))
         E2eRegistrationTournament.setTeam(tournamentId, MEMBER, "Zz Dragones Rojos")
-        c.clickButton("Register")
-        c.clickLastButton("Confirm")
+        openTheForm()
+        confirm()
         c.waitForText("You are registered", substring = true)
         c.clickLastButton("Close")
         // A wide screen has My registration; a phone shows the missing team with its own button. Wait for one of them:

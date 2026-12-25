@@ -55,7 +55,9 @@ class EmaPlayersTest : AdminE2eTest() {
     @Test
     fun anEmptyNewPlayerSaysWhatIsMissing() = e2e {
         openNewPlayerForm()
-        c.waitForText("Missing")
+        // A form of one section has no side index, so no "Missing" mark there (Ernesto, 2026-12-22): its required
+        // fields carry the asterisk, and Create waits off.
+        c.waitForText("EMA number")
         // Create works once the form has a change.
         c.assertNoEnabledButton("Create")
     }
